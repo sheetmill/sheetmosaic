@@ -180,3 +180,93 @@ def test_the_notices_page_lists_every_code():
             listed.append((match[1], match[2], match[3], source))
     expected = [(f.code, f.name, f.level, f.source) for f in FEATURES.values()]
     assert listed == expected
+
+
+FORMER = "sheet" + "peek"
+"""The package's name up to 0.9.0, a retired name, spelled so that this file does not hold it."""
+FORMER_NOTE = f"The package was published as `{FORMER}` up to 0.9.0."
+"""The one line, in README.md and the documentation's landing page, that names it."""
+
+
+def former_name_lines(path: Path, text: str) -> list[int]:
+    """Lines of ``text`` that name the former name outside what keeps it.
+
+    Kept: the captures and their job manifests (``tests/captures/``, data Excel and the capture
+    runs wrote); the changelog's released entries (history) and, in its unreleased section, the
+    entry for the rename; the note in README.md and ``docs/index.md``.
+    """
+    relative = path.relative_to(ROOT).as_posix()
+    if relative.startswith("tests/captures/"):
+        return []
+    lines = text.splitlines()
+    kept: set[int] = set()
+    if relative == "CHANGELOG.md":
+        released = next(i for i, line in enumerate(lines) if line.startswith("## [0."))
+        kept |= {i for i in range(released, len(lines)) if not lines[i].startswith("[")}
+        start = next(i for i, line in enumerate(lines) if line.startswith("- Renamed to "))
+        end = next(i for i in range(start + 1, len(lines)) if not lines[i].startswith("  "))
+        kept |= set(range(start, end))
+    if relative in ("README.md", "docs/index.md"):
+        kept |= {i for i, line in enumerate(lines) if line == FORMER_NOTE}
+    return [i + 1 for i, line in enumerate(lines) if FORMER in line.lower() and i not in kept]
+
+
+def text_files() -> list[Path]:
+    """Every text file: the tracked ones, or under an sdist the files it holds."""
+    try:
+        listed = subprocess.run(
+            ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.split()
+        files = [ROOT / name for name in listed]
+    except (OSError, subprocess.CalledProcessError):
+        skip = {".venv", "__pycache__", "_build", "build", "dist"}
+        files = [
+            p
+            for p in ROOT.rglob("*")
+            if not skip & set(p.relative_to(ROOT).parts)
+            and not any(part.startswith(".") for part in p.relative_to(ROOT).parts)
+        ]
+    found = []
+    for path in sorted(p for p in files if p.is_file() and p != Path(__file__)):
+        try:
+            path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        found.append(path)
+    return found
+
+
+def test_the_former_name_is_only_where_it_is_kept():
+    found = [
+        f"{path.relative_to(ROOT).as_posix()}:{number}"
+        for path in text_files()
+        for number in former_name_lines(path, path.read_text(encoding="utf-8"))
+    ]
+    assert found == []
+
+
+def test_the_former_name_note_is_given_once():
+    for name in ("README.md", "docs/index.md"):
+        text = (ROOT / name).read_text(encoding="utf-8")
+        assert text.splitlines().count(FORMER_NOTE) == 1, name
+
+
+def test_the_former_name_scan_finds_it_outside_what_keeps_it():
+    # Mutation check: the carve-outs keep only what they name.
+    readme = ROOT / "README.md"
+    assert former_name_lines(readme, f"{FORMER_NOTE}\nimport {FORMER}\n") == [2]
+    assert former_name_lines(ROOT / "src" / "x.py", FORMER.upper()) == [1]
+    assert former_name_lines(ROOT / "tests" / "captures" / "x.tsv", FORMER) == []
+    changelog = "\n".join(
+        [
+            "## [Unreleased]",
+            "### Changed",
+            f"- Renamed to `sheetmosaic`: was `{FORMER}`,",
+            f"  `{FORMER}` too.",
+            f"- `{FORMER} serve` reads.",
+            "## [0.9.0] - 2026-11-30",
+            f"- `{FORMER}` released.",
+            f"[0.9.0]: https://github.com/sheetmill/{FORMER}/compare/v0.8.0...v0.9.0",
+        ]
+    )
+    assert former_name_lines(ROOT / "CHANGELOG.md", changelog) == [5, 8]
