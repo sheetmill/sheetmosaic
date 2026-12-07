@@ -7,8 +7,8 @@ where that is captured; ``tests/test_view_drawn.py`` tests how they are drawn.
 import openpyxl
 import pytest
 
-import sheetpeek
-from sheetpeek import CellRange, SheetView
+import sheetmosaic
+from sheetmosaic import CellRange, SheetView
 from tests.test_limits import SHEET1, book  # noqa: F401 - the fixture
 from tests.workbooks import rewrite, save
 
@@ -23,11 +23,11 @@ def _view(book, attributes, pane=""):  # noqa: F811
             1,
         ),
     )
-    return sheetpeek.read(book).view
+    return sheetmosaic.read(book).view
 
 
 def test_a_sheet_without_view_settings_reads_the_defaults(book):  # noqa: F811
-    assert sheetpeek.read(book).view == SheetView()
+    assert sheetmosaic.read(book).view == SheetView()
 
 
 def test_the_saved_zoom_and_zero_display_are_read(book):  # noqa: F811
@@ -42,7 +42,7 @@ def test_a_whole_zoom_past_excels_control_is_kept(book, value, zoom):  # noqa: F
 
 
 @pytest.mark.parametrize("value", ["-100", "0", "1001", "99999999"])
-def test_a_zoom_past_sheetpeeks_bound_is_100(book, value):  # noqa: F811
+def test_a_zoom_past_sheetmosaics_bound_is_100(book, value):  # noqa: F811
     assert _view(book, f'zoomScale="{value}"').zoom == 100
 
 
@@ -89,7 +89,7 @@ def test_a_print_area_is_read_part_by_part(book, text, areas, problem):  # noqa:
             1,
         ),
     )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert sheet.print_areas == tuple(areas)
     if problem is None:
         assert sheet.print_area_problem is None
@@ -120,7 +120,7 @@ def test_the_print_area_and_manual_breaks_are_read_from_the_file(book):  # noqa:
             1,
         ),
     )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert (sheet.print_areas, sheet.print_area_problem) == ((CellRange(1, 1, 4, 2),), None)
     # id="10" lies between rows 10 and 11; only the manual break is kept.
     assert (sheet.row_breaks, sheet.column_breaks) == ((10,), (6,))
@@ -132,7 +132,7 @@ def test_quoted_sheet_names_keep_their_commas_and_quotes(tmp_path):
     workbook.active["A1"] = 1
     workbook.active.print_area = ["A1:B2", "C3"]
     path = save(workbook, tmp_path / "quoted.xlsx")
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.print_areas == (CellRange(1, 1, 2, 2), CellRange(3, 3, 3, 3))
     assert sheet.print_area_problem is None
 
@@ -144,14 +144,14 @@ def test_breaks_outside_the_sheet_are_dropped(book):  # noqa: F811
         '<colBreaks count="1" manualBreakCount="1"><brk id="16384" man="1"/></colBreaks>'
     )
     rewrite(book, SHEET1, lambda t: t.replace("</worksheet>", rows + "</worksheet>", 1))
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert (sheet.row_breaks, sheet.column_breaks) == ((5,), ())
 
 
 def test_a_print_area_and_page_breaks_are_not_reported(book):  # noqa: F811
     # Excel's Normal view draws neither, so the sheet is shown as Excel shows it: no notice,
     # and --strict passes.
-    from sheetpeek.cli import main
+    from sheetmosaic.cli import main
 
     rewrite(
         book,
@@ -174,7 +174,7 @@ def test_a_print_area_and_page_breaks_are_not_reported(book):  # noqa: F811
             1,
         ),
     )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert sheet.print_areas
     assert not [n for n in sheet.notices if n.code.startswith("print.") or "element" in n.code]
     assert main(["view", str(book), "--to", "text", "--strict", "--notices", "none"]) == 0
@@ -183,12 +183,12 @@ def test_a_print_area_and_page_breaks_are_not_reported(book):  # noqa: F811
 @pytest.mark.parametrize("state", ["frozen", "frozenSplit"])
 def test_a_frozen_pane_is_not_reported(book, state):  # noqa: F811
     _view(book, "", f'<pane xSplit="2" ySplit="3" topLeftCell="C4" state="{state}"/>')
-    assert "view.panes" not in {n.code for n in sheetpeek.read(book).notices}
+    assert "view.panes" not in {n.code for n in sheetmosaic.read(book).notices}
 
 
 def test_a_split_pane_is_reported(book):  # noqa: F811
     _view(book, "", '<pane xSplit="2400" ySplit="1800" topLeftCell="C4"/>')
-    assert "view.panes" in {n.code for n in sheetpeek.read(book).notices}
+    assert "view.panes" in {n.code for n in sheetmosaic.read(book).notices}
 
 
 def test_print_titles_are_not_reported(book):  # noqa: F811
@@ -203,7 +203,7 @@ def test_print_titles_are_not_reported(book):  # noqa: F811
             1,
         ),
     )
-    assert sheetpeek.read(book).notices == ()
+    assert sheetmosaic.read(book).notices == ()
 
 
 @pytest.mark.parametrize("show_zeros", [True, False])
@@ -223,7 +223,7 @@ def test_a_sheet_that_hides_zeros_shows_them_as_excel_does(tmp_path, show_zeros)
     sheet["A2"] = "a long text to spill"
     sheet["B2"] = 0
     path = save(workbook, tmp_path / "zeros.xlsx")
-    read = sheetpeek.read(path)
+    read = sheetmosaic.read(path)
     assert read.view.show_zeros is show_zeros
     laid = read.layout("excel")
     first, second = laid.rows

@@ -1,6 +1,6 @@
 """The screen suite ``filters_more`` (filter and sort buttons, ARCHITECTURE.md §4.19), no Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek draws for each
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic draws for each
 case is the suite's ``EXPECTED`` (glyphs) and ``SIZES`` (hidden rows and column). Its measuring
 runs on a synthetic capture with known marks. The comparison with
 ``tests/captures/filters_more.tsv`` is skipped until that capture exists; it compares glyph ids
@@ -15,7 +15,7 @@ from capture import filters, filters_more
 from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 
 
@@ -28,7 +28,7 @@ def test_every_case_is_drawn_as_expected_when_read_back(tmp_path):
     placed, paths = _build(tmp_path)
     assert placed == list(filters_more.CASES)
     for group, path in paths.items():
-        rendered = sheetpeek.read(path).layout("excel")
+        rendered = sheetmosaic.read(path).layout("excel")
         buttons = {
             f"{get_column_letter(c.column)}{c.row}": c.button
             for row in rendered.rows
@@ -36,15 +36,15 @@ def test_every_case_is_drawn_as_expected_when_read_back(tmp_path):
         }
         for case in filters_more.cases(group):
             assert buttons.get(case.cell) == filters_more.EXPECTED[(group, case.cell)], case
-        # Every button sheetpeek draws is a case: none goes unmeasured.
+        # Every button sheetmosaic draws is a case: none goes unmeasured.
         drawn = {cell for cell, button in buttons.items() if button is not None}
         assert drawn <= {case.cell for case in filters_more.cases(group)}, group
 
 
-def test_the_sizes_are_what_sheetpeek_lays_out(tmp_path):
+def test_the_sizes_are_what_sheetmosaic_lays_out(tmp_path):
     _, paths = _build(tmp_path)
     for group, path in paths.items():
-        rendered = sheetpeek.read(path).layout("excel")
+        rendered = sheetmosaic.read(path).layout("excel")
         heights = {row.index: row.height_pt for row in rendered.rows}
         widths = {column.index: column.width_pt for column in rendered.columns}
         for cell, size in filters_more.SIZES[group].items():
@@ -238,10 +238,10 @@ def _buttons(group):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("group", filters_more.GROUPS)
-def test_each_case_draws_the_glyph_sheetpeek_gives_it_as_captured(group):
+def test_each_case_draws_the_glyph_sheetmosaic_gives_it_as_captured(group):
     # Glyph ids are bitmaps compared exactly: the same measuring on the same Excel draws the
     # same pixels for one state, zoom and button size (filters.tsv: every state one id at each
-    # zoom). A case sheetpeek draws without a button shows no box at all.
+    # zoom). A case sheetmosaic draws without a button shows no box at all.
     glyphs = _glyphs()
     records = _buttons(group)
     assert len(records) == len(filters_more.cases(group)) * len(filters_more.ZOOMS)

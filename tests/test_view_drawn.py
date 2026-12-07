@@ -11,8 +11,8 @@ import pytest
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.worksheet.hyperlink import Hyperlink
 
-import sheetpeek
-from sheetpeek.backends import HTMLBackend
+import sheetmosaic
+from sheetmosaic.backends import HTMLBackend
 from tests.workbooks import rewrite, save
 
 SHEET1 = "xl/worksheets/sheet1.xml"
@@ -45,7 +45,7 @@ def _workbook(tmp_path, attributes="", pane=""):
 def _html(path, **options):
     options.setdefault("column_headings", True)
     options.setdefault("row_headings", True)
-    return sheetpeek.render(path, HTMLBackend(**options), on_notice="ignore")
+    return sheetmosaic.render(path, HTMLBackend(**options), on_notice="ignore")
 
 
 def _sizes(page):
@@ -63,7 +63,7 @@ def _fonts(page):
 def test_the_zoom_saved_in_the_file_is_the_default(tmp_path):
     saved = _html(_workbook(tmp_path, 'zoomScale="200"'))
     assert saved == _html(_workbook(tmp_path), zoom=200)
-    assert 'style="--sheetpeek-zoom:2"' in saved
+    assert 'style="--sheetmosaic-zoom:2"' in saved
 
 
 def test_an_explicit_zoom_overrides_the_saved_one(tmp_path):
@@ -87,13 +87,13 @@ def test_lines_tiles_and_symbols_keep_their_screen_size(tmp_path):
     for pattern in (r"border-left:(\d+)px", r"border-bottom:(\d+)px", r'class="sp-rule"'):
         assert re.findall(pattern, at_100) == re.findall(pattern, at_200)
     assert ".sp-rule { position: absolute; height: 1px;" in at_200
-    assert "border-left: 1px solid var(--sheetpeek-grid)" in at_200
+    assert "border-left: 1px solid var(--sheetmosaic-grid)" in at_200
 
 
 def test_the_headings_font_scales_with_the_zoom(tmp_path):
     page = _html(_workbook(tmp_path), zoom=50)
-    assert "font-size: calc(9pt * var(--sheetpeek-zoom, 1))" in page
-    assert 'style="--sheetpeek-zoom:0.5"' in page
+    assert "font-size: calc(9pt * var(--sheetmosaic-zoom, 1))" in page
+    assert 'style="--sheetmosaic-zoom:0.5"' in page
 
 
 @pytest.mark.parametrize("zoom", [9, 401, 0, 100.0, "100", True])
@@ -108,16 +108,16 @@ def test_the_ends_of_the_zoom_range_are_drawn(tmp_path, zoom):
 
 
 def test_the_cli_takes_a_zoom_for_html_only(tmp_path, capsys):
-    from sheetpeek.cli import main
+    from sheetmosaic.cli import main
 
     path = str(_workbook(tmp_path))
     assert main(["view", path, "-t", "html", "--zoom", "150", "--notices", "none"]) == 0
-    assert "--sheetpeek-zoom:1.5" in capsys.readouterr().out
+    assert "--sheetmosaic-zoom:1.5" in capsys.readouterr().out
     assert main(["view", path, "-t", "text", "--zoom", "150"]) == 2
     assert "HTML only" in capsys.readouterr().err
     assert main(["view", path, "-t", "html", "--zoom", "5"]) == 2
     assert main(["view", path, "--all-sheets", "--zoom", "150", "--notices", "none"]) == 0
-    assert "--sheetpeek-zoom:1.5" in capsys.readouterr().out
+    assert "--sheetmosaic-zoom:1.5" in capsys.readouterr().out
 
 
 def _frozen(tmp_path, x=1, y=2, top_left="B3", view_top_left="", state="frozen", rows=8):
@@ -179,7 +179,7 @@ def test_the_freeze_lines_are_drawn_where_the_split_is(tmp_path):
     first_column = re.search(r'<col style="width:(\d+)px">', page).group(1)
     assert vertical[0] == first_column  # after column A
     assert vertical[2] == "1"
-    assert "--sheetpeek-freeze: #9b9b9b" in page
+    assert "--sheetmosaic-freeze: #9b9b9b" in page
 
 
 def test_a_fragment_draws_only_the_freeze_lines_by_default(tmp_path):
@@ -242,7 +242,7 @@ def test_an_unknown_freeze_is_refused():
 def test_other_outputs_draw_and_report_nothing_for_a_frozen_pane(tmp_path):
     path = _frozen(tmp_path)
     for to in ("text", "markdown", "csv"):
-        assert not [n for n in sheetpeek.notices(path, to) if n.code.startswith("view")]
+        assert not [n for n in sheetmosaic.notices(path, to) if n.code.startswith("view")]
 
 
 def _with_area(tmp_path, area, rows=5, name="area.xlsx"):
@@ -268,15 +268,15 @@ def _with_area(tmp_path, area, rows=5, name="area.xlsx"):
 
 def test_each_print_area_is_a_block_in_the_file_order(tmp_path):
     path = _with_area(tmp_path, "Sheet!$C$4:$D$5,Sheet!$A$1:$B$2")
-    text = sheetpeek.render(path, "text", print_area=True, on_notice="ignore")
+    text = sheetmosaic.render(path, "text", print_area=True, on_notice="ignore")
     assert text == "r4c3     r4c4\nr5c3     r5c4\n\nr1c1     r1c2\nr2c1     r2c2\n"
-    csv = sheetpeek.render(path, "csv", print_area=True, on_notice="ignore")
+    csv = sheetmosaic.render(path, "csv", print_area=True, on_notice="ignore")
     assert csv == "r4c3,r4c4\nr5c3,r5c4\n\nr1c1,r1c2\nr2c1,r2c2\n"
 
 
 def test_print_areas_are_blocks_of_one_html_page(tmp_path):
     path = _with_area(tmp_path, "Sheet!$C$4:$D$5,Sheet!$A$1:$B$2")
-    page = sheetpeek.render(path, "html", print_area=True, on_notice="ignore")
+    page = sheetmosaic.render(path, "html", print_area=True, on_notice="ignore")
     assert page.count("<html") == 1
     assert page.count('<div class="sp-area">') == 2
     assert page.index("r4c3") < page.index("r1c1")
@@ -284,57 +284,57 @@ def test_print_areas_are_blocks_of_one_html_page(tmp_path):
 
 def test_whole_columns_and_rows_are_cut_to_the_used_range(tmp_path):
     path = _with_area(tmp_path, "Sheet!$B:$C")
-    assert sheetpeek.render(path, "csv", print_area=True, on_notice="ignore").count("\n") == 5
+    assert sheetmosaic.render(path, "csv", print_area=True, on_notice="ignore").count("\n") == 5
     path = _with_area(tmp_path, "Sheet!$2:$3", name="rows.xlsx")
-    csv = sheetpeek.render(path, "csv", print_area=True, on_notice="ignore")
+    csv = sheetmosaic.render(path, "csv", print_area=True, on_notice="ignore")
     assert csv == "r2c1,r2c2,r2c3,r2c4\nr3c1,r3c2,r3c3,r3c4\n"
 
 
 def test_whole_columns_stay_within_a_small_cell_limit(tmp_path):
     path = _with_area(tmp_path, "Sheet!$A:$D")
-    limits = sheetpeek.ReadLimits(max_cells=100)
-    assert sheetpeek.render(path, "csv", print_area=True, limits=limits, on_notice="ignore")
+    limits = sheetmosaic.ReadLimits(max_cells=100)
+    assert sheetmosaic.render(path, "csv", print_area=True, limits=limits, on_notice="ignore")
 
 
 def test_a_sheet_without_a_print_area_is_shown_whole(tmp_path):
     path = _with_area(tmp_path, "")
     found = []
-    assert sheetpeek.render(path, "csv", print_area=True, on_notice=found.append) == (
-        sheetpeek.render(path, "csv", on_notice="ignore")
+    assert sheetmosaic.render(path, "csv", print_area=True, on_notice=found.append) == (
+        sheetmosaic.render(path, "csv", on_notice="ignore")
     )
     assert found == []
 
 
 def test_the_print_area_is_off_by_default(tmp_path):
     path = _with_area(tmp_path, "Sheet!$A$1:$A$1")
-    assert sheetpeek.render(path, "csv", on_notice="ignore").count("\n") == 5
+    assert sheetmosaic.render(path, "csv", on_notice="ignore").count("\n") == 5
 
 
 def test_an_unusable_part_is_reported_only_with_the_option(tmp_path):
     path = _with_area(tmp_path, "Sheet!$A$1:$A$2,Sheet!#REF!")
     found = []
-    csv = sheetpeek.render(path, "csv", print_area=True, on_notice=found.append)
+    csv = sheetmosaic.render(path, "csv", print_area=True, on_notice=found.append)
     assert csv == "r1c1\nr2c1\n"
     assert [(n.code, n.reason) for n in found] == [("print.area_unusable", "file")]
     found.clear()
-    sheetpeek.render(path, "csv", on_notice=found.append)
+    sheetmosaic.render(path, "csv", on_notice=found.append)
     assert found == []
 
 
 def test_the_print_area_option_takes_a_workbook_and_no_range(tmp_path):
     path = _with_area(tmp_path, "Sheet!$A$1:$A$2")
     with pytest.raises(ValueError, match="ref"):
-        sheetpeek.render(path, "csv", ref="A1:B2", print_area=True)
+        sheetmosaic.render(path, "csv", ref="A1:B2", print_area=True)
     with pytest.raises(ValueError, match="workbook"):
-        sheetpeek.render(sheetpeek.read(path), "csv", print_area=True)
+        sheetmosaic.render(sheetmosaic.read(path), "csv", print_area=True)
     with path.open("rb") as handle:
         assert (
-            sheetpeek.render(handle, "csv", print_area=True, on_notice="ignore") == "r1c1\nr2c1\n"
+            sheetmosaic.render(handle, "csv", print_area=True, on_notice="ignore") == "r1c1\nr2c1\n"
         )
 
 
 def test_the_cli_shows_the_print_area(tmp_path, capsys):
-    from sheetpeek.cli import main
+    from sheetmosaic.cli import main
 
     path = str(_with_area(tmp_path, "Sheet!$C$4:$D$5,Sheet!$A$1:$B$2"))
     assert main(["view", path, "-t", "csv", "--print-area", "--notices", "none"]) == 0
@@ -388,7 +388,7 @@ def test_page_breaks_are_marked_only_on_request(tmp_path):
     # Below row 2 and after column A, 3 px centered on the gridline.
     assert marks[0][1:] == (rows[0] + rows[1] - 1, marks[0][2], 3)
     assert (marks[1][0], marks[1][2]) == (first_column - 1, 3)
-    assert "--sheetpeek-page-break: #0000d0" in page
+    assert "--sheetmosaic-page-break: #0000d0" in page
 
 
 @pytest.mark.parametrize(
@@ -422,7 +422,7 @@ def test_page_breaks_are_drawn_with_a_frozen_pane(tmp_path):
 
 
 def test_the_cli_marks_page_breaks_in_html_only(tmp_path, capsys):
-    from sheetpeek.cli import main
+    from sheetmosaic.cli import main
 
     path = str(_with_breaks(tmp_path))
     assert main(["view", path, "-t", "html", "--page-breaks", "--notices", "none"]) == 0
@@ -480,7 +480,7 @@ def test_the_blocks_notices_are_merged(tmp_path):
         ),
     )
     found = []
-    page = sheetpeek.render(path, "html", print_area=True, on_notice=found.append)
+    page = sheetmosaic.render(path, "html", print_area=True, on_notice=found.append)
     codes = [n.code for n in found]
     assert codes.count("comment.off") == 1  # one notice for both blocks' notes
     assert "view.hide_zeros" not in codes  # drawn: zeros are hidden
@@ -488,7 +488,9 @@ def test_the_blocks_notices_are_merged(tmp_path):
     assert note.count == 2
     assert [str(r) for r in note.cells] == ["A1", "A4"]
     assert "(2 cells)" in note.message
-    listed = sheetpeek.render(path, HTMLBackend(notices=True), print_area=True, on_notice="ignore")
+    listed = sheetmosaic.render(
+        path, HTMLBackend(notices=True), print_area=True, on_notice="ignore"
+    )
     items = re.findall(r"<li>(.*?)</li>", listed)
     assert len(items) == len(found)
     assert sum("(2 cells)" in item for item in items) == 1

@@ -40,12 +40,12 @@ SAVED = {
 def test_excel_saves_a_fitted_row_as_its_fit_without_custom_height(platform):
     # Excel writes the height it fitted a row to as the row's ht, without customHeight (none for
     # a row at the default height); keeps a custom row's ht and customHeight; and fits a cell in
-    # "arial" as Arial (25 on the Mac, 25.5 on Windows), not as an unknown face. sheetpeek's rows
+    # "arial" as Arial (25 on the Mac, 25.5 on Windows), not as an unknown face. sheetmosaic's rows
     # are Excel's, the Tahoma 12 bold one included (16 on the Mac, 15.75 on Windows).
     import tempfile
     from pathlib import Path
 
-    import sheetpeek
+    import sheetmosaic
 
     capture = (
         suite.OUTPUT if platform == "mac" else suite.ROOT / "tests/captures/windows/saved_rows.tsv"
@@ -55,7 +55,7 @@ def test_excel_saves_a_fitted_row_as_its_fit_without_custom_height(platform):
     rows = [dict(zip(header, x.split("\t"), strict=True)) for x in lines[1:]]
     assert [(r["saved_ht"], r["saved_custom"]) for r in rows] == SAVED[platform]
     with tempfile.TemporaryDirectory() as tmp:
-        layout = sheetpeek.read(suite.build(Path(tmp)), platform=platform).layout("excel")
+        layout = sheetmosaic.read(suite.build(Path(tmp)), platform=platform).layout("excel")
     ours = [r.height_pt for r in layout.rows]
     excel = [float(r["saved_ht"] or 15) for r in rows]
     assert ours == excel

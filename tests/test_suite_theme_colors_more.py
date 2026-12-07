@@ -1,7 +1,7 @@
 """The capture suite ``theme_colors_more`` (stored 16-bit tints, tints of black), without Excel.
 
-Its workbook is built and read back with sheetpeek as built, every tint written as the ``repr``
-of its float, and what sheetpeek draws for each cell is the suite's ``EXPECTED``. Its measuring
+Its workbook is built and read back with sheetmosaic as built, every tint written as the ``repr``
+of its float, and what sheetmosaic draws for each cell is the suite's ``EXPECTED``. Its measuring
 (Excel's AppleScript answer turned into records) runs on a synthetic answer. The comparison with
 ``tests/captures/theme_colors_more.tsv`` is skipped until that capture exists.
 """
@@ -13,8 +13,8 @@ import openpyxl
 import pytest
 from capture import theme_colors_more as suite
 
-import sheetpeek
-from sheetpeek._colors import apply_tint
+import sheetmosaic
+from sheetmosaic._colors import apply_tint
 from tests.capture_report import REPORT
 
 CAPTURE = suite.OUTPUT
@@ -27,11 +27,11 @@ def built(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def sheet(built):
-    return sheetpeek.read(built)
+    return sheetmosaic.read(built)
 
 
 def _cell(sheet, address):
-    position = sheetpeek.CellRange.parse(address)
+    position = sheetmosaic.CellRange.parse(address)
     return sheet.cell(position.min_row, position.min_col)
 
 
@@ -74,7 +74,7 @@ def test_the_workbook_reads_back_as_built(built, sheet):
         assert cell.font.theme_color == theme, address
 
 
-def test_expected_is_what_sheetpeek_draws(sheet):
+def test_expected_is_what_sheetmosaic_draws(sheet):
     drawn = {
         address: (_cell(sheet, address).fill, _cell(sheet, address).font.color)
         for _group, address, *_ in suite.CASES
@@ -175,8 +175,8 @@ def test_the_capture_holds_every_case(captured):
 @pytest.mark.excel
 def test_stored_tints_draw_as_excel_draws_them(captured, sheet):
     # Rule tint_stored_fraction (§3.3, ``_colors.apply_tint``): a stored 16-bit tint draws as
-    # the round tint it stands for. Compared twice: with what sheetpeek draws for the stored
-    # tint, and with sheetpeek's integer-HLS tint at the round value (captured for 0.2 to 0.8
+    # the round tint it stands for. Compared twice: with what sheetmosaic draws for the stored
+    # tint, and with sheetmosaic's integer-HLS tint at the round value (captured for 0.2 to 0.8
     # and -0.25 by ``theme_colors``).
     rows = [r for r in captured if r["group"] == "stored"]
     drawn, as_round = {}, {}

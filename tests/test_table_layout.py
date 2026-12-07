@@ -11,8 +11,8 @@ from __future__ import annotations
 
 import pytest
 
-import sheetpeek
-from sheetpeek import Side
+import sheetmosaic
+from sheetmosaic import Side
 from tests.workbooks import rewrite, save
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -39,14 +39,14 @@ def book(tmp_path, ref="A1:C5", style="TableStyleMedium2", edit=None, **flags):
 
 def displayed(path, mode="excel"):
     """{(row, column): display style} of every laid-out cell."""
-    rendered = sheetpeek.read(path).layout(mode)
+    rendered = sheetmosaic.read(path).layout(mode)
     return {(c.row, c.column): c.display_style for row in rendered.rows for c in row.cells}
 
 
 def test_a_sheet_without_tables_displays_every_cell_in_its_own_style(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = "a"
-    rendered = sheetpeek.read(save(wb, tmp_path / "plain.xlsx")).layout("excel")
+    rendered = sheetmosaic.read(save(wb, tmp_path / "plain.xlsx")).layout("excel")
     assert all(c.display_style is c.cell.style for row in rendered.rows for c in row.cells)
 
 
@@ -58,9 +58,9 @@ def test_header_stripes_and_first_column(tmp_path):
     assert [found[(r, 2)].fill for r in range(2, 6)] == [STRIPE, None, STRIPE, None]
     assert found[(3, 1)].font.bold  # first column
     assert not found[(3, 2)].font.bold
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 2).style.fill is None  # the file's own style is kept
-    characters = sheetpeek.read(path).layout()
+    characters = sheetmosaic.read(path).layout()
     assert characters.rows[0].cells[1].fill == BLUE
 
 
@@ -104,7 +104,7 @@ def test_the_cells_own_format_wins_property_by_property(tmp_path):
 
 
 def test_an_unknown_style_draws_nothing(tmp_path):
-    rendered = sheetpeek.read(book(tmp_path, style="Nowhere")).layout("excel")
+    rendered = sheetmosaic.read(book(tmp_path, style="Nowhere")).layout("excel")
     assert all(c.display_style is c.cell.style for row in rendered.rows for c in row.cells)
 
 
@@ -114,7 +114,7 @@ def totals(path):
 
 
 def test_a_later_elements_line_wins_whatever_its_weight(tmp_path):
-    borders = sheetpeek.read(totals(book(tmp_path))).layout("excel").borders
+    borders = sheetmosaic.read(totals(book(tmp_path))).layout("excel").borders
     assert borders is not None
     # Above the totals row (row 5): the totals' double top over the whole table's thin line.
     assert borders.horizontal[4] == (Side("double", BLUE),) * 3
@@ -131,7 +131,7 @@ def test_an_own_side_from_either_cell_replaces_the_tables_line(tmp_path):
         ws["B4"].border = styles.Border(bottom=red)  # above the totals' double top
         ws["C5"].border = styles.Border(top=red)  # the totals cell's own
 
-    borders = sheetpeek.read(totals(book(tmp_path, edit=own))).layout("excel").borders
+    borders = sheetmosaic.read(totals(book(tmp_path, edit=own))).layout("excel").borders
     assert borders is not None
     assert borders.horizontal[4] == (
         Side("double", BLUE),
@@ -141,16 +141,16 @@ def test_an_own_side_from_either_cell_replaces_the_tables_line(tmp_path):
 
 
 def test_table_cells_share_their_displayed_styles(tmp_path):
-    rendered = sheetpeek.read(book(tmp_path, showRowStripes=True)).layout("excel")
+    rendered = sheetmosaic.read(book(tmp_path, showRowStripes=True)).layout("excel")
     styles = [rendered.rows[1].cells[1].display_style, rendered.rows[3].cells[1].display_style]
     assert styles[0] is styles[1]
 
 
 def test_the_rendered_cell_keeps_the_files_own_style(tmp_path):
     path = book(tmp_path)
-    own = sheetpeek.read(path)
+    own = sheetmosaic.read(path)
     for mode in ("excel", "characters", "none"):
-        rendered = sheetpeek.read(path).layout(mode)
+        rendered = sheetmosaic.read(path).layout(mode)
         header = rendered.rows[0].cells[1]
         assert header.cell.style == own.cell(1, 2).style
         assert header.display_style.fill == BLUE
@@ -184,7 +184,7 @@ def test_outer_sides_on_the_outline_and_inner_lines_inside(tmp_path):
         tmp_path, top="thick", bottom="double", left="medium", right="dashed",
         horizontal="thin", vertical="dotted",
     )  # fmt: skip
-    borders = sheetpeek.read(path).layout("excel").borders
+    borders = sheetmosaic.read(path).layout("excel").borders
     assert borders is not None
     line = {name: Side(name, "000000") for name in ("thick", "double", "medium", "dashed", "thin")}
     dotted = Side("dotted", "000000")
@@ -221,7 +221,7 @@ def test_a_later_element_replaces_an_earlier_bottom_line(tmp_path):
     table = tables.Table(displayName="Order", ref="A1:C4")
     table.tableStyleInfo = tables.TableStyleInfo(name="Order")
     ws.add_table(table)
-    borders = sheetpeek.read(save(wb, tmp_path / "order.xlsx")).layout("excel").borders
+    borders = sheetmosaic.read(save(wb, tmp_path / "order.xlsx")).layout("excel").borders
     assert borders is not None
     assert borders.horizontal[1] == (Side("thin", "0000FF"),) * 3
     assert borders.horizontal[2] == (Side("thick", "000000"),) * 3
@@ -239,7 +239,7 @@ def test_a_style_equal_to_the_normal_ones_keeps_its_own_font_color(tmp_path):
         ws["C1"].font = styles.Font(name="Calibri", sz=11, family=2, scheme="minor", color=color)
 
     path = book(tmp_path, edit=own)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 3).style == sheet.cell(1, 2).style
     found = displayed(path)
     assert found[(1, 2)].font.color == "FFFFFF"
@@ -248,7 +248,7 @@ def test_a_style_equal_to_the_normal_ones_keeps_its_own_font_color(tmp_path):
 
 def notices(path, to):
     found = []
-    output = sheetpeek.render(path, to, on_notice=found.append)
+    output = sheetmosaic.render(path, to, on_notice=found.append)
     return output, {n.code: n for n in found}
 
 
@@ -265,8 +265,8 @@ def test_text_outputs_report_the_tables_fills_bold_and_lines(tmp_path, to):
     for code in ("fill", "font.bold", "border"):
         assert found[code].outcome == "omitted"
     assert found["fill"].cells == (
-        sheetpeek.CellRange.parse("A1:C2"),
-        sheetpeek.CellRange.parse("A4:C4"),
+        sheetmosaic.CellRange.parse("A1:C2"),
+        sheetmosaic.CellRange.parse("A4:C4"),
     )
     assert "table" not in found
 

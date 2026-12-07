@@ -31,7 +31,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )
 WORKBOOK = CONTAINER_DIR / "html_probe.xlsx"
 EXPORT = CONTAINER_DIR / "html_probe.htm"

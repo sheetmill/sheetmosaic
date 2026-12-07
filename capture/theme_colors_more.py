@@ -47,7 +47,7 @@ BUILD_DIR = ROOT / "capture" / "build" / "theme_colors_more"
 SAVED = BUILD_DIR / "excel.tsv"
 CONTAINER_DIR = (
     Path.home() / "Library" / "Containers" / "com.microsoft.Excel" / "Data" / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )  # fmt: skip
 WORKBOOK = CONTAINER_DIR / "theme_colors_more.xlsx"
 SCRIPT = Path(__file__).with_name("theme_colors.applescript")
@@ -91,7 +91,7 @@ def cases() -> list[tuple[str, str, int, float, float]]:
 CASES = cases()
 
 EXPECTED: dict[str, tuple[str, str]] = {
-    # what sheetpeek draws today for each cell, fill and font color (taken by running it on the
+    # what sheetmosaic draws today for each cell, fill and font color (taken by running it on the
     # built workbook); the capture shows where Excel differs
     "A1": ("FFFFFF", "FFFFFF"), "B1": ("FFFFFF", "FFFFFF"), "C1": ("FFFFFF", "FFFFFF"),
     "D1": ("FFFFFF", "FFFFFF"), "E1": ("FFFFFF", "FFFFFF"), "F1": ("FFFFFF", "FFFFFF"),

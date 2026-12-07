@@ -1,6 +1,6 @@
 """The screen suite ``border_conflicts`` (which of two meeting sides Excel draws, §4.12).
 
-Its workbooks are built and read back with sheetpeek as built, and sheetpeek's resolved side on
+Its workbooks are built and read back with sheetmosaic as built, and sheetmosaic's resolved side on
 each edge is the suite's ``EXPECTED`` (``ORDER`` for the style pairs). Its measuring runs on a
 synthetic capture with known lines painted. The comparison with
 ``tests/captures/border_conflicts.tsv`` is skipped until that capture exists.
@@ -15,7 +15,7 @@ from capture.screen.window import GRIDLINE, MARKER
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import Canvas
 
 
@@ -35,8 +35,8 @@ def _place(rendered, edge):
 
 
 def drawn(path, group):
-    """What sheetpeek draws on each edge of a group's workbook: ``style RRGGBB`` or ``none``."""
-    rendered = sheetpeek.read(path).layout("excel")
+    """What sheetmosaic draws on each edge of a group's workbook: ``style RRGGBB`` or ``none``."""
+    rendered = sheetmosaic.read(path).layout("excel")
     found = {}
     for edge in bc.edges(group):
         side = _place(rendered, edge)
@@ -78,7 +78,7 @@ def test_each_edge_is_measured_on_a_cell_of_its_own_side():
 
 @pytest.mark.parametrize("group", ["colors", "color_rule"])
 def test_theme_and_indexed_colors_resolve_as_the_cases_state(built, group):
-    sheet = sheetpeek.read(built / f"border_conflicts_{group}.xlsx")
+    sheet = sheetmosaic.read(built / f"border_conflicts_{group}.xlsx")
     for edge in bc.edges(group):
         if edge.kind not in ("color", "rule"):
             continue
@@ -95,7 +95,7 @@ def test_the_crafted_borders_hold_start_and_end(built):
     assert '<border><start style="thick"><color rgb="FF000000"/></start><top/>' in styles
     assert '<start style="thick"><color rgb="FF000000"/></start><left style="thin">' in styles
     assert "<vertical" not in styles
-    sheet = sheetpeek.read(built / "border_conflicts_start_end.xlsx")
+    sheet = sheetmosaic.read(built / "border_conflicts_start_end.xlsx")
     assert sheet.cell(4, 3).style.borders.left.style == "thick"
     assert sheet.cell(8, 3).style.borders.left.style == "thick"  # start over left, as Excel
 
@@ -113,8 +113,8 @@ def test_left_before_start_is_refused_as_excel_refuses_it(built, tmp_path):
                 text = text[: left - len(start)] + text[left:end] + start + text[end:]
                 data = text.encode()
             new.writestr(item, data)
-    with pytest.raises(sheetpeek.PackageError, match="left before start"):
-        sheetpeek.read(path)
+    with pytest.raises(sheetmosaic.PackageError, match="left before start"):
+        sheetmosaic.read(path)
 
 
 def test_no_case_draws_near_the_marker_color():
@@ -435,7 +435,7 @@ def test_the_designed_pairs_draw_the_predicted_winner_as_captured():
 @pytest.mark.excel
 def test_black_and_white_against_colors_as_captured():
     # The common case the color pairs leave out: black and white against six colors, both
-    # orders and orientations, against sheetpeek's rule (black the darker, white the lighter).
+    # orders and orientations, against sheetmosaic's rule (black the darker, white the lighter).
     captured = _group("black_white")
     wrong = []
     for edge in bc.edges("black_white"):

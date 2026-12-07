@@ -257,7 +257,7 @@ def _table(text: str) -> dict[str, dict[str, Any]]:
 
 
 EXPECTED = _table(_DRAWN)
-"""What sheetpeek lays out for each case, taken by running sheetpeek on the built workbook.
+"""What sheetmosaic lays out for each case, taken by running sheetmosaic on the built workbook.
 
 Per case, lengths in points from the left and top edges of the case's cell (or merge): the row's
 ``height`` (a merge's first row), the runs' ``angle``, each run's start of baseline, baseline

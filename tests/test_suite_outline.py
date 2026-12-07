@@ -1,8 +1,8 @@
-"""The screen suite ``outline``: its workbooks, its measuring, and sheetpeek against its capture.
+"""The screen suite ``outline``: its workbooks, its measuring, and sheetmosaic against its capture.
 
 ARCHITECTURE.md §4.11. The workbooks are built and read back; the measuring runs on synthetic
 windows (a gutter, headings and cells at 2 pixels a screen point, symbols painted where
-sheetpeek's model puts them). The comparisons with ``tests/captures/outline.tsv`` are skipped
+sheetmosaic's model puts them). The comparisons with ``tests/captures/outline.tsv`` are skipped
 until the suite has been run against Excel.
 
 Tolerances: Excel draws the gutter at whole device pixels, half a screen point on a 2x display,
@@ -23,7 +23,7 @@ from capture.screen.run import Capture
 from capture.screen.window import Grid
 from openpyxl.utils import column_index_from_string, get_column_letter
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 
 CAPTURED = Path(__file__).parent / "captures" / "outline.tsv"
@@ -76,7 +76,7 @@ def parse_marks(text):
 
 
 def layout(tmp_path, name):
-    """sheetpeek's outline for a group: (row lanes, column lanes), rows and columns as text."""
+    """sheetmosaic's outline for a group: (row lanes, column lanes), rows and columns as text."""
     wb = openpyxl.Workbook()
     outline.fill(wb.active, name)
     path = tmp_path / f"outline_{name}.xlsx"
@@ -84,7 +84,7 @@ def layout(tmp_path, name):
     post = outline.postprocess(name)
     if post is not None:
         post(path)
-    found = sheetpeek.read(path).layout("excel").outline
+    found = sheetmosaic.read(path).layout("excel").outline
     if found is None:
         return None
     rows, columns = {}, {}
@@ -106,7 +106,7 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
     names = outline.build(tmp_path)
     assert names == list(outline.GROUPS)
     for name, group in outline.GROUPS.items():
-        sheet = sheetpeek.read(tmp_path / f"outline_{name}.xlsx")
+        sheet = sheetmosaic.read(tmp_path / f"outline_{name}.xlsx")
         assert sheet.outline is not None, name
         levels = {r.index: (r.outline_level, r.hidden, r.collapsed) for r in sheet.rows}
         for row, (level, hidden, collapsed, height) in group.rows.items():
@@ -149,7 +149,7 @@ def test_the_files_state_what_each_group_is_about(tmp_path):
     assert all(outline.GROUPS[name].zooms == (100, 200) for name in outline.LIGHT)
 
 
-def test_expected_is_what_sheetpeek_lays_out(tmp_path):
+def test_expected_is_what_sheetmosaic_lays_out(tmp_path):
     for name in outline.GROUPS:
         expected = outline.EXPECTED[name]
         if expected == "the same as main":
@@ -367,7 +367,7 @@ def _groups(records):
 
 
 def _compare(tmp_path, records, names, lanes_only=None):
-    """Each measured row and column of ``names`` against sheetpeek's marks; the mismatches."""
+    """Each measured row and column of ``names`` against sheetmosaic's marks; the mismatches."""
     misses = []
     for name in names:
         expected = layout(tmp_path, name)
@@ -519,14 +519,14 @@ def _width(found, start):
 
 
 def _css_colors(appearance):
-    """sheetpeek's outline colors in an appearance, from the HTML backend's stylesheet."""
-    from sheetpeek.backends.html._outline import _CSS
+    """sheetmosaic's outline colors in an appearance, from the HTML backend's stylesheet."""
+    from sheetmosaic.backends.html._outline import _CSS
 
-    blocks = _CSS.split(".sheetpeek[data-color-scheme=")
-    light = dict(re.findall(r"--sheetpeek-outline-([\w-]+): #(\w+);", blocks[0]))
+    blocks = _CSS.split(".sheetmosaic[data-color-scheme=")
+    light = dict(re.findall(r"--sheetmosaic-outline-([\w-]+): #(\w+);", blocks[0]))
     if appearance == "light":
         return {k: v.upper() for k, v in light.items()}
-    dark = dict(re.findall(r"--sheetpeek-outline-([\w-]+): #(\w+);", blocks[1]))
+    dark = dict(re.findall(r"--sheetmosaic-outline-([\w-]+): #(\w+);", blocks[1]))
     return {k: v.upper() for k, v in (light | dark).items()}
 
 

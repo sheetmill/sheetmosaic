@@ -1,8 +1,8 @@
 """The capture suite ``row_height_more`` (row heights under other Normal fonts and wrapped rows in
 other fonts, ARCHITECTURE.md §4.7), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and sheetpeek's layout of each row
-is the suite's ``EXPECTED``. Its reading of Excel's answer runs on a synthetic answer. The
+Its workbooks are built and read back with sheetmosaic as built, and sheetmosaic's layout of each
+row is the suite's ``EXPECTED``. Its reading of Excel's answer runs on a synthetic answer. The
 comparison with ``tests/captures/row_height_more.tsv`` is skipped until that capture exists.
 """
 
@@ -10,7 +10,7 @@ import openpyxl
 import pytest
 from capture import row_height_more as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 
@@ -22,7 +22,9 @@ def built(tmp_path_factory):
 
 def _layout(folder, number):
     rows = max(c.row for c in suite.CASES if c.workbook == number)
-    sheet = sheetpeek.read(folder / suite.workbook_name(number), ref=f"A1:A{rows}", platform="mac")
+    sheet = sheetmosaic.read(
+        folder / suite.workbook_name(number), ref=f"A1:A{rows}", platform="mac"
+    )
     return sheet, {row.index: row for row in sheet.layout("excel").rows}
 
 
@@ -53,7 +55,7 @@ def test_no_row_element_in_row_2(built):
         assert [r.listed for r in sheet.rows] == [True, False, True]
 
 
-def test_expected_is_what_sheetpeek_lays_out(built):
+def test_expected_is_what_sheetmosaic_lays_out(built):
     folder, _ = built
     found = {}
     for k in range(1, 18):
@@ -120,7 +122,7 @@ def test_an_answer_out_of_order_is_refused():
 #
 # Excel's "row height" is its own layout of the row in points, read through AppleScript, not a
 # measurement of pixels: the suite row_height reads whole points at every font it captured, and
-# sheetpeek's heights are whole points from the same kind of read. The tolerance is therefore
+# sheetmosaic's heights are whole points from the same kind of read. The tolerance is therefore
 # zero. A row whose applied font differs from the font asked for is Excel substituting a face;
 # it is reported, not compared.
 
@@ -139,7 +141,7 @@ def _captured():
 
 
 KNOWN: frozenset[tuple[int, int]] = frozenset()
-"""Rows where sheetpeek's height differs from Excel's, each with its reason: none. (Times New
+"""Rows where sheetmosaic's height differs from Excel's, each with its reason: none. (Times New
 Roman and Georgia, once measured as Calibri and a point taller, take xlformat's own rows.)"""
 
 
@@ -163,7 +165,7 @@ def _compare(name, cases):
     )
     assert not substituted, f"Excel substituted a face: {substituted}"
     assert not wrong, (
-        f"(Normal font, row, Excel, sheetpeek; a new difference or a known one gone): {wrong}"
+        f"(Normal font, row, Excel, sheetmosaic; a new difference or a known one gone): {wrong}"
     )
 
 

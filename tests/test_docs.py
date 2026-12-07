@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = ROOT / "src" / "sheetpeek"
+PACKAGE = ROOT / "src" / "sheetmosaic"
 ARCHITECTURE = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
 # Two levels at most in ARCHITECTURE.md; a reference with three or more parts, such as
 # ECMA-376's §18.8.19, cites a standard.
@@ -113,8 +113,8 @@ RETIRED = (
 )
 """Phrases for rules that have changed: an indent is three spaces of the Normal font, rows come from
 xlformat's row model, the theme is read through xlio, and Excel for Windows is a platform
-sheetpeek shows, not future work; an error value is a pair, not a ``str`` enum. The changelog keeps
-its history."""
+sheetmosaic shows, not future work; an error value is a pair, not a ``str`` enum. The changelog
+keeps its history."""
 
 
 def test_no_retired_phrase():
@@ -162,14 +162,14 @@ def test_a_release_requires_each_package_once():
 
 def test_the_notices_page_lists_every_code():
     """``docs/notices.md`` lists every registered code, in order, under its source's heading."""
-    from sheetpeek._notices import FEATURES
+    from sheetmosaic._notices import FEATURES
 
     page = ROOT / "docs" / "notices.md"
     if not page.is_file():
         pytest.skip("no docs/ here")
     headings = {
         "## What each output shows or not": "census",
-        "## What the file uses that sheetpeek does not read or show": "reader",
+        "## What the file uses that sheetmosaic does not read or show": "reader",
         "## What the layout approximates": "layout",
     }
     listed = []

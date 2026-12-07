@@ -1,19 +1,19 @@
 """The screen suite ``cf_package`` (how Excel reads the conditional format extension,
 ARCHITECTURE.md §4.21), without Excel.
 
-Each group's workbook is built and read with sheetpeek. Excel for Mac and Excel for Windows open
+Each group's workbook is built and read with sheetmosaic. Excel for Mac and Excel for Windows open
 every group's file (``tests/captures/cf_package.tsv``, ``tests/captures/windows/cf_package.tsv``)
 and agree. Excel reads the extension's rules only
-under the URI as Excel writes it: in ``uri_exact`` alone C4 is red, as sheetpeek draws it. Excel
+under the URI as Excel writes it: in ``uri_exact`` alone C4 is red, as sheetmosaic draws it. Excel
 joins a base data bar with its extension half whatever the case of the ``x14:id``: both ``id``
-groups draw the extension's bar (solid, 0 to 100 % of the room), and so does sheetpeek, whose
+groups draw the extension's bar (solid, 0 to 100 % of the room), and so does sheetmosaic, whose
 reader, xlio, joins the pair as Excel does.
 """
 
 import pytest
 from capture import cf_package as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -40,11 +40,11 @@ def built(tmp_path_factory):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_excel_reads_the_extension_only_under_its_own_uri_as_sheetpeek_does(built, platform):
+def test_excel_reads_the_extension_only_under_its_own_uri_as_sheetmosaic_does(built, platform):
     red = {r["group"] for r in _captured(platform) if r["display_fill"] == "255,0,0"}
     assert red == {"uri_exact"}
     for group in suite.URI_GROUPS:
-        rendered = sheetpeek.read(built[group], platform=platform).layout("excel")
+        rendered = sheetmosaic.read(built[group], platform=platform).layout("excel")
         assert (rendered.cell(4, 3).display_style.fill == "FF0000") == (group in red), group
 
 
@@ -62,7 +62,7 @@ def test_excel_joins_a_bar_and_its_extension_whatever_the_case_of_the_id(built, 
         assert mine[2]["color_start"] == mine[2]["color_end"], group
     bars = {}
     for group in suite.ID_GROUPS:
-        rendered = sheetpeek.read(built[group], platform=platform).layout("excel")
+        rendered = sheetmosaic.read(built[group], platform=platform).layout("excel")
         bars[group] = [rendered.cell(r, 3).data_bar for r in suite.BAR_ROWS]
     exact = bars["id_exact"]  # the extension's bar, as Excel draws it
     assert exact[0].length == 0

@@ -1,6 +1,6 @@
 import pytest
 
-from sheetpeek import CellRange
+from sheetmosaic import CellRange
 
 
 @pytest.mark.parametrize(

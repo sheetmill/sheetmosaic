@@ -1,7 +1,7 @@
 """The screen suite ``freeze_view``: its workbooks, its measuring, and the comparison.
 
 ARCHITECTURE.md §4.18 (what Excel's Normal view draws, the freeze line, page break preview, the
-saved zoom). The workbooks are built and read back with sheetpeek; the measuring runs on
+saved zoom). The workbooks are built and read back with sheetmosaic; the measuring runs on
 synthetic captures; the comparison with ``tests/captures/freeze_view.tsv`` is skipped until that
 capture exists.
 """
@@ -17,9 +17,9 @@ from capture.screen.window import GRIDLINE
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
-from sheetpeek.backends import HTMLBackend
-from sheetpeek.backends.html._panes import BREAK_LINE, FREEZE_LINE
+import sheetmosaic
+from sheetmosaic.backends import HTMLBackend
+from sheetmosaic.backends.html._panes import BREAK_LINE, FREEZE_LINE
 from tests.screen_canvas import SCALE, Canvas
 
 CAPTURED = Path(__file__).parent / "captures" / "freeze_view.tsv"
@@ -33,7 +33,7 @@ def folder(tmp_path_factory):
 
 
 def _sheet(folder, name):
-    return sheetpeek.read(folder / f"freeze_view_{name}.xlsx", platform="mac")
+    return sheetmosaic.read(folder / f"freeze_view_{name}.xlsx", platform="mac")
 
 
 def _at(cell):
@@ -77,16 +77,16 @@ def test_the_crafted_views_are_in_the_files_as_written(folder):
     assert not set(freeze_view.REFUSALS) & set(freeze_view.SCREEN)
 
 
-def test_the_expected_zooms_are_sheetpeeks(folder):
+def test_the_expected_zooms_are_sheetmosaics(folder):
     for name, expected in freeze_view.EXPECTED_ZOOM.items():
         assert _sheet(folder, f"zoom_{name}").view.zoom == expected, name
     assert set(freeze_view.EXPECTED_ZOOM) == set(freeze_view.ZOOM_CASES)
 
 
-def test_the_expected_lines_are_sheetpeeks(folder):
+def test_the_expected_lines_are_sheetmosaics(folder):
     assert freeze_view.EXPECTED["freeze_color"] == FREEZE_LINE.upper()
     assert freeze_view.EXPECTED["break_color"] == BREAK_LINE.upper()
-    page = sheetpeek.render(
+    page = sheetmosaic.render(
         folder / "freeze_view_normal.xlsx",
         HTMLBackend(page_breaks=True, freeze="static"),
         on_notice="ignore",
@@ -101,11 +101,13 @@ def test_the_expected_lines_are_sheetpeeks(folder):
     # The row break and the column break, both inside the drawn range.
     assert breaks == [freeze_view.EXPECTED["break_width"]] * 2
     # In the Normal view (no page_breaks option) nothing is drawn for the breaks.
-    normal = sheetpeek.render(folder / "freeze_view_normal.xlsx", HTMLBackend(), on_notice="ignore")
+    normal = sheetmosaic.render(
+        folder / "freeze_view_normal.xlsx", HTMLBackend(), on_notice="ignore"
+    )
     assert "sp-pagebreak" not in normal
 
 
-def test_the_expected_spills_are_sheetpeeks(folder):
+def test_the_expected_spills_are_sheetmosaics(folder):
     rendered = _sheet(folder, "normal").layout("excel")
     line = next(c.x_pt for c in rendered.columns if c.index == 3)  # column C's left
     found = {}
@@ -115,7 +117,7 @@ def test_the_expected_spills_are_sheetpeeks(folder):
         found[item] = (round(run.x - line), round(run.x + run.width - line))
     assert found == freeze_view.EXPECTED_SPILL
     for left, right in found.values():
-        assert left < 0 < right  # both texts cross the freeze line in sheetpeek's layout
+        assert left < 0 < right  # both texts cross the freeze line in sheetmosaic's layout
 
 
 def test_no_case_draws_the_marker_color():
@@ -273,7 +275,7 @@ WIDTH_TOLERANCE = 0.5
 """Screen points, for a line's width: one device pixel on a 2x display, as the line's ends fall
 on device pixels."""
 SPILL_TOLERANCE = 3.0
-"""Sheet points, for where spilled ink starts and ends against sheetpeek's glyph advances: the
+"""Sheet points, for where spilled ink starts and ends against sheetmosaic's glyph advances: the
 first and last glyphs' side bearings (about a point each in Calibri 11) and Excel setting glyphs
 on whole points."""
 
@@ -330,7 +332,7 @@ def test_the_freeze_line_is_drawn_over_fills_and_borders():
 
 @pytest.mark.excel
 def test_text_spills_across_the_freeze_line_under_it():
-    # sheetpeek draws both texts across the line and the line over them.
+    # sheetmosaic draws both texts across the line and the line over them.
     rows = _captured()
     compared = 0
     for row in rows:
@@ -370,7 +372,7 @@ def test_the_normal_view_draws_neither_breaks_nor_the_print_area():
 
 @pytest.mark.excel
 def test_the_freeze_line_lies_on_the_gridline():
-    # sheetpeek draws the freeze line on the boundary's gridline; the gridline's place at a
+    # sheetmosaic draws the freeze line on the boundary's gridline; the gridline's place at a
     # plain boundary of the same capture is the reference, within a device pixel.
     rows = _captured()
     plain = {
@@ -389,7 +391,7 @@ def test_the_freeze_line_lies_on_the_gridline():
 
 
 @pytest.mark.excel
-def test_page_break_preview_draws_a_manual_break_as_sheetpeek_marks_it():
+def test_page_break_preview_draws_a_manual_break_as_sheetmosaic_marks_it():
     # 3 screen points of #0000D0, centered on the gridline.
     rows = _captured()
     states = [r["state"] for r in rows if r["group"] == "page_break" and r["kind"] == "window"]
@@ -418,7 +420,7 @@ def test_the_frozen_window_is_frozen_at_c3():
 
 
 @pytest.mark.excel
-def test_a_zoom_excel_does_not_allow_opens_at_sheetpeeks_zoom():
+def test_a_zoom_excel_does_not_allow_opens_at_sheetmosaics_zoom():
     # 85.5, "abc" and an empty zoomScale open at 100; 5 and 401 at their value, and Excel draws
     # them: at 5 its window shows more rows than any zoom of 10 or more could (72 at 100), at
     # 401 no more than 400 shows. A file Excel refuses is left out (the refusal is the answer).

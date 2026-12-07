@@ -1,4 +1,4 @@
-"""``sheetpeek serve``: an index, one page per sheet, and nothing outside the folder."""
+"""``sheetmosaic serve``: an index, one page per sheet, and nothing outside the folder."""
 
 import contextlib
 import http.client
@@ -11,8 +11,8 @@ from urllib.parse import quote
 import openpyxl
 import pytest
 
-from sheetpeek import ReadLimits, _serve, cli
-from sheetpeek._serve import make_server, resolve
+from sheetmosaic import ReadLimits, _serve, cli
+from sheetmosaic._serve import make_server, resolve
 from tests.watchdog import bounded
 from tests.workbooks import SHEET1, replace_part, replace_sheet_data, rewrite, save
 
@@ -83,7 +83,7 @@ def test_sheet_pages(server):
     assert status == 200
     assert "hello &lt;world&gt;" in body  # the default sheet, escaped
     assert '<a href="/view/book.xlsx?sheet=Second">Second</a>' in body
-    assert '<div class="sheetpeek"' in body
+    assert '<div class="sheetmosaic"' in body
     assert "<script" not in body
     status, body, _ = get(server, "/view/book.xlsx?sheet=Second&ref=A1:B2")
     assert status == 200
@@ -326,7 +326,7 @@ def test_a_request_line_reaches_the_log_without_control_characters(server, capfd
         connection.sendall(request_bytes)
         assert connection.recv(65536)  # the line is logged before the answer goes out
     log = capfd.readouterr().err
-    assert log.startswith("sheetpeek: 127.0.0.1")
+    assert log.startswith("sheetmosaic: 127.0.0.1")
     assert "[" in log
     assert not re.search("[\x00-\x09\x0b-\x1f\x7f-\x9f]", log)
 
@@ -345,7 +345,7 @@ def test_an_internal_error_is_logged_without_control_characters(server, folder, 
 def test_a_zoom_is_asked_for_in_the_query(server):
     status, body, _ = get(server, "/view/book.xlsx?zoom=150")
     assert status == 200
-    assert "--sheetpeek-zoom:1.5" in body
+    assert "--sheetmosaic-zoom:1.5" in body
     for zoom in ("5", "401", "abc", "1e2", "-100", "\u0661\u0660\u0660"):  # Arabic-Indic 100
         assert get(server, f"/view/book.xlsx?zoom={quote(zoom)}")[0] == 404
 
@@ -361,7 +361,7 @@ def test_the_print_area_and_the_sheets_own_rules_reach_the_page(server, folder):
     _frozen(folder)
     status, body, _ = get(server, "/view/frozen.xlsx")
     assert body.count('class="sp-freeze"') == 2
-    assert ".sheetpeek .sp-freeze {" in body  # the fragment's own stylesheet is kept
+    assert ".sheetmosaic .sp-freeze {" in body  # the fragment's own stylesheet is kept
 
 
 def test_notes_are_served_as_the_option_asks(folder):

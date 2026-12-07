@@ -130,12 +130,12 @@ _XM = "http://schemas.microsoft.com/office/excel/2006/main"
 
 
 def expected(group: str) -> dict[str, bool]:
-    """Whether sheetpeek takes each of a group's extensions as the kind it is (by its URI).
+    """Whether sheetmosaic takes each of a group's extensions as the kind it is (by its URI).
 
-    Taken from sheetpeek's own table, not a guess about Excel: conditional formatting's URI is
+    Taken from sheetmosaic's own table, not a guess about Excel: conditional formatting's URI is
     compared exactly, the others in ``_URIS_ANY_CASE`` ignoring case.
     """
-    from sheetpeek import _detect
+    from sheetmosaic import _detect
 
     return {
         kind: uri == URIS[kind] or uri.upper() in _detect._URIS_ANY_CASE
@@ -298,7 +298,7 @@ def save(group: str) -> None:
 
     out = BUILD_DIR / group
     out.mkdir(parents=True, exist_ok=True)
-    folder = CONTAINER / "sheetpeek-capture"
+    folder = CONTAINER / "sheetmosaic-capture"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"extensions_{group}_{os.getpid()}.xlsx"
     copy = folder / f"extensions_{group}_saved_{os.getpid()}.xlsx"

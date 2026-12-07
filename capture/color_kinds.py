@@ -5,7 +5,7 @@
     uv run --group capture python -m capture.color_kinds build PATH  # the workbook only
 
 ARCHITECTURE.md §3.3: where a color element states more than one of ``indexed``, ``theme``,
-``auto`` and ``rgb``, sheetpeek takes them in that order for cell colors; for tab colors Excel
+``auto`` and ``rgb``, sheetmosaic takes them in that order for cell colors; for tab colors Excel
 draws theme before rgb before indexed, and rgb over auto (``tab_strip``). This suite asks the same
 of a fill's foreground, a font color and a border color.
 

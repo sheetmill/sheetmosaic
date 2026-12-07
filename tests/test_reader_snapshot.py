@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 import xlformat
 
-import sheetpeek
+import sheetmosaic
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -64,10 +64,10 @@ def _walk(item, found):
             _walk(part, found)
 
 
-def test_a_digested_item_holds_only_builtins_sheetpeek_types_and_errors(tmp_path):
+def test_a_digested_item_holds_only_builtins_sheetmosaic_types_and_errors(tmp_path):
     # A provider type other than an error (digested by its pair) would print as its provider
     # prints it, so a change of that print would move the digest.
-    sheet = sheetpeek.read(_book(tmp_path), platform="mac", recalc_on_load="off")
+    sheet = sheetmosaic.read(_book(tmp_path), platform="mac", recalc_on_load="off")
     assert sheet.cell(1, 2).kind == "error"
     assert sheet.cell(1, 1).runs
     found: set[type] = set()
@@ -79,17 +79,19 @@ def test_a_digested_item_holds_only_builtins_sheetpeek_types_and_errors(tmp_path
     for item in (*sheet.rows, *sheet.columns, *items, sheet.grid_color, sheet.autofilters):
         _walk(item, found)
     foreign = {
-        t for t in found if t.__module__ != "builtins" and not t.__module__.startswith("sheetpeek")
+        t
+        for t in found
+        if t.__module__ != "builtins" and not t.__module__.startswith("sheetmosaic")
     }
     assert foreign == {xlformat.ExcelError}
 
 
 def test_a_change_in_how_an_error_prints_moves_no_digest(tmp_path, monkeypatch):
     path = _book(tmp_path)
-    with sheetpeek.open(path, platform="mac", recalc_on_load="off") as book:
+    with sheetmosaic.open(path, platform="mac", recalc_on_load="off") as book:
         before = reader_snapshot._sheet(book, "Sheet")
     monkeypatch.setattr(xlformat.ExcelError, "__repr__", lambda self: "printed otherwise")
-    with sheetpeek.open(path, platform="mac", recalc_on_load="off") as book:
+    with sheetmosaic.open(path, platform="mac", recalc_on_load="off") as book:
         after = reader_snapshot._sheet(book, "Sheet")
     assert before == after
 
@@ -111,8 +113,8 @@ def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
 
 
 def test_holding_the_clock_still_computes_today_on_the_fixed_day(tmp_path):
-    # In a child: the pin patches xlrecalc's modules and sheetpeek's clock for the process. The
-    # clock sheetpeek gives xlrecalc's Loader must pass its check under the pin, or every
+    # In a child: the pin patches xlrecalc's modules and sheetmosaic's clock for the process. The
+    # clock sheetmosaic gives xlrecalc's Loader must pass its check under the pin, or every
     # workbook is refused and reported value.not_computed.
     import subprocess
 
@@ -121,8 +123,8 @@ def test_holding_the_clock_still_computes_today_on_the_fixed_day(tmp_path):
     wb.active["A1"] = "=TODAY()"
     wb.save(tmp_path / "today.xlsx")
     script = (
-        "import sys; sys.path.insert(0, sys.argv[1]); import reader_snapshot, sheetpeek;"
-        "reader_snapshot._hold_still(); s = sheetpeek.read(sys.argv[2]);"
+        "import sys; sys.path.insert(0, sys.argv[1]); import reader_snapshot, sheetmosaic;"
+        "reader_snapshot._hold_still(); s = sheetmosaic.read(sys.argv[2]);"
         "print(s.cell(1, 1).value, [n.code for n in s.notices])"
     )
     found = subprocess.run(

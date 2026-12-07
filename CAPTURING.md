@@ -9,7 +9,7 @@ project captures layout: spill, alignment, merges, overflow, indent.
 ## Rules for every capture
 
 - Workbooks are written inside Excel's sandbox container
-  (`~/Library/Containers/com.microsoft.Excel/Data/Documents/sheetpeek/`). Opened from anywhere
+  (`~/Library/Containers/com.microsoft.Excel/Data/Documents/sheetmosaic/`). Opened from anywhere
   else, macOS asks for access to each file.
 - A script does nothing to Excel without an explicit action (`run`, or `build` and `read`, which
   need no Excel): its arguments are parsed by `capture/cli.py`, so `--help` prints its usage and
@@ -141,7 +141,7 @@ pt high in the file prints 14 pt apart). `capture/screen/` captures Excel's wind
   8 s. Each capture records how it settled (`settle.<zoom>`: shots, when the last change was
   seen, how long the picture held, the longest stillness a change interrupted, and `near` when
   that came within 0.1 s of 0.4). A run's first capture is shot again 1 s later and must be
-  unchanged; with `SHEETPEEK_CAPTURE_AUDIT=1` every capture is watched for 2 s after settling,
+  unchanged; with `SHEETMOSAIC_CAPTURE_AUDIT=1` every capture is watched for 2 s after settling,
   for a suite's first run and after an update of Excel or macOS. The shots compared are of the
   window less 16 pt at its right and 72 pt at its bottom (`screencapture -R`): macOS's overlay
   scroll bars, which a view's scroll shows and which fade about a second later, lie there
@@ -150,12 +150,13 @@ pt high in the file prints 14 pt apart). `capture/screen/` captures Excel's wind
   window is then captured whole.
 - **The window's geometry:** where a dash or a tile starts follows Excel's window on the screen
   (a dash's phase moved with the window at zoom 200), so each machine captures in one geometry,
-  recorded once outside the repository (`capture/screen/geometry.py`: `$SHEETPEEK_CAPTURE_GEOMETRY`,
-  else `~/.sheetpeek-capture/geometry.json`, written by `python -m capture.screen geometry
-  record`): the main screen's size in points and its backing scale, Excel's window maximized
-  (bounds and window state) and its usable width and height. Before its first view a capture
-  maximizes the window, reads the geometry, records it in its header (`geometry`) and refuses to
-  run when it differs from the recorded one in any field, or when none is recorded.
+  recorded once outside the repository (`capture/screen/geometry.py`:
+  `$SHEETMOSAIC_CAPTURE_GEOMETRY`, else `~/.sheetmosaic-capture/geometry.json`, written by `python
+  -m capture.screen geometry record`): the main screen's size in points and its backing scale,
+  Excel's window maximized (bounds and window state) and its usable width and height. Before its
+  first view a capture maximizes the window, reads the geometry, records it in its header
+  (`geometry`) and refuses to run when it differs from the recorded one in any field, or when none
+  is recorded.
 - **Colors:** each capture is converted from the display's profile to sRGB (`sips --matchTo`),
   so pixel colors compare with the file's. From a wide-gamut display the conversion leaves
   saturated colors a few units off: on a Mac with a P3 display, `border_conflicts.tsv` reads
@@ -279,7 +280,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `rotation_placement` | 73 | route C, the screen, zoom 100: fill, justify, distributed and left at 30, 60, 85, -15, -75 and -90 degrees; top alignment without sides in 90 and 30 pt rows and between four sides at more angles and rows; "Abc" stacked left, right and center at 9 to 36 pt and "WiW" at 11 and 20, in a 20-character column |
 | `row_height_more` | 72 | read from Excel: row heights under Normal fonts Arial, Times New Roman, Courier New and Georgia at 11 and 14, and Calibri and Aptos Narrow at 13, 15, 17 and 22 (a listed row, a row without `<row>`, three wrapped lines); under Calibri 11, a number in each of those fonts and three wrapped lines in Calibri 11, 14, 20, Aptos Narrow 11 and the four faces |
 | `row_height_fitted` | 1016 | read from Excel, under Calibri 11: the rows Excel fits to text at 90 degrees at every size from 9 to 36 (three texts) and to runs of one glyph, 1 to 40, at 11, 14 and 20 and short runs at 16 to 36, and the three texts at 88, 89 and -90 at 20; and to "HHH" in Calibri at every half size from 6 to 40 and to 72, superscript, subscript, both side by side and accounting at 6 to 40, and Arial, Times New Roman, Courier New and Aptos Narrow at 6 to 40; superscript, subscript and both at every half size from 6.5 to 39.5 (group `scripts`) |
-| `merge_rows` | 22 | read from Excel, under Calibri 11: the rows Excel fits around merges across rows, wrapped text (2, 3 and 6 lines over 2 and 3 rows, 14 pt, a 14 pt neighbor, a merge two columns wide) and one "H" in 14 and 20 pt over 2 and 3 rows, with one wrapped cell and a horizontal merge as controls; predictions in the module before the run, of which sheetpeek's (which then counted a merge's font in its first row) held for 18 rows: a merge's font fits no row either |
+| `merge_rows` | 22 | read from Excel, under Calibri 11: the rows Excel fits around merges across rows, wrapped text (2, 3 and 6 lines over 2 and 3 rows, 14 pt, a 14 pt neighbor, a merge two columns wide) and one "H" in 14 and 20 pt over 2 and 3 rows, with one wrapped cell and a horizontal merge as controls; predictions in the module before the run, of which sheetmosaic's (which then counted a merge's font in its first row) held for 18 rows: a merge's font fits no row either |
 | `wrap_rows` | 96 | read from Excel, under Calibri 11: the rows Excel fits to text of one to six lines, wrapped, justified, distributed and distributed with wrap off, as a word a line or broken by line feeds, in Calibri 11, Calibri 16 and Arial 11: the alignment does not change the row, which is the lines' (k lines of Calibri 11 take 16k pt) |
 | `wrap_band` | 628 | read from Excel, under Calibri 11, a workbook per column width (14 in whole Windows pixels, 10 in whole Mac points): two-word texts whose width steps by one unit up to the column's last units, wrapped, and in two columns also justified, distributed, with indent 1, as one word and in Arial 10; each row's height and column A's width as laid out: Excel fits a row to a second wrap by autofit's measure (the column less 7 and the long-text bonus), a line taller than drawn where a line lies between that and the column less the insets (§4.7) |
 | `wrap_steps` | 388 | read from Excel, as `wrap_band`: under Calibri 11, columns where a line on autofit's second or third long-text step (Windows 112 and 140 px, Mac 120 and 150 pt) fits only if its bonus is taken past the step; under a Courier 10 Normal font, Arial 10 cells with lines on both sides of the gap between their drawn and their autofit width: row fitting takes the bonus past each step, under either Normal font (§4.7) |
@@ -306,7 +307,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 **Captures from Excel for Windows** (`tests/captures/windows/`), each read from a capture job in
 [sheetmill's job format](https://github.com/sheetmill/sheetmill/blob/3adb865500f4d2223e5c1a758b466e081d3fdc79/docs/capture-jobs.md) by `capture/job.py` (`python -m capture.job write GROUP JOB_ID OUT`
 makes the job; `read GROUP JOB_DIR RESULT_DIR` writes the suite files from its result). Each file
-has its Mac suite's schema, under a header of sheetpeek's own lines (`suite`, `platform`,
+has its Mac suite's schema, under a header of sheetmosaic's own lines (`suite`, `platform`,
 `excel_build`, `job`, `job_id`, `captured`, and `zooms` and `gridline` where the suite has them)
 and the result's header whole as one line (`job_header`), whose fields that page defines; the
 job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Microsoft 365), Windows at 96 dpi, en-US.

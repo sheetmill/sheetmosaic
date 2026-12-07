@@ -122,7 +122,7 @@ class Line:
     """One cell's side: its style and color, ``rgb`` (``RRGGBB``) as the color resolves.
 
     ``spec`` is how the file gives the color: ``RRGGBB``, ``theme4``, ``theme4+0.4`` (a tint) or
-    ``indexed10``; ``rgb`` is the resolved color, as sheetpeek resolves it under openpyxl's
+    ``indexed10``; ``rgb`` is the resolved color, as sheetmosaic resolves it under openpyxl's
     default theme (the suite's tests check it).
     """
 
@@ -473,7 +473,7 @@ ORDER = (
     "double", "thick", "medium", "mediumDashed", "mediumDashDot", "slantDashDot",
     "mediumDashDotDot", "thin", "dashed", "dotted", "dashDot", "dashDotDot", "hair",
 )  # fmt: skip
-"""The style order sheetpeek draws by, strongest first: its expectation for the style pairs."""
+"""The style order sheetmosaic draws by, strongest first: its expectation for the style pairs."""
 EXPECTED = {
     "colors": {
         "40C080|FF8000": "thin FF8000", "00FF00|40C0C0": "thin 00FF00",
@@ -500,7 +500,7 @@ EXPECTED = {
         "start double, end mediumDashed: right": "mediumDashed 000000",
     },
 }  # fmt: skip
-"""What sheetpeek draws, ``style RRGGBB`` or ``none``: for each color pair (in either order and
+"""What sheetmosaic draws, ``style RRGGBB`` or ``none``: for each color pair (in either order and
 orientation), each pair across a hidden column or row, and each crafted border's edge."""
 EXPECTED["colors"] |= {
     f"{a.spec}|{b.spec}": f"thin {a.spec if a.spec == '000000' else b.spec}"
@@ -509,7 +509,7 @@ EXPECTED["colors"] |= {
 
 
 def expected(edge: Edge) -> str:
-    """What sheetpeek draws on an edge: a reference its own style, a style pair the stronger by
+    """What sheetmosaic draws on an edge: a reference its own style, a style pair the stronger by
     :data:`ORDER`, the rest by :data:`EXPECTED`."""
     a, b = edge.first, edge.second
     if edge.kind == "ref" and b is not None:

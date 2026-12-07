@@ -6,8 +6,8 @@ import openpyxl
 import pytest
 from openpyxl.styles import Alignment, Font, PatternFill
 
-import sheetpeek
-from sheetpeek.backends import HTMLBackend
+import sheetmosaic
+from sheetmosaic.backends import HTMLBackend
 from tests.workbooks import save
 
 LONG = "a long text value that spills"
@@ -17,8 +17,8 @@ def page(tmp_path, build, ref=None, **options):
     wb = openpyxl.Workbook()
     wb.active.title = "S & P"
     build(wb.active)
-    sheet = sheetpeek.read(save(wb, tmp_path / "book.xlsx"), ref=ref, platform="mac")
-    return sheetpeek.render(sheet, HTMLBackend(**options))
+    sheet = sheetmosaic.read(save(wb, tmp_path / "book.xlsx"), ref=ref, platform="mac")
+    return sheetmosaic.render(sheet, HTMLBackend(**options))
 
 
 def tds(text, row=0):
@@ -34,8 +34,8 @@ def test_page_and_fragment(tmp_path):
     assert whole.endswith("</body>\n</html>\n")
     assert "<script" not in whole
     part = page(tmp_path, lambda ws: ws.cell(1, 1, 1), fragment=True)
-    assert part.startswith('<style>\n@font-face { font-family: "sheetpeek-calibri";')
-    assert '<div class="sheetpeek" data-color-scheme="light">' in part
+    assert part.startswith('<style>\n@font-face { font-family: "sheetmosaic-calibri";')
+    assert '<div class="sheetmosaic" data-color-scheme="light">' in part
     assert "<html" not in part
 
 
@@ -45,7 +45,7 @@ def test_geometry_in_whole_pixels(tmp_path):
     text = page(tmp_path, lambda ws: ws.cell(1, 1, 1), ref="A1:C2")
     assert re.findall(r'<col style="width:(\d+)px">', text) == ["71", "70", "71"]
     assert (
-        "style=\"width:213px;font:11pt 'sheetpeek-calibri', 'sheetpeek-calibri-fallback', "
+        "style=\"width:213px;font:11pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', "
         'sans-serif"'
     ) in text
     assert re.findall(r'<tr style="height:(\d+)px">', text) == ["20", "20"]
@@ -146,14 +146,14 @@ def test_hidden_gridlines(tmp_path):
         ws["A1"] = 1
         ws.sheet_view.showGridLines = False
 
-    assert '<div class="sheetpeek sp-nogrid"' in page(tmp_path, build)
+    assert '<div class="sheetmosaic sp-nogrid"' in page(tmp_path, build)
 
 
 def test_needs_excel_mode(tmp_path):
-    sheet = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"), platform="mac")
+    sheet = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"), platform="mac")
     with pytest.raises(ValueError, match="excel mode"):
         HTMLBackend().render(sheet.layout("characters"), __import__("io").StringIO())
-    assert sheetpeek.render(sheet.layout("characters"), "html").startswith("<!doctype html>")
+    assert sheetmosaic.render(sheet.layout("characters"), "html").startswith("<!doctype html>")
 
 
 def test_right_aligned_runs_are_anchored_by_their_end(tmp_path):
@@ -176,10 +176,10 @@ def test_calibri_faces(tmp_path):
     # Spaced runs use a face that is only a local Calibri or Carlito, else a local Arial or
     # Helvetica scaled to Calibri's widths with Calibri's vertical metrics.
     text = page(tmp_path, lambda ws: ws.cell(1, 1, 1))
-    assert '@font-face { font-family: "sheetpeek-calibri"; src: local("Calibri"), ' in text
+    assert '@font-face { font-family: "sheetmosaic-calibri"; src: local("Calibri"), ' in text
     assert 'local("Carlito")' in text
     assert re.search(
-        r'@font-face \{ font-family: "sheetpeek-calibri-fallback"; src: local\("Arial"\).*'
+        r'@font-face \{ font-family: "sheetmosaic-calibri-fallback"; src: local\("Arial"\).*'
         r"size-adjust: 91.6%; ascent-override: 103.93%; descent-override: 29.37%",
         text,
     )

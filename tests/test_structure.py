@@ -4,16 +4,16 @@ import openpyxl
 import pytest
 from openpyxl.styles import Alignment
 
-import sheetpeek
-from sheetpeek import CellRange
-from sheetpeek._notices import Collector
-from sheetpeek._structure import ColumnSpec, fill, width_at_digit
+import sheetmosaic
+from sheetmosaic import CellRange
+from sheetmosaic._notices import Collector
+from sheetmosaic._structure import ColumnSpec, fill, width_at_digit
 from tests.workbooks import raw_sheet, save
 
 
 def scan_file(path):
     """The first sheet's structure, as the reader finds it before reading its cells."""
-    with sheetpeek.open(path) as book:
+    with sheetmosaic.open(path) as book:
         source = book._book.sheet(0)
         found, _, _ = book._stream(source, None, None, Collector("sheet"))
         return fill(found, source)
@@ -119,7 +119,7 @@ def test_formulas_returning_the_empty_string(tmp_path):
         "</row></sheetData>",
     )
     assert scan_file(path).uncached_formulas == 2
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert [(c.value, c.kind) for c in sheet.cells[0]] == [
         ("", "text"),
         ("", "text"),

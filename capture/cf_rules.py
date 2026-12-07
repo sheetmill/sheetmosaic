@@ -9,7 +9,7 @@ from column B on (:data:`FIRST`), an operand in column A where the case names on
 whose format is a red fill (``bgColor`` ``FF0000``) over the case's range, so that a cell Excel
 marks displays a red fill and no other cell does. The cells hold no fill of their own. Values are
 numbers, text, logicals, blanks (no cell) and formulas, which openpyxl writes without a cached
-value: Excel computes them on opening, as sheetpeek does (``=NA()`` an error, ``=""`` empty text,
+value: Excel computes them on opening, as sheetmosaic does (``=NA()`` an error, ``=""`` empty text,
 ``=TODAY()+k`` a date ``k`` days from the day of the run). Groups, in :data:`CASES` order:
 
 - ``cellIs``: the eight operators over numbers, numbers as text, text, a logical, a blank and an
@@ -113,7 +113,7 @@ TEXTS = ("abc", "xABx", "ab", "AB", "ba", 1, 12, True, None, NA)
 WILD = ("abc", "axc", "a?c", "ac", "a*c", "aXYc", 1)
 BLANKS = (None, EMPTY, "  ", "x", 0, NA, DIV)
 """``"  "`` is written without ``xml:space="preserve"`` (``_area_order``): Excel reads it as empty
-text, as sheetpeek does."""
+text, as sheetmosaic does."""
 PERIOD_DAYS = (-40, -8, -7, -6, -1, 0, "=TODAY()+0.5", 1, 6, 7, 8, 40, None)
 RANKED = (5, 3, 9, 1, 9, 7, "x", True, None, NA, 2)
 AVERAGED = (1, 2, 3, 4, 10, "x", None, 4.0)
@@ -375,8 +375,8 @@ def run() -> None:
     if not edition:
         raise SystemExit("state the Excel edition (Excel > About Excel) in EXCEL_EDITION")
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    (CONTAINER / "sheetpeek-capture").mkdir(parents=True, exist_ok=True)
-    path = CONTAINER / "sheetpeek-capture" / f"cf_rules_{os.getpid()}.xlsx"
+    (CONTAINER / "sheetmosaic-capture").mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "sheetmosaic-capture" / f"cf_rules_{os.getpid()}.xlsx"
     found = environment(edition)
     session = ExcelSession(path, evidence=BUILD_DIR / "excel_timeouts")
     try:

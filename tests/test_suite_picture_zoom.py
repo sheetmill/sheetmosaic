@@ -9,7 +9,7 @@ pytest.importorskip("openpyxl")
 
 from capture import picture_zoom as suite
 
-import sheetpeek
+import sheetmosaic
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +21,7 @@ def built(tmp_path_factory):
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_each_case_lies_inside_its_own_region_on_both_platforms(built, platform):
-    rendered = sheetpeek.read(built, ref="A1:J12", platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, ref="A1:J12", platform=platform).layout("excel")
     xs = {c.index: c.x_pt for c in rendered.columns}
     ys = {r.index: r.y_pt for r in rendered.rows}
     draws = {d.picture.name.rsplit(" ", 1)[0]: d for d in rendered.pictures}
@@ -56,7 +56,7 @@ def captured(platform):
 
 
 def errors(built, platform):
-    rendered = sheetpeek.read(built, ref="A1:J12", platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, ref="A1:J12", platform=platform).layout("excel")
     draws = {d.picture.name.rsplit(" ", 1)[0]: d for d in rendered.pictures}
     found = {}
     for row in captured(platform):

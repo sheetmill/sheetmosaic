@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "sheetpeek"
+name = "sheetmosaic"
 dynamic = ["version"]
 description = "Render Excel workbooks as HTML, Markdown and terminal text, showing what Excel shows."
 readme = "README.md"
@@ -32,17 +32,17 @@ classifiers = [
 ]
 
 [project.scripts]
-sheetpeek = "sheetpeek.cli:main"
+sheetmosaic = "sheetmosaic.cli:main"
 
 [project.optional-dependencies]
 rich = ["rich>=13"]
 
 [project.urls]
-Homepage = "https://github.com/sheetmill/sheetpeek"
-Documentation = "https://sheetpeek.readthedocs.io"
-Source = "https://github.com/sheetmill/sheetpeek"
-Changelog = "https://github.com/sheetmill/sheetpeek/blob/main/CHANGELOG.md"
-Issues = "https://github.com/sheetmill/sheetpeek/issues"
+Homepage = "https://github.com/sheetmill/sheetmosaic"
+Documentation = "https://sheetmosaic.readthedocs.io"
+Source = "https://github.com/sheetmill/sheetmosaic"
+Changelog = "https://github.com/sheetmill/sheetmosaic/blob/main/CHANGELOG.md"
+Issues = "https://github.com/sheetmill/sheetmosaic/issues"
 
 [dependency-groups]
 dev = [
@@ -67,16 +67,16 @@ docs = [
 ]
 
 [tool.hatch.version]
-path = "src/sheetpeek/__init__.py"
+path = "src/sheetmosaic/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/sheetpeek"]
+packages = ["src/sheetmosaic"]
 
 [tool.hatch.build.targets.sdist]
 # Source, tests (with the small workbooks under tests/files), the capture tooling, the
 # documentation sources and the project documents. Never capture workbooks or build output.
 include = [
-  "/src/sheetpeek",
+  "/src/sheetmosaic",
   "/tests",
   "/capture",
   "/tools",
@@ -117,7 +117,7 @@ quote-style = "double"
 python_version = "3.11"
 strict = true
 warn_unreachable = true
-packages = ["sheetpeek"]
+packages = ["sheetmosaic"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
@@ -132,5 +132,5 @@ markers = ["excel: rows captured from Excel"]
 filterwarnings = [
   "error:font is deprecated:DeprecationWarning",
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
-  "ignore::sheetpeek.NotShownWarning",
+  "ignore::sheetmosaic.NotShownWarning",
 ]

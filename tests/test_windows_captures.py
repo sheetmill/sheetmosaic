@@ -1,4 +1,4 @@
-"""Captures from Excel for Windows (``tests/captures/windows/``), against sheetpeek's layout with
+"""Captures from Excel for Windows (``tests/captures/windows/``), against sheetmosaic's layout with
 ``platform="windows"``.
 
 Each file is the Mac suite's schema, read from a capture job's result by ``capture/job.py``; its
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 WINDOWS = Path(__file__).with_name("captures") / "windows"
@@ -32,7 +32,7 @@ def cells(tmp_path_factory):
     from capture.cell_text import build
 
     path = build(tmp_path_factory.mktemp("cell_text") / "cell_text.xlsx")
-    return sheetpeek.open(path, platform="windows")
+    return sheetmosaic.open(path, platform="windows")
 
 
 @pytest.mark.excel
@@ -105,7 +105,7 @@ def test_the_gridline_gray_is_the_one_recorded_for_windows():
 
 
 @pytest.mark.excel
-def test_windows_dashes_have_sheetpeeks_lengths_in_device_pixels():
+def test_windows_dashes_have_sheetmosaics_lengths_in_device_pixels():
     # As the Mac's test (tests/test_borders.py): every dashed side, dash and gap lengths exact in
     # the platform's unit (a device pixel here, where the Mac's is a screen point), the starting
     # point free; each device row against its own row of the tile (slantDashDot's two differ:
@@ -154,8 +154,8 @@ def test_windows_lines_sit_where_the_macs_do_in_device_pixels():
 
 
 @pytest.mark.excel
-def test_windows_fill_tiles_are_sheetpeeks_in_device_pixels():
-    from sheetpeek._fill_border_model import TILES
+def test_windows_fill_tiles_are_sheetmosaics_in_device_pixels():
+    from sheetmosaic._fill_border_model import TILES
 
     def turns(tile):
         rows = tile.split("/")
@@ -199,13 +199,13 @@ def steps_built(tmp_path_factory):
 
 
 def _steps_drawn(path, group):
-    """sheetpeek's runs for each case with platform="windows": the first run's left and the last
+    """sheetmosaic's runs for each case with platform="windows": the first run's left and the last
     run's right from the cell's edges, in points, and the run's scale."""
     from capture import text_steps
     from openpyxl.utils import column_index_from_string
     from openpyxl.utils.cell import coordinate_from_string
 
-    rendered = sheetpeek.read(path, platform="windows").layout("excel")
+    rendered = sheetmosaic.read(path, platform="windows").layout("excel")
     columns = {c.index: c for c in rendered.columns}
     found = {}
     for case in text_steps.cases(group):
@@ -223,9 +223,9 @@ def _steps_drawn(path, group):
 
 
 @pytest.mark.excel
-def test_windows_indents_move_text_as_sheetpeek_moves_it(steps_built):
+def test_windows_indents_move_text_as_sheetmosaic_moves_it(steps_built):
     # As the Mac's test: the ink's edge at each level less its edge at level 0, against
-    # sheetpeek's runs, within one device pixel (0.75 pt).
+    # sheetmosaic's runs, within one device pixel (0.75 pt).
     from capture import text_steps
 
     _, body = _table("text_steps.tsv")
@@ -254,12 +254,12 @@ def test_windows_indents_move_text_as_sheetpeek_moves_it(steps_built):
 
 
 @pytest.mark.excel
-def test_windows_shrinks_each_length_to_the_pixel_level_sheetpeek_gives_it(steps_built):
+def test_windows_shrinks_each_length_to_the_pixel_level_sheetmosaic_gives_it(steps_built):
     # The "H" advance Excel draws each length at, in device pixels: its ink width plus the
     # unshrunk text's side bearings (from the group's references), over its length; in Calibri
     # 11's group, the ink width over each length's unshrunk copy's times the unshrunk advance
     # (xlformat's, 9 px). A text clipped at the cell's right edge (ink to its last pixel) has no
-    # measurable advance: sheetpeek must draw it at the smallest level, 2 px, as nothing fits.
+    # measurable advance: sheetmosaic must draw it at the smallest level, 2 px, as nothing fits.
     import xlformat
     from capture import text_steps
 
@@ -325,7 +325,7 @@ SHOWN_LINES: dict[str, tuple[str, ...]] = {
 
 
 @pytest.mark.excel
-def test_windows_text_style_widths_rows_and_lines_are_sheetpeeks():
+def test_windows_text_style_widths_rows_and_lines_are_sheetmosaics():
     pytest.importorskip("openpyxl")
     import tempfile
 
@@ -343,7 +343,7 @@ def test_windows_text_style_widths_rows_and_lines_are_sheetpeeks():
             text_style.fill(wb.active, group)
             path = Path(tmp) / f"{group}.xlsx"
             wb.save(path)
-            rendered = sheetpeek.read(path, platform="windows").layout("excel")
+            rendered = sheetmosaic.read(path, platform="windows").layout("excel")
             columns = {c.index: c for c in rendered.columns}
             by_row = {r.index: r for r in rendered.rows}
             for record in body:
@@ -378,7 +378,7 @@ def test_windows_text_style_widths_rows_and_lines_are_sheetpeeks():
 # --- shrink_fonts: the Windows shrink levels on fonts text_steps' other groups do not hold
 
 KNOWN_FIT = {
-    # Known deviations: Excel draws one level lower than sheetpeek's fit test gives, (n + 0.375)
+    # Known deviations: Excel draws one level lower than sheetmosaic's fit test gives, (n + 0.375)
     # times the level no more than the cell less a pixel; which length takes which level is not
     # modeled exactly on either platform (§4.13).
     "Calibri 20 shrunk 4": (13, 14),
@@ -434,7 +434,7 @@ def test_windows_shrink_levels_hold_on_fonts_of_their_own():
 
 
 @pytest.mark.excel
-def test_windows_line_budget_against_sheetpeek():
+def test_windows_line_budget_against_sheetmosaic():
     # Excel's lines from the capture's line bands, an "i"'s dots left out: on Windows they stand
     # 2 px above their stems, a band of 1 or 2 px of their own. Every cell's insets follow its
     # font: 3 and 2 px under cell fonts to 12 points, larger ones for Calibri 14, which breaks
@@ -452,7 +452,7 @@ def test_windows_line_budget_against_sheetpeek():
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp) / "line_budget.xlsx"
         wb.save(path)
-        rendered = sheetpeek.read(path, platform="windows").layout("excel")
+        rendered = sheetmosaic.read(path, platform="windows").layout("excel")
     by_row = {r.index: r for r in rendered.rows}
     wrong = set()
     for case in found:
@@ -547,7 +547,7 @@ def test_windows_cuts_at_1000_under_its_theme_body_font():
 
 
 KNOWN_CUT_ROWS = {
-    # Known deviations, one reason: a face without Windows tables in xlformat, which sheetpeek
+    # Known deviations, one reason: a face without Windows tables in xlformat, which sheetmosaic
     # measures as Calibri at its size (reported font.no_metrics): a Segoe UI 11 cell makes a
     # 22 px row, Calibri 11's 20.
     ("faces_times", "C6"): (16.5, 15.0),
@@ -556,8 +556,8 @@ KNOWN_CUT_ROWS = {
 
 
 @pytest.mark.excel
-def test_windows_font_cut_rows_are_sheetpeeks():
-    # Every captured row of the three font_cut jobs against sheetpeek's layout with
+def test_windows_font_cut_rows_are_sheetmosaics():
+    # Every captured row of the three font_cut jobs against sheetmosaic's layout with
     # platform="windows": Arial 24 probes 30 pt, cut probes Aptos Narrow 11, their rows the
     # larger of 15 pt and the Normal row.
     pytest.importorskip("openpyxl")
@@ -566,7 +566,7 @@ def test_windows_font_cut_rows_are_sheetpeeks():
     with tempfile.TemporaryDirectory() as tmp:
         paths = font_cut.build(Path(tmp))
         layouts = {
-            group: sheetpeek.read(path, platform="windows").layout("excel")
+            group: sheetmosaic.read(path, platform="windows").layout("excel")
             for group, path in paths.items()
         }
     compared, wrong = 0, {}
@@ -590,8 +590,8 @@ def test_windows_font_cut_rows_are_sheetpeeks():
 
 
 @pytest.mark.excel
-def test_windows_merge_rows_are_sheetpeeks():
-    # Every captured row against sheetpeek's layout with platform="windows": a merge across rows
+def test_windows_merge_rows_are_sheetmosaics():
+    # Every captured row against sheetmosaic's layout with platform="windows": a merge across rows
     # fits no row, by its font or its wrapped lines, as on the Mac; the controls are the row of
     # three wrapped lines in one cell (60 px) and in a merge over A:C (15 pt).
     pytest.importorskip("openpyxl")
@@ -600,7 +600,7 @@ def test_windows_merge_rows_are_sheetpeeks():
     _, body = _table("merge_rows.tsv")
     with tempfile.TemporaryDirectory() as tmp:
         path = merge_rows.build(Path(tmp))
-        rendered = sheetpeek.read(path, platform="windows").layout("excel")
+        rendered = sheetmosaic.read(path, platform="windows").layout("excel")
     heights = {row.index: row.height_pt for row in rendered.rows}
     wrong = {}
     for case, record in zip(merge_rows.CASES, body, strict=True):
@@ -618,7 +618,7 @@ def test_windows_merge_rows_are_sheetpeeks():
 
 
 @pytest.mark.excel
-def test_windows_wrapped_rows_are_sheetpeeks():
+def test_windows_wrapped_rows_are_sheetmosaics():
     # Wrapped, justified and distributed text of one to six lines, with the wrap flag or without
     # it: the alignment adds no line on Windows either (k lines of Calibri 11 take 20k px).
     pytest.importorskip("openpyxl")
@@ -627,7 +627,7 @@ def test_windows_wrapped_rows_are_sheetpeeks():
     _, body = _table("wrap_rows.tsv")
     with tempfile.TemporaryDirectory() as tmp:
         path = wrap_rows.build(Path(tmp))
-        rendered = sheetpeek.read(path, platform="windows").layout("excel")
+        rendered = sheetmosaic.read(path, platform="windows").layout("excel")
     heights = {row.index: row.height_pt for row in rendered.rows}
     wrong = {
         r["name"]: (float(r["height"]), heights[int(r["row"])])
@@ -642,7 +642,7 @@ def test_windows_wrapped_rows_are_sheetpeeks():
 
 
 @pytest.mark.excel
-def test_windows_fitted_rows_are_sheetpeeks():
+def test_windows_fitted_rows_are_sheetmosaics():
     pytest.importorskip("openpyxl")
     from capture import row_height_fitted
 
@@ -651,7 +651,7 @@ def test_windows_fitted_rows_are_sheetpeeks():
     with tempfile.TemporaryDirectory() as tmp:
         for group in ("styled", "scripts"):
             path = row_height_fitted.build_one(group, Path(tmp))
-            rendered = sheetpeek.read(path, platform="windows").layout("excel")
+            rendered = sheetmosaic.read(path, platform="windows").layout("excel")
             found[group] = {row.index: row.height_pt for row in rendered.rows}
     wrong = {}
     for record in body:
@@ -674,13 +674,13 @@ LABEL_HEIGHTS_PINNED = {
     "90 degrees at 7 pt, fitted": SMALL_PPEM,
     "45 degrees unmerged, fitted": "angled text fits Windows rows by the Mac's rule in points",
 }
-"""Fitted rows of ``windows/row_labels`` sheetpeek fits otherwise, with the reason (§4.17)."""
+"""Fitted rows of ``windows/row_labels`` sheetmosaic fits otherwise, with the reason (§4.17)."""
 STORED_ROW = (31.5, 31.5)
 """A row stored at 32 pt: Excel for Windows lays it out at 42 px, 31.5 pt (``stored_rows``)."""
 
 
 @pytest.mark.excel
-def test_windows_row_labels_are_sheetpeeks():
+def test_windows_row_labels_are_sheetmosaics():
     # The row's bottom, measured up from the row's bottom edge: a merge across columns counts,
     # an empty cell styled turned does not; a turned text in any merge leaves a fitted row at
     # the Normal font's 15 pt.
@@ -691,7 +691,7 @@ def test_windows_row_labels_are_sheetpeeks():
     _, body = _table("row_labels.tsv")
     with tempfile.TemporaryDirectory() as tmp:
         paths = row_bottoms.build(Path(tmp))
-        rendered = sheetpeek.read(paths["labels"], platform="windows").layout("excel")
+        rendered = sheetmosaic.read(paths["labels"], platform="windows").layout("excel")
     wrong = {}
     for case in row_bottoms.cases("labels"):
         (record,) = [r for r in body if r["name"] == case.name]
@@ -735,7 +735,7 @@ def test_windows_stored_row_heights_are_whole_pixels():
         for form, stored in stored_rows.workbooks():
             path = stored_rows.build_one(form, stored, Path(tmp))
             last = len(stored_rows.cases(form, stored))
-            rendered = sheetpeek.read(path, platform="windows", ref=f"A1:A{last}").layout("excel")
+            rendered = sheetmosaic.read(path, platform="windows", ref=f"A1:A{last}").layout("excel")
             for case in stored_rows.cases(form, stored):
                 row = next(r for r in rendered.rows if r.index == case.row)
                 excel = captured[case.name]

@@ -1,7 +1,7 @@
 """The capture suite ``cf_scales`` (the colors color scales give, ARCHITECTURE.md §4.21), without
 Excel.
 
-The workbook is built and laid out with sheetpeek, whose displayed fill for every value cell must
+The workbook is built and laid out with sheetmosaic, whose displayed fill for every value cell must
 be the one Excel displays in ``tests/captures/cf_scales.tsv`` (Excel for Mac) and
 ``tests/captures/windows/cf_scales.tsv``, exactly: no fill reads as white.
 """
@@ -9,7 +9,7 @@ be the one Excel displays in ``tests/captures/cf_scales.tsv`` (Excel for Mac) an
 import pytest
 from capture import cf_scales as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -39,9 +39,9 @@ def _rgb(color):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_sheetpeek_colors_each_cell_as_excel_does(built, platform):
+def test_sheetmosaic_colors_each_cell_as_excel_does(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     ours = {}
     for case in suite.CASES:
         row = suite.row_of(case)

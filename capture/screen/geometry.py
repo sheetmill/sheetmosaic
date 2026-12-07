@@ -10,7 +10,7 @@ repository, one per machine:
     python -m capture.screen geometry show      # what Excel shows now, and the expected file
     python -m capture.screen geometry record    # write what Excel shows now as the expected
 
-The file is ``$SHEETPEEK_CAPTURE_GEOMETRY``, else ``~/.sheetpeek-capture/geometry.json``. A
+The file is ``$SHEETMOSAIC_CAPTURE_GEOMETRY``, else ``~/.sheetmosaic-capture/geometry.json``. A
 capture records the geometry it found in its header (``geometry``) and refuses to run when no
 file is recorded or when what it finds differs from the file in any field.
 """
@@ -32,8 +32,8 @@ class GeometryError(RuntimeError):
 
 def expected_path() -> Path:
     """The machine's expected-geometry file."""
-    found = os.environ.get("SHEETPEEK_CAPTURE_GEOMETRY")
-    return Path(found) if found else Path.home() / ".sheetpeek-capture" / "geometry.json"
+    found = os.environ.get("SHEETMOSAIC_CAPTURE_GEOMETRY")
+    return Path(found) if found else Path.home() / ".sheetmosaic-capture" / "geometry.json"
 
 
 def normalized(geometry: dict[str, Any]) -> dict[str, Any]:

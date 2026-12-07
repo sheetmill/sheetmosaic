@@ -20,7 +20,7 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
-    "src/sheetpeek/_conditional_model.py": (
+    "src/sheetmosaic/_conditional_model.py": (
         "either end scaled with the size: both unverified (no capture in this repository yet).",
         "vertical alignment (``justify`` and ``distributed`` as ``top``, unverified: no capture "
         "in this",
@@ -53,17 +53,17 @@ LABELS: dict[str, tuple[str, ...]] = {
         '"""Levels of 255 a sample may differ by in any channel, '
         "provisional until the capture's spread",
     ),
-    "src/sheetpeek/_census.py": ("unverified, so any side counts.",),
-    "src/sheetpeek/_pass_notes.py": (
+    "src/sheetmosaic/_census.py": ("unverified, so any side counts.",),
+    "src/sheetmosaic/_pass_notes.py": (
         "note look (unverified, no capture in this repository yet); a line Excel is told not to "
         "draw",
     ),
-    "src/sheetpeek/_pass_pictures.py": ("unverified (no capture in this repository yet).",),
-    "src/sheetpeek/_detect.py": (
+    "src/sheetmosaic/_pass_pictures.py": ("unverified (no capture in this repository yet).",),
+    "src/sheetmosaic/_detect.py": (
         "# are matched ignoring case (unverified), so that none is missed: the suite extensions "
         "settles",
     ),
-    "src/sheetpeek/_excel.py": (
+    "src/sheetmosaic/_excel.py": (
         "in whole pixels at 8, 9 and 11 pt); rich text by :func:`_upright_height` (unverified).",
         "# and 90 degrees; an empty stacked cell counts, unverified)",
         "if spans:  # rich text fits the lines drawn (unverified: no capture of its fit)",
@@ -72,12 +72,14 @@ LABELS: dict[str, tuple[str, ...]] = {
         "# An accounting underline runs under the text's width, turned with it (unverified).",
         "also leaves out other cells' runs (unverified).",
     ),
-    "src/sheetpeek/_layout.py": ("Normal font's (unverified, no capture in this repository yet).",),
-    "src/sheetpeek/_read.py": (
+    "src/sheetmosaic/_layout.py": (
+        "Normal font's (unverified, no capture in this repository yet).",
+    ),
+    "src/sheetmosaic/_read.py": (
         "(unverified, no capture in this repository yet: Excel writes every run of a note it",
         "``windows/font_faces``, ``windows/font_aptos``; Excel's own test is unverified, as the",
     ),
-    "src/sheetpeek/_rows.py": (
+    "src/sheetmosaic/_rows.py": (
         "20 px and 15.7 pt, 20.93 px, is 21; 32 pt is 42 px). The exact ``c`` is unverified, "
         "bounded by",
         "(reported ``font.no_metrics``; unverified). A size past xlformat's Windows rows, which",
@@ -90,26 +92,26 @@ LABELS: dict[str, tuple[str, ...]] = {
         "TALLEST_ROW)",
         "measures it as Calibri. Past 72 points, 72's height scaled with the size (unverified), at",
     ),
-    "src/sheetpeek/_style/font.py": ("taken alike (unverified).",),
-    "src/sheetpeek/_text_styles.py": (
+    "src/sheetmosaic/_style/font.py": ("taken alike (unverified).",),
+    "src/sheetmosaic/_text_styles.py": (
         "(reported ``font.no_metrics``; unverified).",
         '(unverified). Under upright text it spans the cell less its font\'s insets (§3.6)."""',
         "# drawn size, 1 point thick (unverified).",
         "40; other faces unverified).",
     ),
-    "src/sheetpeek/backends/html/_notes.py": (
+    "src/sheetmosaic/backends/html/_notes.py": (
         "spans in their fonts, wrapped by the browser inside Excel's default inset (unverified, "
         "no capture",
         'unverified, no capture in this repository measures it)."""',
     ),
-    "src/sheetpeek/backends/html/_headings.py": (
+    "src/sheetmosaic/backends/html/_headings.py": (
         "# segment's (unverified).",
         "# digit. At other sizes the digit term scales with the size (unverified).",
     ),
-    "src/sheetpeek/backends/html/_text.py": (
+    "src/sheetmosaic/backends/html/_text.py": (
         "gap apart (unverified past zoom 100). The rule of an angled run turns with it, about",
     ),
-    "src/sheetpeek/backends/html/_workbook.py": ('unverified)."""',),
+    "src/sheetmosaic/backends/html/_workbook.py": ('unverified)."""',),
     "tests/test_theme.py": (
         "# the line through the two nearest (unverified), positive at every size Excel accepts.",
     ),

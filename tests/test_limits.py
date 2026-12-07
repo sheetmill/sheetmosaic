@@ -16,8 +16,8 @@ import openpyxl
 import pytest
 from openpyxl.styles import Alignment
 
-import sheetpeek
-from sheetpeek import LimitError, PackageError, ReadLimits
+import sheetmosaic
+from sheetmosaic import LimitError, PackageError, ReadLimits
 from tests.watchdog import bounded
 from tests.workbooks import (
     NS,
@@ -86,7 +86,7 @@ def part_bytes(path: Path, part: str) -> bytes:
 def test_a_dtd_is_refused_in_any_form(book, form, method):
     replace_part(book, SHEET1, form, method)
     with pytest.raises(PackageError, match="declares a DTD"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize(
@@ -97,7 +97,7 @@ def test_a_dtd_is_refused_in_any_form(book, form, method):
         WORKBOOK,
         RELS,
         STYLES,
-        "xl/theme/theme1.xml",  # sheetpeek swallows a theme it cannot parse: the check must not
+        "xl/theme/theme1.xml",  # sheetmosaic swallows a theme it cannot parse: the check must not
         "docProps/core.xml",
         "docProps/app.xml",
         "xl/never-read.bin",  # no parser opens it, and the check does not care
@@ -106,7 +106,7 @@ def test_a_dtd_is_refused_in_any_form(book, form, method):
 def test_a_dtd_is_refused_in_any_part(book, part):
     replace_part(book, part, b"<!DOCTYPE x><x/>")
     with pytest.raises(PackageError, match="declares a DTD"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_a_dtd_is_refused_under_a_name_without_xml(book):
@@ -115,14 +115,14 @@ def test_a_dtd_is_refused_under_a_name_without_xml(book):
     replace_part(book, RELS, rels)
     replace_part(book, "xl/worksheets/data.bin", (DTD + BODY).encode())
     with pytest.raises(PackageError, match=r"data\.bin: declares a DTD"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_the_entity_is_never_expanded(book):
     use = BODY.replace("<t>x</t>", "<t>&e;</t>")
     replace_part(book, SHEET1, (DTD + use).encode())
     with pytest.raises(PackageError, match="declares a DTD"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_a_billion_laughs_is_refused_whatever_expat_does(book):
@@ -132,7 +132,7 @@ def test_a_billion_laughs_is_refused_whatever_expat_does(book):
     use = BODY.replace("<t>x</t>", "<t>&j;</t>")
     replace_part(book, SHEET1, f"<!DOCTYPE x [{entities}]>{use}".encode())
     with pytest.raises(PackageError, match="declares a DTD"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize(
@@ -150,26 +150,26 @@ def test_a_billion_laughs_is_refused_whatever_expat_does(book):
 )
 def test_the_word_alone_is_not_a_dtd(book, form):
     replace_part(book, SHEET1, form)
-    assert sheetpeek.read(book).used_range is not None
+    assert sheetmosaic.read(book).used_range is not None
 
 
 @pytest.mark.parametrize("body", [b"\x89PNG\r\n\x1a\n" + b"\0" * 2000, b"", b"plain text"])
 def test_a_part_that_is_not_xml_passes(book, body):
     replace_part(book, "xl/media/image1.png", body)
-    assert sheetpeek.read(book).cell(1, 1).value == 111
+    assert sheetmosaic.read(book).cell(1, 1).value == 111
 
 
 def test_a_dtd_cannot_hide_after_the_root(book):
     # The check stops at the root: past it, the parser itself rejects a DTD.
     replace_part(book, SHEET1, (BODY + DTD).encode())
     with pytest.raises(PackageError, match="cannot read this workbook"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_a_long_prolog_is_refused(book):
     replace_part(book, SHEET1, b"<!--" + b"c" * (2 << 20) + b"-->" + BODY.encode())
     with pytest.raises(PackageError, match="no root element"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize("encoding", ["gb2312", "shift_jis", "utf-7", "bogus"])
@@ -177,7 +177,7 @@ def test_an_encoding_expat_cannot_read_is_refused(book, encoding):
     # lxml, when installed, reads some of these with openpyxl: the check cannot see into them.
     replace_part(book, SHEET1, f'<?xml version="1.0" encoding="{encoding}"?>{BODY}'.encode())
     with pytest.raises(PackageError):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 # --- sizes and methods
@@ -190,7 +190,7 @@ def test_a_part_larger_than_stated_is_refused_without_inflating_it(book):
     replace_part(book, STYLES, xml + b" " * (64 << 20))
     state_size(book, STYLES, len(xml), zlib.crc32(xml))
     with pytest.raises(PackageError, match=r"styles\.xml: the archive states"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize("change", [-100, 1000])
@@ -198,7 +198,7 @@ def test_a_false_size_is_refused(book, change):
     size = len(part_bytes(book, SHEET1))
     state_size(book, SHEET1, size + change)
     with pytest.raises(PackageError, match="the archive states"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize("part", ["docProps/app.xml", "xl/never-read.bin"])
@@ -209,7 +209,7 @@ def test_a_false_size_is_refused_in_a_part_no_reader_opens(book, part):
     replace_part(book, part, data)
     state_size(book, part, 4, zlib.crc32(data[:4]))
     with pytest.raises(PackageError, match="the archive states"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize("method", [zipfile.ZIP_BZIP2, zipfile.ZIP_LZMA])
@@ -217,7 +217,7 @@ def test_other_compression_methods_are_refused(book, method):
     # ZipFile.read gives these no limit on the output at all.
     replace_part(book, SHEET1, part_bytes(book, SHEET1), method)
     with pytest.raises(PackageError, match="compression method"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_a_part_named_twice_is_refused(book):
@@ -225,7 +225,7 @@ def test_a_part_named_twice_is_refused(book):
         warnings.simplefilter("ignore")
         archive.writestr(SHEET1, part_bytes(book, SHEET1))
     with pytest.raises(PackageError, match="names this part twice"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_an_encrypted_part_is_refused(book):
@@ -234,7 +234,7 @@ def test_an_encrypted_part_is_refused(book):
         data[archive.start_dir + 8] |= 1
     book.write_bytes(data)
     with pytest.raises(PackageError, match="encrypted"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 def test_damaged_data_is_refused(book):
@@ -245,7 +245,7 @@ def test_damaged_data_is_refused(book):
     data[start : start + 8] = b"\xff" * 8
     book.write_bytes(data)
     with pytest.raises(PackageError, match="damaged"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 # --- the limits
@@ -254,25 +254,25 @@ def test_damaged_data_is_refused(book):
 def test_the_number_of_parts(book):
     with zipfile.ZipFile(book) as archive:
         parts = len(archive.infolist())
-    assert sheetpeek.read(book, limits=ReadLimits(max_parts=parts)).cell(1, 1).value == 111
+    assert sheetmosaic.read(book, limits=ReadLimits(max_parts=parts)).cell(1, 1).value == 111
     with pytest.raises(LimitError, match=f"{parts} parts"):
-        sheetpeek.read(book, limits=ReadLimits(max_parts=parts - 1))
+        sheetmosaic.read(book, limits=ReadLimits(max_parts=parts - 1))
 
 
 def test_the_size_of_a_part(book):
     with zipfile.ZipFile(book) as archive:
         largest = max(i.file_size for i in archive.infolist())
-    assert sheetpeek.read(book, limits=ReadLimits(max_part_bytes=largest)).cell(1, 1).value == 111
+    assert sheetmosaic.read(book, limits=ReadLimits(max_part_bytes=largest)).cell(1, 1).value == 111
     with pytest.raises(LimitError, match="more than the limit"):
-        sheetpeek.read(book, limits=ReadLimits(max_part_bytes=largest - 1))
+        sheetmosaic.read(book, limits=ReadLimits(max_part_bytes=largest - 1))
 
 
 def test_the_total_size(book):
     with zipfile.ZipFile(book) as archive:
         total = sum(i.file_size for i in archive.infolist())
-    assert sheetpeek.read(book, limits=ReadLimits(max_total_bytes=total)).cell(1, 1).value == 111
+    assert sheetmosaic.read(book, limits=ReadLimits(max_total_bytes=total)).cell(1, 1).value == 111
     with pytest.raises(LimitError, match="in all"):
-        sheetpeek.read(book, limits=ReadLimits(max_total_bytes=total - 1))
+        sheetmosaic.read(book, limits=ReadLimits(max_total_bytes=total - 1))
 
 
 def test_limit_errors_are_value_errors():
@@ -283,13 +283,13 @@ def test_limit_errors_are_value_errors():
 def test_limits_reach_every_entry_point(book, tmp_path):
     tight = ReadLimits(max_parts=1)
     with pytest.raises(LimitError):
-        sheetpeek.open(book, limits=tight)
+        sheetmosaic.open(book, limits=tight)
     with pytest.raises(LimitError):
-        sheetpeek.read(book, limits=tight)
+        sheetmosaic.read(book, limits=tight)
     with pytest.raises(LimitError):
-        sheetpeek.render(book, limits=tight)
+        sheetmosaic.render(book, limits=tight)
     with pytest.raises(LimitError), book.open("rb") as handle:
-        sheetpeek.read(handle, limits=tight)
+        sheetmosaic.read(handle, limits=tight)
 
 
 # --- the grid
@@ -302,9 +302,9 @@ def cells_limit(n):
 @bounded
 def test_max_cells_counts_the_area_not_what_is_populated(book):
     # A1:B1 holds two values; A1:T5 holds the same two values in a hundred positions.
-    assert sheetpeek.read(book, ref="A1:T5", limits=cells_limit(100)).cell(1, 1).value == 111
+    assert sheetmosaic.read(book, ref="A1:T5", limits=cells_limit(100)).cell(1, 1).value == 111
     with pytest.raises(LimitError, match="A1:T5 is 100 cells"):
-        sheetpeek.read(book, ref="A1:T5", limits=cells_limit(99))
+        sheetmosaic.read(book, ref="A1:T5", limits=cells_limit(99))
 
 
 @pytest.mark.parametrize(
@@ -322,9 +322,9 @@ def test_a_tiny_file_cannot_ask_for_a_huge_grid(book, tail):
     data = f'<sheetData><row r="1"><c r="A1"><v>1</v></c></row>{stray}</sheetData>{tail}'
     rewrite(book, SHEET1, replace_sheet_data(data))
     with pytest.raises(LimitError, match="more than the limit"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
     # The rest of the sheet can still be read.
-    assert sheetpeek.read(book, ref="A1:B2").cell(1, 1).value == 1
+    assert sheetmosaic.read(book, ref="A1:B2").cell(1, 1).value == 1
 
 
 @bounded
@@ -333,7 +333,7 @@ def test_a_row_past_excel_cannot_ask_for_a_huge_grid(book):
     rewrite(book, SHEET1, replace_sheet_data(data))
     # Excel refuses a row off its grid (xlio's capture value_forms), before any grid is sized.
     with pytest.raises(PackageError, match="off the sheet"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @bounded
@@ -345,8 +345,8 @@ def test_a_huge_merge_costs_nothing_past_the_range_read(book):
     )
     rewrite(book, SHEET1, replace_sheet_data(data))
     for mode in ("excel", "characters", "none"):
-        rendered = sheetpeek.read(book, ref="A1:B2").layout(mode)
-        assert rendered.cell(1, 1).merge == sheetpeek.CellRange(1, 1, 1048576, 16384)
+        rendered = sheetmosaic.read(book, ref="A1:B2").layout(mode)
+        assert rendered.cell(1, 1).merge == sheetmosaic.CellRange(1, 1, 1048576, 16384)
 
 
 ODD_NUMBERS = [
@@ -402,11 +402,11 @@ def test_no_mode_allocates_or_fails_by_an_odd_number(book, field, value):
     old, new = ODD_FIELDS[field]
     rewrite(book, SHEET1, lambda text: text.replace(old, new.format(value), 1))
     try:
-        sheet = sheetpeek.read(book)
+        sheet = sheetmosaic.read(book)
     except PackageError:
         return
     for mode in ("excel", "characters", "none"):
-        sheetpeek.render(
+        sheetmosaic.render(
             sheet.layout(mode), {"excel": "html", "characters": "text"}.get(mode, "csv")
         )
 
@@ -466,11 +466,11 @@ def test_no_mode_allocates_or_fails_by_an_odd_style_number(styled, tmp_path, fie
         new = re.sub(rf'{attribute}="[^"]*"$', f'{attribute}="{value}"', old)
         rewrite(book, STYLES, lambda text, new=new: text.replace(old, new, 1))
         try:
-            sheet = sheetpeek.read(book)
+            sheet = sheetmosaic.read(book)
         except PackageError:
             continue
         for mode in ("excel", "characters", "none"):
-            page = sheetpeek.render(
+            page = sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -499,14 +499,14 @@ def test_no_mode_allocates_or_fails_by_an_odd_alignment_number(tmp_path, field):
             path, STYLES, lambda text, v=value: text.replace(f'{field}="1"', f'{field}="{v}"', 1)
         )
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         style = sheet.cell(1, 1).style
         assert style.reading_order in (0, 1, 2), (field, value)
         assert -90 <= style.rotation <= 90, (field, value)
         for mode in ("excel", "characters", "none"):
-            sheetpeek.render(
+            sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -532,13 +532,13 @@ def test_no_mode_allocates_or_fails_by_an_odd_rich_error_number(tmp_path, field)
         pair = (value if field == "errorType" else "13", value if field == "subType" else "0")
         rich_errors(path, [pair])
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         for cell in sheet.cells[0]:
             assert cell.kind != "error" or str(cell.value) == cell.value.text, (field, value)
         for mode in ("excel", "characters", "none"):
-            sheetpeek.render(
+            sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -569,12 +569,12 @@ def test_no_mode_allocates_or_fails_by_an_odd_palette_number(tmp_path, field):
         if part == STYLES:  # the cell takes the format
             rewrite(path, STYLES, lambda t: t.replace('<xf numFmtId="0"', '<xf numFmtId="164"', 2))
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         assert sheet.grid_color in (None, "804000"), (field, value)
         for mode in ("excel", "characters", "none"):
-            sheetpeek.render(
+            sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -635,11 +635,11 @@ def test_no_mode_allocates_or_fails_by_an_odd_table_number(tmp_path, field):
         path.write_bytes(plain)
         rewrite(path, part, lambda text, v=value: text.replace(old, new.format(v), 1))
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         for mode in ("excel", "characters", "none"):
-            page = sheetpeek.render(
+            page = sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -679,16 +679,16 @@ def test_the_sheet_list_takes_any_odd_number(tmp_path, field):
         if new.format(value) != old:
             rewrite(path, part, lambda t, v=value: t.replace(old, new.format(v), 1))
         try:
-            book = sheetpeek.open(path)
+            book = sheetmosaic.open(path)
         except PackageError:
             continue
         with book:
-            # sheetpeek's own reading first: openpyxl refuses some of these on the sheet.
+            # sheetmosaic's own reading first: openpyxl refuses some of these on the sheet.
             colors = [s.tab_color for s in book.sheets]
             assert all(c is None or re.fullmatch("[0-9A-F]{6}", c) for c in colors), (field, value)
             try:
                 assert book.sheet().name in ("Sheet", "Two"), (field, value)
-                markup = sheetpeek.render_workbook(
+                markup = sheetmosaic.render_workbook(
                     book, hidden_sheets=True, show_hidden=True, on_notice="ignore"
                 )
             except PackageError:
@@ -703,21 +703,21 @@ def test_an_odd_outline_level_is_read_as_a_level(book, value):
     rewrite(
         book, SHEET1, lambda text: text.replace('<row r="1"', f'<row r="1" outlineLevel="{value}"')
     )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert 0 <= sheet.rows[0].outline_level <= 7
     for name in ("html", "text", "csv"):
-        sheetpeek.render(sheet, name, on_notice="ignore")
+        sheetmosaic.render(sheet, name, on_notice="ignore")
 
 
 @bounded
 def test_a_grouped_column_run_costs_only_the_range_read(book):
     cols = '<cols><col min="1" max="2147483647" outlineLevel="1" collapsed="1"/></cols><sheetData>'
     rewrite(book, SHEET1, lambda text: text.replace("<sheetData>", cols, 1))
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert [c.outline_level for c in sheet.columns] == [1, 1]
     assert sheet.outline is not None
     assert sheet.outline.columns_beyond == (0, 1)
-    sheetpeek.render(sheet, "html", on_notice="ignore")
+    sheetmosaic.render(sheet, "html", on_notice="ignore")
 
 
 @pytest.mark.parametrize("value", ["300", "99999999999", "-1"])
@@ -725,7 +725,7 @@ def test_a_grouped_column_run_costs_only_the_range_read(book):
 def test_no_mode_allocates_or_fails_by_a_base_width(book, value):
     rewrite(book, SHEET1, lambda text: text.replace('baseColWidth="8"', f'baseColWidth="{value}"'))
     try:
-        sheet = sheetpeek.read(book)
+        sheet = sheetmosaic.read(book)
     except PackageError:
         return
     for mode in ("excel", "characters", "none"):
@@ -737,7 +737,7 @@ def test_no_mode_allocates_or_fails_by_a_base_width(book, value):
 def test_a_font_size_excel_refuses_is_refused(book, size):
     rewrite(book, "xl/styles.xml", lambda text: text.replace('<sz val="11"', f'<sz val="{size}"'))
     with pytest.raises(PackageError, match="font size"):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
 
 
 @pytest.mark.parametrize("value", ["-1", "1e4", "1e6", "256", "255"])
@@ -745,16 +745,16 @@ def test_a_font_size_excel_refuses_is_refused(book, size):
 def test_a_column_is_at_most_255_characters(book, value):
     col = f'<cols><col min="1" max="1" width="{value}"/></cols><sheetData>'
     rewrite(book, SHEET1, lambda text: text.replace("<sheetData>", col, 1))
-    rendered = sheetpeek.read(book, ref="A1:A2000").layout("characters")
+    rendered = sheetmosaic.read(book, ref="A1:A2000").layout("characters")
     assert rendered.columns[0].width <= 255
     assert rendered.columns[0].width == 255 or value == "255"
-    assert sheetpeek.read(book, ref="A1").layout("characters", scale=9).columns[0].width == 255
+    assert sheetmosaic.read(book, ref="A1").layout("characters", scale=9).columns[0].width == 255
 
 
 @bounded
 def test_a_huge_ref_on_an_ordinary_file_is_refused(book):
     with pytest.raises(LimitError, match="A1:XFD1048576"):
-        sheetpeek.read(book, ref="A1:XFD1048576")
+        sheetmosaic.read(book, ref="A1:XFD1048576")
 
 
 @bounded
@@ -769,8 +769,8 @@ def test_max_cells_never_uses_dimension(book):
         book, SHEET1, lambda text: text.replace('<dimension ref="A1:B1"', '<dimension ref="A1"')
     )
     with pytest.raises(LimitError, match="A1:J9 is 90 cells"):
-        sheetpeek.read(book, limits=cells_limit(89))
-    assert sheetpeek.read(book, limits=cells_limit(90)).ref == sheetpeek.CellRange(1, 1, 9, 10)
+        sheetmosaic.read(book, limits=cells_limit(89))
+    assert sheetmosaic.read(book, limits=cells_limit(90)).ref == sheetmosaic.CellRange(1, 1, 9, 10)
 
 
 @pytest.mark.parametrize("mode", ["excel", "characters"])
@@ -780,17 +780,17 @@ def test_columns_added_for_spill_count_against_max_cells(tmp_path, mode):
     wb = openpyxl.Workbook()
     wb.active["A1"] = "1" * 300
     path = save(wb, tmp_path / "spill.xlsx")
-    sheet = sheetpeek.read(path, ref="A1:A100", limits=cells_limit(100))
+    sheet = sheetmosaic.read(path, ref="A1:A100", limits=cells_limit(100))
     with pytest.raises(LimitError, match="columns spilled text reaches"):
         sheet.layout(mode)
-    roomy = sheetpeek.read(path, ref="A1:A100", limits=cells_limit(100_000)).layout(mode)
+    roomy = sheetmosaic.read(path, ref="A1:A100", limits=cells_limit(100_000)).layout(mode)
     assert len(roomy.columns) > 1
 
 
 def test_a_sheet_built_by_hand_has_no_cell_limit(book):
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert sheet.max_cells == ReadLimits().max_cells
-    assert sheet == sheetpeek.read(book, limits=cells_limit(50))  # not part of what a sheet says
+    assert sheet == sheetmosaic.read(book, limits=cells_limit(50))  # not part of what a sheet says
 
 
 # --- files that are not xlsx
@@ -837,7 +837,7 @@ COMPOUND = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 1024
 )
 def test_other_files_through_a_file_object(data, message):
     with pytest.raises(PackageError, match=message):
-        sheetpeek.read(io.BytesIO(data))
+        sheetmosaic.read(io.BytesIO(data))
 
 
 @pytest.mark.parametrize(
@@ -856,39 +856,39 @@ def test_other_files_by_path(tmp_path, name, data, message):
     path = tmp_path / name
     path.write_bytes(data)
     with pytest.raises(PackageError, match=message) as refused:
-        sheetpeek.read(path)
+        sheetmosaic.read(path)
     assert str(tmp_path) not in str(refused.value)
 
 
 def test_a_path_that_cannot_be_opened_keeps_its_own_error(tmp_path):
     with pytest.raises(FileNotFoundError):
-        sheetpeek.read(tmp_path / "absent.xlsx")
+        sheetmosaic.read(tmp_path / "absent.xlsx")
     with pytest.raises(IsADirectoryError):
-        sheetpeek.read(tmp_path)
+        sheetmosaic.read(tmp_path)
 
 
 def test_the_suffix_is_not_required(book, tmp_path):
     named = book.rename(tmp_path / "book.dat")
-    assert sheetpeek.read(named).cell(1, 1).value == 111
+    assert sheetmosaic.read(named).cell(1, 1).value == 111
 
 
 @pytest.mark.parametrize("name", ["book.xlsb", "book.xls"])
 def test_the_content_decides_before_the_suffix(book, tmp_path, name):
     named = book.rename(tmp_path / name)
-    assert sheetpeek.read(named).cell(1, 1).value == 111
+    assert sheetmosaic.read(named).cell(1, 1).value == 111
 
 
 def test_a_refusal_closes_the_file(book, recwarn):
     replace_part(book, SHEET1, (DTD + BODY).encode())
     with pytest.raises(PackageError):
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
     assert not [w for w in recwarn if issubclass(w.category, ResourceWarning)]
 
 
 def test_an_unreadable_sheet_part_names_no_path(book):
     replace_part(book, SHEET1, b"<worksheet><sheetData>")
     with pytest.raises(PackageError) as refused:
-        sheetpeek.read(book)
+        sheetmosaic.read(book)
     assert str(book.parent) not in str(refused.value)
 
 
@@ -925,13 +925,13 @@ def test_a_data_descriptor_is_read(book):
     data = bytes(stream.written)
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         assert all(i.flag_bits & 0x08 for i in archive.infolist())
-    assert sheetpeek.read(io.BytesIO(data)).cell(1, 1).value == 111
+    assert sheetmosaic.read(io.BytesIO(data)).cell(1, 1).value == 111
 
 
 def test_stored_parts_are_read(book):
     buffer = io.BytesIO()
     rewritten(book, buffer, compression=zipfile.ZIP_STORED)
-    assert sheetpeek.read(io.BytesIO(buffer.getvalue())).cell(1, 1).value == 111
+    assert sheetmosaic.read(io.BytesIO(buffer.getvalue())).cell(1, 1).value == 111
 
 
 def test_zip64_is_read(book, monkeypatch):
@@ -946,7 +946,7 @@ def test_zip64_is_read(book, monkeypatch):
     data = buffer.getvalue()
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         assert all(i.extra for i in archive.infolist() if i.file_size > 16)
-    assert sheetpeek.read(io.BytesIO(data)).cell(1, 1).value == 111
+    assert sheetmosaic.read(io.BytesIO(data)).cell(1, 1).value == 111
 
 
 def test_a_local_zip64_extra_is_read(book):
@@ -955,30 +955,30 @@ def test_a_local_zip64_extra_is_read(book):
         for info in source.infolist():
             with out.open(info.filename, "w", force_zip64=True) as part:
                 part.write(source.read(info.filename))
-    assert sheetpeek.read(io.BytesIO(buffer.getvalue())).cell(1, 1).value == 111
+    assert sheetmosaic.read(io.BytesIO(buffer.getvalue())).cell(1, 1).value == 111
 
 
 def test_a_prefixed_archive_is_read(book):
     data = b"#!/bin/sh\nexit 0\n" + book.read_bytes()
-    assert sheetpeek.read(io.BytesIO(data)).cell(1, 1).value == 111
+    assert sheetmosaic.read(io.BytesIO(data)).cell(1, 1).value == 111
 
 
 def test_an_empty_deflated_part_is_read(book):
     replace_part(book, "xl/empty.xml", b"")
-    assert sheetpeek.read(book).cell(1, 1).value == 111
+    assert sheetmosaic.read(book).cell(1, 1).value == 111
 
 
 def test_a_part_that_compresses_very_well_is_read(book):
     # Its output comes out in many calls from little input, the last with none left.
     replace_part(book, "xl/media/blank.bin", b"\0" * (16 << 20))
-    assert sheetpeek.read(book).cell(1, 1).value == 111
+    assert sheetmosaic.read(book).cell(1, 1).value == 111
 
 
 def test_every_committed_workbook_passes():
     files = sorted((Path(__file__).parent / "files").glob("*.xlsx"))
     assert files
     for path in files:
-        with sheetpeek.open(path) as book:
+        with sheetmosaic.open(path) as book:
             assert book.sheet_names
 
 
@@ -1010,17 +1010,17 @@ def test_no_mode_allocates_or_fails_by_an_odd_run_number(tmp_path, field):
         )
         shared_strings(path, {"A1": runs, "A2": runs})
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         for mode in ("excel", "characters", "none"):
-            page = sheetpeek.render(
+            page = sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
             assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
-        sheetpeek.render(sheet, "markdown", on_notice="ignore")
+        sheetmosaic.render(sheet, "markdown", on_notice="ignore")
 
 
 # A picture's numbers, in its drawing: the anchor's cells and offsets, a size and a position,
@@ -1059,11 +1059,11 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
         drawing = "xl/drawings/drawing1.xml"
         rewrite(path, drawing, lambda text, v=value: text.replace(old, new.format(v), 1))
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         for mode in ("excel", "characters", "none"):
-            sheetpeek.render(
+            sheetmosaic.render(
                 sheet.layout(mode),
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
@@ -1099,9 +1099,9 @@ def test_no_mode_allocates_or_fails_by_an_odd_note_number(tmp_path, field):
         rewrite(path, "xl/drawings/vmlDrawing1.vml",
                 lambda text, v=value: text.replace(old, new.format(v), 1))  # fmt: skip
         try:
-            sheet = sheetpeek.read(path)
+            sheet = sheetmosaic.read(path)
         except PackageError:
             continue
         for option in ("shown", "all"):
             rendered = sheet.layout("excel", notes=option)
-            sheetpeek.render(rendered, "html", on_notice="ignore")
+            sheetmosaic.render(rendered, "html", on_notice="ignore")

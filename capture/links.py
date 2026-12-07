@@ -20,7 +20,7 @@ Calibri 11, theme color 10 or 11, single underline. Every link points into the w
 following one opens nothing else. On ``Links``, each case is one cell of 18 characters, with
 2-character columns between and an empty row under each case row (:data:`CASES`); the merge
 case spans C12:E12. Every formula is written without a cached value, so Excel computes it on
-opening (openpyxl writes ``fullCalcOnLoad``), as sheetpeek does (§5.7).
+opening (openpyxl writes ``fullCalcOnLoad``), as sheetmosaic does (§5.7).
 
 Two steps, each with the workbook open on its own:
 
@@ -146,7 +146,7 @@ EXPECTED = {
     "element and HYPERLINK()": ("Formula text", "000000", "none"),
     "empty merge, linked with a display": ("", "000000", "none"),
 }
-"""What sheetpeek draws for each case, by name: the text, the font color and the underline."""
+"""What sheetmosaic draws for each case, by name: the text, the font color and the underline."""
 
 
 @dataclass(frozen=True)
@@ -174,8 +174,8 @@ FOLLOW_EXPECTED: dict[str, str | None] = {
     "HYPERLINK() alone": None,
     "element and HYPERLINK()": "Second!C3",
 }
-"""The place sheetpeek takes each link to (``Sheet!A1``), or ``None`` for no place in the
-workbook: sheetpeek reads a ``HYPERLINK()`` target ``#Third!B7`` as a relative target."""
+"""The place sheetmosaic takes each link to (``Sheet!A1``), or ``None`` for no place in the
+workbook: sheetmosaic reads a ``HYPERLINK()`` target ``#Third!B7`` as a relative target."""
 
 
 # -- the workbook --------------------------------------------------------------------------------
@@ -310,8 +310,8 @@ def follow() -> None:
         raise SystemExit("state the Excel edition (Excel > About Excel) in EXCEL_EDITION")
     out = BUILD_DIR / "follow"
     out.mkdir(parents=True, exist_ok=True)
-    (CONTAINER / "sheetpeek-capture").mkdir(parents=True, exist_ok=True)
-    path = CONTAINER / "sheetpeek-capture" / f"links_follow_{os.getpid()}.xlsx"
+    (CONTAINER / "sheetmosaic-capture").mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "sheetmosaic-capture" / f"links_follow_{os.getpid()}.xlsx"
     found = environment(edition)
     session = ExcelSession(path, evidence=out / "excel_timeouts")
     rows: list[tuple[str, str, str]] = []

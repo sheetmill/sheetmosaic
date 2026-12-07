@@ -60,7 +60,7 @@ EXPECTED = {
     "N4": "ascending", "O4": "filtered_descending", "L9": "plain", "M9": "filtered",
     "N9": "ascending",
 }  # fmt: skip
-"""sheetpeek's glyph for each cell; ``None`` draws no button."""
+"""sheetmosaic's glyph for each cell; ``None`` draws no button."""
 MARKERS = ("B2", "Q13")
 ZOOMS = (100, 200)
 LARGEST = 17

@@ -1,8 +1,8 @@
 """A conditional format's layer over a cell's style (``_dxf.overlay``, §4.21)."""
 
-from sheetpeek import Borders, CellStyle, DifferentialFormat, Font, Side
-from sheetpeek._dxf import overlay
-from sheetpeek._fill_border_model import Pattern
+from sheetmosaic import Borders, CellStyle, DifferentialFormat, Font, Side
+from sheetmosaic._dxf import overlay
+from sheetmosaic._fill_border_model import Pattern
 
 OWN = CellStyle(
     "0.00",

@@ -1,157 +1,157 @@
 # API reference
 
-Everything below is importable from `sheetpeek`.
+Everything below is importable from `sheetmosaic`.
 
 ## Reading
 
 ```{eval-rst}
-.. autofunction:: sheetpeek.read
-.. autofunction:: sheetpeek.open
-.. autoclass:: sheetpeek.Book
+.. autofunction:: sheetmosaic.read
+.. autofunction:: sheetmosaic.open
+.. autoclass:: sheetmosaic.Book
    :members: sheet, image, sheet_names, sheets, date1904, notices, close
-.. autoclass:: sheetpeek.SheetInfo
+.. autoclass:: sheetmosaic.SheetInfo
    :members:
-.. autoexception:: sheetpeek.NotAWorksheetError
+.. autoexception:: sheetmosaic.NotAWorksheetError
 ```
 
 ## Limits and refusals
 
 ```{eval-rst}
-.. autoclass:: sheetpeek.ReadLimits
-.. autoexception:: sheetpeek.PackageError
-.. autoexception:: sheetpeek.LimitError
+.. autoclass:: sheetmosaic.ReadLimits
+.. autoexception:: sheetmosaic.PackageError
+.. autoexception:: sheetmosaic.LimitError
 ```
 
 ## The sheet model
 
 ```{eval-rst}
-.. autoclass:: sheetpeek.Sheet
+.. autoclass:: sheetmosaic.Sheet
    :members:
-.. autoclass:: sheetpeek.Cell
+.. autoclass:: sheetmosaic.Cell
    :members:
-.. autoclass:: sheetpeek.CellStyle
+.. autoclass:: sheetmosaic.CellStyle
    :members:
-.. autoclass:: sheetpeek.Font
+.. autoclass:: sheetmosaic.Font
    :members:
-.. autoclass:: sheetpeek.Hyperlink
+.. autoclass:: sheetmosaic.Hyperlink
    :members:
-.. autoclass:: sheetpeek.Pattern
+.. autoclass:: sheetmosaic.Pattern
    :members:
-.. autoclass:: sheetpeek.Gradient
+.. autoclass:: sheetmosaic.Gradient
    :members:
-.. autoclass:: sheetpeek.Borders
+.. autoclass:: sheetmosaic.Borders
    :members:
-.. autoclass:: sheetpeek.Side
+.. autoclass:: sheetmosaic.Side
    :members:
-.. py:data:: sheetpeek.Fill
+.. py:data:: sheetmosaic.Fill
 
    A cell's fill: a :class:`Pattern` or a :class:`Gradient`.
 
-.. py:data:: sheetpeek.PatternKind
+.. py:data:: sheetmosaic.PatternKind
 
    A pattern fill's ``patternType``: ``"solid"`` or one of the 17 patterns.
 
-.. py:data:: sheetpeek.BorderStyle
+.. py:data:: sheetmosaic.BorderStyle
 
    One of the 13 border styles, as the file names them.
-.. autoclass:: sheetpeek.Column
+.. autoclass:: sheetmosaic.Column
    :members:
-.. autoclass:: sheetpeek.Row
+.. autoclass:: sheetmosaic.Row
    :members:
-.. autoclass:: sheetpeek.Outline
+.. autoclass:: sheetmosaic.Outline
    :members:
-.. autoclass:: sheetpeek.AutoFilter
+.. autoclass:: sheetmosaic.AutoFilter
    :members:
-.. autoclass:: sheetpeek.FilterColumn
+.. autoclass:: sheetmosaic.FilterColumn
    :members:
-.. autoclass:: sheetpeek.SortCondition
+.. autoclass:: sheetmosaic.SortCondition
    :members:
-.. autoclass:: sheetpeek.Table
+.. autoclass:: sheetmosaic.Table
    :members:
-.. autoclass:: sheetpeek.TableStyleInfo
+.. autoclass:: sheetmosaic.TableStyleInfo
    :members:
-.. autoclass:: sheetpeek.TableStyle
+.. autoclass:: sheetmosaic.TableStyle
    :members:
-.. autoclass:: sheetpeek.TableStyleElement
+.. autoclass:: sheetmosaic.TableStyleElement
    :members:
-.. autoclass:: sheetpeek.DifferentialFormat
+.. autoclass:: sheetmosaic.DifferentialFormat
    :members:
-.. autoclass:: sheetpeek.ConditionalRule
+.. autoclass:: sheetmosaic.ConditionalRule
    :members:
-.. autoclass:: sheetpeek.ColorScale
+.. autoclass:: sheetmosaic.ColorScale
    :members:
-.. autoclass:: sheetpeek.Cfvo
+.. autoclass:: sheetmosaic.Cfvo
    :members:
-.. autoclass:: sheetpeek.DataBar
+.. autoclass:: sheetmosaic.DataBar
    :members:
-.. autoclass:: sheetpeek.DataBarDraw
+.. autoclass:: sheetmosaic.DataBarDraw
    :members:
-.. autoclass:: sheetpeek.IconSet
+.. autoclass:: sheetmosaic.IconSet
    :members:
-.. autoclass:: sheetpeek.IconDraw
+.. autoclass:: sheetmosaic.IconDraw
    :members:
-.. autoclass:: sheetpeek.Picture
+.. autoclass:: sheetmosaic.Picture
    :members:
-.. autoclass:: sheetpeek.Image
+.. autoclass:: sheetmosaic.Image
    :members:
-.. autoclass:: sheetpeek.PictureDraw
+.. autoclass:: sheetmosaic.PictureDraw
    :members:
-.. autoclass:: sheetpeek.Comment
+.. autoclass:: sheetmosaic.Comment
    :members:
-.. autoclass:: sheetpeek.ThreadedComment
+.. autoclass:: sheetmosaic.ThreadedComment
    :members:
-.. autoclass:: sheetpeek.NoteDraw
+.. autoclass:: sheetmosaic.NoteDraw
    :members:
-.. py:data:: sheetpeek.TableStyleElementType
+.. py:data:: sheetmosaic.TableStyleElementType
 
    Where a :class:`TableStyleElement` applies, one of the 13 types a table uses, in the order
    that stacks them.
-.. py:data:: sheetpeek.SortBy
+.. py:data:: sheetmosaic.SortBy
 
    What a :class:`SortCondition` sorts by: ``"value"``, ``"cellColor"``, ``"fontColor"`` or
    ``"icon"``.
-.. autoclass:: sheetpeek.CellRange
+.. autoclass:: sheetmosaic.CellRange
    :members: parse, rows, columns, intersects, intersection
 ```
 
 ## Layout
 
 ```{eval-rst}
-.. automethod:: sheetpeek.Sheet.layout
+.. automethod:: sheetmosaic.Sheet.layout
    :no-index:
-.. autoclass:: sheetpeek.RenderedSheet
+.. autoclass:: sheetmosaic.RenderedSheet
    :members:
-.. autoclass:: sheetpeek.RenderedRow
+.. autoclass:: sheetmosaic.RenderedRow
    :members:
-.. autoclass:: sheetpeek.RenderedCell
+.. autoclass:: sheetmosaic.RenderedCell
    :members:
-.. autoclass:: sheetpeek.RenderedColumn
+.. autoclass:: sheetmosaic.RenderedColumn
    :members:
-.. autoclass:: sheetpeek.TextRun
+.. autoclass:: sheetmosaic.TextRun
    :members:
-.. autoclass:: sheetpeek.TextRule
+.. autoclass:: sheetmosaic.TextRule
    :members:
-.. autoclass:: sheetpeek.TextSpan
+.. autoclass:: sheetmosaic.TextSpan
    :members:
-.. autoclass:: sheetpeek.Gap
+.. autoclass:: sheetmosaic.Gap
    :members:
-.. autoclass:: sheetpeek.SheetView
+.. autoclass:: sheetmosaic.SheetView
    :members:
-.. autoclass:: sheetpeek.RenderedBorders
+.. autoclass:: sheetmosaic.RenderedBorders
    :members:
-.. autoclass:: sheetpeek.Diagonal
+.. autoclass:: sheetmosaic.Diagonal
    :members:
-.. autoclass:: sheetpeek.SlantedBorders
+.. autoclass:: sheetmosaic.SlantedBorders
    :members:
-.. autoclass:: sheetpeek.RenderedOutline
+.. autoclass:: sheetmosaic.RenderedOutline
    :members:
-.. autoclass:: sheetpeek.OutlineMark
+.. autoclass:: sheetmosaic.OutlineMark
    :members:
-.. py:data:: sheetpeek.OutlineMarkKind
+.. py:data:: sheetmosaic.OutlineMarkKind
 
    What an :class:`OutlineMark` draws: ``"start"``, ``"bar"``, ``"open"``, ``"closed"`` or
    ``"dot"``.
-.. py:data:: sheetpeek.FilterButtonState
+.. py:data:: sheetmosaic.FilterButtonState
 
    The glyph of a filter button (:attr:`RenderedCell.button`): ``"plain"``, ``"filtered"``,
    ``"ascending"``, ``"descending"``, ``"filtered_ascending"`` or ``"filtered_descending"``.
@@ -160,51 +160,51 @@ Everything below is importable from `sheetpeek`.
 ## Rendering
 
 ```{eval-rst}
-.. autofunction:: sheetpeek.render
-.. autofunction:: sheetpeek.render_workbook
-.. autofunction:: sheetpeek.register_backend
-.. autoclass:: sheetpeek.Backend
+.. autofunction:: sheetmosaic.render
+.. autofunction:: sheetmosaic.render_workbook
+.. autofunction:: sheetmosaic.register_backend
+.. autoclass:: sheetmosaic.Backend
    :members:
-.. autoclass:: sheetpeek.backends.TextBackend
+.. autoclass:: sheetmosaic.backends.TextBackend
    :members: render
-.. autoclass:: sheetpeek.backends.RichBackend
+.. autoclass:: sheetmosaic.backends.RichBackend
    :members: render
-.. autoclass:: sheetpeek.backends.MarkdownBackend
+.. autoclass:: sheetmosaic.backends.MarkdownBackend
    :members: render
-.. autoclass:: sheetpeek.backends.DelimitedBackend
+.. autoclass:: sheetmosaic.backends.DelimitedBackend
    :members: render
-.. autoclass:: sheetpeek.backends.HTMLBackend
+.. autoclass:: sheetmosaic.backends.HTMLBackend
    :members: render
 ```
 
 ## What is not shown
 
 ```{eval-rst}
-.. autofunction:: sheetpeek.notices
-.. autoclass:: sheetpeek.Notice
+.. autofunction:: sheetmosaic.notices
+.. autoclass:: sheetmosaic.Notice
    :members:
-.. autoclass:: sheetpeek.Support
+.. autoclass:: sheetmosaic.Support
    :members:
-.. py:data:: sheetpeek.SHOWN
+.. py:data:: sheetmosaic.SHOWN
 
    The :class:`Support` of a feature an output shows as Excel does.
 
-.. py:data:: sheetpeek.FEATURES
+.. py:data:: sheetmosaic.FEATURES
 
    Every notice code, mapped to its :class:`Feature`.
 
-.. autoclass:: sheetpeek.Feature
+.. autoclass:: sheetmosaic.Feature
    :members:
-.. autoclass:: sheetpeek.Presence
+.. autoclass:: sheetmosaic.Presence
    :members:
-.. autoclass:: sheetpeek.NotShownWarning
-.. py:data:: sheetpeek.Outcome
+.. autoclass:: sheetmosaic.NotShownWarning
+.. py:data:: sheetmosaic.Outcome
 
    ``"omitted"`` (nothing of the feature is drawn), ``"approximated"`` (something else is), or
    ``"substituted"`` (drawn in a face other than the one the file names, its fallback face; for
-   information: it counts toward neither :class:`~sheetpeek.NotShownWarning` nor ``--strict``).
+   information: it counts toward neither :class:`~sheetmosaic.NotShownWarning` nor ``--strict``).
 
-.. py:data:: sheetpeek.Reason
+.. py:data:: sheetmosaic.Reason
 
    ``"not_implemented"``, ``"not_representable"``, ``"needs_dependency"``, ``"option"``,
    ``"unsafe"`` or ``"file"``.

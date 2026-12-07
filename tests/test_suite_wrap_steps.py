@@ -1,7 +1,7 @@
 """The capture suite ``wrap_steps`` (fitted wrapped rows at autofit's later bonus steps and under
 a Courier 10 Normal font, ARCHITECTURE.md §4.7), without Excel.
 
-The workbooks are built and laid out with sheetpeek, whose row heights are compared with Excel's
+The workbooks are built and laid out with sheetmosaic, whose row heights are compared with Excel's
 in ``tests/captures/wrap_steps.tsv`` (Excel for Mac) and ``tests/captures/windows/wrap_steps.tsv``
 (Excel for Windows) once they exist. The reading of Excel's answer runs on a synthetic answer.
 """
@@ -9,7 +9,7 @@ in ``tests/captures/wrap_steps.tsv`` (Excel for Mac) and ``tests/captures/window
 import pytest
 from capture import wrap_steps as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 pytest.importorskip("openpyxl")
@@ -29,7 +29,7 @@ def built(tmp_path_factory):
 def test_each_case_is_built_as_described(built):
     names = []
     for column in suite.COLUMN_LIST:
-        sheet = sheetpeek.read(built[column.key])
+        sheet = sheetmosaic.read(built[column.key])
         assert (sheet.normal_font.name, sheet.normal_font.size) == column.normal
         for row, case in enumerate(suite.cases(column), 1):
             cell = sheet.cell(row, 1)
@@ -72,7 +72,7 @@ def test_an_answer_reads_into_records(tmp_path):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", ["mac", "windows"])
-def test_sheetpeek_fits_the_rows_excel_fits(built, platform):
+def test_sheetmosaic_fits_the_rows_excel_fits(built, platform):
     path = CAPTURES[platform]
     if not path.exists():
         pytest.skip(f"not captured yet: {path.name} on {platform}")
@@ -80,7 +80,7 @@ def test_sheetpeek_fits_the_rows_excel_fits(built, platform):
     header = lines[0].split("\t")
     records = [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
     assert len(records) == 388
-    laid = {key: sheetpeek.read(p, platform=platform).layout("excel") for key, p in built.items()}
+    laid = {key: sheetmosaic.read(p, platform=platform).layout("excel") for key, p in built.items()}
     differ = {
         r["name"]
         for r in records

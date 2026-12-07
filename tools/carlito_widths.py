@@ -1,4 +1,4 @@
-r"""Write ``src/sheetpeek/_carlito.py``: Carlito's advance widths, a small table of numbers.
+r"""Write ``src/sheetmosaic/_carlito.py``: Carlito's advance widths, a small table of numbers.
 
     uv run --with fonttools python tools/carlito_widths.py \\
         --regular Carlito-Regular.ttf --bold Carlito-Bold.ttf \\
@@ -18,7 +18,7 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-OUTPUT = Path(__file__).resolve().parents[1] / "src" / "sheetpeek" / "_carlito.py"
+OUTPUT = Path(__file__).resolve().parents[1] / "src" / "sheetmosaic" / "_carlito.py"
 FIRST, LAST = 32, 126  # printable ASCII: the characters xlformat measures
 STYLES = {"regular": "regular", "bold": "bold", "italic": "italic", "bold_italic": "bold italic"}
 

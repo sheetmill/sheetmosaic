@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `ReadLimits.UNTRUSTED`: limits for files from people one does not trust, opt-in, as
   `xlio.ReadLimits.UNTRUSTED` is xlio's: 10,000 parts, 256 MiB a part, 1 GiB in all, 1,048,576
-  cells (one full column) and 8 MiB of VML. `sheetpeek serve` reads with it. The defaults do
+  cells (one full column) and 8 MiB of VML. `sheetmosaic serve` reads with it. The defaults do
   not change.
 - `ReadLimits.max_vml_bytes`, the decompressed bytes of a legacy (VML) drawing, which holds
   notes' boxes and form controls and is read whole: 1 GiB by default, xlio's own, and passed to
@@ -25,9 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   it, in a face other than the one the file names (the face Excel measures a name it lacks as,
   from xlformat's substitution captures: [CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). It is for information: a substituted notice
   does not count toward `NotShownWarning` or the CLI's `--strict`; `on_notice`,
-  `sheetpeek.notices` and `--notices` still give it.
+  `sheetmosaic.notices` and `--notices` still give it.
 
 ### Changed
+- Renamed to `sheetmosaic`: the PyPI distribution is `sheetmosaic` and the import name
+  `sheetmosaic`, where both were `sheetpeek` up to 0.9.0; the command line is `sheetmosaic`, with
+  no `sheetpeek` command. The HTML output's hooks are renamed in step, with no aliases: the
+  wrapper's class `sheetpeek` is `sheetmosaic`, the custom properties `--sheetpeek-*` are
+  `--sheetmosaic-*`, and the fonts `sheetpeek-calibri` and `sheetpeek-calibri-fallback` are
+  `sheetmosaic-calibri` and `sheetmosaic-calibri-fallback`. The `sp-*` classes keep their
+  names.
 - `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
   `--recalc-on-load` take `"excel"`, `"full"` and `"off"`:
   `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values
@@ -1064,13 +1071,13 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetpeek/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/sheetmill/sheetpeek/compare/v0.8.0...v0.9.0
-[0.8.0]: https://github.com/sheetmill/sheetpeek/compare/v0.7.0...v0.8.0
-[0.7.0]: https://github.com/sheetmill/sheetpeek/compare/v0.6.0...v0.7.0
-[0.6.0]: https://github.com/sheetmill/sheetpeek/compare/v0.5.0...v0.6.0
-[0.5.0]: https://github.com/sheetmill/sheetpeek/compare/v0.4.0...v0.5.0
-[0.4.0]: https://github.com/sheetmill/sheetpeek/compare/v0.3.0...v0.4.0
-[0.3.0]: https://github.com/sheetmill/sheetpeek/compare/v0.2.0...v0.3.0
-[0.2.0]: https://github.com/sheetmill/sheetpeek/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/sheetmill/sheetpeek/releases/tag/v0.1.0
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/sheetmill/sheetmosaic/releases/tag/v0.1.0

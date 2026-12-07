@@ -3,7 +3,7 @@
 import ast
 from pathlib import Path
 
-PACKAGE = Path(__file__).resolve().parents[1] / "src" / "sheetpeek"
+PACKAGE = Path(__file__).resolve().parents[1] / "src" / "sheetmosaic"
 READER = PACKAGE / "_read.py"
 
 
@@ -31,7 +31,7 @@ def test_nothing_but_the_package_entry_points_import_the_reader():
     importers = {
         path.relative_to(PACKAGE).as_posix()
         for path in PACKAGE.rglob("*.py")
-        if "sheetpeek._read" in imported_modules(path)
+        if "sheetmosaic._read" in imported_modules(path)
     }
     # the entry points: the public API, the command line, render(), render_workbook(), and the
     # server

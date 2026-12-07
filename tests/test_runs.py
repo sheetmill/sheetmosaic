@@ -13,12 +13,12 @@ import openpyxl
 import pytest
 from openpyxl.styles import Alignment, Font
 
-import sheetpeek
-from sheetpeek import TextSpan, _platform
-from sheetpeek._model import Font as ModelFont
-from sheetpeek._runs import Text, wrap
-from sheetpeek.backends.html import HTMLBackend
-from sheetpeek.backends.markdown import MarkdownBackend
+import sheetmosaic
+from sheetmosaic import TextSpan, _platform
+from sheetmosaic._model import Font as ModelFont
+from sheetmosaic._runs import Text, wrap
+from sheetmosaic.backends.html import HTMLBackend
+from sheetmosaic.backends.markdown import MarkdownBackend
 from tests.workbooks import save, shared_strings
 
 CALIBRI = ModelFont("Calibri", 11.0)
@@ -66,7 +66,7 @@ def test_runs_are_read_with_their_fonts(tmp_path):
         ws["A1"].font = Font(name="Calibri", size=16, color="FFFF0000")
 
     path = book(tmp_path, build, {"A1": run("plain ") + run("bold", "<b/>") + run("!", calibri())})
-    cell = sheetpeek.read(path, platform="mac").cell(1, 1)
+    cell = sheetmosaic.read(path, platform="mac").cell(1, 1)
     assert cell.value == "plain bold!"
     red = ModelFont("Calibri", 16.0, color="FF0000")
     # Captured (runs): a run without properties takes the cell's 16 pt red; a run whose
@@ -89,7 +89,7 @@ def test_runs_in_the_cells_font_are_no_runs(tmp_path):
             "A3": run("only"),
         },
     )
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert [(c.value, c.runs) for c in (sheet.cell(r, 1) for r in (1, 2, 3))] == [
         ("one font", None),
         ("a b", None),
@@ -100,12 +100,12 @@ def test_runs_in_the_cells_font_are_no_runs(tmp_path):
 
 def test_adjacent_runs_in_one_font_are_joined_and_empty_ones_dropped(tmp_path):
     strings = {"A1": run("a", "<b/>") + run("", "<i/>") + run("b", "<b/>") + run("c")}
-    cell = sheetpeek.read(book(tmp_path, nothing, strings), platform="mac").cell(1, 1)
+    cell = sheetmosaic.read(book(tmp_path, nothing, strings), platform="mac").cell(1, 1)
     assert [span.text for span in cell.runs] == ["ab", "c"]
 
 
 def test_escapes_are_decoded_in_each_run(tmp_path):
-    cell = sheetpeek.read(
+    cell = sheetmosaic.read(
         book(tmp_path, nothing, {"A1": run("_x0041_", "<b/>") + run("_x0042_")}), platform="mac"
     ).cell(1, 1)
     assert cell.value == "AB"
@@ -120,7 +120,7 @@ def test_one_string_shared_by_cells_of_different_fonts(tmp_path):
     path = book(tmp_path, build, {"A1": run("x") + run("y", "<b/>")})
     # Both cells share the first string.
     path = shared_strings_again(path)
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert sheet.cell(1, 1).runs[0].font.size == 11
     assert sheet.cell(2, 1).runs[0].font.size == 20
     assert sheet.cell(1, 1).runs[1] == sheet.cell(2, 1).runs[1]
@@ -140,7 +140,7 @@ def shared_strings_again(path):
 def test_text_before_runs_is_a_run_in_the_cell_font(tmp_path):
     # The schema allows a <t> before runs, which Excel does not write. Excel keeps it as a run in
     # the cell's font, first, and the runs with their own properties (captured, runs).
-    cell = sheetpeek.read(
+    cell = sheetmosaic.read(
         book(tmp_path, nothing, {"A1": "<t>top</t>" + run("runs", "<b/>")}), platform="mac"
     )
     found = cell.cell(1, 1)
@@ -151,8 +151,8 @@ def test_text_before_runs_is_a_run_in_the_cell_font(tmp_path):
 
 def test_text_after_runs_is_refused_as_excel_refuses_it(tmp_path):
     path = book(tmp_path, nothing, {"A1": run("runs", "<b/>") + "<t>end</t>"})
-    with pytest.raises(sheetpeek.PackageError, match="text after its runs"):
-        sheetpeek.read(path, platform="mac")
+    with pytest.raises(sheetmosaic.PackageError, match="text after its runs"):
+        sheetmosaic.read(path, platform="mac")
 
 
 def test_runs_of_inline_strings_are_drawn(tmp_path):
@@ -161,7 +161,7 @@ def test_runs_of_inline_strings_are_drawn(tmp_path):
 
     wb = openpyxl.Workbook()
     wb.active["B2"] = CellRichText([TextBlock(InlineFont(b=True), "rich"), " text"])
-    sheet = sheetpeek.read(save(wb, tmp_path / "inline.xlsx"), platform="mac")
+    sheet = sheetmosaic.read(save(wb, tmp_path / "inline.xlsx"), platform="mac")
     cell = sheet.cell(2, 2)
     assert cell.value == "rich text"
     assert [(span.text, span.font.bold) for span in cell.runs] == [("rich", True), (" text", False)]
@@ -190,7 +190,7 @@ def runs_sheet(tmp_path):
         + run("2", calibri(11, '<vertAlign val="subscript"/>'))
         + run("O", calibri()),
     }
-    return sheetpeek.read(book(tmp_path, build, strings), platform="mac").layout("excel")
+    return sheetmosaic.read(book(tmp_path, build, strings), platform="mac").layout("excel")
 
 
 @pytest.fixture
@@ -248,15 +248,15 @@ def test_superscript_and_subscript_runs(excel):
 
 def test_characters_and_none_modes_show_the_text(excel, tmp_path):
     sheet = excel.sheet
-    assert "aaa BBB ccc ddd" in sheetpeek.render(sheet, "csv", on_notice="ignore").splitlines()
-    assert "E=mc2" in sheetpeek.render(sheet, "text", on_notice="ignore")
+    assert "aaa BBB ccc ddd" in sheetmosaic.render(sheet, "csv", on_notice="ignore").splitlines()
+    assert "E=mc2" in sheetmosaic.render(sheet, "text", on_notice="ignore")
 
 
 def test_a_text_section_draws_in_the_cells_font(tmp_path):
     def build(ws):
         ws["A1"].number_format = '@" more"'
 
-    rendered = sheetpeek.read(
+    rendered = sheetmosaic.read(
         book(tmp_path, build, {"A1": run("bold", "<b/>") + run("x")}), platform="mac"
     ).layout("excel")
     (line,) = runs_of(rendered, 1)
@@ -268,7 +268,7 @@ def test_shrink_measures_the_runs(tmp_path):
         ws["A1"].alignment = Alignment(shrink_to_fit=True)
 
     big = run("HHHHH", calibri(20)) + run("HHHHH", calibri())
-    rendered = sheetpeek.read(book(tmp_path, build, {"A1": big}), platform="mac").layout("excel")
+    rendered = sheetmosaic.read(book(tmp_path, build, {"A1": big}), platform="mac").layout("excel")
     (line,) = runs_of(rendered, 1)
     assert line.scale < 1
     assert [s.scale for s in line.spans] == [line.scale, line.scale]
@@ -279,7 +279,7 @@ def test_fill_repeats_the_runs(tmp_path):
     def build(ws):
         ws["A1"].alignment = Alignment(horizontal="fill")
 
-    rendered = sheetpeek.read(
+    rendered = sheetmosaic.read(
         book(tmp_path, build, {"A1": run("a", "<b/>") + run("b")}), platform="mac"
     ).layout("excel")
     (line,) = runs_of(rendered, 1)
@@ -292,7 +292,7 @@ def test_distributed_words_keep_their_runs(tmp_path):
         ws["A1"].alignment = Alignment(horizontal="distributed")
         ws.column_dimensions["A"].width = 30
 
-    rendered = sheetpeek.read(
+    rendered = sheetmosaic.read(
         book(tmp_path, build, {"A1": run("one tw", "<b/>") + run("o three")}), platform="mac"
     ).layout("excel")
     words = runs_of(rendered, 1)
@@ -304,7 +304,7 @@ def test_distributed_words_keep_their_runs(tmp_path):
 
 def test_underlines_and_strikethrough_follow_their_runs(tmp_path):
     strings = {"A1": run("under", '<u/><color rgb="FF0000FF"/>') + run(" struck", "<strike/>")}
-    rendered = sheetpeek.read(book(tmp_path, nothing, strings), platform="mac").layout("excel")
+    rendered = sheetmosaic.read(book(tmp_path, nothing, strings), platform="mac").layout("excel")
     (line,) = runs_of(rendered, 1)
     under, struck = line.rules
     first, _ = line.spans
@@ -312,7 +312,7 @@ def test_underlines_and_strikethrough_follow_their_runs(tmp_path):
     assert (under.kind, under.x0, under.x1) == ("underline", line.x, line.x + first.width + 1)
     assert (struck.kind, struck.x0) == ("strike", line.x + first.width)
     assert struck.x1 == pytest.approx(line.x + line.width)
-    page = sheetpeek.render(rendered, "html")
+    page = sheetmosaic.render(rendered, "html")
     assert 'class="sp-rule" style="' in page
     assert re.search(r'<i class="sp-rule" style="[^"]*color:#0000FF"', page)
 
@@ -323,7 +323,7 @@ def test_a_section_color_replaces_each_runs_color(tmp_path):
 
     strings = {"A1": run("red", '<color rgb="FFFF0000"/>') + run("bold", "<b/>")}
     (line,) = runs_of(
-        sheetpeek.read(book(tmp_path, build, strings), platform="mac").layout("excel"), 1
+        sheetmosaic.read(book(tmp_path, build, strings), platform="mac").layout("excel"), 1
     )
     assert {s.font.color for s in line.spans} == {"0000FF"}
 
@@ -350,7 +350,7 @@ def test_html_nests_a_span_per_run_with_no_line_height(excel):
 
 
 def test_html_raises_a_superscript_run_by_offset(excel):
-    page = sheetpeek.render(excel, HTMLBackend(fragment=True)).split("</style>")[1]
+    page = sheetmosaic.render(excel, HTMLBackend(fragment=True)).split("</style>")[1]
     assert "vertical-align" not in page
     raised = re.search(r'<span style="([^"]*)">2</span>', page)[1]
     assert "position:relative;top:-7px" in raised  # 5 pt
@@ -358,10 +358,10 @@ def test_html_raises_a_superscript_run_by_offset(excel):
 
 
 def test_html_escapes_each_run(tmp_path):
-    rendered = sheetpeek.read(
+    rendered = sheetmosaic.read(
         book(tmp_path, nothing, {"A1": run("&lt;b&gt;", "<b/>") + run("&amp;")}), platform="mac"
     ).layout("excel")
-    page = sheetpeek.render(rendered, HTMLBackend(fragment=True))
+    page = sheetmosaic.render(rendered, HTMLBackend(fragment=True))
     assert ">&lt;b&gt;</span><span" in page
     assert ">&amp;</span>" in page
 
@@ -374,15 +374,15 @@ def test_markdown_marks_bold_and_italic_runs_with_emphasis(tmp_path):
         "A1": run("plain ") + run("bold ", "<b/>") + run("both", "<b/><i/>") + run(" it", "<i/>"),
         "A2": run("a*b", "<b/>") + run(" c"),
     }
-    sheet = sheetpeek.read(book(tmp_path, nothing, strings), platform="mac")
-    rendered = sheetpeek.render(
+    sheet = sheetmosaic.read(book(tmp_path, nothing, strings), platform="mac")
+    rendered = sheetmosaic.render(
         sheet, MarkdownBackend("letters", emphasis=True), on_notice="ignore"
     )
     assert rendered.splitlines()[2:] == [
         "| plain **bold** ***both*** *it* |",
         "| **a\\*b** c |",
     ]
-    plain = sheetpeek.render(sheet, MarkdownBackend("letters"), on_notice="ignore")
+    plain = sheetmosaic.render(sheet, MarkdownBackend("letters"), on_notice="ignore")
     assert plain.splitlines()[2] == "| plain bold both it |"
 
 
@@ -399,14 +399,14 @@ def test_markdown_marks_bold_and_italic_runs_with_emphasis(tmp_path):
 )
 def test_each_output_reports_what_it_does_with_runs(tmp_path, output, outcome):
     path = book(tmp_path, nothing, {"A1": run("bold", "<b/>") + run(" plain")})
-    found = {n.code: n for n in sheetpeek.notices(path, to=output)}
+    found = {n.code: n for n in sheetmosaic.notices(path, to=output)}
     if outcome is None:
         assert not found
     else:
         assert found["text.runs"].outcome == outcome
     if output in ("text", "csv", "tsv"):
         assert found["font.bold"].count == 1  # a bold run is bold text
-    markdown = {n.code for n in sheetpeek.notices(path, to=MarkdownBackend(emphasis=True))}
+    markdown = {n.code for n in sheetmosaic.notices(path, to=MarkdownBackend(emphasis=True))}
     assert not {"text.runs", "font.bold"} & markdown
 
 

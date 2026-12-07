@@ -207,7 +207,7 @@ EXPECTED: dict[str, dict[str, str | float | None]] = {
         "B4": "Arial", "B5": "Calibri", "B6": "Arial", "B7": "Calibri", "D4": 53.0,
     },
 }  # fmt: skip
-"""What sheetpeek draws today, from :func:`sheetpeek_view` on each group's built workbook: the
+"""What sheetmosaic draws today, from :func:`sheetmosaic_view` on each group's built workbook: the
 typeface of a text case, the color (``RRGGBB``) of a fill, font or format case, ``None`` for no
 fill, and a width case's column width in points."""
 
@@ -231,7 +231,7 @@ def cases(group: str) -> list[Case]:
 
 
 def _palette(size: int, entries: dict[int, str]) -> list[str]:
-    from sheetpeek._colors import DEFAULT_PALETTE
+    from sheetmosaic._colors import DEFAULT_PALETTE
 
     colors = [f"00{DEFAULT_PALETTE[i % 64]}" for i in range(size)]
     for index, rgb in entries.items():
@@ -377,13 +377,13 @@ def build(path: Path) -> list[Case]:
     return found
 
 
-def sheetpeek_view(path: Path, group: str) -> dict[str, str | float | None]:
-    """What sheetpeek draws for each of a group's cases in the workbook at ``path``."""
+def sheetmosaic_view(path: Path, group: str) -> dict[str, str | float | None]:
+    """What sheetmosaic draws for each of a group's cases in the workbook at ``path``."""
     from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 
-    import sheetpeek
+    import sheetmosaic
 
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     laid = sheet.layout("excel")
     found: dict[str, str | float | None] = {}
     for case in cases(group):

@@ -3,12 +3,12 @@
 import re
 from pathlib import Path
 
-from sheetpeek.backends.html import _css, _outline, _panes
+from sheetmosaic.backends.html import _css, _outline, _panes
 
 DOC = Path(__file__).resolve().parents[1] / "docs" / "html.md"
-BLOCK = re.compile(r'(\.sheetpeek(\[data-color-scheme="dark"\])?) \{([^}]*)\}')
-SET = re.compile(r"(--sheetpeek-[a-z-]+): *(#[0-9a-f]{6})")
-ROW = re.compile(r"^\| `(--sheetpeek-[a-z-]+)` \|[^|]*\| (.*) \|$")
+BLOCK = re.compile(r'(\.sheetmosaic(\[data-color-scheme="dark"\])?) \{([^}]*)\}')
+SET = re.compile(r"(--sheetmosaic-[a-z-]+): *(#[0-9a-f]{6})")
+ROW = re.compile(r"^\| `(--sheetmosaic-[a-z-]+)` \|[^|]*\| (.*) \|$")
 VALUE = re.compile(r"`([^`]+)`")
 
 
@@ -21,8 +21,8 @@ def written() -> dict[str, tuple[str, str]]:
             for name, value in SET.findall(block[3]):
                 (dark if block[2] else light)[name] = value
     # The zoom is set by the page; the stylesheet reads it with its default.
-    assert "var(--sheetpeek-zoom, 1)" in _css.CSS
-    light["--sheetpeek-zoom"] = "1"
+    assert "var(--sheetmosaic-zoom, 1)" in _css.CSS
+    light["--sheetmosaic-zoom"] = "1"
     return {name: (value, dark.get(name, value)) for name, value in light.items()}
 
 

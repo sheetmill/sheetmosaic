@@ -6,8 +6,8 @@ import re
 import pytest
 import xlio
 
-import sheetpeek
-from sheetpeek.backends import get_backend
+import sheetmosaic
+from sheetmosaic.backends import get_backend
 from tests.workbooks import rewrite
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -39,7 +39,7 @@ def book(tmp_path):
 
 
 def test_pictures_read_in_z_order_with_xlio_s_names(book):
-    pictures = sheetpeek.read(book).pictures
+    pictures = sheetmosaic.read(book).pictures
     assert [p.anchor.kind for p in pictures] == ["twoCell", "oneCell", "absolute"]
     first, second, third = pictures
     assert first.anchor.from_.column == 2
@@ -54,7 +54,7 @@ def test_pictures_read_in_z_order_with_xlio_s_names(book):
 
 
 def test_read_reads_the_images_before_it_closes_the_file(book):
-    first, second, third = sheetpeek.read(book).pictures
+    first, second, third = sheetmosaic.read(book).pictures
     assert first.image.data == QUAD
     assert first.image.media_type == "image/png"
     assert second.image.svg == svg(8, 8)
@@ -62,7 +62,7 @@ def test_read_reads_the_images_before_it_closes_the_file(book):
 
 
 def test_a_book_reads_images_on_demand_while_it_is_open(book):
-    with sheetpeek.open(book) as opened:
+    with sheetmosaic.open(book) as opened:
         pictures = opened.sheet().pictures
         assert [p.image for p in pictures] == [None, None, None]
         assert opened.image(pictures[0]).data == QUAD
@@ -75,7 +75,7 @@ def test_a_sheet_without_a_drawing_has_no_pictures(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
     wb.save(tmp_path / "plain.xlsx")
-    assert sheetpeek.read(tmp_path / "plain.xlsx").pictures == ()
+    assert sheetmosaic.read(tmp_path / "plain.xlsx").pictures == ()
 
 
 def test_a_picture_anchored_outside_a_range_cutting_the_data_is_reported(book, tmp_path):
@@ -88,7 +88,7 @@ def test_a_picture_anchored_outside_a_range_cutting_the_data_is_reported(book, t
         Pic("twoCell", (2, 0, 3, 0), (4, 10 * EMU, 6, 0), image=QUAD),
         Pic("absolute", pos=(100 * EMU, 200 * EMU), ext=(40 * EMU, 20 * EMU), image=QUAD),
     ])  # fmt: skip
-    rendered = sheetpeek.read(tmp_path / "plain.xlsx", ref="A1:B2").layout("excel")
+    rendered = sheetmosaic.read(tmp_path / "plain.xlsx", ref="A1:B2").layout("excel")
     assert rendered.pictures == ()
     assert not any(r.added for r in rendered.rows)
     found = [n for n in rendered.notices if n.code == "picture.outside"]
@@ -99,7 +99,9 @@ def test_a_picture_anchored_outside_a_range_cutting_the_data_is_reported(book, t
 
 
 def _html(sheet, **options):
-    return sheetpeek.render(sheet, sheetpeek.backends.HTMLBackend(**options), on_notice="ignore")
+    return sheetmosaic.render(
+        sheet, sheetmosaic.backends.HTMLBackend(**options), on_notice="ignore"
+    )
 
 
 def _images(page):
@@ -109,7 +111,7 @@ def _images(page):
 
 def _codes(sheet, backend="html"):
     rendered = sheet.layout(get_backend(backend).mode)
-    return {n.code: n for n in sheetpeek.notices(rendered, get_backend(backend))}
+    return {n.code: n for n in sheetmosaic.notices(rendered, get_backend(backend))}
 
 
 def _retype(path, content_type):
@@ -132,25 +134,25 @@ def _book(tmp_path, *pictures, cells="A1:F8", freeze=None):
 def test_html_draws_a_picture_in_its_box_as_a_data_uri(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (3, 0, 4, 0), image=QUAD,
                                description='a "quad" <b>'))  # fmt: skip
-    page = _html(sheetpeek.read(path))
+    page = _html(sheetmosaic.read(path))
     [(alt, media_type, data, style)] = _images(page)
     assert alt == "a &quot;quad&quot; &lt;b&gt;"
     assert (media_type, base64.b64decode(data)) == ("image/png", QUAD)
     # B2 to D5 of default columns (48 pt, 64 px) and rows (15 pt, 20 px)
     assert style == "left:64px;top:20px;width:128px;height:60px"
-    assert "picture" not in _codes(sheetpeek.read(path))  # shown
+    assert "picture" not in _codes(sheetmosaic.read(path))  # shown
 
 
 def test_html_draws_the_svg_version_where_there_is_one(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=BLUE, svg=svg(8, 8)))
-    [(_, media_type, data, _)] = _images(_html(sheetpeek.read(path)))
+    [(_, media_type, data, _)] = _images(_html(sheetmosaic.read(path)))
     assert (media_type, base64.b64decode(data)) == ("image/svg+xml", svg(8, 8))
 
 
 def test_html_takes_the_image_type_from_its_bytes(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
     _retype(path, "image/jpeg")
-    [(_, media_type, _, _)] = _images(_html(sheetpeek.read(path)))
+    [(_, media_type, _, _)] = _images(_html(sheetmosaic.read(path)))
     assert media_type == "image/png"
 
 
@@ -158,7 +160,7 @@ def test_a_picture_html_cannot_draw_is_an_empty_box_and_reported(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=b"\x01\x00\x00\x00EMF"),
                  Pic("twoCell", end=(1, 0, 1, 0), link="file:///nowhere.png"))  # fmt: skip
     _retype(path, "image/x-emf")
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     page = _html(sheet)
     assert _images(page) == []
     assert page.count('class="sp-picture sp-placeholder"') == 2
@@ -172,7 +174,7 @@ def test_a_picture_html_cannot_draw_is_an_empty_box_and_reported(tmp_path):
 
 def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
-    with sheetpeek.open(path) as opened:
+    with sheetmosaic.open(path) as opened:
         sheet = opened.sheet()
         assert len(_images(_html(sheet))) == 1  # read while the book is open
     page = _html(sheet)
@@ -184,7 +186,7 @@ def test_crop_rotation_and_flips_are_drawn_in_a_frame(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, crop=(25000, 0, 0, 0)),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, rotation=90, flip_h=True),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))  # fmt: skip
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert "picture.transform" not in _codes(sheet)  # shown
     page = _html(sheet)
     frames = re.findall(r'<div class="sp-frame" style="([^"]+)"><img class="sp-image" alt="" '
@@ -203,13 +205,13 @@ def test_crop_rotation_and_flips_are_drawn_in_a_frame(tmp_path):
 def test_an_outline_is_reported_until_drawn(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, line=(EMU, "FF0000")),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))  # fmt: skip
-    found = _codes(sheetpeek.read(path))["picture.line"]
+    found = _codes(sheetmosaic.read(path))["picture.line"]
     assert (found.outcome, found.count) == ("approximated", 1)
     no_fill = path.parent / "no_fill.xlsx"
     no_fill.write_bytes(path.read_bytes())
     solid = r'<a:solidFill><a:srgbClr val="FF0000" ?/></a:solidFill>'  # either XML form
     rewrite(no_fill, "xl/drawings/drawing1.xml", lambda t: re.sub(solid, "<a:noFill/>", t))
-    assert "picture.line" not in _codes(sheetpeek.read(no_fill))
+    assert "picture.line" not in _codes(sheetmosaic.read(no_fill))
 
 
 def test_outputs_that_draw_no_pictures_report_them_once(tmp_path):
@@ -217,7 +219,7 @@ def test_outputs_that_draw_no_pictures_report_them_once(tmp_path):
                                line=(EMU, "FF0000")),
                  Pic("twoCell", end=(1, 0, 1, 0), link="file:///nowhere.png"),
                  Pic("twoCell", end=(1, 0, 1, 0), image=QUAD, hidden=True))  # fmt: skip
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     for backend in ("text", "rich", "markdown", "csv"):
         found = {c: n for c, n in _codes(sheet, backend).items() if c.startswith("picture")}
         assert list(found) == ["picture"], backend
@@ -226,7 +228,7 @@ def test_outputs_that_draw_no_pictures_report_them_once(tmp_path):
 
 def test_a_picture_past_the_used_range_extends_it(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 4, 0), image=QUAD), cells="A1:C3")
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     rendered = sheet.layout("excel")
     # B2 to E4, the cells it covers: columns D and E and row 4 are added, empty, at the
     # default sizes, as columns are for spilled text
@@ -245,14 +247,14 @@ def test_a_picture_past_the_used_range_extends_it(tmp_path):
 
 def test_a_given_range_cutting_the_data_cuts_the_picture(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 3, 0), image=QUAD), cells="A1:F8")
-    rendered = sheetpeek.read(path, ref="A1:C3").layout("excel")
+    rendered = sheetmosaic.read(path, ref="A1:C3").layout("excel")
     assert not any(c.added for c in rendered.columns)
     assert not any(r.added for r in rendered.rows)
     [draw] = rendered.pictures
     # B2 to F4: D to F lie past the range at the default width, cut at its edge
     assert (draw.left, draw.top, draw.width, draw.height) == (48.0, 15.0, 192.0, 30.0)
     assert [n.code for n in rendered.notices] == ["picture.cut"]
-    page = _html(sheetpeek.read(path, ref="A1:C3"))
+    page = _html(sheetmosaic.read(path, ref="A1:C3"))
     assert 'class="sp-pictures" style="left:0px;top:0px;width:192px;height:60px"' in page
 
 
@@ -260,14 +262,14 @@ def test_a_picture_too_far_from_the_data_is_cut_not_reached(tmp_path):
     # Reaching row 100,000 would add 5 by 99,997 empty cells: past PICTURE_CELLS
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (2, 0, 99_999, 0), image=QUAD),
                  cells="A1:E3")  # fmt: skip
-    rendered = sheetpeek.read(path).layout("excel")
+    rendered = sheetmosaic.read(path).layout("excel")
     assert len(rendered.rows) == 3
     assert [n.code for n in rendered.notices] == ["picture.cut"]
 
 
 def test_a_picture_starting_before_the_range_is_cut_at_its_edge(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (0, 0, 0, 0), (3, 0, 3, 0), image=QUAD))
-    rendered = sheetpeek.read(path, ref="B2:F8").layout("excel")
+    rendered = sheetmosaic.read(path, ref="B2:F8").layout("excel")
     [draw] = rendered.pictures
     assert (draw.left, draw.top, draw.width, draw.height) == (-48.0, -15.0, 144.0, 45.0)
     assert [n.code for n in rendered.notices] == ["picture.cut"]
@@ -276,16 +278,16 @@ def test_a_picture_starting_before_the_range_is_cut_at_its_edge(tmp_path):
 def test_a_frozen_pane_draws_the_pictures_that_start_in_it(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD),
                  Pic("twoCell", (3, 0, 4, 0), (4, 0, 5, 0), image=BLUE), freeze="C3")  # fmt: skip
-    page = _html(sheetpeek.read(path))
+    page = _html(sheetmosaic.read(path))
     # the scrolling page draws both; each of the three panes' copies draws the first only
     assert len(_images(page)) == 2 + 3
 
 
-def test_the_uri_states_a_type_of_sheetpeek_s_never_the_file_s():
+def test_the_uri_states_a_type_of_sheetmosaic_s_never_the_file_s():
     # kind() already leaves a type a browser does not draw to a placeholder; this is the second
     # line: an image whose own media type is not one of ours gives no URI.
-    from sheetpeek._picture_model import Image, Picture, PictureDraw
-    from sheetpeek.backends.html._pictures import _source
+    from sheetmosaic._picture_model import Image, Picture, PictureDraw
+    from sheetmosaic.backends.html._pictures import _source
 
     anchor = xlio.Anchor("twoCell", xlio.Marker(0, 0, 0, 0), xlio.Marker(1, 0, 1, 0))
     for media_type, expected in (('image/png" onerror="x', None), ("image/JPG", "image/jpeg")):
@@ -299,7 +301,7 @@ def test_a_workbook_that_hides_objects_shows_no_pictures(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
     hide = '<workbookPr showObjects="none"'
     rewrite(path, "xl/workbook.xml", lambda t: re.sub(r"<workbookPr\b", hide, t, count=1))
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.pictures == ()
     assert not any(c.startswith("picture") for c in _codes(sheet, "text"))
 
@@ -307,7 +309,7 @@ def test_a_workbook_that_hides_objects_shows_no_pictures(tmp_path):
 def test_html_draws_a_picture_at_its_zoom(tmp_path):
     # Excel scales a picture with the sheet's zoom (captures picture_zoom and its Windows twin)
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (3, 0, 4, 0), image=QUAD))
-    [(_, _, _, style)] = _images(_html(sheetpeek.read(path), zoom=200))
+    [(_, _, _, style)] = _images(_html(sheetmosaic.read(path), zoom=200))
     assert style == "left:128px;top:40px;width:256px;height:120px"
 
 
@@ -330,7 +332,7 @@ def test_rows_added_for_a_picture_draw_with_every_feature_of_the_page(tmp_path):
     path = tmp_path / "features.xlsx"
     wb.save(path)
     add_pictures(path, [Pic("twoCell", (1, 0, 2, 0), (5, 0, 7, 0), image=QUAD)])
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     rendered = sheet.layout("excel")
     assert [r.index for r in rendered.rows if r.added] == [5, 6, 7]
     assert [c.index for c in rendered.columns if c.added] == [4, 5]
@@ -339,4 +341,4 @@ def test_rows_added_for_a_picture_draw_with_every_feature_of_the_page(tmp_path):
         assert len(_images(page)) >= 1, options
     for name in ("text", "rich", "markdown", "csv"):
         pytest.importorskip("rich") if name == "rich" else None
-        sheetpeek.render(sheet, name, on_notice="ignore")
+        sheetmosaic.render(sheet, name, on_notice="ignore")

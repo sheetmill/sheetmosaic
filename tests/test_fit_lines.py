@@ -10,9 +10,9 @@ import random
 import pytest
 import xlformat
 
-from sheetpeek import _platform
-from sheetpeek._excel import _fit_lines
-from sheetpeek._runs import wrap
+from sheetmosaic import _platform
+from sheetmosaic._excel import _fit_lines
+from sheetmosaic._runs import wrap
 
 WORDS = ("a", "aee", "wwww", "Hxg", "spilled", "column", "1234567", "MMMMMMMM", "café", "ñandú")
 FONTS = (

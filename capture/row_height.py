@@ -48,7 +48,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "row_height"
 )
 FAMILIES = ("Calibri", "Aptos Narrow")

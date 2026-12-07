@@ -1,7 +1,7 @@
 """The screen suite ``auto_colors`` (automatic and system colors, ARCHITECTURE.md §3.3, §4.12,
 §4.14), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek draws for each
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic draws for each
 case is the suite's ``EXPECTED``. Its measuring runs on a synthetic capture with known marks. The
 comparison with ``tests/captures/auto_colors.tsv`` is skipped until that capture exists.
 """
@@ -15,7 +15,7 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 
 BLACK, WHITE, BLUE, YELLOW = (0, 0, 0), (255, 255, 255), (0, 0, 255), (255, 255, 0)
@@ -36,8 +36,8 @@ def _cell(sheet, address):
 
 
 def drawn(path, group):
-    """What sheetpeek draws for each case of the workbook at ``path``, as ``EXPECTED`` holds it."""
-    sheet = sheetpeek.read(path)
+    """What sheetmosaic draws for each case of the workbook at ``path``, as ``EXPECTED`` has it."""
+    sheet = sheetmosaic.read(path)
     found = {}
     for case in auto_colors.cases(group):
         style = _cell(sheet, case.cell).style
@@ -69,7 +69,7 @@ def test_the_auto_colors_workbooks_read_back_as_built(tmp_path):
     assert set(auto_colors.EXPECTED) == {c.name for c in found}
     for group in auto_colors.GROUPS:
         path = tmp_path / f"auto_colors_{group}.xlsx"
-        sheet = sheetpeek.read(path)
+        sheet = sheetmosaic.read(path)
         for case in auto_colors.cases(group):
             cell = _cell(sheet, case.cell)
             assert cell.value == ("HH" if case.kind == "font" else None), case.name
@@ -230,7 +230,7 @@ def _captured():
 
 
 def _records(kind):
-    """Each captured case of ``kind`` with what sheetpeek draws, groups Excel refused left out."""
+    """Each captured case of ``kind`` with what sheetmosaic draws, groups Excel refused left out."""
     found = []
     for group, records in _captured().items():
         if "refused" in records:
@@ -279,7 +279,7 @@ INK = 40
 
 
 def _agreeing(case, expected):
-    """The record a capture that agrees with sheetpeek would hold for ``case``."""
+    """The record a capture that agrees with sheetmosaic would hold for ``case``."""
     record = {"group": case.group, "name": case.name, "kind": case.kind, "cell": case.cell}
     record |= {"zoom": str(auto_colors.ZOOM), "gridlines": "0000"}
     if expected == "none":
@@ -297,7 +297,7 @@ def _agreeing(case, expected):
     return record | {f"edge_{edge}": strip for edge in auto_colors.EDGES}
 
 
-def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, monkeypatch):
+def test_the_comparison_accepts_a_capture_that_agrees_with_sheetmosaic(tmp_path, monkeypatch):
     path = tmp_path / "auto_colors.tsv"
     lines = ["# suite: auto_colors", "\t".join(auto_colors.COLUMNS)]
     for case in auto_colors.CASES:
@@ -308,9 +308,9 @@ def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, m
     lines.append("\t".join(["empty", "refused: Excel could not open the file"]))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     monkeypatch.setattr(auto_colors, "OUTPUT", path)
-    test_fills_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them()
-    test_fonts_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them()
-    test_borders_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them()
+    test_fills_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them()
+    test_fonts_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them()
+    test_borders_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them()
     # and refuses one that does not: indexed 64 drawn as no fill
     lines = [
         line.replace("000000:1\t0000", "FFFFFF:1\t1111")
@@ -320,11 +320,11 @@ def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, m
     ]
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     with pytest.raises(AssertionError):
-        test_fills_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them()
+        test_fills_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them()
 
 
 @pytest.mark.excel
-def test_fills_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them():
+def test_fills_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them():
     for case, record, expected in _records("fill"):
         shares = _shares(record["interior"])
         top = max(shares, key=shares.get)
@@ -348,14 +348,14 @@ def test_fills_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them():
 
 
 @pytest.mark.excel
-def test_fonts_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them():
+def test_fonts_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them():
     for case, record, expected in _records("font"):
         assert record["ink_color"] != "none", (case.name, "no text drawn")
         assert _distance(record["ink_color"], expected) <= INK, (case.name, record["ink_color"])
 
 
 @pytest.mark.excel
-def test_borders_in_automatic_and_system_colors_draw_as_sheetpeek_draws_them():
+def test_borders_in_automatic_and_system_colors_draw_as_sheetmosaic_draws_them():
     for case, record, expected in _records("border"):
         _, color = expected.split()
         for k, edge in enumerate(auto_colors.EDGES):

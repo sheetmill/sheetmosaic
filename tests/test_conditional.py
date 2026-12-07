@@ -6,10 +6,10 @@ import math
 import pytest
 import xlrecalc
 
-import sheetpeek
-from sheetpeek import _cf_period
-from sheetpeek._pass_conditional import _resolver
-from sheetpeek._read_conditional import NOT_COMPUTED, areas
+import sheetmosaic
+from sheetmosaic import _cf_period
+from sheetmosaic._pass_conditional import _resolver
+from sheetmosaic._read_conditional import NOT_COMPUTED, areas
 
 openpyxl = pytest.importorskip("openpyxl")
 from openpyxl.formatting.rule import (  # noqa: E402
@@ -49,7 +49,7 @@ def test_the_rules_are_read_by_priority_with_their_formats(tmp_path):
             Rule(type="top10", dxf=DifferentialStyle(fill=RED)),  # no rank: not computed,
         )
 
-    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    sheet = sheetmosaic.read(_book(tmp_path, build), platform="mac")
     rules = sheet.conditional_formats
     assert [r.priority for r in rules] == sorted(r.priority for r in rules)
     by_type = {r.type: r for r in rules}
@@ -59,7 +59,7 @@ def test_the_rules_are_read_by_priority_with_their_formats(tmp_path):
     assert cell_is.format.fill.color == "FF0000"
     assert cell_is.status == "shown"
     expression = by_type["expression"]
-    assert expression.ranges == (sheetpeek.CellRange(1, 3, 9, 3),)
+    assert expression.ranges == (sheetmosaic.CellRange(1, 3, 9, 3),)
     assert expression.stop_if_true
     assert expression.formulas == ("$A1=2",)
     assert by_type["top10"].status == NOT_COMPUTED
@@ -73,7 +73,7 @@ def test_a_rule_format_reads_its_font_size_and_position(tmp_path):
         font = Font(sz=20, vertAlign="superscript")
         ws.conditional_formatting.add("A1", FormulaRule(formula=["TRUE"], font=font))
 
-    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    sheet = sheetmosaic.read(_book(tmp_path, build), platform="mac")
     found = sheet.conditional_formats[0].format
     assert (found.size, found.vert_align, found.bold) == (20.0, "superscript", None)
 
@@ -85,8 +85,8 @@ def test_rules_outside_the_range_read_are_left_out(tmp_path):
         ws.conditional_formatting.add("Z90:Z99", CellIsRule(operator="equal", formula=["1"]))
 
     path = _book(tmp_path, build)
-    assert sheetpeek.read(path, ref="A1:B2").conditional_formats == ()
-    assert len(sheetpeek.read(path).conditional_formats) == 1
+    assert sheetmosaic.read(path, ref="A1:B2").conditional_formats == ()
+    assert len(sheetmosaic.read(path).conditional_formats) == 1
 
 
 @pytest.mark.parametrize(
@@ -104,12 +104,12 @@ def test_rules_outside_the_range_read_are_left_out(tmp_path):
 )
 def test_a_range_list_reads_as_its_areas(sqref, found):
     got = areas(sqref)
-    expected = None if found is None else tuple(sheetpeek.CellRange(*f) for f in found)
+    expected = None if found is None else tuple(sheetmosaic.CellRange(*f) for f in found)
     assert got == expected
 
 
 def _shown(path, ref=None):
-    rendered = sheetpeek.read(path, platform="mac", ref=ref).layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac", ref=ref).layout("excel")
     return rendered, lambda r, c: rendered.cell(r, c).display_style
 
 
@@ -189,7 +189,7 @@ def test_every_type_is_computed_and_a_rule_that_cannot_be_is_reported(tmp_path):
             Rule(type="top10", dxf=DifferentialStyle(fill=RED)),  # no rank: not computed,
         )
 
-    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    sheet = sheetmosaic.read(_book(tmp_path, build), platform="mac")
     assert [n.code for n in sheet.notices if n.code == "cf"] == []  # every type is computed
     laid = sheet.layout("excel").notices
     assert [n.count for n in laid if n.code == "cf.formula"] == [1]  # the rule without a rank
@@ -211,7 +211,7 @@ def test_a_whole_column_reads_as_the_range_read_then_blank(tmp_path):
     _, style = _shown(path)
     assert [style(r, 1).fill for r in range(1, 4)] == ["FF0000", "FF0000", None]
     assert style(1, 2).font.bold
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     resolve = _resolver(sheet)
     column = xlrecalc.Reference(None, 1, 1, 1_048_576, 1)
     box = resolve(column)
@@ -232,13 +232,13 @@ def test_a_rule_number_format_and_alignment_change_the_text_in_every_output(tmp_
         )
 
     path = _book(tmp_path, build)
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     assert [(rendered.cell(r, 1).text, rendered.cell(r, 1).align) for r in (1, 2)] == [
         ("50.00%", "left"),
         ("0.25", "right"),
     ]
     for fmt in ("text", "markdown", "csv", "html"):
-        out = sheetpeek.render(path, fmt, platform="mac", on_notice="ignore")
+        out = sheetmosaic.render(path, fmt, platform="mac", on_notice="ignore")
         assert ("50.00%" in out, "0.25" in out, "25.00%" in out) == (True, True, False), fmt
 
 
@@ -331,13 +331,13 @@ def test_a_color_scale_stop_that_is_no_number_is_not_computed(tmp_path):
 
 
 def test_a_scale_measures_finite_numbers_only():
-    from sheetpeek import _cf_scale
+    from sheetmosaic import _cf_scale
 
     assert _cf_scale.numbers([math.inf, -math.inf, math.nan, True, "1", None, 2, 0.5]) == [2, 0.5]
 
 
 def test_a_bar_length_past_0_or_100_percent_is_held_there():
-    from sheetpeek import _cf_scale
+    from sheetmosaic import _cf_scale
 
     assert _cf_scale.bar_length(5, [0, 10], -50, 300) == 0.5
     assert _cf_scale.bar_length(10, [0, 10], 10, 1000) == 1.0
@@ -345,7 +345,7 @@ def test_a_bar_length_past_0_or_100_percent_is_held_there():
 
 
 def test_an_icon_between_captured_sizes_is_interpolated_and_past_them_scaled():
-    from sheetpeek._conditional_model import icon_box, icon_size
+    from sheetmosaic._conditional_model import icon_box, icon_size
 
     assert icon_size(11, "mac") == (1, 11.5, 1.5)
     assert icon_size(13, "mac") == (1, 13.0, 1.5)  # halfway from 12 (11.5) to 14 (14.5)
@@ -378,10 +378,10 @@ def test_html_draws_an_icon_over_the_data_bar(tmp_path):
     import re
     from urllib.parse import unquote
 
-    from sheetpeek._conditional_model import icon_box
+    from sheetmosaic._conditional_model import icon_box
 
-    sheet = sheetpeek.read(_book(tmp_path, _icons_and_bars), platform="mac")
-    html = sheetpeek.render(sheet, "html")
+    sheet = sheetmosaic.read(_book(tmp_path, _icons_and_bars), platform="mac")
+    html = sheetmosaic.render(sheet, "html")
     styles = re.findall(r'<td[^>]*style="([^"]*background-image[^"]*)"', html)
     assert len(styles) == 3
     top = styles[2]  # 10: the up arrow, in Excel for Mac's green, over a full bar
@@ -394,19 +394,19 @@ def test_html_draws_an_icon_over_the_data_bar(tmp_path):
     px = side * 4 / 3
     assert top.split("background-size:")[1].startswith(f"{px:g}px {px:g}px,")
     assert top.split("background-position:")[1].startswith(f"{left * 4 / 3:g}px {y * 4 / 3:g}px,")
-    from sheetpeek.backends._support import SHOWN
-    from sheetpeek.backends.html import HTMLBackend
-    from sheetpeek.backends.text import TextBackend
+    from sheetmosaic.backends._support import SHOWN
+    from sheetmosaic.backends.html import HTMLBackend
+    from sheetmosaic.backends.text import TextBackend
 
     assert HTMLBackend().support["cf.icon"] == SHOWN
     assert TextBackend().support["cf.icon"] != SHOWN
 
 
 def test_html_draws_an_icon_alone_and_no_layer_without_artwork(tmp_path):
-    from sheetpeek.backends.html._icons import artwork
+    from sheetmosaic.backends.html._icons import artwork
 
-    sheet = sheetpeek.read(_book(tmp_path, lambda ws: _icons_and_bars(ws, bar=False)))
-    html = sheetpeek.render(sheet, "html")
+    sheet = sheetmosaic.read(_book(tmp_path, lambda ws: _icons_and_bars(ws, bar=False)))
+    html = sheetmosaic.render(sheet, "html")
     assert html.count("data:image/svg+xml") == 3
     assert "linear-gradient" not in html
     assert artwork("NoIcons", 0, "mac") is None  # draws nothing
@@ -417,10 +417,10 @@ def test_html_draws_an_icon_alone_and_no_layer_without_artwork(tmp_path):
 
 def test_rich_draws_a_bar_s_share_of_the_characters_and_an_icon_s_character(tmp_path):
     pytest.importorskip("rich")
-    from sheetpeek.backends._support import SHOWN
-    from sheetpeek.backends.rich import RichBackend
+    from sheetmosaic.backends._support import SHOWN
+    from sheetmosaic.backends.rich import RichBackend
 
-    sheet = sheetpeek.read(_book(tmp_path, _icons_and_bars), platform="windows")
+    sheet = sheetmosaic.read(_book(tmp_path, _icons_and_bars), platform="windows")
     backend = RichBackend()
     lines = [line.plain for line in backend.lines(sheet.layout("characters"))]
     assert [line[0] for line in lines] == ["↓", "→", "↑"]  # 3Arrows, lowest first
@@ -466,7 +466,7 @@ def test_cf_reports_a_rule_of_a_type_excel_does_not_know(tmp_path):
         ws.conditional_formatting.add("A1", FormulaRule(formula=["TRUE"], fill=RED))
 
     path = _retyped(_book(tmp_path, build), "expression", "futureRule")
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert sheet.conditional_formats == ()  # xlio reads it with no type: left out
     found = [n for n in sheet.notices if n.code == "cf"]
     assert [(n.count, dict(n.context)) for n in found] == [(1, {"types": "futureRule"})]
@@ -480,9 +480,9 @@ def test_cf_leaves_known_types_to_the_layout_and_extension_rules_it_draws(tmp_pa
             ws.cell(row, 1, row)
         ws.conditional_formatting.add("A1:A3", Rule(type="top10", rank=1))
 
-    sheet = sheetpeek.read(_book(tmp_path, build), platform="mac")
+    sheet = sheetmosaic.read(_book(tmp_path, build), platform="mac")
     assert [n for n in sheet.notices if n.code == "cf"] == []
-    bars = sheetpeek.read(cf_bars_ext.build(tmp_path / "bars.xlsx") and tmp_path / "bars.xlsx")
+    bars = sheetmosaic.read(cf_bars_ext.build(tmp_path / "bars.xlsx") and tmp_path / "bars.xlsx")
     assert [n for n in bars.notices if n.code == "cf"] == []
 
 
@@ -505,7 +505,7 @@ def _scale_book(tmp_path, end_type, end_value):
 def test_a_stop_formula_is_read_at_a1_from_the_rule_s_corner(tmp_path):
     # "B5" in a rule over B5:D5 reads A1 (xlrecalc's capture cf_cfvo): the end stop is 100, so
     # C5's 50 is half way; read at the corner, B5's 0 would make every number the end color.
-    sheet = sheetpeek.read(_scale_book(tmp_path, "num", "B5"), platform="mac")
+    sheet = sheetmosaic.read(_scale_book(tmp_path, "num", "B5"), platform="mac")
     fills = [sheet.layout("excel").cell(5, c).fill for c in (2, 3, 4)]
     assert fills[0] == "FFFFFF"
     assert fills[1] not in ("FFFFFF", "000000")
@@ -513,7 +513,7 @@ def test_a_stop_formula_is_read_at_a1_from_the_rule_s_corner(tmp_path):
 
 
 def test_a_percentile_stop_with_an_operator_draws_as_the_lowest_value(tmp_path):
-    from sheetpeek._cf_scale import _operator
+    from sheetmosaic._cf_scale import _operator
 
     assert _operator("25+25")
     assert _operator("=$A$1/10")
@@ -535,7 +535,7 @@ def test_a_percentile_stop_with_an_operator_draws_as_the_lowest_value(tmp_path):
                 assert text.count('type="percentile" val="50"') == 1
                 data = text.replace('val="50"', 'val="$A$1/2"').encode("utf-8")
             archive.writestr(info, data)
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     # both stops at the lowest value (0): every number, 0 included, is at the end, its color;
     # read as the 50th percentile, the end would be 50 and 0 white
     fills = [sheet.layout("excel").cell(5, c).fill for c in (2, 3, 4)]

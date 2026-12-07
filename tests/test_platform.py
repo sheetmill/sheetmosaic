@@ -10,8 +10,8 @@ import io
 import pytest
 import xlformat
 
-import sheetpeek
-from sheetpeek import _platform
+import sheetmosaic
+from sheetmosaic import _platform
 
 openpyxl = pytest.importorskip("openpyxl")
 
@@ -51,7 +51,7 @@ def test_regional_settings_follow_the_platform_unless_given():
 
 
 def test_platform_mac_reads_as_excel_for_mac(workbook):
-    sheet = sheetpeek.read(workbook, platform="mac")
+    sheet = sheetmosaic.read(workbook, platform="mac")
     assert sheet.platform is xlformat.Platform.MAC
     assert sheet.regional_settings is xlformat.RegionalSettings.EN_US_MAC
     assert sheet.cell(1, 1).number_format == "m/d/yy"
@@ -59,13 +59,13 @@ def test_platform_mac_reads_as_excel_for_mac(workbook):
 
 
 def test_a_sheet_read_for_windows_is_laid_out_as_windows_shows_it(workbook):
-    sheet = sheetpeek.read(workbook, platform="windows")
+    sheet = sheetmosaic.read(workbook, platform="windows")
     assert sheet.platform is xlformat.Platform.WINDOWS
     assert sheet.regional_settings is xlformat.RegionalSettings.EN_US_WINDOWS
     assert sheet.cell(1, 1).number_format == "m/d/yyyy"  # the regional short date
     rendered = sheet.layout("excel")
     assert [c.width_pt for c in rendered.columns[:2]] == [48.0, 48.0]  # 64 px at 96 dpi
-    mac = sheetpeek.read(workbook, platform="mac").layout("excel")
+    mac = sheetmosaic.read(workbook, platform="mac").layout("excel")
     width = {r.text: r.width for r in rendered.rows[0].runs}["Hello world"]
     assert width != {r.text: r.width for r in mac.rows[0].runs}["Hello world"]
     assert width * 4 / 3 == round(width * 4 / 3)  # whole pixels
@@ -73,39 +73,39 @@ def test_a_sheet_read_for_windows_is_laid_out_as_windows_shows_it(workbook):
 
 
 def test_open_takes_the_platform_for_every_sheet(workbook):
-    with sheetpeek.open(workbook, platform=xlformat.Platform.WINDOWS) as book:
+    with sheetmosaic.open(workbook, platform=xlformat.Platform.WINDOWS) as book:
         assert book.sheet().platform is xlformat.Platform.WINDOWS
 
 
 def test_render_and_notices_read_with_the_platform(workbook):
-    mac = sheetpeek.render(workbook, "text", platform="mac", on_notice="ignore")
-    windows = sheetpeek.render(workbook, "text", on_notice="ignore")  # the default
+    mac = sheetmosaic.render(workbook, "text", platform="mac", on_notice="ignore")
+    windows = sheetmosaic.render(workbook, "text", on_notice="ignore")  # the default
     assert mac != windows
-    assert windows == sheetpeek.render(workbook, "text", platform="windows", on_notice="ignore")
-    assert sheetpeek.notices(workbook, "text", platform="windows") is not None
+    assert windows == sheetmosaic.render(workbook, "text", platform="windows", on_notice="ignore")
+    assert sheetmosaic.notices(workbook, "text", platform="windows") is not None
 
 
 def test_a_sheet_keeps_the_platform_it_was_read_with(workbook):
-    sheet = sheetpeek.read(workbook, platform="windows")
-    assert sheetpeek.render(sheet, "text", platform="windows", on_notice="ignore")
+    sheet = sheetmosaic.read(workbook, platform="windows")
+    assert sheetmosaic.render(sheet, "text", platform="windows", on_notice="ignore")
     for source in (sheet, sheet.layout("characters")):
         with pytest.raises(ValueError, match="read with"):
-            sheetpeek.render(source, "text", platform="mac")
+            sheetmosaic.render(source, "text", platform="mac")
         with pytest.raises(ValueError, match="read with"):
-            sheetpeek.notices(source, "text", regional_settings=xlformat.RegionalSettings())
+            sheetmosaic.notices(source, "text", regional_settings=xlformat.RegionalSettings())
 
 
 def test_an_open_book_keeps_the_platform_it_was_opened_with(workbook):
-    with sheetpeek.open(workbook, platform="mac") as book:
+    with sheetmosaic.open(workbook, platform="mac") as book:
         with pytest.raises(ValueError, match="opened with"):
-            sheetpeek.render_workbook(book, platform="windows")
-        assert sheetpeek.render_workbook(book, platform="mac", on_notice="ignore")
-    page = sheetpeek.render_workbook(workbook, platform="windows", on_notice="ignore")
+            sheetmosaic.render_workbook(book, platform="windows")
+        assert sheetmosaic.render_workbook(book, platform="mac", on_notice="ignore")
+    page = sheetmosaic.render_workbook(workbook, platform="windows", on_notice="ignore")
     assert "m/d/yyyy" not in page  # the format is applied, not shown
 
 
 def test_the_cli_takes_a_platform(workbook):
-    from sheetpeek.cli import main
+    from sheetmosaic.cli import main
 
     out = io.StringIO()
     import contextlib

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-import sheetpeek
-from sheetpeek import CellRange, DifferentialFormat, Pattern, Side, Table, TableStyleInfo
+import sheetmosaic
+from sheetmosaic import CellRange, DifferentialFormat, Pattern, Side, Table, TableStyleInfo
 from tests.workbooks import replace_once, rewrite, save
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -34,7 +34,7 @@ def book(tmp_path, style="TableStyleMedium2", ref="A1:C4", **flags):
 
 
 def test_a_preset_is_read_through_the_theme(tmp_path):
-    sheet = sheetpeek.read(book(tmp_path, showRowStripes=True))
+    sheet = sheetmosaic.read(book(tmp_path, showRowStripes=True))
     assert sheet.tables == (
         Table(
             "Sales",
@@ -80,7 +80,7 @@ def test_the_workbooks_own_style_and_a_partial_font(tmp_path):
     ws.add_table(table)
     path = save(wb, tmp_path / "own.xlsx")
     rewrite(path, STYLES, replace_once('<b val="1" />', '<b val="0" />'))
-    style = sheetpeek.read(path).table_style("Mine")
+    style = sheetmosaic.read(path).table_style("Mine")
     assert style is not None
     (found,) = style.elements
     # <b val="0"/> sets bold off and <i/> italic on; nothing else is set. A patternFill without
@@ -92,19 +92,19 @@ def test_the_workbooks_own_style_and_a_partial_font(tmp_path):
 
 
 def test_no_style_info_no_header_and_a_table_outside_the_range(tmp_path):
-    sheet = sheetpeek.read(book(tmp_path, style=None))
+    sheet = sheetmosaic.read(book(tmp_path, style=None))
     (table,) = sheet.tables
     assert table.style is None
     assert sheet.table_styles == ()
     path = book(tmp_path)
     rewrite(path, TABLE, lambda text: text.replace('headerRowCount="1"', 'headerRowCount="0"'))
-    (table,) = sheetpeek.read(path).tables
+    (table,) = sheetmosaic.read(path).tables
     assert (table.header_row_count, table.data_rows) == (0, (1, 4))
-    assert sheetpeek.read(book(tmp_path), ref="F6:G7").tables == ()
+    assert sheetmosaic.read(book(tmp_path), ref="F6:G7").tables == ()
 
 
 def test_a_style_name_neither_preset_nor_own_is_kept_on_the_table_only(tmp_path):
-    sheet = sheetpeek.read(book(tmp_path, style="Nowhere"))
+    sheet = sheetmosaic.read(book(tmp_path, style="Nowhere"))
     (table,) = sheet.tables
     assert table.style is not None
     assert table.style.name == "Nowhere"

@@ -1,9 +1,9 @@
 """The screen suite ``cf_bars`` (Excel 2007 data bars, ARCHITECTURE.md §4.21), without Excel.
 
-The workbook is built and laid out with sheetpeek. On both platforms Excel draws a bar from one
+The workbook is built and laid out with sheetmosaic. On both platforms Excel draws a bar from one
 unit inside the cell's inside left and top edges (a point on the Mac, a device pixel, 0.75 pt, on
 Windows), in a room the inside width less two units, ending two units above the inside bottom.
-sheetpeek's ``DataBarDraw.length`` times that room, rounded to a whole unit with a half rounded
+sheetmosaic's ``DataBarDraw.length`` times that room, rounded to a whole unit with a half rounded
 up, must be the bar Excel draws, in ``tests/captures/cf_bars.tsv`` (Excel for Mac) and
 ``tests/captures/windows/cf_bars.tsv``; a cell without a bar has none, or a length of 0.
 """
@@ -13,7 +13,7 @@ import math
 import pytest
 from capture import cf_bars as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -52,9 +52,9 @@ def built(tmp_path_factory):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_each_bar_is_as_long_as_sheetpeek_makes_it(built, platform):
+def test_each_bar_is_as_long_as_sheetmosaic_makes_it(built, platform):
     _, unit = CAPTURES[platform]
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     wrong = []
     for record in _captured(platform):
         bar = rendered.cell(*_position(record["cell"])).data_bar
@@ -76,7 +76,7 @@ def test_each_bar_is_as_long_as_sheetpeek_makes_it(built, platform):
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_a_bar_fades_from_its_color(built, platform):
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     for record in _captured(platform):
         if not record["bar_right"]:
             continue
@@ -91,10 +91,10 @@ def test_a_bar_fades_from_its_color(built, platform):
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_the_shared_box_is_the_bar_excel_draws(built, platform):
     # bar_box from the column's and row's own sizes: the captured bar, offset by the gridline.
-    from sheetpeek._conditional_model import bar_box
+    from sheetmosaic._conditional_model import bar_box
 
     _, unit = CAPTURES[platform]
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     widths = {c.index: c.width_pt for c in rendered.columns}
     heights = {r.index: r.height_pt for r in rendered.rows}
     for record in _captured(platform):

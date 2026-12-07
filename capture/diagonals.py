@@ -44,7 +44,7 @@ cell's top left (``text_box``) and, inside that box, what each pixel on the line
 ``read_up`` and ``read_down`` where the cell was read. ``read`` writes
 ``tests/captures/diagonals.tsv``, one row per group, zoom, case and line.
 
-The comparison (``tests/test_suite_diagonals.py``) takes sheetpeek's SVG line for each case
+The comparison (``tests/test_suite_diagonals.py``) takes sheetmosaic's SVG line for each case
 (:data:`EXPECTED`: its box in CSS px, stroke width and dashes in screen points, which lines, a
 double's two lines) and settles: corner to corner, the widths, hair against thin, the dashes,
 lines fixed in screen points at zoom 200, text and line both showing, and nothing drawn without a
@@ -81,7 +81,7 @@ CASE_COLUMNS = "CEGIKMO"
 GAP_COLUMNS = "DFHJLN"
 GAP_WIDTH = 1
 LARGE_WIDTH = 16.67
-"""About 100 pt on the Mac (6 pt a character; sheetpeek lays it out at 133 px, 99.75 pt)."""
+"""About 100 pt on the Mac (6 pt a character; sheetmosaic lays it out at 133 px, 99.75 pt)."""
 LARGE_HEIGHT = 40
 GAP_HEIGHT = 6
 EXTRA_ROW = 16
@@ -285,7 +285,7 @@ def _table(text: str) -> dict[str, dict[str, Any] | None]:
 
 
 EXPECTED = {group: _table(text) for group, text in _DRAWN.items()}
-"""What sheetpeek's HTML draws for each case, taken by running sheetpeek on the built workbooks.
+"""What sheetmosaic's HTML draws for each case, taken by running sheetmosaic on the built workbooks.
 
 Per cell: the line's ``box`` (CSS px: the cell and its far gridlines), ``stroke`` (CSS px, which
 are screen points) and ``dashes`` (the SVG dash array, ``""`` for solid), whether it draws

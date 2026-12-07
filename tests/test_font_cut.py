@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -38,7 +38,7 @@ def _cut_cells(sheet):
 
 
 def test_a_list_font_past_the_cut_is_drawn_in_calibri_12_on_the_mac(built):
-    sheet = sheetpeek.read(built["list"], platform="mac")
+    sheet = sheetmosaic.read(built["list"], platform="mac")
     for cell, entry in font_cut.probes("list"):
         font = sheet.cell(*_at(cell)).style.font
         if entry >= 1000:
@@ -51,7 +51,7 @@ def test_a_list_font_past_the_cut_is_drawn_in_calibri_12_on_the_mac(built):
 
 
 def test_a_run_past_the_cut_keeps_its_color_on_the_mac(built):
-    sheet = sheetpeek.read(built["rich"], platform="mac")
+    sheet = sheetmosaic.read(built["rich"], platform="mac")
     for cell, entry in font_cut.probes("rich"):
         (span,) = sheet.cell(*_at(cell)).runs
         if entry >= 1000:
@@ -67,7 +67,7 @@ def test_windows_draws_a_font_past_the_cut_in_aptos_narrow_11(built):
     # The cut is at 1,000 under openpyxl's Calibri theme and Calibri 11 Normal font (group list)
     # and at 999 under a Times New Roman Normal font, not the theme's body font (theme_10).
     for group, first in (("list", 1000), ("theme_10", 999), ("faces_aptos", 1000)):
-        sheet = sheetpeek.read(built[group], platform="windows")
+        sheet = sheetmosaic.read(built[group], platform="windows")
         found = font_cut.probes(group)
         for cell, entry in found:
             font = sheet.cell(*_at(cell)).style.font
@@ -81,7 +81,7 @@ def test_windows_draws_a_font_past_the_cut_in_aptos_narrow_11(built):
 
 
 def test_a_run_past_the_cut_keeps_its_color_on_windows(built):
-    sheet = sheetpeek.read(built["rich"], platform="windows")
+    sheet = sheetmosaic.read(built["rich"], platform="windows")
     for cell, entry in font_cut.probes("rich"):
         (span,) = sheet.cell(*_at(cell)).runs
         if entry >= 1000:
@@ -100,18 +100,20 @@ def test_a_workbook_short_of_the_cut_reports_nothing(tmp_path):
     path = tmp_path / "few.xlsx"
     wb.save(path)
     for platform in ("mac", "windows"):
-        assert _cut_cells(sheetpeek.read(path, platform=platform)) == set()
+        assert _cut_cells(sheetmosaic.read(path, platform=platform)) == set()
 
 
 @pytest.mark.excel
 def test_rows_fit_as_excel_for_mac_fits_them(built):
-    # The capture's fitted rows (font_cut.tsv) against sheetpeek's layout with platform="mac":
+    # The capture's fitted rows (font_cut.tsv) against sheetmosaic's layout with platform="mac":
     # 30 pt for Arial 24, from entry 1,000 the larger of Calibri 12's 16 pt and the Normal row.
     path = Path(__file__).with_name("captures") / "font_cut.tsv"
     lines = path.read_text(encoding="utf-8").split("\n")
     rows = [line.split("\t") for line in lines if line and not line.startswith("#")]
     records = [dict(zip(rows[0], row, strict=True)) for row in rows[1:]]
-    layouts = {g: sheetpeek.read(built[g], platform="mac").layout("excel") for g in font_cut.GROUPS}
+    layouts = {
+        g: sheetmosaic.read(built[g], platform="mac").layout("excel") for g in font_cut.GROUPS
+    }
     wrong = {}
     for r in records:
         heights = {row.index: row.height_pt for row in layouts[r["group"]].rows}

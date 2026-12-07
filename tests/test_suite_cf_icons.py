@@ -1,6 +1,6 @@
 """The screen suite ``cf_icons`` (icon sets, ARCHITECTURE.md §4.21), without Excel.
 
-The workbook is built and laid out with sheetpeek. Each number takes the icon Excel draws in
+The workbook is built and laid out with sheetmosaic. Each number takes the icon Excel draws in
 ``tests/captures/cf_icons.tsv`` (Excel for Mac, which draws its own artwork) and
 ``tests/captures/windows/cf_icons.tsv``: in the ``sets`` rows cell k shows the set's icon k (the
 thresholds are the numbers 2 to n); elsewhere the set is ``3TrafficLights1``, whose three icons
@@ -11,7 +11,7 @@ Excel draws in three hues, read from the capture. Text and blanks take no icon, 
 import pytest
 from capture import cf_icons as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -62,7 +62,7 @@ def built(tmp_path_factory):
 
 
 def _expected(case, k, value, record):
-    """The icon Excel draws, as sheetpeek indexes it, or ``None``."""
+    """The icon Excel draws, as sheetmosaic indexes it, or ``None``."""
     if not isinstance(value, int | float) or isinstance(value, bool):
         return None  # text and blanks take none; a text cell's ink is its text
     if case.group == "sets":
@@ -75,7 +75,7 @@ def _expected(case, k, value, record):
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_each_number_takes_the_icon_excel_draws(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     wrong = []
     for case in suite.CASES:
         row = suite.row_of(case)
@@ -93,7 +93,7 @@ def test_each_number_takes_the_icon_excel_draws(built, platform):
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_show_value_0_draws_the_icon_alone(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     case = next(c for c in suite.CASES if c.name == "showValue 0")
     for k in range(len(case.values)):
         cell = f"{suite.SLOTS[k]}{suite.row_of(case)}"

@@ -9,8 +9,8 @@ import pytest
 from openpyxl.comments import Comment
 from openpyxl.styles import Border, Side
 
-import sheetpeek
-from sheetpeek import LimitError, ReadLimits, _serve, cli
+import sheetmosaic
+from sheetmosaic import LimitError, ReadLimits, _serve, cli
 from tests.watchdog import GIB, bounded
 from tests.workbooks import SHEET1, replace_sheet_data, rewrite, save
 
@@ -69,9 +69,9 @@ def test_the_preset_refuses_a_far_corner_that_draws_before_laying_it_out(tmp_pat
     path = tmp_path / "far.xlsx"
     _far_corner(path)
     with pytest.raises(LimitError, match="A1:IS65514 is 16575042 cells"):
-        sheetpeek.read(path, limits=ReadLimits.UNTRUSTED)
+        sheetmosaic.read(path, limits=ReadLimits.UNTRUSTED)
     with pytest.raises(LimitError):
-        sheetpeek.notices(path, "html", limits=ReadLimits.UNTRUSTED)
+        sheetmosaic.notices(path, "html", limits=ReadLimits.UNTRUSTED)
 
 
 def _noted(path, *, comments=True):
@@ -91,8 +91,8 @@ def test_a_vml_part_over_the_limit_is_refused(tmp_path, comments):
     path = _noted(tmp_path / "noted.xlsx", comments=comments)
     small = dataclasses.replace(ReadLimits.UNTRUSTED, max_vml_bytes=200)
     with pytest.raises(LimitError, match="bytes of VML"):
-        sheetpeek.read(path, limits=small)
-    sheetpeek.read(path, limits=ReadLimits.UNTRUSTED)  # well under 8 MiB
+        sheetmosaic.read(path, limits=small)
+    sheetmosaic.read(path, limits=ReadLimits.UNTRUSTED)  # well under 8 MiB
 
 
 def test_the_vml_limit_is_an_option_of_both_commands(tmp_path):

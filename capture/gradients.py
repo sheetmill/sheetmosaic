@@ -47,8 +47,8 @@ told from white and the gridline's gray, how far past the edge it reaches (``fil
 ``fill_bottom``: over the far gridline or not); and Excel's display format reads of pattern and
 color. ``read`` writes ``tests/captures/gradients.tsv``, one row per group, case and zoom.
 
-The comparison (``tests/test_suite_gradients.py``) evaluates what sheetpeek's HTML draws for
-each case (:data:`EXPECTED`, the CSS ``linear-gradient`` and the path's SVG bands as sheetpeek
+The comparison (``tests/test_suite_gradients.py``) evaluates what sheetmosaic's HTML draws for
+each case (:data:`EXPECTED`, the CSS ``linear-gradient`` and the path's SVG bands as sheetmosaic
 writes them) at the same fractions, and settles: the angle in the unit cell, the path bands, the
 color before a first stop past 0, duplicate stop positions, a degree out of range or not finite,
 a gradient without stops, and the fill over the far gridlines.
@@ -80,7 +80,7 @@ NARROW = "CEGIKMO"
 WIDE = "QSUWY"
 GAPS = "DFHJLNPRTVXZ"
 NARROW_WIDTH = 7.29
-"""About 42 pt (56 px at 7 px a character plus 5; sheetpeek lays it out at 44 pt)."""
+"""About 42 pt (56 px at 7 px a character plus 5; sheetmosaic lays it out at 44 pt)."""
 WIDE_WIDTH = 23.29
 """About 126 pt (168 px)."""
 GAP_WIDTH = 1
@@ -465,11 +465,11 @@ EXPECTED: dict[str, dict[str, dict[str, Any] | None]] = {
         },
     },
 }
-"""What sheetpeek's HTML draws for each case, taken by running sheetpeek on the built workbooks.
+"""What sheetmosaic's HTML draws for each case, taken by running sheetmosaic on the built workbooks.
 
 A linear gradient's box (CSS px, the cell and its far gridlines), CSS angle and stops; a path's box,
 rectangle (left, top, right, bottom in px), stops and the rectangle's own color (None: it
-has no area); None: no fill. A first stop past 0 shows as the stop sheetpeek adds at 0.
+has no area); None: no fill. A first stop past 0 shows as the stop sheetmosaic adds at 0.
 """
 
 

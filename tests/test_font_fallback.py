@@ -11,8 +11,8 @@ import pytest
 import xlformat
 from openpyxl.styles import Font
 
-import sheetpeek
-from sheetpeek._platform import covers, resolve
+import sheetmosaic
+from sheetmosaic._platform import covers, resolve
 
 FALLBACK = hasattr(xlformat, "fallback_font")
 needs_fallback = pytest.mark.skipif(not FALLBACK, reason="xlformat without fallback_font")
@@ -30,7 +30,7 @@ def _book(tmp_path, normal=None, **font):
 
 
 def _notices(path, platform, code):
-    found = sheetpeek.notices(path, "html", platform=platform)
+    found = sheetmosaic.notices(path, "html", platform=platform)
     return [n.context for n in found if n.code == code]
 
 
@@ -43,7 +43,7 @@ def test_a_style_a_face_is_not_measured_in_is_reported_not_raised(tmp_path, face
     if covers("text_width", face, windows, bold, italic):
         pytest.skip(f"this xlformat measures {face} in that style on Windows")
     path = _book(tmp_path, name=face, sz=10, bold=bold, italic=italic)
-    html = sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    html = sheetmosaic.render(path, "html", platform="windows", on_notice="ignore")
     assert "1,234.5" in html or "1234.5" in html
     found = _notices(path, "windows", "font.no_metrics")
     assert {"font": face, "function": "text_width"}.items() <= found[0].items()
@@ -56,11 +56,13 @@ def test_a_style_not_measured_is_measured_as_a_face_without_a_table(tmp_path):
     windows = resolve("windows")
     if covers("text_width", "Courier", windows, True, False):
         pytest.skip("this xlformat measures Courier bold on Windows")
-    courier = sheetpeek.read(_book(tmp_path, name="Courier", sz=10, bold=True), platform="windows")
+    courier = sheetmosaic.read(
+        _book(tmp_path, name="Courier", sz=10, bold=True), platform="windows"
+    )
     other = tmp_path / "other"
     other.mkdir()
     unknown = _book(other, name="Segoe UI", sz=10, bold=True, italic=False, charset=2)
-    missing = sheetpeek.read(unknown, platform="windows")
+    missing = sheetmosaic.read(unknown, platform="windows")
 
     def placed(sheet):
         return [[(c.text, c.lines, c.spill) for c in r.cells] for r in sheet.layout("excel").rows]
@@ -117,7 +119,7 @@ def test_the_fallback_face_is_measured(tmp_path):
         wb._fonts[0] = Font(name=name, sz=10, family=1)  # the Normal style's font
         wb.active["A1"] = "x"
         wb.save(path)
-        return sheetpeek.read(path, platform="windows").layout("excel").columns
+        return sheetmosaic.read(path, platform="windows").layout("excel").columns
 
     tnr = normal(tmp_path / "tnr.xlsx", "Times New Roman")
     univers = normal(tmp_path / "univers.xlsx", "Univers")
@@ -128,15 +130,15 @@ def test_the_fallback_face_is_measured(tmp_path):
 def test_a_fallback_alone_issues_no_warning_and_passes_strict(tmp_path):
     import warnings
 
-    from sheetpeek import cli
+    from sheetmosaic import cli
 
     path = _book(tmp_path, name="Univers", sz=10, family=1)
-    assert [n.outcome for n in sheetpeek.notices(path, "html", platform="windows")] == [
+    assert [n.outcome for n in sheetmosaic.notices(path, "html", platform="windows")] == [
         "substituted"
     ]
     with warnings.catch_warnings():
-        warnings.simplefilter("error", sheetpeek.NotShownWarning)
-        sheetpeek.render(path, "html", platform="windows")
+        warnings.simplefilter("error", sheetmosaic.NotShownWarning)
+        sheetmosaic.render(path, "html", platform="windows")
     assert cli.main(["view", str(path), "-t", "html", "--strict"]) == 0
 
 
@@ -157,13 +159,13 @@ def _lined(tmp_path, **font):
 def test_a_style_without_lines_is_reported_and_drawn_with_calibris(tmp_path):
     # Arial bold italic at ppem 15 (11.25 pt): a style xlformat has no lines for on Windows; its
     # widths are measured, its lines are Calibri bold italic's.
-    from sheetpeek._platform import line_metrics, lines_measured
+    from sheetmosaic._platform import line_metrics, lines_measured
 
     windows = resolve("windows")
     if lines_measured("Arial", 11.25, True, True, windows):
         pytest.skip("this xlformat has Arial bold italic's lines")
     path = _lined(tmp_path, name="Arial", sz=11.25, b=True, i=True, u="single", strike=True)
-    sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    sheetmosaic.render(path, "html", platform="windows", on_notice="ignore")
     found = _notices(path, "windows", "font.no_metrics")
     assert found == [{"font": "Arial", "function": "rule_metrics", "style": "bold italic"}]
     calibri = xlformat.rule_metrics(xlformat.Font("Calibri", 11.25, True, True), platform="windows")
@@ -174,12 +176,12 @@ def test_a_style_without_lines_is_reported_and_drawn_with_calibris(tmp_path):
 def test_a_size_without_lines_is_reported_never_raised(tmp_path, underline):
     # Arial bold at 8 pt is ppem 10.67, below the lines measured in bold (ppem 12 up): the row
     # an accounting underline fits and the line drawn both fall back.
-    from sheetpeek._platform import lines_measured
+    from sheetmosaic._platform import lines_measured
 
     windows = resolve("windows")
     if lines_measured("Arial", 8.0, True, False, windows):
         pytest.skip("this xlformat has Arial bold's lines at 8 pt")
     path = _lined(tmp_path, name="Arial", sz=8, b=True, u=underline)
-    sheetpeek.render(path, "html", platform="windows", on_notice="ignore")
+    sheetmosaic.render(path, "html", platform="windows", on_notice="ignore")
     found = _notices(path, "windows", "font.no_metrics")
     assert [(n["font"], n["function"]) for n in found] == [("Arial", "rule_metrics")]

@@ -4,7 +4,7 @@ ARCHITECTURE.md §4.22), without Excel: the workbook reads back as built."""
 import pytest
 from capture import picture_place as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -17,7 +17,7 @@ def built(tmp_path_factory):
 
 
 def test_each_case_is_one_picture_in_its_own_color(built):
-    sheet = sheetpeek.read(built, platform="mac")
+    sheet = sheetmosaic.read(built, platform="mac")
     assert [p.name for p in sheet.pictures] == [
         f"{c.name} {k}" for k, c in enumerate(suite.CASES, 1)
     ]
@@ -107,7 +107,7 @@ def test_the_layout_places_every_picture_where_excel_draws_it(built, platform):
     across = 0.25
     low, high = {"mac": (-0.5, 0.0), "windows": (-0.75, 0.25)}[platform]
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform, ref="A1:AH36").layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform, ref="A1:AH36").layout("excel")
     placed = {p.picture.name: p for p in rendered.pictures}
     wrong = []
     for k, case in enumerate(suite.CASES, 1):
@@ -129,7 +129,7 @@ def test_the_layout_places_every_picture_where_excel_draws_it(built, platform):
 
 @pytest.mark.excel
 def test_the_known_deviation_is_still_one(built):
-    rendered = sheetpeek.read(built, platform="mac", ref="A1:AH36").layout("excel")
+    rendered = sheetmosaic.read(built, platform="mac", ref="A1:AH36").layout("excel")
     got = next(p for p in rendered.pictures if p.picture.name == "two-cell on corners 1")
     assert float(_captured("mac")[("anchors", "two-cell on corners")]["top"]) - got.top < -0.5
 
@@ -139,7 +139,7 @@ def test_the_windows_jobs_control_cell_lies_clear_of_every_picture(built):
     from capture.job import WINDOWS_OF
 
     control = WINDOWS_OF["picture_place"][0].control
-    rendered = sheetpeek.read(built, ref="A1:AH36", platform="windows").layout("excel")
+    rendered = sheetmosaic.read(built, ref="A1:AH36", platform="windows").layout("excel")
     column = next(c for c in rendered.columns if c.index == ord(control[0]) - 64)
     edge = rendered.rows[int(control[1:])].y_pt  # the next row's top
     for draw in rendered.pictures:

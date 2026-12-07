@@ -17,12 +17,12 @@ last: an outcome counts only between two that open. The output is
 
 What the capture settles (``ARCHITECTURE.md``):
 - §4.17, the reading of ``textRotation``: a value other than 0 to 180 and 255 reads as 0
-  (``sheetpeek._style.alignment``; Excel opens each horizontal). Cases 181, 254, 256 and 1000.
+  (``sheetmosaic._style.alignment``; Excel opens each horizontal). Cases 181, 254, 256 and 1000.
 - §5, reading: a custom ``numFmtId`` (164 and up) the file does not define reads as General
-  (``sheetpeek._read``; Excel shows each as General). Cases 170 and 300.
+  (``sheetmosaic._read``; Excel shows each as General). Cases 170 and 300.
 
-``EXPECTED`` is what sheetpeek reads for each case today (taken by running it, see
-``sheetpeek_reads``), not a guess at Excel: the capture shows where the two differ.
+``EXPECTED`` is what sheetmosaic reads for each case today (taken by running it, see
+``sheetmosaic_reads``), not a guess at Excel: the capture shows where the two differ.
 """
 
 from __future__ import annotations
@@ -50,7 +50,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "odd_values"
 )
 STYLES = "xl/styles.xml"
@@ -96,7 +96,7 @@ EXPECTED: dict[str, tuple[int, bool, str, str]] = {
     "format_300": (45, False, "General", "1234.5"),
     "control_again": (45, False, CONTROL_FORMAT, "1,234.50"),
 }
-"""What sheetpeek reads for each case today: A1's rotation and stacked flag, B1's format code
+"""What sheetmosaic reads for each case today: A1's rotation and stacked flag, B1's format code
 and the text it shows."""
 
 
@@ -147,11 +147,11 @@ def workbook(case: Case, data: bytes | None = None) -> bytes:
     )
 
 
-def sheetpeek_reads(data: bytes) -> tuple[int, bool, str, str]:
-    """What sheetpeek reads from a case: A1's rotation and stacked flag, B1's format and text."""
-    import sheetpeek
+def sheetmosaic_reads(data: bytes) -> tuple[int, bool, str, str]:
+    """What sheetmosaic reads from a case: A1's rotation and stacked flag, B1's format and text."""
+    import sheetmosaic
 
-    sheet = sheetpeek.read(io.BytesIO(data), ref="A1:B1", platform="mac")
+    sheet = sheetmosaic.read(io.BytesIO(data), ref="A1:B1", platform="mac")
     a1, b1 = sheet.cell(1, 1), sheet.cell(1, 2)
     shown = sheet.layout("excel").cell(1, 2)
     text = shown.text if shown is not None else ""
@@ -159,7 +159,7 @@ def sheetpeek_reads(data: bytes) -> tuple[int, bool, str, str]:
 
 
 def degrees(orientation: str) -> tuple[int, bool]:
-    """Excel's ``text orientation`` as sheetpeek's (rotation, stacked).
+    """Excel's ``text orientation`` as sheetmosaic's (rotation, stacked).
 
     Excel answers an angle as its number and four values by name: horizontal (0), upward (90),
     downward (-90) and vertical (stacked).

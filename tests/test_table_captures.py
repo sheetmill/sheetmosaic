@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-import sheetpeek
-from sheetpeek import CellRange
+import sheetmosaic
+from sheetmosaic import CellRange
 from tests.capture_report import REPORT
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -89,7 +89,7 @@ def compared(tmp_path_factory):
         post = tables.postprocess(group)
         if post is not None:
             post(path)
-        rendered = sheetpeek.read(path).layout("excel")
+        rendered = sheetmosaic.read(path).layout("excel")
         borders = rendered.borders  # None where nothing has a line
         at = {
             (c.row, c.column): (i, p, c.display_style)
@@ -158,9 +158,9 @@ def test_html_draws_theme_color_1_in_the_themes_dark_1(tmp_path):
     tables.fill(wb.active, "theme")
     wb.save(path)
     tables.postprocess("theme")(path)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.theme_colors[1] == tables.SECOND_THEME["dk1"] == "1F3864"
-    page = sheetpeek.render(sheet, "html")
+    page = sheetmosaic.render(sheet, "html")
     assert "color:#1F3864" in page
     (dark,) = [r for r in _records() if r["group"] == "theme" and r["cell"] == "J29"]
     assert _hex(dark["font_color"]) == "1F3864"  # Excel's display format for that cell
@@ -173,7 +173,7 @@ def test_every_group_is_captured():
 
 def test_a_merge_inside_a_table_is_shown_where_excel_refuses_the_file(tmp_path):
     # Known deviation: Excel refuses the file with alerts off (it offers a repair); files it
-    # writes cannot hold such a merge. sheetpeek shows it, the merge in its anchor's own fill.
+    # writes cannot hold such a merge. sheetmosaic shows it, the merge in its anchor's own fill.
     tables = pytest.importorskip("capture.tables")
     (row,) = [r for r in _records() if r["group"] == "merge"]
     assert row["role"].startswith("refused: ")
@@ -181,7 +181,7 @@ def test_a_merge_inside_a_table_is_shown_where_excel_refuses_the_file(tmp_path):
     wb = openpyxl.Workbook()
     tables.fill(wb.active, "merge")
     wb.save(path)
-    rendered = sheetpeek.read(path).layout("excel")
+    rendered = sheetmosaic.read(path).layout("excel")
     merged = [c for r in rendered.rows for c in r.cells if c.merge is not None]
     assert merged
     assert {c.fill for c in merged} == {None}  # the anchor's own fill

@@ -6,8 +6,8 @@ import sys
 import openpyxl
 import pytest
 
-import sheetpeek
-from sheetpeek import cli
+import sheetmosaic
+from sheetmosaic import cli
 from tests.workbooks import replace_part, rewrite, save
 
 
@@ -63,22 +63,22 @@ def test_view_errors(book, tmp_path):
     status, _, err = run(book, "--sheet", "Missing")
     assert (status, err) == (
         1,
-        "sheetpeek: no sheet named 'Missing'; the sheets are ['Data', 'Other']\n",
+        "sheetmosaic: no sheet named 'Missing'; the sheets are ['Data', 'Other']\n",
     )
     status, _, err = run(tmp_path / "absent.xlsx")
     assert status == 1
-    assert err.startswith("sheetpeek: no such file:")
+    assert err.startswith("sheetmosaic: no such file:")
     (tmp_path / "not.xlsx").write_text("not a workbook")
     status, _, err = run(tmp_path / "not.xlsx")
     assert status == 1
-    assert err.startswith("sheetpeek: cannot read")
+    assert err.startswith("sheetmosaic: cannot read")
     status, _, err = run(book, "--ref", "A1:")
-    assert (status, err) == (1, "sheetpeek: not a cell reference: 'A1:'\n")
+    assert (status, err) == (1, "sheetmosaic: not a cell reference: 'A1:'\n")
 
 
 def test_module_entry_point(book):
     result = subprocess.run(
-        [sys.executable, "-m", "sheetpeek", "view", str(book), "-t", "tsv", "-r", "A2"],
+        [sys.executable, "-m", "sheetmosaic", "view", str(book), "-t", "tsv", "-r", "A2"],
         capture_output=True,
         text=True,
         check=True,
@@ -110,7 +110,7 @@ def test_view_refused_layout(book, tmp_path):
     wb.save(long)
     status, _, err = run(long, "--max-cells", "2", "--ref", "A1:A2")
     assert status == 1
-    assert err.startswith("sheetpeek: cannot show")
+    assert err.startswith("sheetmosaic: cannot show")
 
 
 def test_serve_help_says_what_it_is_not(capsys):
@@ -147,8 +147,8 @@ def test_list_with_esc_in_a_name(book, monkeypatch):
     class Stub:
         def __init__(self):
             self.sheets = (
-                sheetpeek.SheetInfo("a\x1b[31mb\x9b[2Jc\nforged", "worksheet", "visible"),
-                sheetpeek.SheetInfo("d\x1bx\ny", "chartsheet", "very_hidden"),
+                sheetmosaic.SheetInfo("a\x1b[31mb\x9b[2Jc\nforged", "worksheet", "visible"),
+                sheetmosaic.SheetInfo("d\x1bx\ny", "chartsheet", "very_hidden"),
             )
 
         def __enter__(self):
@@ -162,7 +162,7 @@ def test_list_with_esc_in_a_name(book, monkeypatch):
 
 
 def test_the_model_and_sheet_keep_the_original_name(c1_name):
-    with sheetpeek.open(c1_name) as opened:
+    with sheetmosaic.open(c1_name) as opened:
         assert opened.sheet_names == ["a\x9b[31mb"]
     status, out, _ = run(c1_name, "--sheet", "a\x9b[31mb")
     assert status == 0
@@ -243,10 +243,10 @@ def test_view_passes_notes_through(tmp_path):
     path = _noted(tmp_path)
     status, out, err = run(path)
     assert (status, out) == (0, "Total          42\n")
-    assert err.startswith("sheetpeek: comment.off:")
+    assert err.startswith("sheetmosaic: comment.off:")
     status, out, err = run(path, "--notes", "shown")
     assert (status, out) == (0, "Total          42\n\nB1  Checked\n")
-    assert err.startswith("sheetpeek: comment: notes approximated in text")
+    assert err.startswith("sheetmosaic: comment: notes approximated in text")
     status, out, _ = run(path, "-t", "html", "--notes", "all")
     assert 'class="sp-note-box"' in out
     status, out, _ = run(path, "--all-sheets", "--notes", "hover")

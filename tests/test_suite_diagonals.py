@@ -1,6 +1,6 @@
 """The screen suite ``diagonals`` (diagonal borders, ARCHITECTURE.md §4.12), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek's HTML draws
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic's HTML draws
 for each case (the SVG line of its border layer) is the suite's ``EXPECTED``. Its measuring runs
 on a synthetic capture with known lines painted. The comparison with
 ``tests/captures/diagonals.tsv`` is skipped until that capture exists.
@@ -18,7 +18,7 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.screen_canvas import Canvas
 
@@ -26,7 +26,7 @@ CAPTURE = suite.OUTPUT
 DASHES = (
     "16.115: dashes along a diagonal read as irregular runs, Excel's raster stepping (dotted "
     "'on 1 off 3 on 1 off 1 ...'; mediumDashed 10 on 2 off in screen points at both zooms, where "
-    "sheetpeek draws 9 and 3 along the line). A known deviation: how Excel "
+    "sheetmosaic draws 9 and 3 along the line). A known deviation: how Excel "
     "rasterizes dashed diagonals is not yet modeled"
 )
 
@@ -36,7 +36,7 @@ def _rc(cell):
     return row, column_index_from_string(letters)
 
 
-# --- what sheetpeek draws
+# --- what sheetmosaic draws
 
 
 def _unescape(uri):
@@ -62,11 +62,11 @@ def parse(declarations, width, height):
 
 
 def drawn(path):
-    """What sheetpeek's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
+    """What sheetmosaic's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
     group = path.stem.removeprefix("diagonals_")
-    page = sheetpeek.render(path, "html", on_notice=lambda notice: None, platform="mac")
+    page = sheetmosaic.render(path, "html", on_notice=lambda notice: None, platform="mac")
     boxes = re.findall(r'<i class="(sp-b-[a-z]+)" style="([^"]*)"></i>', page)
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     ordered = sorted(suite.cases(group), key=lambda c: _rc(c.cell))
     with_lines = []
     for case in ordered:
@@ -76,7 +76,7 @@ def drawn(path):
     assert len(with_lines) == len(boxes), group  # the only lines on the sheet, row by row
     found = {case.cell: None for case in suite.cases(group)}
     for case, (name, style) in zip(with_lines, boxes, strict=True):
-        body = re.search(rf"\.sheetpeek \.{name} \{{ ([^}}]*) \}}", page)[1]
+        body = re.search(rf"\.sheetmosaic \.{name} \{{ ([^}}]*) \}}", page)[1]
         width = int(re.search(r"width:(\d+)px", style)[1])
         height = int(re.search(r"height:(\d+)px", style)[1])
         found[case.cell] = parse(body, width, height)
@@ -97,7 +97,7 @@ def test_the_diagonal_workbooks_read_back_as_built(built):
     assert len(suite.CASES) == 2 * 13 * 3 + 9
     for group in suite.GROUPS:
         path = built / f"diagonals_{group}.xlsx"
-        sheet = sheetpeek.read(path, platform="mac")
+        sheet = sheetmosaic.read(path, platform="mac")
         for case in suite.cases(group):
             borders = sheet.cell(*_rc(case.cell)).style.borders
             if case.style is None or not (case.up or case.down):
@@ -297,10 +297,10 @@ DASH_TOLERANCE = 1.0
 pixels (half a screen point) along x, a slanted dash's antialiased ends add or lose a column at
 each end, and dividing by the cosine stretches the error by up to 8 %."""
 END_TOLERANCE = 1.0
-"""Screen points a line's ends may lie from where sheetpeek ends it, beyond half its stroke: the
+"""Screen points a line's ends may lie from where sheetmosaic ends it, beyond half its stroke: the
 first and last inked columns are found by a luma threshold on antialiased pixels."""
 OFFSET_TOLERANCE = 0.5
-"""Screen points the ink's center may lie from sheetpeek's line: a pixel's rounding either way."""
+"""Screen points the ink's center may lie from sheetmosaic's line: a pixel's rounding either way."""
 SOLID = ("thin", "medium", "thick", "double", "hair")
 
 
@@ -370,7 +370,7 @@ def _cycle_matches(measured, dashes, tolerance):
 
 @pytest.mark.excel
 def test_a_diagonal_runs_corner_to_corner(captured):
-    # sheetpeek's line runs from the cell's corner on the gridline before it to the far
+    # sheetmosaic's line runs from the cell's corner on the gridline before it to the far
     # gridline's pixel, 1 screen point past the far boundary; only the solid styles, since a
     # dashed line may end in a gap.
     bad, errors = [], []
@@ -477,7 +477,7 @@ def _period(measured):
 @pytest.mark.xfail(strict=True, reason=DASHES)
 def test_lines_are_fixed_in_screen_points_at_zoom_200(captured):
     # Excel against itself: a line's width and dashes along it are the same in screen points at
-    # zoom 100 and 200, as sheetpeek draws them (CSS px at any page scale). Not the text cases,
+    # zoom 100 and 200, as sheetmosaic draws them (CSS px at any page scale). Not the text cases,
     # whose text interrupts the line's columns differently at each zoom.
     at = {}
     for row in captured:
@@ -506,12 +506,12 @@ MEDIUM_DASHED = ("mediumDashed", "mediumDashDot", "mediumDashDotDot", "slantDash
 MEDIUM_DASHED_OFFSET = (1.0, 1.4)
 """Excel draws the medium dashed diagonals 2 screen points thick (the solid medium nearly 3), and
 their down lines 1.05 to 1.39 screen points below the corner-to-corner line at both zooms, where
-sheetpeek centers them on it: a known deviation, pinned at that band. Their up lines lie on it,
-as sheetpeek's."""
+sheetmosaic centers them on it: a known deviation, pinned at that band. Their up lines lie on it,
+as sheetmosaic's."""
 
 
-def _sheetpeek_offset(row):
-    """Where sheetpeek's line crosses the cell's middle column, from the corner-to-corner line.
+def _sheetmosaic_offset(row):
+    """Where sheetmosaic's line crosses the cell's middle column, from the corner-to-corner line.
 
     Its SVG runs over the box of the cell and its far gridline, 1 screen point wider and taller,
     from corner to corner of that box (screen points, down positive).
@@ -525,13 +525,13 @@ def _sheetpeek_offset(row):
 
 
 @pytest.mark.excel
-def test_the_line_lies_where_sheetpeek_draws_it(captured):
+def test_the_line_lies_where_sheetmosaic_draws_it(captured):
     bad, errors = [], []
     for row in captured:
         expected = _expected(row)
         if expected is None or row["offset"] == "":
             continue
-        error = abs(_screen(row, "offset") - _sheetpeek_offset(row))
+        error = abs(_screen(row, "offset") - _sheetmosaic_offset(row))
         if row["style"] in MEDIUM_DASHED and row["line"] == "down":
             low, high = MEDIUM_DASHED_OFFSET
             offset = _screen(row, "offset")
@@ -547,7 +547,7 @@ def test_the_line_lies_where_sheetpeek_draws_it(captured):
 
 @pytest.mark.excel
 def test_text_and_the_line_both_show(captured):
-    # Excel draws the diagonal over the text, as sheetpeek's layer after the text does: where
+    # Excel draws the diagonal over the text, as sheetmosaic's layer after the text does: where
     # the line's path crosses the text it stays black (52 to 62 black pixels against 0 or 1
     # blue at zoom 100); dashes and a double line let the text through their gaps.
     checked, shown = 0, Counter()

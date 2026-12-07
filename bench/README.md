@@ -5,7 +5,7 @@ output). Each writes its workbooks into a directory given as an argument, by def
 one, never into the repository.
 
 - `load_modes.py`: time and peak memory of reading a large workbook through xlio's cell stream
-  (what sheetpeek's reader runs) and sheetpeek's package check, with openpyxl's modes for
+  (what sheetmosaic's reader runs) and sheetmosaic's package check, with openpyxl's modes for
   comparison.
 - `large_workbook.py`: writes a workbook of 14.8 million cells over six sheets and 264,408 rows,
   most of them styled and empty, the shape of the largest workbooks met in practice (an export
@@ -33,7 +33,7 @@ one, never into the repository.
 `python bench/large_workbook.py DIR SCALE` writes `DIR/large-SCALE.xlsx`; then
 `python bench/layout.py DIR/large-SCALE.xlsx LABEL`, in a fresh process under
 `tests/watchdog.py`, best of three. Releases are compared on it: each version from its own clone
-(`PYTHONPATH=<clone>/src`, printing `sheetpeek.__file__`), with the dependency versions it was
+(`PYTHONPATH=<clone>/src`, printing `sheetmosaic.__file__`), with the dependency versions it was
 published with, alternating. Scales 0.25 and 0.5 show how time and memory grow with the rows
 (`ARCHITECTURE.md` §5.2).
 

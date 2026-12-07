@@ -18,14 +18,14 @@ import sys
 import time
 import tracemalloc
 
-import sheetpeek
+import sheetmosaic
 
 
 def main(path: str, mode: str, trace: bool) -> None:
     cells = sheets = 0
     largest, traced = "", 0
     start = time.perf_counter()
-    with sheetpeek.open(path, recalc_on_load=mode, platform="mac") as book:
+    with sheetmosaic.open(path, recalc_on_load=mode, platform="mac") as book:
         for name in book.sheet_names:
             if trace:
                 tracemalloc.start()
@@ -45,7 +45,7 @@ def main(path: str, mode: str, trace: bool) -> None:
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     peak_mib = peak / 2**20 if sys.platform == "darwin" else peak / 2**10
     line = (
-        f"sheetpeek {sheetpeek.__version__} {mode}: {sheets} sheets, {cells:,} cells, "
+        f"sheetmosaic {sheetmosaic.__version__} {mode}: {sheets} sheets, {cells:,} cells, "
         f"read {seconds:.2f} s, peak {peak_mib:.0f} MiB"
     )
     if trace:

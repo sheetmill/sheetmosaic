@@ -8,9 +8,9 @@ import xlio
 from openpyxl.styles import Font, PatternFill
 from openpyxl.styles.colors import COLOR_INDEX, Color
 
-import sheetpeek
-from sheetpeek._colors import apply_tint, resolve
-from sheetpeek._read import xlio_theme_colors
+import sheetmosaic
+from sheetmosaic._colors import apply_tint, resolve
+from sheetmosaic._read import xlio_theme_colors
 from tests.workbooks import rewrite, save
 
 
@@ -43,7 +43,7 @@ def test_a_theme_color_that_is_not_hex_gives_no_theme_colors(tmp_path):
         "xl/theme/theme1.xml",
         lambda t: t.replace('val="4F81BD"', 'val="4F81BD;}x"', 1),
     )
-    assert sheetpeek.read(path).name == "Sheet"
+    assert sheetmosaic.read(path).name == "Sheet"
     with xlio.open(path) as workbook:
         assert xlio_theme_colors(workbook.theme) == ()
 
@@ -97,15 +97,15 @@ def test_a_theme_color_that_is_not_one_reaches_no_output(tmp_path, value, attrib
         return re.sub(r"<a:accent1>.*?</a:accent1>", new, text, flags=re.S)
 
     rewrite(path, "xl/theme/theme1.xml", edit)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 1).style.fill is None
     assert sheet.cell(1, 1).style.font.color is None
-    page = sheetpeek.render(sheet, "html")
+    page = sheetmosaic.render(sheet, "html")
     assert "<script" not in page.lower()
     assert "url(x)" not in page.lower()
-    sheetpeek.render(sheet, "text")
+    sheetmosaic.render(sheet, "text")
     if importlib.util.find_spec("rich"):
-        sheetpeek.render(sheet, "rich")
+        sheetmosaic.render(sheet, "rich")
 
 
 def test_resolve_gives_only_colors():
@@ -141,7 +141,7 @@ def test_a_third_of_the_way_to_white_from_black():
 
 def test_without_the_tolerance_stored_tints_fall_short(monkeypatch):
     # The mutation check: truncating without the tolerance breaks the captured cases.
-    monkeypatch.setattr(sheetpeek._colors, "_TINT_TOLERANCE", 0.0)
+    monkeypatch.setattr(sheetmosaic._colors, "_TINT_TOLERANCE", 0.0)
     wrong = [
         (rgb, stored)
         for stored, round_ in STORED_TINTS

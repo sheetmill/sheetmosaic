@@ -82,10 +82,10 @@ def test_an_answer_reads_into_records(tmp_path):
 def test_excel_refits_a_row_without_custom_height(tmp_path, platform):
     # Excel's height is the row's fitted height whatever it stores (15 for Calibri 11 and an
     # empty row; Calibri 20 and 28: 26 and 37 on the Mac, 26.25 and 36 on Windows), which is
-    # sheetpeek's for the same row without the ht, and sheetpeek's for the row as stored.
+    # sheetmosaic's for the same row without the ht, and sheetmosaic's for the row as stored.
     import openpyxl
 
-    import sheetpeek
+    import sheetmosaic
 
     capture = (
         suite.OUTPUT if platform == "mac" else suite.ROOT / "tests/captures/windows/refit_rows.tsv"
@@ -101,12 +101,14 @@ def test_excel_refits_a_row_without_custom_height(tmp_path, platform):
         if name not in ("refit", "macsaved"):
             continue
         path = suite.build_one(name, tmp_path / name)
-        stored = sheetpeek.read(path, platform=platform, ref=f"A1:A{len(cases)}").layout("excel")
+        stored = sheetmosaic.read(path, platform=platform, ref=f"A1:A{len(cases)}").layout("excel")
         wb = openpyxl.load_workbook(path)
         for case in cases:
             wb.active.row_dimensions[case.row].height = None
         wb.save(tmp_path / f"{name}_fitted.xlsx")
-        fitted = sheetpeek.read(tmp_path / f"{name}_fitted.xlsx", platform=platform).layout("excel")
+        fitted = sheetmosaic.read(tmp_path / f"{name}_fitted.xlsx", platform=platform).layout(
+            "excel"
+        )
         for case in cases:
             ours = next(r for r in stored.rows if r.index == case.row).height_pt
             fit = next((r for r in fitted.rows if r.index == case.row), None)
@@ -125,9 +127,9 @@ def test_excel_fits_a_row_without_custom_height_in_every_sheet_format(tmp_path, 
     # (ht="0" and ht=""; with customHeight it does), and under a custom default height of 20 or
     # zeroHeight the row takes its fit (15 beside Calibri 11 or empty, Calibri 20 26 on the Mac
     # and 26.25 on Windows, Calibri 28 37 and 36), where a row with no ht there takes 20 or is
-    # hidden; sheetpeek's rows are Excel's. The Windows rows compare by the height Excel lays
+    # hidden; sheetmosaic's rows are Excel's. The Windows rows compare by the height Excel lays
     # out (``height``).
-    import sheetpeek
+    import sheetmosaic
 
     capture = (
         suite.OUTPUT if platform == "mac" else suite.ROOT / "tests/captures/windows/refit_rows.tsv"
@@ -146,7 +148,7 @@ def test_excel_fits_a_row_without_custom_height_in_every_sheet_format(tmp_path, 
     for name in ("zero", "customsheet", "zerosheet"):
         cases = suite.CASES[name]
         path = suite.build_one(name, tmp_path / name)
-        layout = sheetpeek.read(path, platform=platform, ref=f"A1:A{len(cases)}").layout("excel")
+        layout = sheetmosaic.read(path, platform=platform, ref=f"A1:A{len(cases)}").layout("excel")
         ours = {r.index: r.height_pt for r in layout.rows}
         for case in cases:
             cell = "empty" if case.size is None else f"calibri {case.size}"
@@ -164,11 +166,11 @@ def test_excel_fits_a_row_without_custom_height_in_every_sheet_format(tmp_path, 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_excel_refits_rows_with_spans_and_dydescent(platform):
     # Excel fits rows with spans and x14ac:dyDescent, AppVersion 15.0300, under Arial 10,
-    # 11 and 8 Normal fonts whatever they store, as sheetpeek fits them: an Arial 10 row stored at
+    # 11 and 8 Normal fonts whatever they store, as sheetmosaic fits them: an Arial 10 row stored at
     # 13.5 is 13 on the Mac and 12.75 on Windows, and a row with customFormat and no s takes style 0
     # before an Arial 10 column style (Arial 8: 11 and 11.25). Rows in Tahoma and Book Antiqua are
     # fitted by xlformat's rows for those faces, as Excel fits them: every row as captured.
-    import sheetpeek
+    import sheetmosaic
 
     capture = (
         suite.OUTPUT if platform == "mac" else suite.ROOT / "tests/captures/windows/refit_rows.tsv"
@@ -185,7 +187,7 @@ def test_excel_refits_rows_with_spans_and_dydescent(platform):
         for name in suite.EXCEL_NORMAL:
             cases = suite.CASES[name]
             path = suite.build_one(name, Path(tmp))
-            layout = sheetpeek.read(path, platform=platform, ref=f"A1:C{len(cases)}")
+            layout = sheetmosaic.read(path, platform=platform, ref=f"A1:C{len(cases)}")
             ours = {r.index: r.height_pt for r in layout.layout("excel").rows}
             for case in cases:
                 if ours[case.row] != excel[case.name]:

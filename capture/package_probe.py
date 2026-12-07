@@ -1,4 +1,4 @@
-"""What Excel does with a package sheetpeek refuses or doubts: which refusals cost anything.
+"""What Excel does with a package sheetmosaic refuses or doubts: which refusals cost anything.
 
     uv run --group capture python -m capture.package_probe build   # write the workbooks only
     uv run --group capture python -m capture.package_probe run     # build, open in Excel, write TSV
@@ -41,7 +41,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "package"
 )
 SHEET = "xl/worksheets/sheet1.xml"

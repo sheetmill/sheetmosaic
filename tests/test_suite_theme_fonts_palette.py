@@ -1,7 +1,7 @@
 """The screen suite ``theme_fonts_palette``: its workbooks, its measuring, and the comparison.
 
 ARCHITECTURE.md §4.14 (theme fonts, the workbook palette, number-format colors) and §3.3. The
-workbooks are built and read back with sheetpeek; the measuring runs on a synthetic capture
+workbooks are built and read back with sheetmosaic; the measuring runs on a synthetic capture
 (``Canvas``); the comparison with ``tests/captures/theme_fonts_palette.tsv`` is skipped until
 the suite has been captured.
 """
@@ -18,7 +18,7 @@ from capture import theme_fonts_palette as suite
 from capture.screen.run import write_tsv
 from capture.screen.window import MARKER
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.screen_canvas import Canvas
 
@@ -32,7 +32,7 @@ INK_TOLERANCE = 16
 DEFAULT_COLUMN = 53.0
 """Excel for Mac's default column at Calibri 11, in points (``layout``, ARCHITECTURE §4.1)."""
 KNOWN: dict[tuple[str, str], str] = {}
-"""Width cases where sheetpeek is known to differ from Excel, with the reason."""
+"""Width cases where sheetmosaic is known to differ from Excel, with the reason."""
 
 
 def _built(tmp_path, group):
@@ -54,7 +54,7 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
     assert len(placed) == sum(len(suite.cases(g)) for g in suite.GROUPS)
     for group in suite.GROUPS:
         path = tmp_path / f"theme_fonts_palette_{group}.xlsx"
-        assert suite.sheetpeek_view(path, group) == suite.EXPECTED[group], group
+        assert suite.sheetmosaic_view(path, group) == suite.EXPECTED[group], group
     with zipfile.ZipFile(tmp_path / "theme_fonts_palette_no_theme.xlsx") as package:
         assert not [n for n in package.namelist() if "theme" in n]
         assert "theme" not in package.read("[Content_Types].xml").decode()
@@ -67,7 +67,7 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
 
 
 def test_the_fonts_theme_is_as_the_cases_say(tmp_path):
-    sheet = sheetpeek.read(_built(tmp_path, "fonts"), platform="mac")
+    sheet = sheetmosaic.read(_built(tmp_path, "fonts"), platform="mac")
     b4, b5, b6, b8 = (sheet.cell(r, 2).font for r in (4, 5, 6, 8))
     assert (b4.stored_name, b4.scheme) == ("Calibri", "minor")
     assert (b5.stored_name, b5.scheme) == ("Times New Roman", "minor")
@@ -223,7 +223,7 @@ def _near(a, b, tolerance):
 
 
 @pytest.mark.excel
-def test_text_draws_in_the_face_sheetpeek_names(captured):
+def test_text_draws_in_the_face_sheetmosaic_names(captured):
     # A scheme font draws the theme's Latin face whatever it stores (Calibri-minor and
     # Times-New-Roman-minor as Courier New, Calibri-major as Georgia); the Normal style too;
     # without a theme Excel's own minor font, Aptos Narrow; with an empty typeface the stored
@@ -261,7 +261,7 @@ def test_text_draws_in_the_face_sheetpeek_names(captured):
 @pytest.mark.excel
 @pytest.mark.xfail(
     strict=True,
-    reason="16.115 draws Japanese text in a scheme font in the theme's Jpan face; sheetpeek "
+    reason="16.115 draws Japanese text in a scheme font in the theme's Jpan face; sheetmosaic "
     "reads only the theme's Latin face (a known deviation, ARCHITECTURE §4.14)",
 )
 def test_japanese_text_draws_in_the_themes_script_font(captured):
@@ -278,7 +278,7 @@ def test_japanese_text_draws_in_the_themes_script_font(captured):
 
 @pytest.mark.excel
 def test_column_widths_follow_the_normal_font(captured):
-    # Exact: Excel's widths are whole pixels at 96 dpi (0.75 pt steps), as sheetpeek's are.
+    # Exact: Excel's widths are whole pixels at 96 dpi (0.75 pt steps), as sheetmosaic's are.
     deviations = []
     for (group, cell), row in captured.items():
         if row["kind"] != "width":
@@ -301,13 +301,13 @@ def test_column_widths_follow_the_normal_font(captured):
 def test_indexed_colors_follow_the_workbook_palette(captured):
     # Fills (read exactly, and on screen) and font colors: 0 to 7 no longer mirror 8 to 15, a
     # short list keeps the default past its end, a non-color entry and an index past 64 as
-    # sheetpeek reads them.
+    # sheetmosaic reads them.
     for (group, cell), row in captured.items():
         expected = suite.EXPECTED[group][cell]
         if row["kind"] == "fill":
             if (group, cell) == ("palette_long", "B6"):
                 # indexed 66 of a list of 70: Excel draws 646464, neither the list's entry nor
-                # sheetpeek's black for an index past the palette (a known deviation)
+                # sheetmosaic's black for an index past the palette (a known deviation)
                 assert row["fill"] == "646464", (group, cell)
                 continue
             assert row["fill"] == expected, (group, cell)
@@ -316,7 +316,7 @@ def test_indexed_colors_follow_the_workbook_palette(captured):
         elif row["kind"] == "font":
             if (group, cell) == ("palette", "D5"):
                 # indexed 3, recolored: Excel's display format reports the workbook's entry
-                # (996600) and draws the default's (00FF00), as sheetpeek draws it
+                # (996600) and draws the default's (00FF00), as sheetmosaic draws it
                 assert row["font_color"] == suite.OLIVE, (group, cell)
             else:
                 assert row["font_color"] == expected, (group, cell)

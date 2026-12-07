@@ -1107,7 +1107,7 @@ wheels = [
 ]
 
 [[package]]
-name = "sheetpeek"
+name = "sheetmosaic"
 source = { editable = "." }
 dependencies = [
     { name = "xlformat" },

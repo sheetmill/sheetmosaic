@@ -11,11 +11,11 @@ from xml.sax.saxutils import quoteattr
 import openpyxl
 import pytest
 
-import sheetpeek
-from sheetpeek import CellRange, Hyperlink
-from sheetpeek._hyperlink import check_target, location_cell
-from sheetpeek._read_links import literal_target
-from sheetpeek.backends import HTMLBackend, MarkdownBackend
+import sheetmosaic
+from sheetmosaic import CellRange, Hyperlink
+from sheetmosaic._hyperlink import check_target, location_cell
+from sheetmosaic._read_links import literal_target
+from sheetmosaic.backends import HTMLBackend, MarkdownBackend
 from tests.watchdog import bounded
 from tests.workbooks import raw_sheet, replace_part, save
 
@@ -75,7 +75,7 @@ def test_an_element_gives_target_location_tooltip_and_display(tmp_path):
         '<hyperlink ref="C1" r:id="rId9"/>',  # an unknown relationship and no location
         [("rId1", "https://example.com/", True)],
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 1).hyperlink == Hyperlink(
         "https://example.com/", "top", "tip", "shown?", "element"
     )
@@ -90,7 +90,7 @@ def test_a_range_is_cut_to_what_is_read(tmp_path):
         row(1, text_cell("A1", "a"), text_cell("B1", "b"), text_cell("C1", "c")),
         '<hyperlink ref="A1:C1" location="A1"/>',
     )
-    sheet = sheetpeek.read(path, ref="B1:C1")
+    sheet = sheetmosaic.read(path, ref="B1:C1")
     assert [c.hyperlink for c in sheet.cells[0]] == [Hyperlink(None, "A1")] * 2
 
 
@@ -101,7 +101,7 @@ def test_a_relationship_inside_the_package_is_refused(tmp_path):
         '<hyperlink ref="A1" r:id="rId1"/>',
         [("rId1", "../media/x.bin", False)],
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 1).hyperlink is None
     notice = link_notices(sheet)["link.scheme"]
     assert (notice.outcome, notice.reason, notice.context) == (
@@ -123,10 +123,10 @@ def test_a_hyperlink_formula_with_a_literal_target_links(tmp_path):
     )
     # Excel recalculates a file it did not save: the friendly name; with the cached values
     # kept, the cached one.
-    cell = sheetpeek.read(path).cell(1, 1)
+    cell = sheetmosaic.read(path).cell(1, 1)
     assert cell.value == "go"
     assert cell.hyperlink == Hyperlink('https://example.com/?q="x', source="formula")
-    assert sheetpeek.read(path, recalc_on_load="off").cell(1, 1).value == "shown"
+    assert sheetmosaic.read(path, recalc_on_load="off").cell(1, 1).value == "shown"
 
 
 def test_a_hyperlink_formula_that_cannot_be_read_is_reported(tmp_path):
@@ -147,7 +147,7 @@ def test_a_hyperlink_formula_that_cannot_be_read_is_reported(tmp_path):
         ),
         "",
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert all(c.hyperlink is None for c in sheet.cells[0])
     found = {
         n.context["form"]: [str(c) for c in n.cells]
@@ -165,7 +165,7 @@ def test_an_element_wins_over_a_formula_and_the_conflict_is_reported(tmp_path):
         '<hyperlink ref="A1" r:id="rId1"/>',
         [("rId1", "https://element.example/", True)],
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.cell(1, 1).hyperlink == Hyperlink("https://element.example/")
     notice = link_notices(sheet)["link.conflict"]
     assert (notice.outcome, notice.reason, notice.count) == ("approximated", "file", 1)
@@ -179,7 +179,7 @@ def test_an_empty_linked_cell_is_reported_but_not_a_merges_covered_cells(tmp_pat
         '<hyperlink ref="F1" location="A3"/>',
         merges='<mergeCells count="1"><mergeCell ref="A1:C1"/></mergeCells>',
     )
-    sheet = sheetpeek.read(path, ref="A1:F3")
+    sheet = sheetmosaic.read(path, ref="A1:F3")
     notices = link_notices(sheet)
     assert list(notices) == ["link.empty_cell"]
     assert [str(c) for c in notices["link.empty_cell"].cells] == ["E1:F1"]
@@ -298,8 +298,8 @@ def anchors(markup):
 
 
 def html_of(path, backend=None, **read):
-    return sheetpeek.render(
-        sheetpeek.read(path, **read), backend or HTMLBackend(), on_notice="ignore"
+    return sheetmosaic.render(
+        sheetmosaic.read(path, **read), backend or HTMLBackend(), on_notice="ignore"
     )
 
 
@@ -331,7 +331,7 @@ def test_an_anchor_wraps_the_cells_text_and_adds_no_look(tmp_path):
         r'<a [^>]*>(<span class="sp-clip"[^>]*>)?<span class="sp-run"[^>]*>a long', page
     )
     assert '</a></td><td class="sp-crossed">' in page
-    assert ".sheetpeek a { color: inherit; text-decoration: inherit; }" in page
+    assert ".sheetmosaic a { color: inherit; text-decoration: inherit; }" in page
 
 
 def test_new_tab_is_an_option_for_external_links_only(tmp_path):
@@ -356,14 +356,14 @@ def test_a_link_to_a_shown_cell_goes_to_its_id(tmp_path):
         merges='<mergeCells count="1"><mergeCell ref="D2:E2"/></mergeCells>',
         columns='<cols><col min="6" max="6" hidden="1"/></cols>',
     )
-    sheet = sheetpeek.read(path)
-    found = anchors(sheetpeek.render(sheet, "html", on_notice="ignore"))
+    sheet = sheetmosaic.read(path)
+    found = anchors(sheetmosaic.render(sheet, "html", on_notice="ignore"))
     hrefs = {text: a.get("href") for a, text in found.anchors}
     assert hrefs == {"to C2": "#sp-C2", "to merged": "#sp-D2", "to hidden": None}
     assert found.ids == {"sp-C2": "td", "sp-D2": "td"}
     # Shown with the hidden column, the link goes to it.
     found = anchors(
-        sheetpeek.render(sheet.layout("excel", show_hidden=True), "html", on_notice="ignore")
+        sheetmosaic.render(sheet.layout("excel", show_hidden=True), "html", on_notice="ignore")
     )
     assert {text: a.get("href") for a, text in found.anchors}["to hidden"] == "#sp-F2"
 
@@ -375,10 +375,10 @@ def test_a_link_elsewhere_is_shown_but_goes_nowhere(tmp_path):
         '<hyperlink ref="A1" location="Other!A1" tooltip="tip"/>'
         '<hyperlink ref="B1" location="Total"/>',
     )
-    sheet = sheetpeek.read(path)
-    found = anchors(sheetpeek.render(sheet, "html", on_notice="ignore"))
+    sheet = sheetmosaic.read(path)
+    found = anchors(sheetmosaic.render(sheet, "html", on_notice="ignore"))
     assert found.anchors == [[{"title": "tip"}, "other sheet"], [{}, "a name"]]
-    (notice,) = [n for n in sheetpeek.notices(sheet, "html") if n.code == "link.elsewhere"]
+    (notice,) = [n for n in sheetmosaic.notices(sheet, "html") if n.code == "link.elsewhere"]
     assert (notice.outcome, notice.count, notice.output) == ("approximated", 2, "html")
 
 
@@ -389,18 +389,18 @@ def test_a_refused_target_is_text_and_never_echoed(tmp_path):
         '<hyperlink ref="A1" r:id="rId1" tooltip="tip"/><hyperlink ref="B1" r:id="rId2"/>',
         [("rId1", "javascript:alert('PWN')", True), ("rId2", "java\tscript:alert('PWN')", True)],
     )
-    sheet = sheetpeek.read(path)
-    page = sheetpeek.render(sheet, "html", on_notice="ignore")
+    sheet = sheetmosaic.read(path)
+    page = sheetmosaic.render(sheet, "html", on_notice="ignore")
     assert "<a" not in page
     assert "PWN" not in page
     assert "tip" not in page
     assert "click" in page
-    (notice,) = [n for n in sheetpeek.notices(sheet, "html") if n.code == "link.scheme"]
+    (notice,) = [n for n in sheetmosaic.notices(sheet, "html") if n.code == "link.scheme"]
     assert notice.output is None  # decided once, for every output
     assert notice.count == 2
     assert notice.context == {"scheme": "javascript"}
     for to in ("markdown", "text", "csv"):
-        assert [n.code for n in sheetpeek.notices(sheet, to) if n.matches("link")] == [
+        assert [n.code for n in sheetmosaic.notices(sheet, to) if n.matches("link")] == [
             "link.scheme"
         ]
 
@@ -428,7 +428,7 @@ def test_markdown_writes_a_link_with_its_destination_encoded(tmp_path):
         '<hyperlink ref="A2" r:id="rId1"/><hyperlink ref="A3" location="A1"/>',
         [("rId1", "https://example.com/a b(c)|d?x=1&y=2", True)],
     )
-    out = sheetpeek.render(sheetpeek.read(path), "markdown", on_notice="ignore")
+    out = sheetmosaic.render(sheetmosaic.read(path), "markdown", on_notice="ignore")
     assert out.splitlines()[2:] == [
         r"| [a \[b\] \| c](https://example.com/a%20b%28c%29%7Cd?x=1&amp;y=2) |",
         "| here |",
@@ -442,7 +442,7 @@ def test_markdown_puts_the_link_inside_emphasis(tmp_path):
     wb.active["A2"].hyperlink = "https://example.com/"
     wb.active["A2"].font = openpyxl.styles.Font(bold=True)
     path = save(wb, tmp_path / "bold.xlsx")
-    out = sheetpeek.render(path, sheetpeek.backends.MarkdownBackend(emphasis=True))
+    out = sheetmosaic.render(path, sheetmosaic.backends.MarkdownBackend(emphasis=True))
     assert out.splitlines()[2] == "| **[bold](https://example.com/)** |"
 
 
@@ -454,11 +454,11 @@ def test_text_and_delimited_keep_the_text_without_the_target(tmp_path, to):
         '<hyperlink ref="A1" r:id="rId1"/>',
         [("rId1", "https://example.com/", True)],
     )
-    sheet = sheetpeek.read(path)
-    out = sheetpeek.render(sheet, to, on_notice="ignore")
+    sheet = sheetmosaic.read(path)
+    out = sheetmosaic.render(sheet, to, on_notice="ignore")
     assert "site" in out
     assert "example" not in out
-    (notice,) = [n for n in sheetpeek.notices(sheet, to) if n.code == "link"]
+    (notice,) = [n for n in sheetmosaic.notices(sheet, to) if n.code == "link"]
     assert notice.outcome == "omitted"
 
 
@@ -470,8 +470,8 @@ def test_rich_draws_a_terminal_hyperlink_over_the_text_only(tmp_path):
         '<hyperlink ref="A1" r:id="rId1"/>',
         [("rId1", "https://example.com/\u009b", True)],
     )
-    backend = sheetpeek.backends.RichBackend(force_terminal=True, color_system="truecolor")
-    out = sheetpeek.render(sheetpeek.read(path), backend, on_notice="ignore")
+    backend = sheetmosaic.backends.RichBackend(force_terminal=True, color_system="truecolor")
+    out = sheetmosaic.render(sheetmosaic.read(path), backend, on_notice="ignore")
     linked = re.findall(r"\x1b\]8;id=[^;]*;([^\x1b]*)\x1b\\(.*?)\x1b\]8;;\x1b\\", out)
     assert linked == [("https://example.com/%C2%9B", "site")]
     assert "\u009b" not in out
@@ -484,11 +484,11 @@ def test_rich_draws_a_terminal_hyperlink_over_the_text_only(tmp_path):
 def test_a_huge_link_range_costs_nothing_past_the_range_read(tmp_path):
     links = '<hyperlink ref="A1:XFD1048576" location="A1"/>' * 1000
     path = linked_sheet(tmp_path, row(1, text_cell("A1", "a"), text_cell("B1", "b")), links)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.ref == CellRange.parse("A1:B1")
     assert sheet.cell(1, 2).hyperlink == Hyperlink(None, "A1")
     for mode, to in (("excel", "html"), ("characters", "text"), ("none", "markdown")):
-        sheetpeek.render(sheet.layout(mode), to, on_notice="ignore")
+        sheetmosaic.render(sheet.layout(mode), to, on_notice="ignore")
 
 
 LOCAL = ("file:///C:/data/budget.xlsx", "..\\budget.xlsx", "C:\\data\\budget.xlsx", "budget.xlsx")
@@ -496,24 +496,24 @@ LOCAL = ("file:///C:/data/budget.xlsx", "..\\budget.xlsx", "C:\\data\\budget.xls
 
 @pytest.mark.parametrize("target", LOCAL)
 def test_local_targets_are_linked_only_when_asked(tmp_path, target):
-    # Excel follows file: and relative targets; sheetpeek links them only with local_links.
+    # Excel follows file: and relative targets; sheetmosaic links them only with local_links.
     wb = openpyxl.Workbook()
     wb.active["A1"] = "local"
     wb.active["A1"].hyperlink = target
     wb.active["A2"] = "script"
     wb.active["A2"].hyperlink = "javascript:alert(1)"
     path = save(wb, tmp_path / "local.xlsx")
-    plain = sheetpeek.render(path, "html", on_notice="ignore")
+    plain = sheetmosaic.render(path, "html", on_notice="ignore")
     assert "href" not in plain
-    found = {n.code: n for n in sheetpeek.notices(path, "html")}
+    found = {n.code: n for n in sheetmosaic.notices(path, "html")}
     assert (found["link.local"].outcome, found["link.local"].reason) == ("omitted", "option")
     assert found["link.scheme"].count == 1  # the javascript: target only
-    linked = sheetpeek.render(path, HTMLBackend(local_links=True), on_notice="ignore")
+    linked = sheetmosaic.render(path, HTMLBackend(local_links=True), on_notice="ignore")
     assert linked.count("href=") == 1
     assert "javascript" not in linked
     assert "link.local" not in {
-        n.code for n in sheetpeek.notices(path, HTMLBackend(local_links=True))
+        n.code for n in sheetmosaic.notices(path, HTMLBackend(local_links=True))
     }
-    markdown = sheetpeek.render(path, MarkdownBackend(local_links=True), on_notice="ignore")
+    markdown = sheetmosaic.render(path, MarkdownBackend(local_links=True), on_notice="ignore")
     assert "](" in markdown
-    assert "](" not in sheetpeek.render(path, "markdown", on_notice="ignore")
+    assert "](" not in sheetmosaic.render(path, "markdown", on_notice="ignore")

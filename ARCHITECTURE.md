@@ -1,7 +1,7 @@
 # Architecture
 
 Rules about Excel's layout cite the capture that covers them (§4); a rule no capture covers yet
-is marked **unverified**. A choice of sheetpeek's own, where Excel has nothing to copy (an output
+is marked **unverified**. A choice of sheetmosaic's own, where Excel has nothing to copy (an output
 that cannot draw what Excel draws, or the shape of the API), is marked **decided**. The reader's
 figures (§5) were measured on Python 3.11, macOS, Apple
 M4 Pro, with the scripts in `bench/` (`load_modes.py`, `date_fidelity.py`), which rerun them;
@@ -9,7 +9,7 @@ M4 Pro, with the scripts in `bench/` (`load_modes.py`, `date_fidelity.py`), whic
 
 ## 1. Scope and principles
 
-sheetpeek reads an xlsx through xlio (§5) and shows a sheet the way Excel shows it, in four output
+sheetmosaic reads an xlsx through xlio (§5) and shows a sheet the way Excel shows it, in four output
 formats: HTML, Markdown, `rich` (terminal) and plain text (fixed-width and delimited). A small
 CLI views a file and serves a folder of workbooks as HTML.
 
@@ -101,7 +101,7 @@ xlformat 0.15, §6.2), or, where it names none, as Calibri at the same size, wit
 
 ## 3. The render model
 
-All classes are frozen dataclasses with slots, importable from `sheetpeek`. Coordinates are
+All classes are frozen dataclasses with slots, importable from `sheetmosaic`. Coordinates are
 1-based, as in Excel.
 
 ### 3.1 What a cell carries
@@ -171,7 +171,7 @@ text styles into `Font` and `CellStyle` (§4.13). Rich-text runs inside one cell
 | `normal_font` | the font of xlio's `Normal` cell style, else the workbook's first font |
 | `date1904` | xlio: `<workbookPr date1904>` |
 | `platform`, `regional_settings` | the reader's `platform=` and `regional_settings=`, resolved to xlformat's `Platform` and `RegionalSettings` (`_platform.py`), Excel for Windows and its en-US settings unless given (`_platform.DEFAULT_PLATFORM`, the one default every entry point takes); the reader's built-in formats and the Normal font's digit, the layout's column widths, formats, text measurement and insets, rows, vertical placement and rules follow them |
-| `notices` | what the file uses that sheetpeek does not read yet, as `Notice`s (§3.7) |
+| `notices` | what the file uses that sheetmosaic does not read yet, as `Notice`s (§3.7) |
 | `cells` | a dense row-major grid over `ref` |
 
 Column widths are kept as the file states them (file units, §6.4). Hidden rows and columns stay in
@@ -210,7 +210,7 @@ background in it is white (`auto_colors`).
   the terminal's default text, its approximation: a font of `theme_color` 1 whose color is the
   theme's dark 1 (`Sheet.theme_colors[1]`, so untinted) follows the terminal, and a dark
   terminal shows it light, because Excel's default text is ordinary text there, not a chosen
-  black. HTML writes no color for black run text, the page's ink (`--sheetpeek-ink`).
+  black. HTML writes no color for black run text, the page's ink (`--sheetmosaic-ink`).
 
 The number format's `[ColorN]` is drawn from the workbook's palette (`Sheet.palette`, §4.14), as
 Excel draws it.
@@ -345,7 +345,7 @@ of its baseline, with its rules; its `clip` stays upright (§4.17).
   the run), and its group `labels` with `windows/row_labels`: a merge across columns counts, an
   empty cell styled turned 45 or 90 degrees does not (an empty stacked cell counts, unverified),
   on both platforms. Known deviations: a Calibri 24 subscript puts the
-  row's bottom line 8 pt above the bottom, where sheetpeek counts its 6; text shrunk to 2/7
+  row's bottom line 8 pt above the bottom, where sheetmosaic counts its 6; text shrunk to 2/7
   sits top and centered as about 6 pt would; small runs in a cell of a larger font sit higher
   in Excel (`runs` C14).
 
@@ -440,7 +440,7 @@ element states something Excel draws differently from its default:
   only when split (a frozen pane is drawn, §4.18), a tab color other than automatic; drawings,
   embedded objects and controls are not reported under `workbookPr showObjects="none"`;
 - a linked picture (`r:link` without `r:embed`) is reported as `unsafe`: Excel fetches the linked
-  file on open, and sheetpeek never fetches;
+  file on open, and sheetmosaic never fetches;
 - conditional formatting's sheet extension URI is compared as Excel compares it, exactly
   (captured): Excel reads the extension only under `{78C0D931-6437-407d-A8EE-F0AAD7539E65}` and
   ignores the upper-case form printed in [MS-XLSX], so that form is not reported. The other known
@@ -460,12 +460,12 @@ element states something Excel draws differently from its default:
 output shows or reports each one, that every built-in output declares every census code, and that
 plain workbooks from openpyxl, XlsxWriter and Excel give no notice.
 
-**Delivery.** `sheetpeek.notices(source, to=...)` gives the three producers' notices without
+**Delivery.** `sheetmosaic.notices(source, to=...)` gives the three producers' notices without
 rendering. `render` issues one `NotShownWarning` per call when there is something to report,
 unless `on_notice` takes each notice or is `"ignore"`. The precedents: Python's `warnings`
 categories and filters, docutils' report and halt levels, pandoc's "Not rendering" messages and
 `--fail-if-warnings`, Sphinx's typed warnings and `suppress_warnings`, pydantic's error codes and
-locations, and pandas' `on_bad_lines` callable. `sheetpeek view` writes one line per notice to
+locations, and pandas' `on_bad_lines` callable. `sheetmosaic view` writes one line per notice to
 standard error after the output, the code first; `--notices`, `--suppress` and `--strict` (exit
 status 3) control it. `HTMLBackend(notices=True)` lists them in a collapsed
 `<details class="sp-notices">` after the sheet; `serve` turns it on.
@@ -664,7 +664,8 @@ spaces of the Normal font**, for left and right alignment alike, whatever the ce
 font (indents 0 to 5, every step exact). At Calibri 11 that is one digit's width. Indented text
 spills as usual. The `characters` layout uses one character per level. On Excel for Windows the
 rule is the same in device pixels, three spaces of the Normal font at 96 dpi (`windows/text_steps`:
-all 108 steps within a pixel of sheetpeek's with `platform="windows"`; 9 px a level at Calibri 11).
+all 108 steps within a pixel of sheetmosaic's with `platform="windows"`; 9 px a level at
+Calibri 11).
 
 ### 4.7 Wrapped text and row heights
 
@@ -710,7 +711,7 @@ at, in order:
 **Stored heights on Windows** are laid out in whole pixels, `floor(4s/3 + c)` for a height of
 `s` points, `c` between 1/15 and 1/5 of a pixel (captured, `windows/stored_rows`, a row's `ht`
 with `customHeight` and the sheet's `defaultRowHeight` with `customHeight`, 15 to 16 pt by tenths
-and up to 409: every row and every row's top; sheetpeek takes `c` = 1/8, the exact threshold
+and up to 409: every row and every row's top; sheetmosaic takes `c` = 1/8, the exact threshold
 unverified). A row's `ht` without `customHeight` Excel ignores, on both platforms, and fits the row
 (captured, `refit_rows` and `windows/refit_rows`: rows storing heights below, at and above the
 fit of a Calibri 11, 20 or 28 cell or of no cell, and a sheet as Excel for Mac saves it, opened
@@ -725,11 +726,11 @@ beside rows with `customHeight`, without `ht` and unlisted). Rows with `spans` a
 platforms, whatever they store
 (groups `excelform`, `excel10`, `excel11` and `excel8`, under Arial 10, 11 and 8 Normal fonts, 25
 rows of one to three cells with values or empty and styled): an Arial 10 row stored at 13.5 is 13
-on the Mac and 12.75 on Windows, an Arial 11 bold one stored at 15.75 is 15 on Windows. sheetpeek's
-fit is Excel's in each, the rows in Tahoma and Book Antiqua included.
+on the Mac and 12.75 on Windows, an Arial 11 bold one stored at 15.75 is 15 on Windows.
+sheetmosaic's fit is Excel's in each, the rows in Tahoma and Book Antiqua included.
 
 **An autofit row whose fit needs a face xlformat does not measure keeps its stored height.** Where
-sheetpeek cannot compute the fit Excel shows, it lays out the height the file stores, which in a
+sheetmosaic cannot compute the fit Excel shows, it lays out the height the file stores, which in a
 file Excel saved is Excel's own fit when the file was saved (captured, `saved_rows` and
 `windows/saved_rows`: Excel for Mac and for Windows write the height they fit each row to as its
 `ht` without `customHeight`, none for a row at the default height, and keep a custom row's), and reports the face (`font.no_metrics`): a choice where
@@ -738,10 +739,10 @@ any font in that face: the Normal font, the font and rich-text runs of each cell
 (values and empty styled cells; not a hidden column's, text turned 90 degrees, which fits by its
 width, or a merge across rows), and the row's or the columns' style for the positions without a
 `<c>`. Under a Calibri 11 Normal font Excel fits a Tahoma 12 bold row stored at 15 to 16 on the
-Mac and 15.75 on Windows (`saved_rows`), as sheetpeek does. A face name matches without
+Mac and 15.75 on Windows (`saved_rows`), as sheetmosaic does. A face name matches without
 regard to case: Excel fits `arial` as Arial on both platforms (`saved_rows`), and xlformat folds
 the case.
-sheetpeek reads such a row as `Row.autofit` with no height and fits it in every sheet format,
+sheetmosaic reads such a row as `Row.autofit` with no height and fits it in every sheet format,
 as Excel does (every row of `refit_rows` on both platforms, and the rows without `customHeight`
 in `windows/stored_rows`).
 
@@ -756,7 +757,7 @@ with a `<row>` element and no `ht`, in a sheet without `customHeight`, or with a
 heights and of each cell font's height and of its wrapped text; in a horizontal merge the font
 counts and the wrapped lines do not (a merge over A1:C1), and a merge across rows counts in no
 row, neither its font nor its wrapped lines (`merge_rows`, and on Windows `windows/merge_rows`,
-22 of 22 rows as sheetpeek's in pixels: wrapped text, and Calibri 14 and 20, over two and three
+22 of 22 rows as sheetmosaic's in pixels: wrapped text, and Calibri 14 and 20, over two and three
 rows leave every row at 15 pt; superscript and subscript in such a merge are
 left out likewise, unverified). It is at least the largest ascent `ceil(S) + 1` plus the largest
 bottom offset `B + A` of its fonts (xlformat's row model), so faces that split their heights
@@ -805,7 +806,7 @@ of Arial, Times New Roman, Courier New and Aptos Narrow at 6 to 40, plain or wit
 underline. xlformat's Windows rows cover every size from 1 to 72 points by ppem in those five
 faces and in every other face it measures, MS Sans Serif and Courier included (of the others,
 this repository's captures hold the Tahoma and Book Antiqua rows of `windows/refit_rows` and
-`windows/saved_rows`, each as sheetpeek fits it); a size above 72 points takes the Mac's height and bottom offset rounded to whole pixels,
+`windows/saved_rows`, each as sheetmosaic fits it); a size above 72 points takes the Mac's height and bottom offset rounded to whole pixels,
 and a face xlformat has none for Calibri's (unverified, no capture in this repository yet). An accounting
 underline adds three of its thicknesses (23 px rows at
 Calibri 11, captured). Superscript and subscript take the Mac's rules in pixels by ppem
@@ -839,30 +840,30 @@ come from print, and the 15 pt rows that print 14 pt apart.
 
 From Excel for Windows (Excel 16.0.20527.20196, Microsoft 365, 96 dpi, en-US), read from capture
 jobs (`capture/job.py`, `CAPTURING.md`): `windows/merge_width` and `windows/error_width`, every cell
-as sheetpeek shows it with `platform="windows"` (§3.2): merged widths, `#` runs and General in whole
-pixels. The lines and tiles of `windows/borders` and `windows/fills`: §4.12; the indents and shrink
-levels of `windows/text_steps`: §4.6, §4.13. `windows/text_style` (zoom 100): every cell's width and
-every line count as sheetpeek's, and every row: rows, baselines and rules on Windows come
-from xlformat's Windows `vertical_metrics` and `rule_metrics` in whole pixels (§4.7, §4.13), the
-first line's ink top and every underline's and strikethrough's offset and thickness (1 px at Calibri
-11) as captured, superscript and subscript rows included (§4.13). Rows
+as sheetmosaic shows it with `platform="windows"` (§3.2): merged widths, `#` runs and General in
+whole pixels. The lines and tiles of `windows/borders` and `windows/fills`: §4.12; the indents and
+shrink levels of `windows/text_steps`: §4.6, §4.13. `windows/text_style` (zoom 100): every cell's
+width and every line count as sheetmosaic's, and every row: rows, baselines and rules on Windows
+come from xlformat's Windows `vertical_metrics` and `rule_metrics` in whole pixels (§4.7, §4.13),
+the first line's ink top and every underline's and strikethrough's offset and thickness (1 px at
+Calibri 11) as captured, superscript and subscript rows included (§4.13). Rows
 of horizontally distributed or justified wrapped text, which Excel for Windows fits a line taller
 than its lines (three lines of Calibri 11 in 80 px, nine in 200 px) hold a line in the band
-`wrap_band` shows (§4.7), and sheetpeek fits them so. Vertical justify and distributed text keeps "bbbb cccc", 59 px, on one line of a 64
+`wrap_band` shows (§4.7), and sheetmosaic fits them so. Vertical justify and distributed text keeps "bbbb cccc", 59 px, on one line of a 64
 px cell, between its font's insets of 3 and 2 px. `windows/line_budget`: Excel for Windows keeps a
 line of any of the four alignments the cell less its font's insets wide, 3 px left and 2 px right
-under cell fonts to 12 points, larger for Calibri 14 (136 of 136 cells as sheetpeek breaks them).
+under cell fonts to 12 points, larger for Calibri 14 (136 of 136 cells as sheetmosaic breaks them).
 `windows/shrink_fonts`: the shrink levels on fonts of their own (§4.13); `windows/font_cut`,
 `windows/font_faces` and `windows/font_aptos`: the font table's cut (§4.13); `windows/merge_rows`:
 a merge across rows fits no row, as on the Mac (§4.7). `windows/row_height_fitted` (groups
 `styled` and `scripts`) and `windows/wrap_rows`, by the job `fitted_rows`: rows fitted to a font
 at sizes from 6 to 72 points and to superscript and subscript, every row at a size in xlformat's
-Windows tables as sheetpeek's, 483 of 483 (§4.7, §4.13). Wrapped, justified and
+Windows tables as sheetmosaic's, 483 of 483 (§4.7, §4.13). Wrapped, justified and
 distributed text of one to six lines fits the rows of its lines, 20 px a line of Calibri 11,
-with the wrap flag or without it (96 of 96 rows as sheetpeek's): the alignment alone adds no
+with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment alone adds no
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
-measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetpeek
+measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
 fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
@@ -885,7 +886,7 @@ Excel's scripting `follow` of the hyperlink it holds on the cell, not a click).
 - **`HYPERLINK()` from a file** is drawn as the value it shows on opening (§5.7), in the cell's
   own format: Excel adds no style when it loads a file.
 
-What sheetpeek decides (not Excel's behavior):
+What sheetmosaic decides (not Excel's behavior):
 - **Reading.** A `<hyperlink>` gives its `ref` range, the target of its relationship, `location`,
   `tooltip` and `display`; a relationship that is not `External` points into the package and is
   refused (`link.scheme`). A `HYPERLINK()` cell is linked only when the formula is one call whose
@@ -1070,8 +1071,8 @@ direction; Excel draws nothing otherwise.
 - Diagonals run corner to corner of the cell or merge, antialiased, over the cell's text; hair
   diagonals are drawn as thin, dashed ones as short blocks (`diagonals`). Two known deviations:
   Excel's dashes along a diagonal step with its raster (mediumDashed 10 on and 2 off in screen
-  points, where sheetpeek draws 9 and 3 along the line), and its medium dashed down lines lie
-  about 1.2 screen points below the corner-to-corner line, 2 thick, where sheetpeek centers them.
+  points, where sheetmosaic draws 9 and 3 along the line), and its medium dashed down lines lie
+  about 1.2 screen points below the corner-to-corner line, 2 thick, where sheetmosaic centers them.
 
 **The layout** (`excel` mode only) resolves one side per edge of the laid-out grid into
 `RenderedSheet.borders`, a `RenderedBorders` of horizontal and vertical lines and the
@@ -1135,7 +1136,7 @@ fit the row of the whole size above) and `row_bottoms` (groups `scripts_1` to `s
 shared bottom and the glyph's baseline beside a superscript or subscript at every whole and half
 size from 6 to 40, 266 of 276 as these rules give, written as candidates before the run). Known
 deviations: a subscript at 6 to 8 pt (Excel's bottom is the Normal font's 3, the rule gives 4,
-so its fitted rows are a point taller in sheetpeek) and a 6 pt superscript (raised 4, not 3).
+so its fitted rows are a point taller in sheetmosaic) and a 6 pt superscript (raised 4, not 3).
 Unverified (no capture in this repository yet): every face but Calibri, which takes the same
 rules with its own metrics and, for a superscript's part above, the raise plus the drawn size's
 ascent; sizes past 40 pt; and top-aligned or centered script text. `TextRun.scale` carries the
@@ -1150,7 +1151,7 @@ Captured: `windows/row_height_fitted` (groups `styled` and `scripts`, Calibri at
 half size from 6 to 40: 207 of 207 rows by these rules, a subscript at ppem 15 taken from the
 capture: its part below is 6 px, where the rule gives 5, at Calibri 11 and 11.5 and in
 `windows/text_style`'s "subscript alone"), each drawn ppem measured through xlformat's Windows
-tables (207 of 207 as sheetpeek's). Faces but
+tables (207 of 207 as sheetmosaic's). Faces but
 Calibri and sizes past 40 pt are unverified (no capture in this repository yet); the drawn text's
 place on Windows keeps the Mac's rules in points.
 
@@ -1191,7 +1192,7 @@ xlformat has no rules, keep Calibri 11's offsets scaled with the size, 1 pt thic
   row fits the larger of Calibri 12's 16 pt and the Normal font's row. Whether the 12 is fixed or
   Excel's standard size (12 here) is not told apart; runs spread over several sheets and runs in
   `sharedStrings.xml` are unverified; a sheet's runs are counted from the font list's end, its own
-  in cell order, as if no other sheet had runs before it. sheetpeek draws and measures such a cell
+  in cell order, as if no other sheet had runs before it. sheetmosaic draws and measures such a cell
   as Excel for Mac does, its rows fitted and its column autofitted to Calibri 12
   (`_read.CUT_FONT`, `_read.FONT_TABLE_CUT`), and reports it (`font.cut`: observed at Excel's
   default settings). Excel for Windows (`windows/font_cut`)
@@ -1205,7 +1206,7 @@ xlformat has no rules, keep Calibri 11's offsets scaled with the size, 1 pt thic
   capture).
   The two platforms differ (observed at Excel's default settings): Excel for Windows draws a cut
   cell in its standard font, Aptos Narrow 11, and Excel for Mac in Calibri 12, not its standard
-  font, Aptos Narrow 12. With `platform="windows"` sheetpeek draws and measures such a cell as
+  font, Aptos Narrow 12. With `platform="windows"` sheetmosaic draws and measures such a cell as
   Excel for Windows does, in Aptos Narrow 11 (`_read.CUT_FONT`), from entry 1,000, or 999 when the
   Normal font's name is not the theme's minor typeface (the name taken for "the theme's body
   font", unverified), and reports it (`font.cut`); every captured row matches but eight, under
@@ -1213,12 +1214,12 @@ xlformat has no rules, keep Calibri 11's offsets scaled with the size, 1 pt thic
   reference), measured as Calibri.
 - **A line past its row** (center or top aligned, or a font too large for its row): Excel for Mac
   draws nothing past the row in 62 of 63 cases (`rules_below`: underlines at 11 to 36 pt in rows
-  of 12, 15 and 20 pt), and sheetpeek clips every line at the row. The one exception, a double
+  of 12, 15 and 20 pt), and sheetmosaic clips every line at the row. The one exception, a double
   accounting underline at 11 pt at the top of a 15 pt row, draws its second line 2 pt into the
   row below, its first under that row's gridline, as Excel for Windows does (xlformat's capture),
   where the same lines in a 12 pt row, centered, fall as far past the row and are not drawn: not
   modeled, a known deviation. Where Excel places such lines in the row also differs from
-  sheetpeek's placement of center and top aligned text in a short row (unverified beyond these).
+  sheetmosaic's placement of center and top aligned text in a short row (unverified beyond these).
   With `platform="windows"` the HTML output draws a line past its row on into the row below,
   under that row's top gridline, as Excel for Windows does (xlformat's `RuleMetrics`; no capture
   in this repository yet). An angled run's lines are cut at the row on both platforms.
@@ -1243,8 +1244,8 @@ advance more per level than the text's own width. Every captured length in the t
 groups takes Excel's level; in `text_style_more`'s `steps`, where the cell font differs from the
 Calibri 11 Normal font, four lengths take a level one above Excel's (Calibri 9, 10 "H"s; Calibri 16
 and 20, 7 "H"s) and Calibri 20's 4 "H"s, exactly the budget, are shrunk by Excel and not by
-sheetpeek, a known deviation (the margin seems to depend on the fonts). Long runs at levels 2 and 1
-in wider columns are unverified. When even the smallest level does not fit, the text is clipped
+sheetmosaic, a known deviation (the margin seems to depend on the fonts). Long runs at levels 2 and
+1 in wider columns are unverified. When even the smallest level does not fit, the text is clipped
 (decided). **It replaces
 `####`**: a value whose format overflows shows its full text, shrunk (`RenderedCell.text` is that
 text). **Wrap overrides it**, as do horizontal and vertical justify and distributed, which wrap: the
@@ -1252,10 +1253,10 @@ text keeps its size and breaks where wrap alone breaks it (captured, `text_style
 pairs of cases, identical). On Excel for Windows the levels are whole device pixels where the
 Mac's are whole points: every one below the unshrunk advance except 6, down to 2 (`windows/text_steps`,
 the three shrink groups: Calibri 11's "H" 9 px takes 8, 7, 5, 4, 3 and 2; a text that does not fit
-at 2 px is clipped), as sheetpeek draws them with `platform="windows"` (`shrink_levels`; the fit
+at 2 px is clipped), as sheetmosaic draws them with `platform="windows"` (`shrink_levels`; the fit
 test as the Mac's, its margin a pixel): all 123 lengths. On five cell fonts no other group holds
 (`windows/shrink_fonts`: Calibri 14 and 20, Arial 11, Aptos Narrow 12 and 16) every level is a
-whole pixel, none 6, and 53 of 55 lengths take sheetpeek's; two take a level lower than its fit
+whole pixel, none 6, and 53 of 55 lengths take sheetmosaic's; two take a level lower than its fit
 test gives (Calibri 20, 4 "H"s at 13 px; Arial 11, 7 at 7 px), a known deviation. **Shrunk text never spills**, in every mode. **Rows fit the unshrunk
 size** (captured at 20 pt). A merge with the flag on its anchor is not shrunk, clipped at the
 merge's edge (captured once, doubtful). Bottom-aligned shrunk text sits on its row's shared
@@ -1280,7 +1281,7 @@ the left inset, and a last line of one word, or a cell of one word, is centered 
 inset's 51, "text that " 5.5 pt short; `layout` row 162). Justify shares the room the same way
 and leaves its last line at the left. With an indent, distributed lines break between the
 indents at both ends (captured: 8 lines for indent 1). Excel fits that row to 144 pt, nine lines'
-height for eight drawn, where sheetpeek fits 128 to the lines drawn (a known deviation, one
+height for eight drawn, where sheetmosaic fits 128 to the lines drawn (a known deviation, one
 case). **Indent moves both ends in** (captured: 12 pt for indent 2). `justifyLastLine`
 is read (`CellStyle.justify_last_line`) and changes nothing: distributed already spreads the last
 line (captured). A row Excel fits grows to the lines distributed text draws, with the wrap flag
@@ -1301,14 +1302,14 @@ fitted as two: in a 64 px column on Windows, `W` of 58 and 59 px. The bonus is 0
 1 from 91 on the Mac, 0 up to 84 px and 1 from 85 on Windows, at least 2 at 120 px on Windows and
 3 at 151 on both. Alignment changes nothing (wrap, justify, distributed), and Arial 10 cells take the same
 budget. An indent narrows the budget by one indent (6 pt, 9 px) for left-aligned text and by two
-for distributed text (38 of 38 rows each, both platforms). sheetpeek fits a row so (628 of 628
+for distributed text (38 of 38 rows each, both platforms). sheetmosaic fits a row so (628 of 628
 rows on each platform): a line stays whole while xlformat's `autofit_width` of it, less a unit
 where its advances and one overhang fall exactly on a bonus step, is at most the column less the
 indents. xlformat counts the bonus from a step on; the rows count it only past one, which
 `wrap_band` shows at the first step on each platform (W of 90 pt on the Mac, 84 px on Windows)
 and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows 112 and 140 px: 168 of 168
 rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the rule holds too
-(`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetpeek's, the
+(`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetmosaic's, the
 column laid out by Courier's digit, 8 px on Windows). An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
@@ -1363,7 +1364,7 @@ minor font, Aptos Narrow (the major font is not captured: its stored name); with
 typeface the stored name is drawn.
 - **Other scripts:** East Asian text in a minor or major font is drawn in the theme's script
   font (`Jpan`: Hiragino Mincho ProN and Hiragino Maru Gothic ProN in the suite), not the system
-  fallback (a known deviation). sheetpeek reads the Latin typeface only, so a page draws
+  fallback (a known deviation). sheetmosaic reads the Latin typeface only, so a page draws
   such text in the browser's fallback for that typeface. A `@font-face` family per theme
   collection with a `unicode-range` per script would draw it exactly (measured equal to a
   fallback list in WebKit); it needs the theme's script fonts in the model and a table from ISO
@@ -1375,13 +1376,13 @@ that recolors index 10 leaves fill index 2 red). Fill and font colors follow it 
 font in 0 to 7 keeps the default palette's color (captured at 3, recolored: the fill draws the
 workbook's entry, the font the default's, though Excel's display format reports the workbook's;
 0 to 7 taken alike, unverified). Excel ignores entries past 64 (a fill in 66 of a list of 70
-drew 646464, neither the entry nor sheetpeek's black: a known deviation); a shorter list keeps
+drew 646464, neither the entry nor sheetmosaic's black: a known deviation); a shorter list keeps
 the default for the rest, and an entry that is not a color is black. A `<colors>` without
 `indexedColors` keeps the default palette.
 Automatic colors (`auto_colors`): indexed 64 is black and 65 white, in a fill, a font and a
 border; a font or a border in `auto`, in 64 or without a color is black. An index past the
 palette (81) is black in a fill and a font; Excel refuses a file with a border in it, which
-sheetpeek draws black (a named deviation, as a merge inside a table).
+sheetmosaic draws black (a named deviation, as a merge inside a table).
 
 **Number-format colors.** `[ColorN]` draws the workbook palette's index `N + 7`; the eight named
 colors (`[Red]`, `[Blue]`) draw their default colors whatever the palette (captured,
@@ -1399,7 +1400,7 @@ device pixel's worth** of the color, half the default line's 2: Excel anti-alias
 pixels, 0.4 and 0.6 of the color over white (the heavier second at zoom 100, first at 200). A
 fill covers it as it covers the gray one; the headings keep their colors. The first
 `<sheetView>` is read, as for gridlines.
-- **HTML:** a generated class `sp-g-RRGGBB` on the wrapper sets `--sheetpeek-grid` and draws the
+- **HTML:** a generated class `sp-g-RRGGBB` on the wrapper sets `--sheetmosaic-grid` and draws the
   cells' gridlines 0.5 CSS px wide: one device pixel on a 2× display, as Excel draws it; a 1×
   display rounds it (decided). Measured in WebKit's snapshots: at 2× the line is one device pixel
   in the full color, against the gray line's two; at 1× both are one pixel; over 30 columns every
@@ -1417,8 +1418,8 @@ zoom there, so the page draws them in points like the cells (`backends/html/_hea
 - At zoom 75, 200 and 400 Excel's bands have the same shape, `max(minimum, pad + advance ×
   digits)` in screen points, but its digit advance is not a fixed share of the zoom (3, 4, 6, 9,
   11 and 22 screen points at 50, 75, 100, 150, 200 and 400): the row band is up to 6 pt narrower
-  in sheet points than sheetpeek's at 75 and 4.5 pt at 200 and 400 (7 digits; 0.5 pt at 2 and
-  3), the column band within 0.75 pt. A known deviation: sheetpeek scales the zoom-100 bands.
+  in sheet points than sheetmosaic's at 75 and 4.5 pt at 200 and 400 (7 digits; 0.5 pt at 2 and
+  3), the column band within 0.75 pt. A known deviation: sheetmosaic scales the zoom-100 bands.
 - The bands grow with the Normal font (2 digits, zoom 100): the row band 21, 22, 25, 36, 50 and
   64 pt and the column band 21, 21, 21, 25, 36 and 46 pt for Calibri 8, 11, 14, 20, 28 and 36;
   Aptos Narrow 11 as Calibri 11. Sizes between follow the line through the two nearest, beyond
@@ -1467,14 +1468,14 @@ visible one; else the first readable one, hidden or not; with none, `NotAWorkshe
 **The tab strip:** Excel shows the visible sheets only, in file order; hidden and very hidden
 sheets have no tab. An inactive colored tab is filled solid with the color, its name white on a
 dark color and black on a light one: white up to a Rec. 601 luma of 113, black from 170, and
-sheetpeek's edge at 128 is unverified between. The active tab is a vertical gradient from near white to a light tint of the color (two
+sheetmosaic's edge at 128 is unverified between. The active tab is a vertical gradient from near white to a light tint of the color (two
 samples fit 10 % and 40 % of the color mixed with white, an inference), with bold text in
 Excel's own green (`#278452`), not the file's color. Each inactive tab is 72 × 20 pt, 7 pt apart,
 the active one 78 × 22 (21 in the light appearance).
 `showSheetTabs`, `firstSheet` and a tab's platform shape are window chrome with no counterpart
 on a page and are not read.
 
-**The workbook page** (`render_workbook`, `sheetpeek view --all-sheets`): one HTML page, an
+**The workbook page** (`render_workbook`, `sheetmosaic view --all-sheets`): one HTML page, an
 option; one sheet per page stays the default everywhere.
 - A `<section>` per tab, then a `<nav>` of tabs, one per visible sheet in workbook order (with
   `hidden_sheets=True` hidden and very hidden ones too, in italics, titled with their state). A
@@ -1507,7 +1508,7 @@ option; one sheet per page stays the default everywhere.
 **Other outputs** (decided): text, `rich`, Markdown, CSV and TSV have no workbook page and draw
 one sheet; `--all-sheets` refuses any `-t` other than `html`. In a one-sheet render of any
 output a tab color is `sheet.tab_color`, omitted with reason `option`: only the workbook page
-draws tabs. `sheetpeek view --list` prints each sheet's name, and its state and kind when it is
+draws tabs. `sheetmosaic view --list` prints each sheet's name, and its state and kind when it is
 not a visible worksheet; `serve` stays one sheet per page and marks a chartsheet or dialog sheet
 in its sheet list instead of linking it.
 
@@ -1546,7 +1547,7 @@ size, for spill, `####`, wrapping, shrink to fit and alignment:
   run's line pitch apart, the point each adds to a fitted row lying below the last.
 - A fitted row counts its runs' fonts and the cell's own, even when every run is smaller: 9 pt
   runs in a 20 pt cell fit the row to 26 pt. Where Excel places the small runs in that row is not
-  modeled, a known deviation (`runs`, C14): their baseline is 8 pt above the bottom, sheetpeek's 5
+  modeled, a known deviation (`runs`, C14): their baseline is 8 pt above the bottom, sheetmosaic's 5
   (the cell font's).
 - **Superscript and subscript runs** follow §4.13 (rows of 17 pt, as whole cells),
   each run raised or lowered on its own; the cell's own font counts only through the runs that
@@ -1614,7 +1615,7 @@ boxes match a rigid rotation of the upright box (captured: 45°, 58.5 × 57.5 pt
   it across (`rotation` at 45°, `rotation_more` at 30°, 60°, 75° and −45°: within 1.5 pt, where
   without it they were 2.5 to 19 pt off), and without borders (`rotation_placement`: 15° to 75°
   in 90 pt rows and 10° in a 30 pt row, within 1.4 pt in height). Between sides at 15° to 20°
-  and at 50° it lies 1.5 to 2.1 pt across from sheetpeek's, a known deviation. A box taller than its row
+  and at 50° it lies 1.5 to 2.1 pt across from sheetmosaic's, a known deviation. A box taller than its row
   stays bottom-aligned and is clipped at the row; nothing is drawn in the row above (captured,
   a 15 pt row at 45° and 90°).
 - **Spill:** angled text spills into empty neighbors as horizontal text does (§4.1), by its box's
@@ -1653,7 +1654,7 @@ boxes match a rigid rotation of the upright box (captured: 45°, 58.5 × 57.5 pt
   1.7 at a second line's end at −45°). Justified and distributed lines are not spread (their ink
   matches plain wrap at 45°), and distributed is placed as left (captured at 45°). At 45° in a 15 pt
   row every line holds one character, about 21 pt apart; Excel also gives a space its own line
-  there, which sheetpeek drops (a known deviation). Stacked text is still drawn on one line when
+  there, which sheetmosaic drops (a known deviation). Stacked text is still drawn on one line when
   wrapped, and reported (`text.stacked_wrapped`).
 - **Values show in full:** an angled number is neither `#` nor General shortened to the column
   (captured: 12345678901 at 45° and 90° in a 53 pt column); the layout formats an angled cell
@@ -1697,7 +1698,7 @@ gridlines stay (seen in the captured window).
 
 The layout records each unmerged angled cell's own sides as `SlantedBorders` (`shift_pt` is `h·cot
 θ`), takes them out of the upright grid, where a neighbor's own side on a shared edge is still drawn
-(a known deviation: Excel does not draw a neighbor's thick side there as sheetpeek does,
+(a known deviation: Excel does not draw a neighbor's thick side there as sheetmosaic does,
 `rotation_more`), and keeps the columns the box reaches, as for spill, within the columns the layout
 adds for spill; HTML draws the four sides as lines in one SVG, clipped to the sheet, and the text
 between them as above. Against the capture, each side's center lies within 1.05 pt of Excel's,
@@ -1719,7 +1720,7 @@ in `rich` and text, omitted in Markdown and CSV, which show the full text).
 **Read.** The first `<sheetView>` gives `Sheet.view` (`SheetView`, `_read_view.py`):
 the saved zoom (`zoomScale`, 100 when absent; a value not whole, or not a number, is 100, as
 Excel opens it; a whole one is kept past Excel's zoom control's 10 to 400, as Excel opens and
-draws a sheet at 5 and 401, `freeze_view`, within 1 to 1000, a bound of sheetpeek's own against
+draws a sheet at 5 and 401, `freeze_view`, within 1 to 1000, a bound of sheetmosaic's own against
 crafted files (wider zooms not captured), 100 past it;
 the `zoom=` override keeps 10 to 400, the range of Excel's zoom control), `showZeros`, and a frozen pane's rows and columns (`ySplit`, `xSplit` of a pane
 whose state is `frozen` or `frozenSplit`) from the view's top-left cell; a `split` pane is kept
@@ -1747,7 +1748,7 @@ xlformat on Excel 16.115 under Microsoft 365. The cell stays a number, so it sti
 the sheet, as Excel opens it (decided); `HTMLBackend(zoom=)` overrides it with any whole percent
 Excel's zoom box takes, 10 to 400. A sheet point is `4/3 × zoom/100` CSS px: cells, text, fills,
 borders' positions and the headings' bands scale, and so do font sizes (the headings' through
-`--sheetpeek-zoom`). What Excel keeps in screen points stays in CSS px: gridlines (§4.14), border
+`--sheetmosaic-zoom`). What Excel keeps in screen points stays in CSS px: gridlines (§4.14), border
 lines and pattern tiles (§4.12), underlines (§4.13) and the outline's gutter and symbols (§4.11),
 each captured identical at zoom 100 and 200. Excel lays out every zoom in whole screen pixels
 (at 200 % it wraps at 47 pt where 100 % holds 48, §4.7); the page scales the zoom-100 layout
@@ -1758,7 +1759,7 @@ measure them). The other outputs have no zoom; the zoom is window state and neve
 sheet before row `top_left + frozen_rows` and column `top_left + frozen_columns`. **The saved
 scroll position is not followed** (decided): the view's and the pane's top-left cells say where
 the window was scrolled, which is the viewer's state like the window's size, not content, and
-sheetpeek does not start an unfrozen sheet at its saved top-left cell either; so every row and
+sheetmosaic does not start an unfrozen sheet at its saved top-left cell either; so every row and
 column of the range is drawn, and those before the split are frozen. A split outside the drawn
 range freezes nothing. The freeze line is one CSS px of `#9B9B9B` over fills, borders and text,
 across the sheet below the frozen rows and down it after the frozen columns. With `freeze="panes"`
@@ -1879,7 +1880,7 @@ cell's own style with the table's stacked beneath it, the very `cell.style` obje
 stacks, and one shared object for every cell with the same style, formats and sides. The cell
 pass lays out from it (fonts, fills) and the borders pass, the HTML fill layer and the census
 read it; `RenderedCell.fill`, `font` and `color` follow it. A merge inside a table makes Excel
-refuse the file (group `merge`); sheetpeek shows it, the merge in its anchor's own fill, a
+refuse the file (group `merge`); sheetmosaic shows it, the merge in its anchor's own fill, a
 table's beneath it not stacked. A sheet without tables pays one empty check.
 
 **Outputs.** No output has code of its own for tables: each draws `display_style` through what
@@ -1897,7 +1898,7 @@ priority (lower wins; a rule the file gives none comes after the others, in file
 `DifferentialFormat` holding only what the rule's `<dxf>` sets, font size, sub- and superscript,
 number format and horizontal alignment included. Rules come from xlio, which joins a rule with its
 Excel 2010 (`x14`) half and reads that extension only under the URI Excel reads, compared exactly.
-Only the rules whose areas touch the range read are kept. `status` says whether sheetpeek computes
+Only the rules whose areas touch the range read are kept. `status` says whether sheetmosaic computes
 the rule: `cellIs` rules, with their operators as the file spells them, and the types whose
 stored formula decides where they apply are computed through xlrecalc's
 `ConditionalFormula.from_rule`, which follows that formula and keeps the type's own semantics
@@ -1960,15 +1961,15 @@ An `iconSet` rule of one of Excel 2007's 17 sets (`ConditionalRule.icon_set`, an
 each number the icon of the highest threshold it reaches (at or past it, past it where `gte` is
 false; the first threshold always counts), its thresholds computed as a scale's stops but kept in
 their order, `reverse` turning the icons; text, logicals and blanks take none (`cf_icons`, both
-platforms, 102 cells as sheetpeek gives them). `RenderedCell.icon` is an `IconDraw` (the set, the
+platforms, 102 cells as sheetmosaic gives them). `RenderedCell.icon` is an `IconDraw` (the set, the
 icon's index in the set's order, the rule's priority); only the highest-priority icon on a cell is
 drawn. Where the rule that draws a cell's bar or icon has `showValue="0"`, the cell shows no text
 (`RenderedCell.value_shown` false) in every output (captured for an icon set, `cf_icons`, and for a
 data bar, `cf_bars_ext`, both platforms). The HTML output draws icons (`backends/html/_icons.py`),
-as an SVG background layer over the data bar and beneath the text, in sheetpeek's own artwork in the
-colors Excel draws (`cf_icons`: Windows' flat colors as measured, each Mac icon's median color for
-its shading); rich draws a character standing for the icon in its color on the cell's first blank
-character (`cf.icon` approximated); the other outputs report `cf.icon`.
+as an SVG background layer over the data bar and beneath the text, in sheetmosaic's own artwork in
+the colors Excel draws (`cf_icons`: Windows' flat colors as measured, each Mac icon's median color
+for its shading); rich draws a character standing for the icon in its color on the cell's first
+blank character (`cf.icon` approximated); the other outputs report `cf.icon`.
 `_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both platforms): a square at
 the cell's left whose side follows the cell's font size, about the size itself on the Mac (6.5 pt at
 6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to 10 pt, 12 for 11 and 12, 42.75 at
@@ -1993,12 +1994,12 @@ more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 11
 Excel reads a sheet's conditional formatting extension only under its URI exactly as Excel writes it
 (another case, or no braces, and its rules are not read), as xlio reads it; and it joins a base rule
 with its extension rule by `x14:id` whatever the ids' case, as xlio joins them (`cf_package`, both
-platforms). Every one of Excel's 18 types (`_read_conditional.TYPES`) is computed; a rule sheetpeek
-cannot compute (a `top10` rule without a rank, a bar or icon set of a form not drawn, a formula
-xlrecalc does not compute) is "not computed by sheetpeek yet", and the layout reports it under
-`cf.formula` on each cell it would draw. A rule of a type Excel does not know (a newer Excel's, or a
-hand-written file's) xlio reads with no type and sheetpeek leaves out; the detector, reading the
-sheet's XML, reports it under `cf` with the type's name.
+platforms). Every one of Excel's 18 types (`_read_conditional.TYPES`) is computed; a rule
+sheetmosaic cannot compute (a `top10` rule without a rank, a bar or icon set of a form not drawn, a
+formula xlrecalc does not compute) is "not computed by sheetmosaic yet", and the layout reports it
+under `cf.formula` on each cell it would draw. A rule of a type Excel does not know (a newer
+Excel's, or a hand-written file's) xlio reads with no type and sheetmosaic leaves out; the detector,
+reading the sheet's XML, reports it under `cf` with the type's name.
 
 The layout's conditional pass (`_pass_conditional`, after the tables pass) takes the rules by
 priority on each cell of their areas in the range laid out. A computed rule that is true there
@@ -2011,7 +2012,7 @@ sheet is not read: either makes the rule not computed on that cell. A formula ru
 for all its cells (xlrecalc's `applies_many`, one moment for every cell), and cell by cell only
 where that call fails, so that one cell's failure holds back only that cell. A range a formula reads is
 read once for the pass, and only as far as the range read when what lies past it is blank (a
-whole column is the cells read, not 1,048,576 rows). **How sheetpeek handles a rule it
+whole column is the cells read, not 1,048,576 rows). **How sheetmosaic handles a rule it
 does not compute is its own choice, since Excel always computes its rules:** lower rules do not draw the
 properties its format sets where it applies, and with `stopIfTrue` none of them draws there; the
 rule is reported `cf.formula`, each property held back `cf.suppressed`. A rule's number format and
@@ -2021,13 +2022,13 @@ placement in every output, as the cell's own would.
 Captured on both platforms, which agree cell for cell (`cf_rules`, `cf_stacking`, §4.9): the cells
 `cellIs` and `expression` rules mark over numbers, numbers as text, text, logicals, blanks and
 errors, a rule's relative references measured from the top-left of the box around all its areas
-whatever their order (all 280 cells as sheetpeek marks them, `COUNTIF` with a number criterion
+whatever their order (all 280 cells as sheetmosaic marks them, `COUNTIF` with a number criterion
 counting that number stored as text too, as Excel's does), and the cells the text,
-blank and error rules mark (all 92 cells as sheetpeek marks them, `notContainsBlanks` marking an
+blank and error rules mark (all 92 cells as sheetmosaic marks them, `notContainsBlanks` marking an
 error cell where its formula `LEN(TRIM(c))>0` gives an error, as xlrecalc's `from_rule` does), and
 the dates the ten time periods
-mark around the day of the capture (143 cells as sheetpeek marks them), and every color scale's
-colors (162 cells exactly as sheetpeek colors them); each property taken from
+mark around the day of the capture (143 cells as sheetmosaic marks them), and every color scale's
+colors (162 cells exactly as sheetmosaic colors them); each property taken from
 the highest true rule that sets it, `stopIfTrue` ending the walk only where its rule is true, a
 `<b val="0"/>` un-bolding a lower rule's bold and the cell's own, a rule's font, fill, number
 format, alignment and sides laid over the cell's own and over a table style's, a solid fill over an
@@ -2046,7 +2047,7 @@ explained yet).
 xlio's own `Anchor` in EMU as written (`_read_pictures`). Charts, shapes and the drawing's other
 objects are reported, not read. A picture's image (`Image`: the part's content type and bytes,
 and an SVG version's bytes where there is one) is read on demand from the open book
-(`Book.image`), since only an output that draws pictures needs it; `sheetpeek.read`, which closes
+(`Book.image`), since only an output that draws pictures needs it; `sheetmosaic.read`, which closes
 the book before it returns, reads the images of the sheet it returns first. The bytes are bounded
 by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
 limit of their own. A linked picture's target is given, never followed. A workbook that hides
@@ -2099,7 +2100,7 @@ alt text the picture's `description`, inside a box over the cells that cuts what
 range, so that a frozen pane's copy draws the pictures that start inside it. The SVG version is
 drawn where there is one, as Excel draws it (an SVG in `<img>` runs no script); otherwise the
 image's type is taken from its bytes (PNG, JPEG, GIF, BMP), else from its declared content type
-when a browser draws that type, the URI stating one of sheetpeek's own type names, never the
+when a browser draws that type, the URI stating one of sheetmosaic's own type names, never the
 file's text. A cropped, rotated or flipped picture is drawn in its frame: a box cutting the image,
 moved and stretched by the crop, turned by a CSS transform (`rotate` after `scale` for the flips,
 as CSS applies the last function first); a test reads the frames back from the page and finds each
@@ -2192,7 +2193,7 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
 
 ## 5. Reading
 
-sheetpeek reads a workbook through xlio (`xlio==0.7.*`), the sheetmill project's xlsx reader, after a check
+sheetmosaic reads a workbook through xlio (`xlio==0.7.*`), the sheetmill project's xlsx reader, after a check
 of its own (§5.5). openpyxl is not imported at run time; the tests and the documentation's
 examples build workbooks with it.
 
@@ -2226,9 +2227,9 @@ It is 18.8 MB on disk. Best of three, each in a fresh process (Python 3.11, Appl
 
 | what | time | peak RSS |
 |---|---|---|
-| sheetpeek's package check (§5.5) | 0.13 s | 39 MB |
+| sheetmosaic's package check (§5.5) | 0.13 s | 39 MB |
 | xlio's cell stream alone, every cell | 4.57 s | 36 MB |
-| `sheetpeek.open(path).sheet()`, the whole sheet as a `Sheet` | 8.50 s | 384 MB |
+| `sheetmosaic.open(path).sheet()`, the whole sheet as a `Sheet` | 8.50 s | 384 MB |
 | openpyxl's read-only mode, for comparison | 6.54 s | 39 MB |
 | openpyxl's normal mode, for comparison | 7.46 s | 928 MB |
 
@@ -2302,7 +2303,7 @@ runs, in `Book._stream`), which gives at the same time:
 - every formula, for the recalculation check while it takes them, and the formula cells and
   array ranges of the range read, for the values on opening (§5.7).
 
-Each sheetpeek cell is built as the stream yields it and kept in its row's list; no `xlio.Cell`
+Each sheetmosaic cell is built as the stream yields it and kept in its row's list; no `xlio.Cell`
 is kept, and a row's cells share one row number (each cell's own `int` cost 32 bytes a cell).
 With `ref`, only the cells inside it are built, but the whole part is read, since the used range
 needs every cell. Without it every cell is built, and the rows past the used range are let go
@@ -2386,13 +2387,13 @@ refuses:
 
 The suite `package_more` settles the edges (Excel 16.115): a width past 1e30 is one point up to
 1e300, a `baseColWidth` of 255 gives columns of 10 characters, and a font size of 409.5 opens.
-xlio reads these numbers as Excel takes them, a width at Calibri 11's 6 pt digit; sheetpeek
+xlio reads these numbers as Excel takes them, a width at Calibri 11's 6 pt digit; sheetmosaic
 wraps a width again at the Normal font's own digit, as Excel does (`_structure.width_at_digit`:
 under Calibri 14, 7 pt, 1e6 is 53,184 pt and -1 is 65,530). A Normal font xlformat has not
 measured keeps the 6 pt digit. Where 0 starts between 1e300 and 1e308 is not captured. Row heights
 come from xlformat's row model from 1 to 72 points (a font size of 1 gives a 4 pt row, as in
 Excel), and past 72 from 72's height scaled with the size (unverified), at most 409.5, Excel's
-tallest row, which a 409 pt Normal font gives (§4.7). A known deviation of sheetpeek's own: a size
+tallest row, which a 409 pt Normal font gives (§4.7). A known deviation of sheetmosaic's own: a size
 of 409.5 is kept, where Excel reports 409.
 
 **A column in `characters` mode is at most 255 characters**, Excel's own limit, whatever its width
@@ -2482,7 +2483,7 @@ and `.xlsb`, looking at the content first and the name second.
 
 **Errors.** `PackageError` is a `ValueError`, and `LimitError` a `PackageError`, as in xlrecalc; the
 classes are separate, and xlrecalc's refusals while computing are reported, not raised (§5.7). xlio's refusals become
-sheetpeek's: its `LimitError` a `LimitError`, its `PackageError` a `PackageError` ("cannot read
+sheetmosaic's: its `LimitError` a `LimitError`, its `PackageError` a `PackageError` ("cannot read
 this workbook: ...") with the original as its cause and the file's folder dropped from the
 message, since `serve` shows messages to clients. A path that cannot be opened keeps its
 `OSError`. **Measured for no false refusals:** the 15,935 workbooks of two public corpora (the
@@ -2513,7 +2514,7 @@ default, that rule; `"full"`, every formula evaluated, no cached value trusted; 
 but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
 `"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
 line on standard error) and will be removed in 1.0. xlrecalc 0.15 takes only those earlier
-words, and sheetpeek passes the mode to it in them (`_recalc._loader`); the xlrecalc after 0.15
+words, and sheetmosaic passes the mode to it in them (`_recalc._loader`); the xlrecalc after 0.15
 takes the three. `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
@@ -2600,7 +2601,7 @@ above.
   records one `format.refused` notice naming the format. This is what Excel's repair does.
 - **A name in none of xlformat's tables** is drawn in the face `xlformat.fallback_font` names
   for it, xlformat's rule for the face Excel draws instead (unverified, no capture in this
-  repository yet): sheetpeek passes the font's family class (`Font.family`, read by xlio) and
+  repository yet): sheetmosaic passes the font's family class (`Font.family`, read by xlio) and
   measures the text in that face, with one `font.fallback` notice per name and style, its
   context `{"font": ..., "style": ..., "drawn": ...}` naming both faces (outcome `substituted`,
   reason `file`). xlformat's rule follows the style on the Mac (Times New Roman regular,
@@ -2662,9 +2663,9 @@ the font color applies), and a `#` run in a column too narrow for it (§4.2). Ev
 xlio gives is one of the texts Excel shows; a workbook whose error cell holds any other text is
 refused, as Excel refuses it (xlio's capture [`errors`](https://github.com/sheetmill/xlio/blob/00f5026d8171f38efea897f8ff4dba935a83985d/tests/captures/errors.tsv): `#UNHEARD!`, `#field!` or a newer code such
 as `#SPILL!` in a plain error cell), with xlio's `PackageError`, so no error cell reads as text.
-sheetpeek does not re-export `ExcelError`.
+sheetmosaic does not re-export `ExcelError`.
 
-### 6.4 What sheetpeek takes from xlformat
+### 6.4 What sheetmosaic takes from xlformat
 
 xlformat provides the measurements and formatting below, row heights (§4.7) and the positions of
 underlines and strikethrough (§4.13) included. Every call that takes a `platform` passes the
@@ -2732,11 +2733,11 @@ its mode differs.
 `render(..., to="html")` looks the name up in a module-level dict of the built-ins. `to=` also
 accepts any object that satisfies `Backend`, as tabulate accepts a `TableFormat`, so a
 third-party backend needs no registration. `register_backend(name, factory)` adds a name. Entry
-points (a `sheetpeek.backends` group, as Pygments does) can be added later without breaking
+points (a `sheetmosaic.backends` group, as Pygments does) can be added later without breaking
 anything.
 
 `Sheet` and `RenderedSheet` implement `__rich_console__` and import `rich` only inside it, so
-`rich.print(sheet)` works without sheetpeek importing rich at module import time.
+`rich.print(sheet)` works without sheetmosaic importing rich at module import time.
 
 ### 7.3 HTML
 
@@ -2750,7 +2751,7 @@ points.
   the table its right and bottom edges. A merge is one cell with `colspan`/`rowspan` and the
   anchor's fill; its covered cells are left out.
 - **A text layer:** each `TextRun` is an absolutely positioned span inside its origin cell,
-  placed in sheet coordinates against the `.sheetpeek` wrapper, inside a span for its clip
+  placed in sheet coordinates against the `.sheetmosaic` wrapper, inside a span for its clip
   window (`overflow: hidden`). It is anchored by its `align`: left text by its start, right text
   by its end, centered text by its center, so a font with other widths keeps Excel's anchor and
   is still cut where Excel cuts. **The cells are not positioned**, so the browser paints every
@@ -2791,10 +2792,10 @@ points.
   to be metric-compatible with Aptos Narrow, so its runs are not corrected. Windows pages are
   spaced the same way, to their own widths; the measurements below are of `platform="mac"`
   pages only.
-- **Fonts.** Calibri text uses `'sheetpeek-calibri', 'sheetpeek-calibri-fallback',
-  sans-serif`. `sheetpeek-calibri` is an `@font-face` whose only sources are a locally installed
+- **Fonts.** Calibri text uses `'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback',
+  sans-serif`. `sheetmosaic-calibri` is an `@font-face` whose only sources are a locally installed
   Calibri or Carlito, so the Calibri spacing lands on Calibri's glyphs. On most machines neither
-  is installed (Excel for Mac keeps Calibri inside its app bundle). `sheetpeek-calibri-fallback`
+  is installed (Excel for Mac keeps Calibri inside its app bundle). `sheetmosaic-calibri-fallback`
   is then a local Arial, Helvetica or Liberation Sans (metric-compatible with each other) with
   `size-adjust` 91.6 % (bold 90.2, italic 91.4, bold italic 90.0: Carlito's widths over Arial's on
   spreadsheet text), and ascent and descent overrides that give it Calibri's 0.952 and 0.269 em,
@@ -2803,7 +2804,7 @@ points.
   `sans-serif` fallback and are not spaced. A theme font is named by the theme's typeface,
   which the reader resolved (§4.14). Kerning and ligatures are off, as in Excel.
 - **Measured in WebKit, all 205 runs of the `layout` page, in three cases** (Calibri or Carlito
-  given to `sheetpeek-calibri` in a scratch harness, and the page as shipped on a Mac with
+  given to `sheetmosaic-calibri` in a scratch harness, and the page as shipped on a Mac with
   neither):
 
   | font | left starts | right ends | centers | clips | glyphs |
@@ -2833,7 +2834,7 @@ points.
   colors from the file (fills, font and section
   colors) are inline styles, so restyled dark paper keeps a cell's explicit dark text (§9).
 - **Links** (§4.10): a linked cell's runs sit inside one `<a>`, so spilled text stays
-  clickable; the anchor inherits color and decoration (`.sheetpeek a`), since the cell's format
+  clickable; the anchor inherits color and decoration (`.sheetmosaic a`), since the cell's format
   draws a link. `href` only for an allowed URL (with `rel="noopener noreferrer"`, and
   `target="_blank"` with `new_tab=True`) or a cell on the page (`#sp-C2`, the id on the cell
   that draws it, a merge's first visible cell); `title` is the tooltip alone.
@@ -2845,8 +2846,8 @@ points.
   `line-height: 0`, its own font, color and Calibri spacing; superscript and subscript runs by a
   relative offset.
 - **Page or fragment:** a page is a standalone document titled with the sheet's name; a
-  fragment is the stylesheet and the `<div class="sheetpeek">`, for a host page.
-- **The workbook page** (§4.15) holds every sheet's `<div class="sheetpeek">` in a `<div
+  fragment is the stylesheet and the `<div class="sheetmosaic">`, for a host page.
+- **The workbook page** (§4.15) holds every sheet's `<div class="sheetmosaic">` in a `<div
   class="sp-book">` with a `<nav>` of tabs; its classes `sp-book`, `sp-first`, `sp-hidden` and
   `sp-notshown`, the section ids `sp-<n>` and the cell ids `sp-<n>-<cell>` join the public interface
   (`sp-t-` and letters, a tab color, is generated).
@@ -2879,7 +2880,7 @@ points.
 ### 8.1 Layout
 
 ```
-src/sheetpeek/
+src/sheetmosaic/
   __init__.py        public names, __version__
   _model.py          Sheet, Cell, CellStyle, Column, Row, CellRange, Font
   _hyperlink.py      Hyperlink; the scheme check and place lookup every output shares (§4.10)
@@ -2952,8 +2953,8 @@ src/sheetpeek/
                      _buttons (the filter buttons, §4.19), _panes (frozen panes and page
                      breaks, §4.18), _bars (data bars) and _icons (icon sets, §4.21),
                      _pictures (pictures, §4.22), _notes (notes and threads, §4.23)
-  cli.py             `sheetpeek view`, `sheetpeek serve`
-  _serve.py          the server behind `sheetpeek serve`
+  cli.py             `sheetmosaic view`, `sheetmosaic serve`
+  _serve.py          the server behind `sheetmosaic serve`
   _carlito.py        Carlito's advance widths, generated by tools/carlito_widths.py
   __main__.py
 tests/               unit tests; captures/ (TSV) and their loader
@@ -2967,7 +2968,7 @@ docs/                Sphinx, as in xlformat
 **The reader is isolated.** The reading modules (`_read.py`, `_recalc.py`, `_structure.py`, the
 `_read_*` modules, `_detect.py`, `_sheets.py`, `_page.py`) take xlio's models; nothing imports openpyxl (a
 test enforces it), and only the package's entry points import `_read.py`. Everything else works
-on sheetpeek's own model, so layout and backends do not know the reader. `_structure.py` knows
+on sheetmosaic's own model, so layout and backends do not know the reader. `_structure.py` knows
 nothing of layout.
 
 **Where a feature plugs in.** Each stage has one place per feature, so that features can be
@@ -2989,28 +2990,28 @@ built side by side with little overlap:
 ### 8.2 Public API
 
 ```python
-import sheetpeek
+import sheetmosaic
 
-sheet = sheetpeek.read("book.xlsx", sheet="Data", ref="A1:H40")   # Sheet, layout-free
+sheet = sheetmosaic.read("book.xlsx", sheet="Data", ref="A1:H40")   # Sheet, layout-free
 rs = sheet.layout("characters")                                   # RenderedSheet
 rs.cell(1, 1).text, rs.cell(1, 1).align, rs.columns[0].width
 
-sheetpeek.render("book.xlsx", to="html", sheet="Data")            # str, from a path
-sheetpeek.render(sheet, to="markdown")                            # or from a Sheet
-sheetpeek.render(sheet, to="text", out=sys.stdout)                # or to a stream
+sheetmosaic.render("book.xlsx", to="html", sheet="Data")            # str, from a path
+sheetmosaic.render(sheet, to="markdown")                            # or from a Sheet
+sheetmosaic.render(sheet, to="text", out=sys.stdout)                # or to a stream
 rich.print(sheet)
 
-with sheetpeek.open("book.xlsx") as book:                         # several sheets, one load
+with sheetmosaic.open("book.xlsx") as book:                         # several sheets, one load
     for name in book.sheet_names: ...
     for info in book.sheets: info.kind, info.state, info.tab_color
 
-sheetpeek.render_workbook("book.xlsx")                            # every sheet, one HTML page
+sheetmosaic.render_workbook("book.xlsx")                            # every sheet, one HTML page
 sheet.conditional_formats, sheet.pictures, sheet.comments         # rules, pictures, notes
-sheetpeek.render(sheet.layout("excel", notes="hover"), to="html") # notes and threads shown
+sheetmosaic.render(sheet.layout("excel", notes="hover"), to="html") # notes and threads shown
 
-limits = sheetpeek.ReadLimits(max_part_bytes=2**28, max_cells=10**6)
-sheetpeek.read(upload, limits=limits)                             # a file from someone else (§5.5)
-sheetpeek.read("book.xlsx", recalc_on_load="off")                 # cached values (§5.7)
+limits = sheetmosaic.ReadLimits(max_part_bytes=2**28, max_cells=10**6)
+sheetmosaic.read(upload, limits=limits)                             # a file from someone else (§5.5)
+sheetmosaic.read("book.xlsx", recalc_on_load="off")                 # cached values (§5.7)
 ```
 
 **Functions, not methods (decided).** Methods such as `rs.to_html()` can be added later; they
@@ -3020,7 +3021,7 @@ cannot be removed. **`ref=` names the range**, not `range=`, which would shadow 
 attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 **CLI.**
-- `sheetpeek view book.xlsx [--sheet NAME] [--ref A1:H40] [--to rich|text|html|markdown|csv|tsv]
+- `sheetmosaic view book.xlsx [--sheet NAME] [--ref A1:H40] [--to rich|text|html|markdown|csv|tsv]
   [--column-headings] [--row-headings] [--hidden] [--list] [--all-sheets] [--hidden-sheets]
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
@@ -3035,7 +3036,7 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   and `--suppress` leaves a code and the codes under it out. An unreadable or refused file, an
   unknown sheet or a bad range exits with status 1 and one line of explanation on standard
   error.
-- `sheetpeek serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
+- `sheetmosaic serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
   own defaults (§5.5), and `--recalc-on-load`, `--platform` and `--notes` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
   `.xlsx` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
   workbook's default sheet through the HTML backend (a fragment with headings inside the server's
@@ -3058,11 +3059,11 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 - `xlformat>=0.14,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
-- Extra `sheetpeek[rich]`: `rich>=13`.
+- Extra `sheetmosaic[rich]`: `rich>=13`.
 
 ## 9. Planned options
 
-sheetpeek's defaults show what Excel shows. Where a rendering has no single obviously right form,
+sheetmosaic's defaults show what Excel shows. Where a rendering has no single obviously right form,
 or Excel's form does not suit the output, a named option will choose another. Options are
 named, not hard-coded, and each has a scope:
 - a **document** option applies to the whole layout (an argument of `Sheet.layout` or a
@@ -3191,7 +3192,7 @@ is an open question.
 point, so it is 4/3 the size Excel for Mac shows at 100 %, where Excel draws one point as one
 screen point (§4.11). Excel for Windows at 96 dpi draws a point as 4/3 px, the page's own scale
 (its captures are in those pixels). The default stays as it is. The option is a CSS custom property, such as
-`--sheetpeek-scale`, applied to the wrapper, so a caller can match Excel's on-screen size without
+`--sheetmosaic-scale`, applied to the wrapper, so a caller can match Excel's on-screen size without
 the layout changing.
 - *Scope:* document (HTML backend, or the caller's stylesheet).
 
@@ -3232,13 +3233,13 @@ columns stay in place while the page scrolls, as the sheet's own frozen panes do
 sheet without them.
 - *Scope:* document (HTML backend).
 
-**A terminal pager** (planned). `sheetpeek view --pager` pages the output with rich's pager,
+**A terminal pager** (planned). `sheetmosaic view --pager` pages the output with rich's pager,
 through `less -RS` so that long rows scroll sideways. Output piped elsewhere is unchanged.
 - *Scope:* command line.
 
 **A Textual viewer** (planned). An optional interactive viewer in the terminal, on its own entry
-point (`sheetpeek browse`) and its own extra, with a row-count option for large sheets. sheetpeek
-itself stays free of any UI; the viewer draws from the same model as the other backends.
+point (`sheetmosaic browse`) and its own extra, with a row-count option for large sheets.
+sheetmosaic itself stays free of any UI; the viewer draws from the same model as the other backends.
 - *Scope:* a separate entry point.
 
 **`serve`: stale pages and live reload** (planned). A page that shows when its workbook has
@@ -3263,7 +3264,7 @@ are read.
   - each layout rule, on the characters each column draws (`tests/test_layout.py`), with the
     verified rules citing §4 and characters mode's own choices named as such;
   - each backend's output for one workbook that exercises the layout, compared with golden
-    files in `tests/golden/` (regenerated on purpose with `SHEETPEEK_UPDATE_GOLDEN=1`, then read
+    files in `tests/golden/` (regenerated on purpose with `SHEETMOSAIC_UPDATE_GOLDEN=1`, then read
     before committing);
   - the command line, and that nothing in the package imports openpyxl;
   - crafted packages (`tests/test_limits.py`), built in the test and never committed, and the
@@ -3345,7 +3346,7 @@ Checked 2026-10-27; versions and dates from PyPI.
   commercial engines. SheetJS Community Edition's `sheet_to_html` writes formatted text and merges
   but no styles, widths or hidden state.
 
-What sheetpeek does that these do not:
+What sheetmosaic does that these do not:
 - Excel-exact number formats through xlformat, including width-dependent `####`, `General` digit
   reduction and `*` fills.
 - Text spill.

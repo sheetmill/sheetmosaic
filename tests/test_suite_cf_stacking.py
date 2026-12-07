@@ -1,7 +1,7 @@
 """The capture suite ``cf_stacking`` (how conditional formats combine with each other and with a
 cell's own format, ARCHITECTURE.md §4.21), without Excel.
 
-The workbook is built and laid out with sheetpeek, whose displayed style and text for each case
+The workbook is built and laid out with sheetmosaic, whose displayed style and text for each case
 must be what Excel displays in ``tests/captures/cf_stacking.tsv`` (Excel for Mac, borders not
 read) and ``tests/captures/windows/cf_stacking.tsv``, but for :data:`KNOWN`.
 A pattern's displayed color is its background (``Pattern.bg``), a gradient is compared by its
@@ -12,7 +12,7 @@ them: a side is compared with the cell's own and the neighbor's facing one.
 import pytest
 from capture import cf_stacking as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -135,9 +135,9 @@ def _theirs(record):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_sheetpeek_displays_each_case_as_excel_does(built, platform):
+def test_sheetmosaic_displays_each_case_as_excel_does(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     wrong = {}
     for _, _, cell in suite.cells():
         ours, theirs = _ours(rendered, cell), _theirs(captured[cell])

@@ -49,7 +49,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "wrap_rows"
 )
 SCRIPT = Path(__file__).with_name("row_height_more.applescript")

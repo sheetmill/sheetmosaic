@@ -1,7 +1,7 @@
 """The capture suite ``wrap_rows`` (rows Excel fits to wrapped, justified and distributed text,
 ARCHITECTURE.md §4.7), without Excel.
 
-The workbook is built and laid out with sheetpeek, whose heights are compared with Excel's in
+The workbook is built and laid out with sheetmosaic, whose heights are compared with Excel's in
 ``tests/captures/wrap_rows.tsv`` once it exists. The reading of Excel's answer runs on a
 synthetic answer.
 """
@@ -9,13 +9,13 @@ synthetic answer.
 import pytest
 from capture import wrap_rows as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 pytest.importorskip("openpyxl")
 
 KNOWN: dict[str, str] = {}
-"""Cases whose row sheetpeek fits differently from Excel for Mac, with the reason."""
+"""Cases whose row sheetmosaic fits differently from Excel for Mac, with the reason."""
 
 
 @pytest.fixture(scope="module")
@@ -24,7 +24,7 @@ def built(tmp_path_factory):
 
 
 def test_each_case_is_built_as_described(built):
-    sheet = sheetpeek.read(built, platform="mac")
+    sheet = sheetmosaic.read(built, platform="mac")
     assert len(suite.CASES) == 96
     for row, case in enumerate(suite.CASES, 1):
         cell = sheet.cell(row, 1)
@@ -38,10 +38,10 @@ def test_each_case_is_built_as_described(built):
 
 
 def test_a_words_case_takes_a_line_a_word(built):
-    # One word fits a line of the default column, two do not: sheetpeek wraps each case's
+    # One word fits a line of the default column, two do not: sheetmosaic wraps each case's
     # words into as many lines as it has words, on both platforms.
     for platform in ("mac", "windows"):
-        rendered = sheetpeek.read(built, platform=platform).layout("excel")
+        rendered = sheetmosaic.read(built, platform=platform).layout("excel")
         for row, case in enumerate(suite.CASES, 1):
             if case.form == "words" and case.alignment == "wrap":
                 (laid,) = [r for r in rendered.rows if r.index == row]
@@ -65,7 +65,7 @@ def test_an_answer_reads_into_records(tmp_path):
 
 
 @pytest.mark.excel
-def test_sheetpeek_fits_the_rows_excel_fits(built):
+def test_sheetmosaic_fits_the_rows_excel_fits(built):
     if not suite.OUTPUT.exists():
         pytest.skip("not captured yet: run python -m capture.wrap_rows run")
     rows = [
@@ -75,7 +75,7 @@ def test_sheetpeek_fits_the_rows_excel_fits(built):
     ]
     captured = {r[0]: float(r[7]) for r in rows[1:]}
     heights = {
-        r.index: r.height_pt for r in sheetpeek.read(built, platform="mac").layout("excel").rows
+        r.index: r.height_pt for r in sheetmosaic.read(built, platform="mac").layout("excel").rows
     }
     ours = {case.name: heights[row] for row, case in enumerate(suite.CASES, 1)}
     differ = sorted(name for name in captured if ours[name] != captured[name])

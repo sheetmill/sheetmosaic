@@ -19,7 +19,7 @@ import xlformat
 from capture import package_probe
 from capture.layout import build
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.watchdog import in_child
 from tests.workbooks import (
@@ -90,7 +90,7 @@ def sheet(tmp_path_factory):
             '<c r="N136" s="6" t="e"><f>1/0</f><v>#DIV/0!</v></c>',
         ),
     )
-    return sheetpeek.read(path, platform="mac")
+    return sheetmosaic.read(path, platform="mac")
 
 
 @pytest.fixture(scope="module")
@@ -104,7 +104,7 @@ def excel(sheet):
 
 
 def column(letter):
-    return sheetpeek.CellRange.parse(f"{letter}1").min_col
+    return sheetmosaic.CellRange.parse(f"{letter}1").min_col
 
 
 @pytest.mark.excel
@@ -427,12 +427,12 @@ def test_theme_colors_match_excel(tmp_path):
     # reporting its theme index (Excel's Font.ThemeColor).
     from capture.theme_colors import build
 
-    sheet = sheetpeek.read(build(tmp_path / "theme_colors.xlsx"), platform="mac")
+    sheet = sheetmosaic.read(build(tmp_path / "theme_colors.xlsx"), platform="mac")
     lines = THEME_CAPTURE.read_text(encoding="utf-8").splitlines()
     records = [line.split("\t") for line in lines if line and not line.startswith("#")][1:]
     deviations = {}
     for address, theme, _tint, fill, font in records:
-        position = sheetpeek.CellRange.parse(address)
+        position = sheetmosaic.CellRange.parse(address)
         cell = sheet.cell(position.min_row, position.min_col)
         drawn = (cell.fill, cell.font.color, cell.font.theme_color)
         if drawn != (fill, font, int(theme)):
@@ -458,7 +458,7 @@ def test_merge_width_matches_excel(tmp_path):
     # back to dialog units), hidden columns left out: what Excel shows, read with string value.
     from capture.cell_text import build
 
-    book = sheetpeek.open(build(tmp_path / "cell_text.xlsx"), platform="mac")
+    book = sheetmosaic.open(build(tmp_path / "cell_text.xlsx"), platform="mac")
     rows: dict[tuple[str, bool], list[str]] = {}
     for width, merge, _value, _fmt, shown in suite("merge_width.tsv"):
         rows.setdefault((width, merge == "A:C, B hidden"), []).append(shown)
@@ -481,7 +481,7 @@ def test_error_width_matches_excel(tmp_path):
     from capture.cell_text import ERROR_WIDTHS, ERRORS, build
 
     rendered = (
-        sheetpeek.open(build(tmp_path / "cell_text.xlsx"), platform="mac")
+        sheetmosaic.open(build(tmp_path / "cell_text.xlsx"), platform="mac")
         .sheet("errors")
         .layout("excel")
     )
@@ -514,7 +514,7 @@ def shared_string(tmp_path, xml):
         SHEET1,
         replace_sheet_data('<sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData>'),
     )
-    return sheetpeek.read(path, platform="mac").cell(1, 1).value
+    return sheetmosaic.read(path, platform="mac").cell(1, 1).value
 
 
 @pytest.mark.excel
@@ -582,8 +582,8 @@ def compare_packages():
     for name, outcome, sizes in package_rows():
         data = io.BytesIO(dict(package_probe.CASES)[name](package_probe.base()))
         try:
-            sheet = sheetpeek.read(data, ref="A1:B2", platform="mac")
-        except sheetpeek.PackageError as error:
+            sheet = sheetmosaic.read(data, ref="A1:B2", platform="mac")
+        except sheetmosaic.PackageError as error:
             if outcome != "refused":
                 deviations[name] = f"refused, where Excel opens it: {error}"
             continue
@@ -591,7 +591,7 @@ def compare_packages():
             deviations[name] = "read, where Excel refuses it"
             continue
         rendered = sheet.layout("excel", show_hidden=True)
-        sheetpeek.render(rendered, "html")
+        sheetmosaic.render(rendered, "html")
         sheet.layout("characters")
         sheet.layout("none")
         _, _, width_a, height_1, width_b, height_2, font_size = sizes

@@ -12,9 +12,9 @@ import pytest
 import xlformat
 from openpyxl.styles import Alignment, Font, PatternFill
 
-import sheetpeek
-from sheetpeek._layout import _Fonts
-from sheetpeek._notices import Collector
+import sheetmosaic
+from sheetmosaic._layout import _Fonts
+from sheetmosaic._notices import Collector
 from tests.workbooks import SHEET1, raw_sheet, replace_once, rewrite, save
 
 LONG = "a long text value"  # 17 characters; default columns are 8 wide
@@ -38,7 +38,7 @@ def drawn(rendered, separator="|"):
 def lay_out(tmp_path, build, ref=None, mode="characters", **options):
     wb = openpyxl.Workbook()
     build(wb.active)
-    sheet = sheetpeek.read(save(wb, tmp_path / "book.xlsx"), ref=ref)
+    sheet = sheetmosaic.read(save(wb, tmp_path / "book.xlsx"), ref=ref)
     return sheet.layout(mode, **options)
 
 
@@ -82,7 +82,7 @@ def test_default_column_width_from_the_file(tmp_path):
         SHEET1,
         replace_once("<sheetFormatPr ", '<sheetFormatPr defaultColWidth="12.71" '),
     )
-    sheet = sheetpeek.read(path, ref="A1:B1")
+    sheet = sheetmosaic.read(path, ref="A1:B1")
     assert [c.width for c in sheet.layout().columns] == [12, 12]
 
 
@@ -98,7 +98,7 @@ def test_unmeasured_normal_font(tmp_path):
         replace_once('<family val="2"', '<i /><charset val="2" /><family val="2"'),
     )
     rewrite(path, "xl/styles.xml", replace_once('<scheme val="minor" />', ""))  # §4.14
-    sheet = sheetpeek.read(path, ref="A1")
+    sheet = sheetmosaic.read(path, ref="A1")
     assert sheet.normal_font.name == "Segoe UI"
     rendered = sheet.layout()
     assert rendered.columns[0].width == 8
@@ -145,7 +145,7 @@ def test_spill_stops_at_a_formula_returning_the_empty_string(tmp_path):
         "<sheetData><row r='1'><c r='A1' t='inlineStr'><is><t>a long text value</t></is></c>"
         "<c r='B1' t='str'><f>\"\"</f><v></v></c><c r='C1'/></row></sheetData>",
     )
-    assert drawn(sheetpeek.read(path, ref="A1:C1").layout())[0] == "a long t|        |"
+    assert drawn(sheetmosaic.read(path, ref="A1:C1").layout())[0] == "a long t|        |"
 
 
 def test_spill_left_and_both_ways(tmp_path):
@@ -262,13 +262,13 @@ def test_spill_left_past_the_range(tmp_path):
 
 
 def test_unknown_range_edge(tmp_path):
-    sheet = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
+    sheet = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
     with pytest.raises(ValueError, match="only 'extend' is available"):
         sheet.layout(range_edge="clip")
 
 
 def test_spill_edge_is_range_edge_under_its_former_name(tmp_path):
-    sheet = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
+    sheet = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
     with pytest.warns(DeprecationWarning, match="range_edge"):
         assert sheet.layout(spill_edge="extend") == sheet.layout()
     with (
@@ -299,11 +299,11 @@ def test_errors_overflow_to_hashes(tmp_path):
         "<sheetData><row r='1'><c r='A1' t='e'><v>#DIV/0!</v></c>"
         "<c r='B1' t='e'><v>#N/A</v></c></row></sheetData>",
     )
-    rendered = sheetpeek.read(path).layout()
+    rendered = sheetmosaic.read(path).layout()
     a1, b1 = rendered.rows[0].cells
     assert (a1.text, a1.overflow, a1.align) == ("###", True, "center")
     assert (b1.text, b1.overflow, b1.lines) == ("#N/A", False, ("  #N/A  ",))
-    none = sheetpeek.read(path).layout("none")
+    none = sheetmosaic.read(path).layout("none")
     assert none.cell(1, 1).lines == ("#DIV/0!",)
 
 
@@ -364,7 +364,7 @@ def test_refused_format_falls_back_to_general(tmp_path):
     build(wb.active)
     for cell in ("A1", "A2"):
         wb.active[cell].number_format = "0;0;0;0;0"  # five sections: Excel refuses the file
-    sheet = sheetpeek.read(save(wb, tmp_path / "bad.xlsx"))
+    sheet = sheetmosaic.read(save(wb, tmp_path / "bad.xlsx"))
     rendered = sheet.layout()
     assert [r.cells[0].text for r in rendered.rows] == ["1.5", "2.5", "3"]
     assert rendered.warnings == (
@@ -473,7 +473,7 @@ def test_zero_width_column_is_hidden(tmp_path):
     path = save(wb, tmp_path / "zero.xlsx")
     # openpyxl does not write a width of 0, so the file is edited.
     rewrite(path, SHEET1, replace_once('width="5"', 'width="0"'))
-    rendered = sheetpeek.read(path).layout()
+    rendered = sheetmosaic.read(path).layout()
     assert [c.index for c in rendered.columns] == [1]
 
 
@@ -493,17 +493,17 @@ def test_none_mode(tmp_path):
         [("merged",), ("",)],
     ]
     assert all(row.gaps == () for row in rendered.rows)
-    assert rendered.cell(2, 2).merge == sheetpeek.CellRange.parse("A2:B2")
+    assert rendered.cell(2, 2).merge == sheetmosaic.CellRange.parse("A2:B2")
 
 
 def test_empty_sheet_layout(tmp_path):
-    rendered = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx")).layout()
+    rendered = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx")).layout()
     assert rendered.rows == ()
     assert rendered.columns == ()
 
 
 def test_layout_rejects_unknown_modes(tmp_path):
-    sheet = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
+    sheet = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "e.xlsx"))
     with pytest.raises(ValueError, match="unknown width mode"):
         sheet.layout("points")  # type: ignore[arg-type]
     with pytest.raises(ValueError, match="scale"):
@@ -520,16 +520,16 @@ def test_fonts_for_xlformat():
     # the same size and style, with one warning per family, only where the font is measured.
     notes = Collector("Sheet")
     fonts = _Fonts(notes)
-    bold = sheetpeek.Font("Calibri", 11.0, bold=True, color="FF0000")
+    bold = sheetmosaic.Font("Calibri", 11.0, bold=True, color="FF0000")
     assert fonts.get(bold) == xlformat.Font("Calibri", 11.0, bold=True)
     assert fonts.get(bold) is fonts.get(bold)
-    assert fonts.get(sheetpeek.Font("aptos narrow", 10.0)) == xlformat.Font("aptos narrow", 10.0)
+    assert fonts.get(sheetmosaic.Font("aptos narrow", 10.0)) == xlformat.Font("aptos narrow", 10.0)
     assert notes.notices() == ()
-    segoe = sheetpeek.Font("Segoe UI", 10.0, italic=True, charset=2)  # measured nowhere
+    segoe = sheetmosaic.Font("Segoe UI", 10.0, italic=True, charset=2)  # measured nowhere
     assert fonts.get(segoe, measured=False) == xlformat.Font("Calibri", 10.0, italic=True)
     assert notes.notices() == ()
     fonts.get(segoe)
-    fonts.get(sheetpeek.Font("Segoe UI", 12.0, italic=True, charset=2))
+    fonts.get(sheetmosaic.Font("Segoe UI", 12.0, italic=True, charset=2))
     assert [n.message for n in notes.notices()] == [
         "font 'Segoe UI' has no glyph table in xlformat; measured as Calibri at the same size"
     ]
@@ -550,7 +550,7 @@ def test_a_number_too_large_for_a_double_reads_as_null(tmp_path):
         "<c r='A1'><v>1E400</v></c><c r='B1'><v>-1E400</v></c><c r='C1'><v>1</v></c>"
         "</row></sheetData>",
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert [(c.value, c.kind) for c in sheet.cells[0]] == [
         (xlformat.ExcelError.NULL, "error"),
         (xlformat.ExcelError.NULL, "error"),
@@ -563,7 +563,7 @@ def test_values_xlformat_cannot_format(tmp_path):
     path = raw_sheet(
         tmp_path / "one.xlsx", "<sheetData><row r='1'><c r='A1'><v>1</v></c></row></sheetData>"
     )
-    rendered = _with_value(sheetpeek.read(path), math.inf).layout()
+    rendered = _with_value(sheetmosaic.read(path), math.inf).layout()
     assert [c.text for c in rendered.rows[0].cells] == ["inf"]
     assert rendered.warnings == (
         "number format 'General' cannot show the value inf (first: A1; cannot format "
@@ -575,7 +575,7 @@ def test_refused_format_with_a_value_general_cannot_format(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
     wb.active["A1"].number_format = "0;0;0;0;0"  # five sections: Excel refuses the file
-    sheet = sheetpeek.read(save(wb, tmp_path / "bad.xlsx"))
+    sheet = sheetmosaic.read(save(wb, tmp_path / "bad.xlsx"))
     rendered = _with_value(sheet, math.inf).layout()
     assert rendered.cell(1, 1).text == "inf"
     assert rendered.warnings == (
@@ -586,9 +586,9 @@ def test_refused_format_with_a_value_general_cannot_format(tmp_path):
 
 
 def test_the_font_cache_still_warns_once_a_font_is_measured():
-    from sheetpeek._layout import _Fonts
-    from sheetpeek._model import Font
-    from sheetpeek._notices import Collector
+    from sheetmosaic._layout import _Fonts
+    from sheetmosaic._model import Font
+    from sheetmosaic._notices import Collector
 
     notes = Collector("Sheet")
     fonts = _Fonts(notes)
@@ -615,7 +615,7 @@ def test_an_empty_cell_keeps_its_own_alignment(tmp_path):
         if horizontal:
             ws[f"{column}1"].alignment = Alignment(horizontal=horizontal)
     ws["E1"] = "x"
-    sheet = sheetpeek.read(save(wb, tmp_path / "empty.xlsx"), ref="A1:E1")
+    sheet = sheetmosaic.read(save(wb, tmp_path / "empty.xlsx"), ref="A1:E1")
     for mode in ("excel", "characters", "none"):
         (row,) = sheet.layout(mode).rows
         assert [c.align for c in row.cells[:4]] == ["center", "right", "left", "left"], mode

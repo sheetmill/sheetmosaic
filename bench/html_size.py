@@ -42,7 +42,7 @@ from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
 from openpyxl.styles import Alignment, Border, Font, GradientFill, PatternFill, Side
 
-import sheetpeek
+import sheetmosaic
 
 
 def build(path: Path, rows: int, columns: int) -> None:
@@ -204,15 +204,15 @@ def main() -> None:
     if not path.exists():
         (build if case == "plain" else build_features)(path, rows, columns)
     start = time.perf_counter()
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     if frozen:
-        pane = sheetpeek.SheetView(frozen_rows=1, frozen_columns=1, pane_state="frozen")
+        pane = sheetmosaic.SheetView(frozen_rows=1, frozen_columns=1, pane_state="frozen")
         sheet = dataclasses.replace(sheet, view=pane)
     read = time.perf_counter()
     rendered = sheet.layout("excel")
     laid = time.perf_counter()
     out = io.StringIO()
-    sheetpeek.backends.HTMLBackend().render(rendered, out)
+    sheetmosaic.backends.HTMLBackend().render(rendered, out)
     done = time.perf_counter()
     text = out.getvalue()
     cells = rows * columns

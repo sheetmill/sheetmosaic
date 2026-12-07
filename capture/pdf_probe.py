@@ -33,7 +33,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )
 WORKBOOK = CONTAINER_DIR / "pdf_probe.xlsx"
 EXPORT = CONTAINER_DIR / "pdf_probe.pdf"

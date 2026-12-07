@@ -2,11 +2,11 @@
 
 ## Reading a sheet
 
-{func}`sheetpeek.read` returns a {class}`sheetpeek.Sheet`: what the file says about one worksheet,
-before any layout. The examples on this page use a small workbook written with openpyxl.
+{func}`sheetmosaic.read` returns a {class}`sheetmosaic.Sheet`: what the file says about one
+worksheet, before any layout. The examples on this page use a small workbook written with openpyxl.
 
 ```python
->>> import tempfile, pathlib, openpyxl, sheetpeek
+>>> import tempfile, pathlib, openpyxl, sheetmosaic
 >>> path = pathlib.Path(tempfile.mkdtemp()) / "sales.xlsx"
 >>> wb = openpyxl.Workbook()
 >>> ws = wb.active
@@ -15,7 +15,7 @@ before any layout. The examples on this page use a small workbook written with o
 >>> ws.append(["A note long enough to spill"])
 >>> ws["B2"].number_format = "#,##0.00"
 >>> wb.save(path)
->>> sheet = sheetpeek.read(path)
+>>> sheet = sheetmosaic.read(path)
 >>> sheet.cell(2, 2).value, sheet.cell(2, 2).number_format
 (1234567.891, '#,##0.00')
 ```
@@ -24,13 +24,13 @@ before any layout. The examples on this page use a small workbook written with o
 
 A formula cell shows what Excel shows when it opens the file. Excel keeps the values a file it
 saved holds, and recalculates a file another program wrote, such as openpyxl, which stores no
-values at all; sheetpeek computes those through
+values at all; sheetmosaic computes those through
 [xlrecalc](https://github.com/sheetmill/xlrecalc), by the same rule.
 
 ```python
 >>> ws["C2"] = "=B2*2"
 >>> wb.save(path)
->>> sheetpeek.read(path).cell(2, 3).value
+>>> sheetmosaic.read(path).cell(2, 3).value
 2469135.782
 ```
 
@@ -47,7 +47,7 @@ platform it was read with for its layout and every output. `regional_settings` t
 where text sits and its underlines are in whole pixels, as Excel for Windows draws them.
 
 ```python
->>> mac = sheetpeek.read(path, platform="mac")
+>>> mac = sheetmosaic.read(path, platform="mac")
 >>> mac.platform.name
 'mac'
 >>> mac.layout("excel").columns[0].width_pt
@@ -56,17 +56,17 @@ where text sits and its underlines are in whole pixels, as Excel for Windows dra
 
 ## Showing it
 
-{func}`sheetpeek.render` shows a sheet with a backend: `text`, `rich`, `html`, `markdown`,
+{func}`sheetmosaic.render` shows a sheet with a backend: `text`, `rich`, `html`, `markdown`,
 `csv` or `tsv`. Fixed-width output gives every column its width in characters, as Excel lays it out: a
 number that does not fit shows `#`, and text spills into empty neighbors.
 
 ```python
->>> print(sheetpeek.render(sheet, "text"))
+>>> print(sheetmosaic.render(sheet, "text"))
 Region   Sales
 North    ########
 A note long enough to spill
 <BLANKLINE>
->>> print(sheetpeek.render(sheet, "markdown"))
+>>> print(sheetmosaic.render(sheet, "markdown"))
 | Region | Sales |
 | --- | ---: |
 | North | 1,234,567.89 |
@@ -78,7 +78,7 @@ Markdown and CSV have no column widths, so every cell shows its full text. Text 
 the last used column runs on into empty columns added for it, as it does in Excel; the layout
 marks them as added.
 
-A cell's hyperlink is a {class}`~sheetpeek.Hyperlink` in `Cell.hyperlink`, from a `<hyperlink>`
+A cell's hyperlink is a {class}`~sheetmosaic.Hyperlink` in `Cell.hyperlink`, from a `<hyperlink>`
 element or from a `HYPERLINK()` formula whose target is a string. HTML makes it an anchor,
 `rich` a terminal hyperlink and Markdown a `[text](url)` link; plain text, CSV and TSV keep the
 text without the target. Only `http`, `https` and `mailto` targets become links in any output;
@@ -96,7 +96,7 @@ by default, since Excel's Normal view shows the whole sheet.
 ...     wb.active.append([f"a{row}", f"b{row}"])
 >>> wb.active.print_area = ["A1:A2", "B3"]
 >>> wb.save(path)
->>> print(sheetpeek.render(path, "csv", print_area=True), end="")
+>>> print(sheetmosaic.render(path, "csv", print_area=True), end="")
 a1
 a2
 <BLANKLINE>
@@ -105,7 +105,7 @@ b3
 
 ## The rendered cells
 
-{meth}`sheetpeek.Sheet.layout` gives the layout itself, the same data every backend draws from.
+{meth}`sheetmosaic.Sheet.layout` gives the layout itself, the same data every backend draws from.
 In `characters` mode each cell records the characters drawn in its column and the cell they come
 from.
 
@@ -123,7 +123,7 @@ from.
 
 In `excel` mode the layout is in points, as Excel lays the sheet out on the sheet's platform
 (Excel for Windows at 96 dpi unless read with `platform="mac"`): each column's x and width, each row's y
-and height, and each text as a {class}`sheetpeek.TextRun` with its start, baseline, width and
+and height, and each text as a {class}`sheetmosaic.TextRun` with its start, baseline, width and
 clip window. A number shows as many `#` as Excel shows.
 
 ```python
@@ -147,15 +147,15 @@ The `html` backend draws that geometry as a static page, or as a fragment to emb
 {doc}`html` page describes its options and the CSS names a stylesheet can restyle.
 
 ```python
->>> page = sheetpeek.render(sheet, "html")
+>>> page = sheetmosaic.render(sheet, "html")
 >>> page.splitlines()[0]
 '<!doctype html>'
 ```
 
 ## Conditional formatting
 
-{attr}`Sheet.conditional_formats <sheetpeek.Sheet.conditional_formats>` holds the rules whose
-ranges touch the range read, by priority, each a {class}`~sheetpeek.ConditionalRule`: its type,
+{attr}`Sheet.conditional_formats <sheetmosaic.Sheet.conditional_formats>` holds the rules whose
+ranges touch the range read, by priority, each a {class}`~sheetmosaic.ConditionalRule`: its type,
 ranges, format, formulas and, for a color scale, a data bar or an icon set, its stops and settings.
 The layout applies them, so every output shows the result as far as it can show the cell's style.
 
@@ -174,10 +174,10 @@ The layout applies them, so every output shows the result as far as it can show 
 >>> ws.conditional_formatting.add("C1:C3", DataBarRule(
 ...     start_type="min", end_type="max", color="638EC6"))
 >>> wb.save(path)
->>> rules = sheetpeek.read(path).conditional_formats
+>>> rules = sheetmosaic.read(path).conditional_formats
 >>> [(rule.priority, rule.type, str(rule.ranges[0]), rule.status) for rule in rules]
 [(1, 'cellIs', 'A1:A3', 'shown'), (2, 'colorScale', 'B1:B3', 'shown'), (3, 'dataBar', 'C1:C3', 'shown')]
->>> excel = sheetpeek.read(path).layout("excel")
+>>> excel = sheetmosaic.read(path).layout("excel")
 >>> [excel.cell(row, 1).display_style.fill for row in (1, 2, 3)]
 [None, 'FFC7CE', 'FFC7CE']
 >>> excel.cell(2, 1).display_style.font.color
@@ -190,9 +190,9 @@ The layout applies them, so every output shows the result as far as it can show 
 
 Where a rule is true, its format's font, fill (a gradient included), borders, number format and
 horizontal alignment are laid over the cell's style in
-{attr}`RenderedCell.display_style <sheetpeek.RenderedCell.display_style>`, property by property:
+{attr}`RenderedCell.display_style <sheetmosaic.RenderedCell.display_style>`, property by property:
 the higher-priority rule wins each property, and a true `stopIfTrue` rule stops the rules below
-it. sheetpeek computes these types, through
+it. sheetmosaic computes these types, through
 [xlrecalc](https://github.com/sheetmill/xlrecalc) where a formula decides:
 
 - `cellIs` and `expression`;
@@ -205,18 +205,18 @@ it. sheetpeek computes these types, through
 - `colorScale`: each number of the scale's ranges takes its color as its fill;
 - `dataBar`, Excel 2007's bars and those with the Excel 2010 extension (an axis for negative
   numbers, solid or fading fills, borders, right to left):
-  {attr}`RenderedCell.data_bar <sheetpeek.RenderedCell.data_bar>` is a
-  {class}`~sheetpeek.DataBarDraw` whose `start` and `end` are shares of the cell's bar room, left
+  {attr}`RenderedCell.data_bar <sheetmosaic.RenderedCell.data_bar>` is a
+  {class}`~sheetmosaic.DataBarDraw` whose `start` and `end` are shares of the cell's bar room, left
   to right, with the colors to draw;
 - `iconSet`, Excel 2007's 17 sets, the extension's `3Stars`, `3Triangles` and `5Boxes`, and icons
-  chosen one by one: {attr}`RenderedCell.icon <sheetpeek.RenderedCell.icon>` is an
-  {class}`~sheetpeek.IconDraw`, the set and the icon's index in it.
+  chosen one by one: {attr}`RenderedCell.icon <sheetmosaic.RenderedCell.icon>` is an
+  {class}`~sheetmosaic.IconDraw`, the set and the icon's index in it.
 
 A bar or icon rule that hides the value (`showValue="0"`) leaves the cell without text in every
-output ({attr}`RenderedCell.value_shown <sheetpeek.RenderedCell.value_shown>` is false). HTML draws
-the bars and icons at the size and place Excel draws them on the sheet's platform, the icons in
-sheetpeek's own artwork in Excel's colors; `rich` draws a bar as the background of its share of the
-cell's characters and an icon as a character in its color; the other outputs report them
+output ({attr}`RenderedCell.value_shown <sheetmosaic.RenderedCell.value_shown>` is false). HTML
+draws the bars and icons at the size and place Excel draws them on the sheet's platform, the icons
+in sheetmosaic's own artwork in Excel's colors; `rich` draws a bar as the background of its share of
+the cell's characters and an icon as a character in its color; the other outputs report them
 (`cf.data_bar`, `cf.icon`).
 
 A rule whose formula uses a function xlrecalc does not compute or reads past the range read or
@@ -226,18 +226,19 @@ since it may be true there. A rule of a type Excel does not know is left out and
 
 ## Pictures
 
-{attr}`Sheet.pictures <sheetpeek.Sheet.pictures>` holds the sheet's pictures in z-order, each a
-{class}`~sheetpeek.Picture` with its anchor, alt text, crop, rotation and flips, under the names
-[xlio](https://github.com/sheetmill/xlio) gives them. Its image, an {class}`~sheetpeek.Image` of
+{attr}`Sheet.pictures <sheetmosaic.Sheet.pictures>` holds the sheet's pictures in z-order, each a
+{class}`~sheetmosaic.Picture` with its anchor, alt text, crop, rotation and flips, under the names
+[xlio](https://github.com/sheetmill/xlio) gives them. Its image, an {class}`~sheetmosaic.Image` of
 the bytes the file holds and of an SVG version where there is one, is read with the sheet by
-{func}`sheetpeek.read`; a sheet from an open {class}`~sheetpeek.Book` leaves the images in the file
-until {meth}`Book.image <sheetpeek.Book.image>` reads one, which the HTML output does as it draws.
+{func}`sheetmosaic.read`; a sheet from an open {class}`~sheetmosaic.Book` leaves the images in the
+file until {meth}`Book.image <sheetmosaic.Book.image>` reads one, which the HTML output does as it
+draws.
 
-In `excel` mode, {attr}`RenderedSheet.pictures <sheetpeek.RenderedSheet.pictures>` places each
-picture as a {class}`~sheetpeek.PictureDraw`: its box in points from the range's corner, where
+In `excel` mode, {attr}`RenderedSheet.pictures <sheetmosaic.RenderedSheet.pictures>` places each
+picture as a {class}`~sheetmosaic.PictureDraw`: its box in points from the range's corner, where
 Excel places it on the sheet's platform. A picture that reaches past the used range extends it, as
 spilled text does: the layout adds empty columns and rows at the default sizes as far as the
-picture reaches, marked `added` ({attr}`RenderedRow.added <sheetpeek.RenderedRow.added>`), up to
+picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedRow.added>`), up to
 100,000 empty cells. A range you give that cuts through the data cuts the picture at its edge
 (`picture.cut`), and a picture wholly outside it is not drawn (`picture.outside`).
 
@@ -252,14 +253,14 @@ report them (`picture`). A workbook that hides its objects (`showObjects="none"`
 ## Notes and threaded comments
 
 Excel has two kinds of comment on a cell: the note, which older Excel called a comment, and the
-threaded comment, a conversation of replies. {attr}`Sheet.comments <sheetpeek.Sheet.comments>`
-holds the notes, each a {class}`~sheetpeek.Comment`: **a `Comment` is what Excel calls a note**,
+threaded comment, a conversation of replies. {attr}`Sheet.comments <sheetmosaic.Sheet.comments>`
+holds the notes, each a {class}`~sheetmosaic.Comment`: **a `Comment` is what Excel calls a note**,
 with its cell, author, text in runs and box. {attr}`Sheet.threaded_comments
-<sheetpeek.Sheet.threaded_comments>` holds the threads' comments, each a
-{class}`~sheetpeek.ThreadedComment`.
+<sheetmosaic.Sheet.threaded_comments>` holds the threads' comments, each a
+{class}`~sheetmosaic.ThreadedComment`.
 
 Neither is shown by default, and every output reports them (`comment.off`). The `notes` option of
-{meth}`~sheetpeek.Sheet.layout` lays them out, and **it covers threaded comments too**:
+{meth}`~sheetmosaic.Sheet.layout` lays them out, and **it covers threaded comments too**:
 
 - `"off"` (the default): none;
 - `"shown"`: what Excel draws as the sheet opens: each note's and thread's mark in its cell's
@@ -273,8 +274,8 @@ used range extends the range, as a picture does. A note's box lies where Excel d
 whole sheet, whatever range is laid out; one the range's edge cuts is drawn as far as the edge,
 and one with no place in the range is left out, its mark drawn; both are reported
 (`comment.cut`). A note on a cell outside a range you give is left out with its cell. In `excel` mode
-{attr}`RenderedSheet.notes <sheetpeek.RenderedSheet.notes>` places each as a
-{class}`~sheetpeek.NoteDraw`, its mark and box at the sizes and places Excel draws them on the
+{attr}`RenderedSheet.notes <sheetmosaic.RenderedSheet.notes>` places each as a
+{class}`~sheetmosaic.NoteDraw`, its mark and box at the sizes and places Excel draws them on the
 sheet's platform; the HTML output draws them. The text, `rich` and Markdown outputs list the notes
 and threads after the table, by cell; CSV and TSV hold only the cells.
 
@@ -285,35 +286,35 @@ and threads after the table, by cell; CSV and TSV hold only the cells.
 >>> wb.active.append(["North", 1234.5])
 >>> wb.active["B2"].comment = Comment("Checked against the ledger", "Ann")
 >>> wb.save(path)
->>> sheet = sheetpeek.read(path)
+>>> sheet = sheetmosaic.read(path)
 >>> note = sheet.comments[0]
 >>> note.ref, note.author, [span.text for span in note.text]
 ('B2', 'Ann', ['Checked against the ledger'])
->>> [notice.code for notice in sheetpeek.notices(path, "text")]
+>>> [notice.code for notice in sheetmosaic.notices(path, "text")]
 ['comment.off']
->>> print(sheetpeek.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore"))
+>>> print(sheetmosaic.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore"))
 Region   Sales
 North      1234.5
 <BLANKLINE>
 B2  Checked against the ledger
 <BLANKLINE>
->>> page = sheetpeek.render(sheet.layout("excel", notes="hover"), "html", on_notice="ignore")
+>>> page = sheetmosaic.render(sheet.layout("excel", notes="hover"), "html", on_notice="ignore")
 >>> 'class="sp-hover"' in page
 True
 ```
 
-{func}`sheetpeek.render` takes the laid-out sheet, and keeps its `notes` if it lays the sheet out
+{func}`sheetmosaic.render` takes the laid-out sheet, and keeps its `notes` if it lays the sheet out
 again for another mode.
 
 ## What is not shown
 
-sheetpeek never drops silently what a workbook uses. Whatever a rendering leaves out or
-approximates is reported as a {class}`~sheetpeek.Notice`, with a code, an outcome (`omitted`,
+sheetmosaic never drops silently what a workbook uses. Whatever a rendering leaves out or
+approximates is reported as a {class}`~sheetmosaic.Notice`, with a code, an outcome (`omitted`,
 `approximated` or `substituted`), a reason, the cells, and the output that decided it. The reasons are
-`not_implemented` (sheetpeek does not draw it yet), `not_representable` (this output cannot),
+`not_implemented` (sheetmosaic does not draw it yet), `not_representable` (this output cannot),
 `needs_dependency`, `option` (an option you gave), `unsafe` (refused on purpose, such as a linked
-picture, which Excel fetches and sheetpeek never does) and `file`. {func}`sheetpeek.notices` lists
-them without rendering:
+picture, which Excel fetches and sheetmosaic never does) and `file`. {func}`sheetmosaic.notices`
+lists them without rendering:
 
 ```python
 >>> from openpyxl.styles import Border, Font, Side
@@ -322,17 +323,17 @@ them without rendering:
 >>> wb.active["A1"].font = Font(bold=True)
 >>> wb.active["A1"].border = Border(bottom=Side("thin"))
 >>> wb.save(path)
->>> for notice in sheetpeek.notices(path, "csv"):
+>>> for notice in sheetmosaic.notices(path, "csv"):
 ...     print(notice.code, "|", notice.message)
 font.bold | bold text not shown in csv (1 cell): csv cannot show it
 border | borders not shown in csv (1 cell): csv cannot show it
->>> [notice.code for notice in sheetpeek.notices(path, "html")]
+>>> [notice.code for notice in sheetmosaic.notices(path, "html")]
 []
 ```
 
 A file is reported for what it **uses**, not what it contains: page margins, page setup,
 protection, validation and the like draw nothing on the sheet and are never reported, and a plain
-workbook gives no notice at all. Anything a sheet holds that sheetpeek does not recognize is
+workbook gives no notice at all. Anything a sheet holds that sheetmosaic does not recognize is
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
 The outcome `substituted` is for information. It marks text drawn in a face other than the one
@@ -342,52 +343,52 @@ has it, `font.fallback`: a font in none of xlformat's tables is drawn in the fac
 `xlformat.fallback_font` names for it. This needs xlformat 0.15; with xlformat 0.14 such a font is
 measured as Calibri and reported `font.no_metrics`.
 
-{func}`sheetpeek.render` issues one {class}`~sheetpeek.NotShownWarning` per call when there is
+{func}`sheetmosaic.render` issues one {class}`~sheetmosaic.NotShownWarning` per call when there is
 something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",
-sheetpeek.NotShownWarning)` makes it an error), or pass `on_notice`: a callable that receives each
+sheetmosaic.NotShownWarning)` makes it an error), or pass `on_notice`: a callable that receives each
 notice instead, or `"ignore"`.
 
 ```python
 >>> found = []
->>> output = sheetpeek.render(path, "csv", on_notice=found.append)
+>>> output = sheetmosaic.render(path, "csv", on_notice=found.append)
 >>> [notice.matches("font") for notice in found]
 [True, False]
 ```
 
-Codes are dotted, and {meth}`~sheetpeek.Notice.matches` takes a code or the area above it
-(`"font"` matches `"font.bold"`). {data}`sheetpeek.FEATURES` lists every code, and so does the
+Codes are dotted, and {meth}`~sheetmosaic.Notice.matches` takes a code or the area above it
+(`"font"` matches `"font.bold"`). {data}`sheetmosaic.FEATURES` lists every code, and so does the
 {doc}`notices` page. A backend of your
-own declares what it shows in a `support` mapping from code to {class}`~sheetpeek.Support`; one
+own declares what it shows in a `support` mapping from code to {class}`~sheetmosaic.Support`; one
 without it has every feature reported as not shown.
 
 ## From the command line
 
 ```bash
-sheetpeek view sales.xlsx                 # rich on a terminal, plain text when piped
-sheetpeek view sales.xlsx --column-headings --row-headings   # letters and numbers
-sheetpeek view sales.xlsx -t markdown     # or html, csv, tsv, text, rich
-sheetpeek view sales.xlsx --list          # the sheet names, and what each is
-sheetpeek view sales.xlsx --all-sheets > sales.html   # every sheet on one HTML page, with tabs
-sheetpeek view sales.xlsx --print-area   # the print area, a block for each of its ranges
-sheetpeek view sales.xlsx -t html --zoom 150 > sales.html   # at 150 % (default: the saved zoom)
-sheetpeek view sales.xlsx -t html --page-breaks > sales.html  # manual page breaks marked
-sheetpeek view sales.xlsx --notes shown   # notes and threaded comments listed after the table
-sheetpeek view sales.xlsx -t html --notes hover > sales.html  # the other notes on hover
-sheetpeek view sales.xlsx -t csv --notices full     # what is not shown, with its cells
-sheetpeek view sales.xlsx --strict --suppress font  # exit status 3 if anything else is not shown
-sheetpeek serve reports/                  # every workbook under reports/ as HTML pages
+sheetmosaic view sales.xlsx                 # rich on a terminal, plain text when piped
+sheetmosaic view sales.xlsx --column-headings --row-headings   # letters and numbers
+sheetmosaic view sales.xlsx -t markdown     # or html, csv, tsv, text, rich
+sheetmosaic view sales.xlsx --list          # the sheet names, and what each is
+sheetmosaic view sales.xlsx --all-sheets > sales.html   # every sheet on one HTML page, with tabs
+sheetmosaic view sales.xlsx --print-area   # the print area, a block for each of its ranges
+sheetmosaic view sales.xlsx -t html --zoom 150 > sales.html   # at 150 % (default: the saved zoom)
+sheetmosaic view sales.xlsx -t html --page-breaks > sales.html  # manual page breaks marked
+sheetmosaic view sales.xlsx --notes shown   # notes and threaded comments listed after the table
+sheetmosaic view sales.xlsx -t html --notes hover > sales.html  # the other notes on hover
+sheetmosaic view sales.xlsx -t csv --notices full     # what is not shown, with its cells
+sheetmosaic view sales.xlsx --strict --suppress font  # exit status 3 if anything else is not shown
+sheetmosaic serve reports/                  # every workbook under reports/ as HTML pages
 ```
 
-`sheetpeek view` writes what the output does not show to standard error, one line per kind, the
+`sheetmosaic view` writes what the output does not show to standard error, one line per kind, the
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress
 CODE` leaves out a code and the codes under it, and `--strict` exits with status 3 when anything
-is left to report other than a substituted notice. `sheetpeek serve` lists it at the foot of each page.
+is left to report other than a substituted notice. `sheetmosaic serve` lists it at the foot of each page.
 
 `--notes off|shown|hover|all`, on `view` and `serve`, is the layout's `notes` option (see "Notes
 and threaded comments" above): `off` by default, so notes and threaded comments are left out and
 reported. With `--all-sheets` it applies to every sheet.
 
-`sheetpeek serve` is a small read-only web server, from the standard library: an index of the
+`sheetmosaic serve` is a small read-only web server, from the standard library: an index of the
 `.xlsx` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless `--host`
 says otherwise, and it reads only `.xlsx` files inside the folder.
 
@@ -398,23 +399,23 @@ a time and answers 503 to more.
 
 **`serve` is not for production.** It is built on Python's `http.server`, which Python's
 documentation does not recommend for production, and its safeguards do not make it a production
-server. For a production service, call sheetpeek's Python API from a web framework and pass
+server. For a production service, call sheetmosaic's Python API from a web framework and pass
 `limits=`: the library's defaults are not memory-safe for untrusted files (see below).
 
 ## Files from people you do not trust
 
 A workbook is a zip of XML, and a small one can ask for a great deal. Before anything parses a
-file, sheetpeek refuses a part that declares a DTD, sizes in the archive that are not the parts'
+file, sheetmosaic refuses a part that declares a DTD, sizes in the archive that are not the parts'
 sizes, compression methods and encryption an xlsx package does not use, and a part named twice, all
-with {class}`sheetpeek.PackageError`. {class}`sheetpeek.ReadLimits` sets
-what a read may cost, and going over it raises {class}`sheetpeek.LimitError`, a kind of
+with {class}`sheetmosaic.PackageError`. {class}`sheetmosaic.ReadLimits` sets
+what a read may cost, and going over it raises {class}`sheetmosaic.LimitError`, a kind of
 `PackageError`, which is a `ValueError`.
 
 ```python
->>> limits = sheetpeek.ReadLimits(max_cells=4)
->>> sheetpeek.read(path, ref="A1:B3", limits=limits)
+>>> limits = sheetmosaic.ReadLimits(max_cells=4)
+>>> sheetmosaic.read(path, ref="A1:B3", limits=limits)
 Traceback (most recent call last):
-sheetpeek...LimitError: A1:B3 is 6 cells, more than the limit of 4: read a smaller range
+sheetmosaic...LimitError: A1:B3 is 6 cells, more than the limit of 4: read a smaller range
 ```
 
 `max_cells` is the area of the grid read, rows times columns, whether the cells hold anything or
@@ -422,11 +423,11 @@ not. It applies to `ref` when one is given and otherwise to the sheet's used ran
 the layout, which adds columns for spilled text. The defaults refuse only what could hardly be read
 anyway: they do not make reading safe on a small machine, because some parts are held in memory
 (a part of markup read whole can take about 25 times its size). A service should lower them:
-`ReadLimits.UNTRUSTED` holds the limits `sheetpeek serve` reads with, and
-`dataclasses.replace(sheetpeek.ReadLimits.UNTRUSTED, max_cells=...)` changes one of them.
+`ReadLimits.UNTRUSTED` holds the limits `sheetmosaic serve` reads with, and
+`dataclasses.replace(sheetmosaic.ReadLimits.UNTRUSTED, max_cells=...)` changes one of them.
 
 ```python
->>> print(sheetpeek.read(path, limits=sheetpeek.ReadLimits.UNTRUSTED).used_range)
+>>> print(sheetmosaic.read(path, limits=sheetmosaic.ReadLimits.UNTRUSTED).used_range)
 A1
 ```
 

@@ -1,6 +1,6 @@
 """The screen suite ``gradients`` (gradient fills, ARCHITECTURE.md §4.12), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek's HTML draws
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic's HTML draws
 for each case (the CSS ``linear-gradient`` or the path's SVG bands) is the suite's ``EXPECTED``.
 Its measuring runs on a synthetic capture with known gradients painted. The comparison with
 ``tests/captures/gradients.tsv`` is skipped until that capture exists.
@@ -19,9 +19,9 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string, get_column_letter
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
-from sheetpeek import Gradient
-from sheetpeek.backends.html._patterns import gradient as gradient_css
+import sheetmosaic
+from sheetmosaic import Gradient
+from sheetmosaic.backends.html._patterns import gradient as gradient_css
 from tests.capture_report import REPORT
 from tests.screen_canvas import Canvas
 
@@ -33,7 +33,7 @@ def _rc(cell):
     return row, column_index_from_string(letters)
 
 
-# --- what sheetpeek draws
+# --- what sheetmosaic draws
 
 
 def _unescape(uri):
@@ -71,11 +71,11 @@ def parse(declarations, width, height):
 
 
 def drawn(path):
-    """What sheetpeek's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
+    """What sheetmosaic's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
     group = path.stem.removeprefix("gradients_")
-    page = sheetpeek.render(path, "html", platform="mac")
+    page = sheetmosaic.render(path, "html", platform="mac")
     boxes = re.findall(r'<i class="(sp-f-[a-z]+)" style="([^"]*)"></i>', page)
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     found = {}
     ordered = sorted(suite.cases(group), key=lambda c: _rc(c.cell))
     # a gradient is a box of the fill layer; a solid fill (no stops: black) is the cell's own
@@ -84,7 +84,7 @@ def drawn(path):
     for case in ordered:
         found[case.cell] = None
     for case, (name, style) in zip(filled, boxes, strict=True):
-        body = re.search(rf"\.sheetpeek \.{name} \{{ ([^}}]*) \}}", page)[1]
+        body = re.search(rf"\.sheetmosaic \.{name} \{{ ([^}}]*) \}}", page)[1]
         width = int(re.search(r"width:(\d+)px", style)[1])
         height = int(re.search(r"height:(\d+)px", style)[1])
         found[case.cell] = parse(body, width, height)
@@ -115,7 +115,7 @@ def _along(stops, t):
 
 
 def paint(found, fx, fy):
-    """The color sheetpeek draws at ``(fx, fy)`` of the cell, its box less the far gridlines."""
+    """The color sheetmosaic draws at ``(fx, fy)`` of the cell, its box less the far gridlines."""
     w, h = found["box"]
     x, y = fx * (w - 1), fy * (h - 1)
     if found["kind"] == "linear":
@@ -148,12 +148,12 @@ def built(tmp_path_factory):
 def test_the_gradient_workbooks_read_back_as_built(built):
     for group in suite.GROUPS:
         path = built / f"gradients_{group}.xlsx"
-        sheet = sheetpeek.read(path, platform="mac")
+        sheet = sheetmosaic.read(path, platform="mac")
         for case in suite.cases(group):
             spec = sheet.cell(*_rc(case.cell)).style.fill_spec
             if not case.stops:
                 # no stops: solid black, as Excel draws it (captured)
-                assert spec == sheetpeek.Pattern("solid", "000000"), case.name
+                assert spec == sheetmosaic.Pattern("solid", "000000"), case.name
                 continue
             assert isinstance(spec, Gradient), case.name
             assert spec.kind == case.kind, case.name
@@ -216,13 +216,13 @@ def test_no_case_draws_near_the_marker_color():
                 assert max(abs(x - y) for x, y in zip(rgb, marker, strict=True)) > 96, case.name
 
 
-def test_paint_follows_sheetpeeks_gradient_along_the_axis(built):
-    # The evaluator of sheetpeek's CSS against sheetpeek's model (Gradient.color_at) along the
-    # axis of the 0 and 90 degree cases. sheetpeek's box is the cell and its far gridline, a
+def test_paint_follows_sheetmosaics_gradient_along_the_axis(built):
+    # The evaluator of sheetmosaic's CSS against sheetmosaic's model (Gradient.color_at) along the
+    # axis of the 0 and 90 degree cases. sheetmosaic's box is the cell and its far gridline, a
     # pixel more, so on the 57 px box of a 42 pt row the colors move by up to 255 / 57 levels
     # where one stretch spans the box, and by that over the stretch's share where it is shorter
     # (black at 0 to a first stop at 0.25: 4 times as many).
-    sheet = sheetpeek.read(built / "gradients_main.xlsx", platform="mac")
+    sheet = sheetmosaic.read(built / "gradients_main.xlsx", platform="mac")
     for case in suite.cases("main"):
         if case.kind != "linear" or case.degree not in (None, "90"):
             continue
@@ -347,7 +347,7 @@ TOLERANCE = 16
 """Levels of 255 a sample may differ by in any channel, provisional until the capture's spread
 is known. A sample is the mean of 3 by 3 device pixels; across a 44 pt cell at zoom 100 (88
 device pixels) a white-to-blue ramp changes about 3 levels a pixel, so a sample placed a pixel
-off (the cell's edges are rounded to device pixels) differs by 3 to 6, sheetpeek's box one pixel
+off (the cell's edges are rounded to device pixels) differs by 3 to 6, sheetmosaic's box one pixel
 wider (over the gridline) by about 3, and the conversion from the display's profile to sRGB and
 any dithering by 2 or 3."""
 MEDIAN = 6
@@ -381,7 +381,7 @@ def _group(captured, group):
 
 
 def _excel_drawn(spec, row):
-    """What sheetpeek draws for ``spec`` on a cell of Excel's measured size (CSS px at 4/3 pt)."""
+    """What sheetmosaic draws for ``spec`` on a cell of Excel's measured size (CSS px at 4/3 pt)."""
     w = round(float(row["width"]) * 4 / 3) + 1
     h = round(float(row["height"]) * 4 / 3) + 1
     return parse(gradient_css(spec, w, h), w, h)
@@ -413,7 +413,7 @@ def _differences(found, row, which=("grid", "profile_x", "profile_y")):
 
 
 def _compare(rows, specs, label, which=("grid", "profile_x", "profile_y")):
-    """Each case's samples against sheetpeek's drawing on Excel's geometry; reports the spread."""
+    """Each case's samples against sheetmosaic's drawing on Excel's geometry; reports the spread."""
     every, bad = [], []
     for (group, cell, zoom), row in sorted(rows.items()):
         spec = specs[group][cell]
@@ -436,7 +436,7 @@ def _compare(rows, specs, label, which=("grid", "profile_x", "profile_y")):
 def specs(built):
     found = {}
     for group in suite.GROUPS:
-        sheet = sheetpeek.read(built / f"gradients_{group}.xlsx", platform="mac")
+        sheet = sheetmosaic.read(built / f"gradients_{group}.xlsx", platform="mac")
         found[group] = {
             c.cell: sheet.cell(*_rc(c.cell)).style.fill_spec for c in suite.cases(group)
         }
@@ -519,7 +519,7 @@ def test_a_gradient_without_stops_draws_black(captured):
 
 @pytest.mark.excel
 def test_a_gradient_covers_its_far_gridlines(captured):
-    # sheetpeek draws the fill over the gridline after its right and bottom edges, 1 screen
+    # sheetmosaic draws the fill over the gridline after its right and bottom edges, 1 screen
     # point (one CSS px): 1 point at zoom 100, 0.5 at 200. Measured only where the fill's color at
     # the edge is told from white and the gridline; within a device pixel.
     found, _ = captured

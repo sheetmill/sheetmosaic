@@ -5,9 +5,9 @@ import pytest
 import xlformat
 from openpyxl.styles import Alignment, Font
 
-import sheetpeek
-from sheetpeek import _platform
-from sheetpeek._rows import row_height
+import sheetmosaic
+from sheetmosaic import _platform
+from sheetmosaic._rows import row_height
 from tests.workbooks import SHEET1, raw_sheet, replace_once, rewrite, save
 
 LONG = "a long text value that spills"
@@ -16,7 +16,7 @@ LONG = "a long text value that spills"
 def lay_out(tmp_path, build, ref=None, **options):
     wb = openpyxl.Workbook()
     build(wb.active)
-    return sheetpeek.read(save(wb, tmp_path / "book.xlsx"), ref=ref, platform="mac").layout(
+    return sheetmosaic.read(save(wb, tmp_path / "book.xlsx"), ref=ref, platform="mac").layout(
         "excel", **options
     )
 
@@ -160,7 +160,7 @@ def test_unmeasured_cell_font_warns_in_excel_mode(tmp_path):
 
 
 def test_empty_sheet(tmp_path):
-    rendered = sheetpeek.read(
+    rendered = sheetmosaic.read(
         save(openpyxl.Workbook(), tmp_path / "e.xlsx"), platform="mac"
     ).layout("excel")
     assert rendered.rows == ()
@@ -187,7 +187,7 @@ def sheet_with(tmp_path, sheet_format, font_size=11):
             "xl/styles.xml",
             lambda x: x.replace('<sz val="11" />', f'<sz val="{font_size}" />'),
         )
-    return sheetpeek.read(path, ref="A1:A4", platform="mac")
+    return sheetmosaic.read(path, ref="A1:A4", platform="mac")
 
 
 @pytest.mark.parametrize(
@@ -245,7 +245,7 @@ def test_row_heights_of_larger_normal_fonts(tmp_path, family, size, height):
             .replace('<scheme val="minor" />', "", 1)
         ),  # else the theme's minor font names it
     )
-    sheet = sheetpeek.read(path, ref="A1:A2", platform="mac")
+    sheet = sheetmosaic.read(path, ref="A1:A2", platform="mac")
     with _platform.measuring(sheet.platform):
         assert [row_height(row, sheet) for row in sheet.rows] == [height, height]
 
@@ -263,7 +263,7 @@ def test_stored_row_height_wins(tmp_path):
         '<sheetFormatPr defaultRowHeight="15"/>'
         "<sheetData><row r='1' ht='30' customHeight='1'><c r='A1'><v>1</v></c></row></sheetData>",
     )
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     assert rendered.rows[0].height_pt == 30
     assert rendered.rows[0].runs[0].y == 27
 
@@ -287,7 +287,7 @@ AUTOFIT_ROWS = (
 
 def test_a_height_without_custom_height_reads_as_autofit(tmp_path):
     path = _rows_sheet(tmp_path, 'baseColWidth="8" defaultRowHeight="15"', AUTOFIT_ROWS)
-    rows = sheetpeek.read(path, ref="A1:A6", platform="mac").rows
+    rows = sheetmosaic.read(path, ref="A1:A6", platform="mac").rows
     assert [(r.height, r.autofit) for r in rows] == [
         (None, True),
         (30.0, False),
@@ -316,7 +316,7 @@ def test_an_autofit_row_is_fitted_under_a_custom_default_height(tmp_path, platfo
             '<sheetFormatPr baseColWidth="8" defaultRowHeight="20" customHeight="1" />',
         )(x).replace(' customHeight="1">', ">"),
     )
-    rendered = sheetpeek.read(path, ref="A1:A3", platform=platform).layout("excel")
+    rendered = sheetmosaic.read(path, ref="A1:A3", platform=platform).layout("excel")
     fit = 37.0 if platform == "mac" else 36.0
     default = 20.0 if platform == "mac" else 19.5
     assert [r.height_pt for r in rendered.rows] == [fit, 15.0, default]
@@ -324,7 +324,7 @@ def test_an_autofit_row_is_fitted_under_a_custom_default_height(tmp_path, platfo
 
 UNMEASURED = "Segoe UI"
 """A face xlformat measures on neither platform in italic and a symbol charset (``SYMBOL``):
-``xlformat.fallback_font`` names no measured face for italic on the Mac, and sheetpeek takes none
+``xlformat.fallback_font`` names no measured face for italic on the Mac, and sheetmosaic takes none
 for a symbol charset on Windows."""
 SYMBOL = 2
 
@@ -373,7 +373,7 @@ def _autofit_sheet(tmp_path, platform, cells, **options):
                 '<family val="2" /><sz val="11" /></font>',
             ),
         )
-    sheet = sheetpeek.read(path, platform=platform, ref=options.get("ref", "A1:C1"))
+    sheet = sheetmosaic.read(path, platform=platform, ref=options.get("ref", "A1:C1"))
     assert sheet.rows[0].autofit
     return sheet.layout("excel").rows[0].height_pt
 
@@ -404,6 +404,6 @@ def test_an_autofit_row_needing_an_unmeasured_face_keeps_its_stored_height(
 
 
 def test_an_autofit_row_has_no_height():
-    assert sheetpeek.Row(1, None, autofit=True).autofit
+    assert sheetmosaic.Row(1, None, autofit=True).autofit
     with pytest.raises(ValueError, match="autofit"):
-        sheetpeek.Row(1, 30.0, autofit=True)
+        sheetmosaic.Row(1, 30.0, autofit=True)

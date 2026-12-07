@@ -13,11 +13,11 @@ import openpyxl
 import pytest
 from openpyxl.styles import Border, Side
 
-import sheetpeek
-from sheetpeek import Diagonal
-from sheetpeek import Side as Line
-from sheetpeek._fill_border_model import STYLES, winner
-from sheetpeek._pass_borders import rendered_borders
+import sheetmosaic
+from sheetmosaic import Diagonal
+from sheetmosaic import Side as Line
+from sheetmosaic._fill_border_model import STYLES, winner
+from sheetmosaic._pass_borders import rendered_borders
 from tests.workbooks import save
 
 RED, BLUE = "FFFF0000", "FF0000FF"
@@ -41,7 +41,7 @@ def bordered(tmp_path, cells, *, merges=(), hidden=(), name="borders.xlsx"):
 
 
 def resolved(path, ref=None):
-    found = rendered_borders(sheetpeek.read(path, platform="mac", ref=ref).layout("excel"))
+    found = rendered_borders(sheetmosaic.read(path, platform="mac", ref=ref).layout("excel"))
     assert found is not None
     return found
 
@@ -53,7 +53,7 @@ def test_sides_are_read_with_their_styles_and_colors(tmp_path):
     path = bordered(
         tmp_path, {"A1": ("x", Border(left=Side("thin", color=RED), bottom=Side("double")))}
     )
-    borders = sheetpeek.read(path, platform="mac").cell(1, 1).style.borders
+    borders = sheetmosaic.read(path, platform="mac").cell(1, 1).style.borders
     assert borders.left == Line("thin", "FF0000")
     assert borders.bottom == Line("double", None)
     assert borders.bottom.drawn_color == "000000"  # automatic is black (captured, auto_colors)
@@ -62,7 +62,7 @@ def test_sides_are_read_with_their_styles_and_colors(tmp_path):
 
 def test_start_and_end_are_read_as_left_and_right(tmp_path):
     path = bordered(tmp_path, {"A1": ("x", Border(start=Side("thick"), end=Side("thin")))})
-    borders = sheetpeek.read(path, platform="mac").cell(1, 1).style.borders
+    borders = sheetmosaic.read(path, platform="mac").cell(1, 1).style.borders
     assert (borders.left, borders.right) == (Line("thick"), Line("thin"))
 
 
@@ -75,7 +75,7 @@ def test_a_diagonal_needs_a_style_and_a_direction(tmp_path):
             "A3": ("x", Border(diagonal=Side("thin"), diagonalDown=True)),
         },
     )
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert sheet.cell(1, 1).style.borders is None
     assert sheet.cell(2, 1).style.borders is None
     borders = sheet.cell(3, 1).style.borders
@@ -242,10 +242,10 @@ def test_a_hidden_column_s_sides_do_not_compete(tmp_path):
 
 def test_only_excel_mode_resolves_borders(tmp_path):
     path = bordered(tmp_path, {"A1": ("x", Border(left=Side("thin")))})
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert rendered_borders(sheet.layout("characters")) is None
     plain = bordered(tmp_path, {"A1": ("x", None)}, name="plain.xlsx")
-    assert sheetpeek.read(plain, platform="mac").layout("excel").borders is None
+    assert sheetmosaic.read(plain, platform="mac").layout("excel").borders is None
 
 
 # --- the outputs
@@ -256,14 +256,14 @@ def test_borders_are_shown_in_html_and_reported_elsewhere(tmp_path):
         tmp_path,
         {"A1": ("x", Border(left=Side("thin"), diagonal=Side("thin"), diagonalUp=True))},
     )
-    assert sheetpeek.notices(path, "html", platform="mac") == ()
+    assert sheetmosaic.notices(path, "html", platform="mac") == ()
     for name, reason in (
         ("rich", "not_implemented"),
         ("text", "not_implemented"),
         ("markdown", "not_representable"),
         ("csv", "not_representable"),
     ):
-        found = {n.code: n for n in sheetpeek.notices(path, name, platform="mac")}
+        found = {n.code: n for n in sheetmosaic.notices(path, name, platform="mac")}
         for code in ("border", "border.diagonal"):
             assert (found[code].outcome, found[code].reason) == ("omitted", reason), (name, code)
 
@@ -276,9 +276,9 @@ def test_slant_dash_dot_is_drawn_as_medium_dash_dot_and_reported(tmp_path):
             "C1": ("x", Border(bottom=Side("mediumDashDot"))),
         },
     )
-    (notice,) = sheetpeek.notices(path, "html", platform="mac")
+    (notice,) = sheetmosaic.notices(path, "html", platform="mac")
     assert (notice.code, notice.outcome) == ("border.slant_dash_dot", "approximated")
-    page = sheetpeek.render(path, "html", on_notice="ignore", platform="mac")
+    page = sheetmosaic.render(path, "html", on_notice="ignore", platform="mac")
     assert len(rules(page)) == 1  # one class for both
 
 
@@ -290,10 +290,10 @@ def test_slant_dash_dot_on_windows_is_its_own_dash_dot_and_not_reported(tmp_path
             "C1": ("x", Border(bottom=Side("mediumDashDot"))),
         },
     )
-    assert sheetpeek.notices(path, "html", platform="windows") == ()
-    page = sheetpeek.render(path, "html", platform="windows")
+    assert sheetmosaic.notices(path, "html", platform="windows") == ()
+    page = sheetmosaic.render(path, "html", platform="windows")
     assert len(rules(page)) == 2  # a class each
-    from sheetpeek.backends.html._borders import style_tile
+    from sheetmosaic.backends.html._borders import style_tile
 
     # windows/borders: period 18 px, the row before the gridline 11 1 5 1, the row on it 10 2 4 2
     assert [_tile_runs("slantDashDot", "windows", row) for row in (0, 2)] == [
@@ -306,7 +306,7 @@ def test_slant_dash_dot_on_windows_is_its_own_dash_dot_and_not_reported(tmp_path
 def test_a_slant_dash_dot_diagonal_is_reported_on_windows_too(tmp_path):
     side = Side("slantDashDot")
     path = bordered(tmp_path, {"A1": ("x", Border(diagonal=side, diagonalDown=True))})
-    codes = {n.code for n in sheetpeek.notices(path, "html", platform="windows")}
+    codes = {n.code for n in sheetmosaic.notices(path, "html", platform="windows")}
     assert "border.slant_dash_dot" in codes
 
 
@@ -315,7 +315,7 @@ def lines(page):
 
 
 def rules(page):
-    return dict(re.findall(r"\.sheetpeek \.(sp-b-[a-z]+) \{ ([^}]*) \}", page))
+    return dict(re.findall(r"\.sheetmosaic \.(sp-b-[a-z]+) \{ ([^}]*) \}", page))
 
 
 def geometry(style):
@@ -336,7 +336,7 @@ def geometry(style):
 )
 def test_each_style_sits_on_its_gridline_in_css_px(tmp_path, style, top, height):
     path = bordered(tmp_path, {"A1": ("x", Border(bottom=Side(style)))})
-    ((_, geometry_style),) = lines(sheetpeek.render(path, "html", platform="mac"))
+    ((_, geometry_style),) = lines(sheetmosaic.render(path, "html", platform="mac"))
     # Across A, 71 px, and over the far gridline.
     assert geometry(geometry_style) == (0, top, 72, height)
 
@@ -346,7 +346,7 @@ def test_a_vertical_line_runs_down_its_rows_as_one_box(tmp_path):
         tmp_path,
         {f"B{row}": ("x", Border(left=Side("thin", color=RED))) for row in (1, 2, 3)},
     )
-    ((_, style),) = lines(sheetpeek.render(path, "html", platform="mac"))
+    ((_, style),) = lines(sheetmosaic.render(path, "html", platform="mac"))
     assert geometry(style) == (0, 0, 1, 61)  # the range starts at B
 
 
@@ -358,7 +358,7 @@ def test_corners_are_square(tmp_path):
     )
     found = sorted(
         geometry(style)
-        for _, style in lines(sheetpeek.render(path, "html", platform="mac", ref="A1:B2"))
+        for _, style in lines(sheetmosaic.render(path, "html", platform="mac", ref="A1:B2"))
     )
     # Each line reaches over the bands of the lines across its ends.
     assert found == [
@@ -377,7 +377,7 @@ def test_dashes_are_tiles_with_white_gaps(tmp_path):
             "C1": ("x", Border(left=Side("dotted"))),
         },
     )
-    page = sheetpeek.render(path, "html", platform="mac")
+    page = sheetmosaic.render(path, "html", platform="mac")
     bodies = list(rules(page).values())
     dashed = next(b for b in bodies if "FF0000" in b)
     assert dashed.startswith("background:#FFFFFF url(")
@@ -395,7 +395,7 @@ def test_a_diagonal_is_a_line_from_corner_to_corner(tmp_path):
         tmp_path,
         {"A1": ("x", Border(diagonal=Side("hair", color=RED), diagonalDown=True))},
     )
-    page = sheetpeek.render(path, "html", platform="mac")
+    page = sheetmosaic.render(path, "html", platform="mac")
     ((name, style),) = lines(page)
     assert geometry(style) == (0, 0, 72, 21)
     body = rules(page)[name]
@@ -404,7 +404,7 @@ def test_a_diagonal_is_a_line_from_corner_to_corner(tmp_path):
 
 
 def test_no_border_layer_without_borders(tmp_path):
-    page = sheetpeek.render(bordered(tmp_path, {"A1": ("x", None)}), "html", platform="mac")
+    page = sheetmosaic.render(bordered(tmp_path, {"A1": ("x", None)}), "html", platform="mac")
     assert "sp-borders" not in page
     assert "sp-fills" not in page
 
@@ -413,9 +413,9 @@ def test_no_border_layer_without_borders(tmp_path):
 
 
 def _tile_runs(style, platform="mac", row=0):
-    """One period of sheetpeek's dash tile for ``style``, its device row ``row`` (two to a CSS
+    """One period of sheetmosaic's dash tile for ``style``, its device row ``row`` (two to a CSS
     px): on, off, ... in CSS px, the platform's screen unit."""
-    from sheetpeek.backends.html._borders import style_tile
+    from sheetmosaic.backends.html._borders import style_tile
 
     tile = style_tile(style, platform)
     tile = tile[row % len(tile)]  # a thin style's two rows are alike
@@ -437,8 +437,8 @@ def _fits_cycle(measured, period):
 
 
 @pytest.mark.excel
-def test_dashes_have_the_lengths_sheetpeek_draws_at_any_phase():
-    # Every dashed side borders.tsv captured, at zoom 100 and 200, against sheetpeek's tile:
+def test_dashes_have_the_lengths_sheetmosaic_draws_at_any_phase():
+    # Every dashed side borders.tsv captured, at zoom 100 and 200, against sheetmosaic's tile:
     # dash and gap lengths in screen points are exact; where Excel starts the period is not
     # modeled (§4.12), so a pattern may start at any dash or gap of the period, and a scanline
     # that holds part of a period only ("irregular", or one pair) fits as a run of it.

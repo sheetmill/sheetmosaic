@@ -1,8 +1,8 @@
 # Notice codes
 
-Every code a {class}`~sheetpeek.Notice` can carry, as {data}`sheetpeek.FEATURES` registers it. A
-code's area is the part before its first dot, which {meth}`~sheetpeek.Notice.matches` and
-`sheetpeek view --suppress` take as well as a whole code. The level says what a notice counts:
+Every code a {class}`~sheetmosaic.Notice` can carry, as {data}`sheetmosaic.FEATURES` registers it. A
+code's area is the part before its first dot, which {meth}`~sheetmosaic.Notice.matches` and
+`sheetmosaic view --suppress` take as well as a whole code. The level says what a notice counts:
 cells (it names them), a sheet, or the workbook.
 
 ## What each output shows or not
@@ -62,7 +62,7 @@ one is reported by the outputs that leave it out or approximate it.
 | `comment.threaded` | threaded comments | cells |
 | `comment.off` | notes and threaded comments not laid out | cells |
 
-## What the file uses that sheetpeek does not read or show
+## What the file uses that sheetmosaic does not read or show
 
 The reader reports these, whatever the output.
 

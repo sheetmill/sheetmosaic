@@ -1,6 +1,6 @@
 """The screen suite ``rules_below`` (underlines in rows too short for them), without Excel.
 
-Its workbook is built and read back with sheetpeek; its ``below`` measure runs on a synthetic
+Its workbook is built and read back with sheetmosaic; its ``below`` measure runs on a synthetic
 capture with known marks.
 """
 
@@ -10,7 +10,7 @@ from capture import rules_below as suite
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import Canvas
 
 BLACK = (0, 0, 0)
@@ -26,7 +26,7 @@ def test_the_cases_are_what_their_names_say(tmp_path):
     path = tmp_path / "rules_below.xlsx"
     found = suite.build(path)
     assert len(found) == len(suite.COLUMNS) * len(suite.HEIGHTS) * len(suite.VERTICALS) == 63
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     written = openpyxl.load_workbook(path).active
     for case in found:
         underline, size, _, height, vertical = case.name.split()
@@ -85,7 +85,7 @@ def test_the_suite_is_a_screen_suite(module):
 KNOWN_BELOW = {
     # Unexplained: Excel for Mac draws this case's second line 2 pt into the row below, its first
     # under that row's gridline, where it draws nothing past the row in "doubleAccounting 11 in 12
-    # center", whose lines fall as far past its row; sheetpeek clips every line at the row.
+    # center", whose lines fall as far past its row; sheetmosaic clips every line at the row.
     "doubleAccounting 11 in 15 top": "2+1",
 }
 

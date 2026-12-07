@@ -1,7 +1,7 @@
 """The screen suite ``headings_grid``: its workbooks, its measuring, and the comparison.
 
 ARCHITECTURE.md §4.14 (the grid color and the headings). The workbooks are built and read back
-with sheetpeek; the measuring runs on synthetic captures with the headings painted at negative
+with sheetmosaic; the measuring runs on synthetic captures with the headings painted at negative
 sheet points; the comparison with ``tests/captures/headings_grid.tsv`` is skipped until that
 capture exists.
 """
@@ -16,9 +16,9 @@ from capture.screen import png
 from capture.screen.run import Capture
 from capture.screen.window import GRIDLINE, Grid
 
-import sheetpeek
-from sheetpeek.backends.html._css import CSS
-from sheetpeek.backends.html._headings import bands
+import sheetmosaic
+from sheetmosaic.backends.html._css import CSS
+from sheetmosaic.backends.html._headings import bands
 
 CAPTURED = Path(__file__).parent / "captures" / "headings_grid.tsv"
 DARK_PAPER, SEPARATOR, EDGE_LINE = (22, 22, 22), (86, 86, 86), (188, 187, 186)
@@ -29,7 +29,7 @@ def built(tmp_path_factory):
     folder = tmp_path_factory.mktemp("headings_grid")
     headings_grid.build(folder)
     return {
-        group.name: sheetpeek.read(folder / f"headings_grid_{group.name}.xlsx")
+        group.name: sheetmosaic.read(folder / f"headings_grid_{group.name}.xlsx")
         for group in headings_grid.GROUPS
     }
 
@@ -51,7 +51,7 @@ def test_every_group_reads_back_as_built(built):
                 assert (spec.kind, spec.fg) == ("solid", color), (group.name, cell)
 
 
-def test_the_expected_grid_colors_are_sheetpeeks(built):
+def test_the_expected_grid_colors_are_sheetmosaics(built):
     for name, expected in headings_grid.EXPECTED_GRID.items():
         assert built[name].grid_color == expected, name
         assert built[name].show_gridlines
@@ -70,7 +70,7 @@ def test_the_crafted_color_id_is_in_the_file_as_written(tmp_path):
         assert "<sheetFormatPr" not in archive.read("xl/worksheets/sheet1.xml").decode()
 
 
-def test_the_expected_bands_are_sheetpeeks():
+def test_the_expected_bands_are_sheetmosaics():
     for (_, size, digits), expected in headings_grid.EXPECTED_BANDS.items():
         assert tuple(round(v, 2) for v in bands(size, digits)) == expected
     for group in headings_grid.GROUPS:
@@ -79,18 +79,18 @@ def test_the_expected_bands_are_sheetpeeks():
 
 
 def _css_colors():
-    dark = CSS.index('.sheetpeek[data-color-scheme="dark"]')
+    dark = CSS.index('.sheetmosaic[data-color-scheme="dark"]')
 
     def take(text):
         return {
-            key: re.search(rf"--sheetpeek-heading-{name}: #(\w{{6}})", text)[1].upper()
+            key: re.search(rf"--sheetmosaic-heading-{name}: #(\w{{6}})", text)[1].upper()
             for key, name in (("paper", "paper"), ("text", "ink"), ("separator", "grid"))
         }
 
     return {"light": take(CSS[:dark]), "dark": take(CSS[dark:])}
 
 
-def test_the_expected_heading_colors_are_sheetpeeks():
+def test_the_expected_heading_colors_are_sheetmosaics():
     assert _css_colors() == headings_grid.EXPECTED_HEADING_COLORS
 
 
@@ -287,7 +287,7 @@ COLOR_TOLERANCE = 10
 flat colors come back within a few units (the gray gridline 212, the headings' 22 and 86, the
 line between headings and cells 188,187,186, exact in the earlier suites' windows)."""
 HEADING_TOLERANCE = 4
-"""Per channel, for heading colors against sheetpeek's and between groups: flat colors."""
+"""Per channel, for heading colors against sheetmosaic's and between groups: flat colors."""
 
 
 def _line(strip_text):
@@ -322,7 +322,7 @@ pixels are 0.40 and 0.60 of teal (008080) and of blue (0000FF) to within 0.01.""
 def test_the_grid_color_is_drawn_in_the_palette_entry_one_device_pixel_wide(built):
     # colorId draws the palette's entry, one device pixel's worth: Excel anti-aliases it over two
     # pixels, 0.4 and 0.6 of the color (the heavier second at zoom 100, first at 200), where
-    # sheetpeek draws one pixel in the full color. 64, past the palette and malformed are the
+    # sheetmosaic draws one pixel in the full color. 64, past the palette and malformed are the
     # automatic gray, 2 pixels wide.
     refused, rows = _captured_groups(_captured())
     gray = "".join(f"{c:02X}" for c in GRIDLINE["mac"])
@@ -387,7 +387,7 @@ def test_the_headings_keep_their_colors_under_a_grid_color():
 
 
 @pytest.mark.excel
-def test_the_heading_colors_are_sheetpeeks():
+def test_the_heading_colors_are_sheetmosaics():
     # Dark paper 22, text 255, separators 86; light paper 247, separators 224,223,221 next to
     # the cells, text 94 (the pixel of the glyphs farthest from the paper).
     _, rows = _captured_groups(_captured())
@@ -421,14 +421,14 @@ def _tolerance(zoom):
 
 
 SCALE_ZOOMS = ("50", "100", "150")
-"""Zooms where Excel's bands are sheetpeek's, in sheet units."""
+"""Zooms where Excel's bands are sheetmosaic's, in sheet units."""
 NARROWER_ZOOMS = {"75": 6.0, "200": 4.5, "400": 4.5}
-"""Zooms where Excel's row band is narrower than sheetpeek's, by at most this many sheet
+"""Zooms where Excel's row band is narrower than sheetmosaic's, by at most this many sheet
 points (7 digits; 0.5 at 2 and 3): Excel sizes the heading digits at the zoom, an advance that
 is not a fixed share of the zoom (3, 4, 6, 9, 11 and 22 screen points at 50, 75, 100, 150, 200
-and 400), where sheetpeek scales the zoom-100 band. A known deviation."""
+and 400), where sheetmosaic scales the zoom-100 band. A known deviation."""
 BAND_PIXELS = 1
-"""Device pixels between a captured band and sheetpeek's: the bands end on device pixels (the
+"""Device pixels between a captured band and sheetmosaic's: the bands end on device pixels (the
 column band at zoom 150 is 64 where 21 pt makes 63)."""
 COLUMN_OUTLIER = ("rows_7", 3)
 """The column band of the 7-digit window is 2 device pixels off the other windows' at zoom 150,
@@ -487,7 +487,7 @@ def test_the_row_band_takes_the_last_rows_digits_not_the_first_rows():
 
 @pytest.mark.excel
 def test_the_bands_grow_with_the_normal_font():
-    # Calibri 8 to 36 with 2 digits, sheetpeek's table; Aptos Narrow 11 as Calibri 11.
+    # Calibri 8 to 36 with 2 digits, sheetmosaic's table; Aptos Narrow 11 as Calibri 11.
     _, rows = _captured_groups(_captured())
     compared = 0
     for row, _, size in _band_rows(rows, ("Calibri", "Aptos Narrow")):

@@ -1,7 +1,7 @@
 """Golden output of every backend for one workbook that exercises the layout.
 
 The expected files under ``tests/golden/`` are regenerated on purpose with
-``SHEETPEEK_UPDATE_GOLDEN=1 pytest tests/test_backends.py``, then read before committing.
+``SHEETMOSAIC_UPDATE_GOLDEN=1 pytest tests/test_backends.py``, then read before committing.
 """
 
 import datetime as dt
@@ -13,8 +13,8 @@ import openpyxl
 import pytest
 from openpyxl.styles import Alignment, Font, PatternFill
 
-import sheetpeek
-from sheetpeek.backends import (
+import sheetmosaic
+from sheetmosaic.backends import (
     DelimitedBackend,
     HTMLBackend,
     MarkdownBackend,
@@ -27,7 +27,7 @@ from sheetpeek.backends import (
 from tests.workbooks import save
 
 GOLDEN = Path(__file__).with_name("golden")
-UPDATE = os.environ.get("SHEETPEEK_UPDATE_GOLDEN") == "1"
+UPDATE = os.environ.get("SHEETMOSAIC_UPDATE_GOLDEN") == "1"
 
 
 def build_showcase(path: Path) -> Path:
@@ -88,7 +88,7 @@ def build_showcase(path: Path) -> Path:
 
 @pytest.fixture(scope="module")
 def showcase(tmp_path_factory):
-    return sheetpeek.read(
+    return sheetmosaic.read(
         build_showcase(tmp_path_factory.mktemp("golden") / "showcase.xlsx"), platform="mac"
     )
 
@@ -98,7 +98,7 @@ def check(name: str, text: str) -> None:
     if UPDATE:
         GOLDEN.mkdir(exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="")
-    assert path.exists(), f"missing golden file {name}; run with SHEETPEEK_UPDATE_GOLDEN=1"
+    assert path.exists(), f"missing golden file {name}; run with SHEETMOSAIC_UPDATE_GOLDEN=1"
     assert text == path.read_text(encoding="utf-8")
 
 
@@ -117,7 +117,7 @@ def check(name: str, text: str) -> None:
     ids=lambda value: value if isinstance(value, str) else "",
 )
 def test_golden(showcase, name, backend):
-    check(name, sheetpeek.render(showcase, backend))
+    check(name, sheetmosaic.render(showcase, backend))
 
 
 def test_golden_rich(showcase):
@@ -125,13 +125,13 @@ def test_golden_rich(showcase):
     backend = RichBackend(
         column_headings=True, row_headings=True, color_system="truecolor", force_terminal=True
     )
-    check("showcase.ansi", sheetpeek.render(showcase, backend))
+    check("showcase.ansi", sheetmosaic.render(showcase, backend))
 
 
 def test_rich_without_a_terminal_is_plain(showcase):
     pytest.importorskip("rich")
-    plain = sheetpeek.render(showcase, RichBackend(force_terminal=False))
-    text = sheetpeek.render(showcase, TextBackend())
+    plain = sheetmosaic.render(showcase, RichBackend(force_terminal=False))
+    text = sheetmosaic.render(showcase, TextBackend())
     assert "\x1b" not in plain
     assert [line.rstrip() for line in plain.splitlines()] == text.splitlines()
 
@@ -141,17 +141,17 @@ def test_rich_print_hook(showcase):
     console = rich_console.Console(file=io.StringIO(), width=200, color_system=None)
     console.print(showcase)
     printed = [line.rstrip() for line in console.file.getvalue().splitlines()]
-    assert printed == sheetpeek.render(showcase, "text").splitlines()
+    assert printed == sheetmosaic.render(showcase, "text").splitlines()
 
 
 def test_render_sources(tmp_path, showcase):
     path = build_showcase(tmp_path / "s.xlsx")
-    from_path = sheetpeek.render(path, "csv", sheet="Report", ref="A2:B3")
+    from_path = sheetmosaic.render(path, "csv", sheet="Report", ref="A2:B3")
     assert from_path == 'Region,Sales\nNorth,"1,234,567.89"\n'
     rendered = showcase.layout("characters")
-    assert sheetpeek.render(rendered, "csv") == sheetpeek.render(showcase, "csv")  # relaid out
+    assert sheetmosaic.render(rendered, "csv") == sheetmosaic.render(showcase, "csv")  # relaid out
     out = io.StringIO()
-    assert sheetpeek.render(showcase, "tsv", out=out) is None
+    assert sheetmosaic.render(showcase, "tsv", out=out) is None
     assert out.getvalue().startswith("Quarterly report, all regions\t")
 
 
@@ -167,21 +167,21 @@ def test_registry(showcase):
         def render(self, sheet, out, /):
             out.write(sheet.rows[0].cells[0].lines[0].upper())
 
-    assert isinstance(Shout(), sheetpeek.Backend)
-    assert sheetpeek.render(showcase, Shout()) == "QUARTERLY REPORT, ALL REGIONS"
+    assert isinstance(Shout(), sheetmosaic.Backend)
+    assert sheetmosaic.render(showcase, Shout()) == "QUARTERLY REPORT, ALL REGIONS"
     register_backend("shout", Shout)
     try:
-        assert sheetpeek.render(showcase, "shout") == "QUARTERLY REPORT, ALL REGIONS"
+        assert sheetmosaic.render(showcase, "shout") == "QUARTERLY REPORT, ALL REGIONS"
     finally:
-        from sheetpeek import backends
+        from sheetmosaic import backends
 
         del backends._REGISTRY["shout"]
 
 
 def test_empty_sheet(tmp_path):
-    sheet = sheetpeek.read(save(openpyxl.Workbook(), tmp_path / "empty.xlsx"), platform="mac")
+    sheet = sheetmosaic.read(save(openpyxl.Workbook(), tmp_path / "empty.xlsx"), platform="mac")
     for name in ("text", "markdown", "csv"):
-        assert sheetpeek.render(sheet, name) == ""
+        assert sheetmosaic.render(sheet, name) == ""
 
 
 def test_separator_must_be_one_character():
@@ -213,4 +213,4 @@ def test_markdown_shows_text_literally(tmp_path, text, cell):
     wb.active["A2"] = text
     path = tmp_path / "book.xlsx"
     wb.save(path)
-    assert sheetpeek.render(path, "markdown").splitlines()[2] == f"| {cell} |"
+    assert sheetmosaic.render(path, "markdown").splitlines()[2] == f"| {cell} |"

@@ -16,8 +16,8 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.styles.differential import DifferentialStyle
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
-import sheetpeek
-from sheetpeek._model import CellRange
+import sheetmosaic
+from sheetmosaic._model import CellRange
 from tests.watchdog import GIB, bounded
 from tests.workbooks import SHEET1, replace_sheet_data, rewrite, save
 
@@ -42,7 +42,7 @@ def test_the_extent_holds_what_excel_draws_and_nothing_else(tmp_path, path):
     assert blank
     book = tmp_path / "empty_styles.xlsx"
     suite.build(book)
-    used = sheetpeek.read(book).used_range
+    used = sheetmosaic.read(book).used_range
     # The bounds of the drawing cells; every case that draws nothing lies outside them.
     rows = [_rc(c)[0] for c in drawing]
     columns = [_rc(c)[1] for c in drawing]
@@ -57,7 +57,7 @@ def test_an_empty_cell_still_fits_its_row_inside_the_extent(tmp_path, platform, 
     (record,) = [r for r in _capture(CAPTURES / path) if r["case"] == "font_size_36"]
     book = tmp_path / "empty_styles.xlsx"
     suite.build(book)
-    rows = sheetpeek.read(book, platform=platform, ref="A1:K26").layout("excel").rows
+    rows = sheetmosaic.read(book, platform=platform, ref="A1:K26").layout("excel").rows
     assert {r.index: r.height_pt for r in rows}[22] == float(record["height_pt"])
 
 
@@ -73,7 +73,7 @@ def _book(tmp_path, build):
     build(ws)
     path = tmp_path / "book.xlsx"
     wb.save(path)
-    return sheetpeek.read(path).used_range
+    return sheetmosaic.read(path).used_range
 
 
 @pytest.mark.parametrize(
@@ -180,7 +180,7 @@ def test_a_sheet_of_styled_empty_cells_is_empty(tmp_path):
     wb.active["C3"].alignment = Alignment(wrap_text=True)
     path = tmp_path / "book.xlsx"
     wb.save(path)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert (sheet.used_range, sheet.ref, sheet.cells) == (None, None, ())
 
 
@@ -190,7 +190,7 @@ def test_a_given_range_still_shows_the_styled_cells_in_it(tmp_path):
     wb.active["C3"].font = Font(size=36)
     path = tmp_path / "book.xlsx"
     wb.save(path)
-    sheet = sheetpeek.read(path, ref="A1:C3")
+    sheet = sheetmosaic.read(path, ref="A1:C3")
     assert sheet.used_range == CellRange.parse("A1")
     assert sheet.cell(3, 3).style.font.size == 36
 
@@ -223,9 +223,9 @@ def _far_corner(path):
 def _read_far_corner(folder):
     path = Path(folder) / "far.xlsx"
     _far_corner(path)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.used_range == CellRange.parse("A1:J20")
-    sheetpeek.notices(sheet, "html")
+    sheetmosaic.notices(sheet, "html")
     return str(sheet.used_range)
 
 

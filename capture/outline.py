@@ -229,7 +229,7 @@ EXPECTED: dict[str, Any] = {
     ),
     **dict.fromkeys(("view_off", "view_off_props_on")),
 }  # fmt: skip
-"""What sheetpeek lays out for each group: per row and column, ``lane:kind`` of each mark (the
+"""What sheetmosaic lays out for each group: per row and column, ``lane:kind`` of each mark (the
 gutters' lanes, rows and columns); ``"the same as main"``; ``None`` draws no outline."""
 
 

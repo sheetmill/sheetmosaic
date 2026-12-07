@@ -2,7 +2,7 @@
 
 Every source below puts the same payload in one string a file controls. Every output is parsed,
 never searched: HTML with ``html.parser``, Markdown through a CommonMark renderer that allows HTML
-and then ``html.parser``. What the parser finds must be only what sheetpeek writes itself. The
+and then ``html.parser``. What the parser finds must be only what sheetmosaic writes itself. The
 renderer is a development dependency: without it the Markdown tests skip, and the others run.
 """
 
@@ -20,10 +20,10 @@ import pytest
 from openpyxl.styles import Alignment, Border, Font, GradientFill, PatternFill, Side
 from openpyxl.styles.colors import Color
 
-import sheetpeek
-from sheetpeek import PackageError
-from sheetpeek._serve import make_server
-from sheetpeek.backends import HTMLBackend, MarkdownBackend
+import sheetmosaic
+from sheetmosaic import PackageError
+from sheetmosaic._serve import make_server
+from sheetmosaic.backends import HTMLBackend, MarkdownBackend
 from tests.workbooks import (
     NS,
     R_NS,
@@ -79,7 +79,7 @@ IDS = r"sp-[A-Z]+[0-9]+|sp-[0-9]+(?:-[A-Z]+[0-9]+)?"
 
 
 def safe_href(value: str) -> bool:
-    """Whether a link goes somewhere sheetpeek allows: a page of serve, a cell, or a URL."""
+    """Whether a link goes somewhere sheetmosaic allows: a page of serve, a cell, or a URL."""
     if value.startswith(("/", "#sp-")):
         return value.startswith("/") or re.fullmatch(f"#(?:{IDS})", value) is not None
     return urlsplit(value).scheme.lower() in LINK_SCHEMES
@@ -779,7 +779,7 @@ LAYOUTS = {
 
 def read_or_refused(path):
     try:
-        return sheetpeek.read(path, limits=sheetpeek.ReadLimits(max_cells=1_000_000))
+        return sheetmosaic.read(path, limits=sheetmosaic.ReadLimits(max_cells=1_000_000))
     except PackageError:
         return None
 
@@ -812,7 +812,7 @@ def test_each_source_reaches_the_output_as_expected(build, tmp_path):
     if build.__name__ in REACHES["refused"]:
         assert sheet is None
         return
-    page = parse(sheetpeek.render(sheet, HTMLBackend()))
+    page = parse(sheetmosaic.render(sheet, HTMLBackend()))
     text = MARK in "".join(page.text)
     attribute = any(MARK in value for _, value in page.attributes)
     if build.__name__ in REACHES["absent"]:
@@ -834,7 +834,7 @@ def source(request, tmp_path):
 def test_html_holds_no_markup_from_the_file(source, backend, layout):
     sheet = read_or_refused(source)
     if sheet is not None:
-        assert_html_is_ours(sheetpeek.render(layout(sheet), backend))
+        assert_html_is_ours(sheetmosaic.render(layout(sheet), backend))
 
 
 @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS.keys())
@@ -844,7 +844,7 @@ def test_markdown_holds_no_markup_from_the_file(source, backend, layout):
     sheet = read_or_refused(source)
     if sheet is None:
         return
-    rendered = sheetpeek.render(layout(sheet), backend)
+    rendered = sheetmosaic.render(layout(sheet), backend)
     found = parse(renderer.render(rendered))
     assert set(found.tags) <= MARKDOWN_TAGS, set(found.tags) - MARKDOWN_TAGS
     assert all(
@@ -863,7 +863,7 @@ def sheet_lines(rendered):
 def test_a_cell_is_shown_as_its_literal_text_in_html(tmp_path, layout):
     # The other half of correct escaping: nothing is lost, in the text the reader sees.
     sheet = read_or_refused(inline(tmp_path))
-    page = assert_html_is_ours(sheetpeek.render(layout(sheet), HTMLBackend()))
+    page = assert_html_is_ours(sheetmosaic.render(layout(sheet), HTMLBackend()))
     assert PAYLOAD in "".join(page.text)
 
 
@@ -871,7 +871,7 @@ def test_a_cell_is_shown_as_its_literal_text_in_html(tmp_path, layout):
 def test_a_cell_is_shown_as_its_literal_text_in_markdown(tmp_path, layout):
     renderer = markdown_renderer()
     sheet = read_or_refused(inline(tmp_path))
-    rendered = sheetpeek.render(layout(sheet), "markdown")
+    rendered = sheetmosaic.render(layout(sheet), "markdown")
     assert PAYLOAD in "".join(parse(renderer.render(rendered)).text)
 
 
@@ -895,8 +895,11 @@ BOOK_TAGS = frozenset({"nav", "section", "p"})
 @pytest.mark.parametrize("options", WORKBOOK_PAGES.values(), ids=WORKBOOK_PAGES.keys())
 def test_the_workbook_page_holds_no_markup_from_the_file(source, options):
     try:
-        page = sheetpeek.render_workbook(
-            source, limits=sheetpeek.ReadLimits(max_cells=1_000_000), on_notice="ignore", **options
+        page = sheetmosaic.render_workbook(
+            source,
+            limits=sheetmosaic.ReadLimits(max_cells=1_000_000),
+            on_notice="ignore",
+            **options,
         )
     except PackageError:
         return
@@ -905,13 +908,13 @@ def test_the_workbook_page_holds_no_markup_from_the_file(source, options):
 
 def test_the_workbook_page_shows_sheet_names_as_text(tmp_path):
     path = other_sheet_name(tmp_path)
-    page = sheetpeek.render_workbook(path, hidden_sheets=True, on_notice="ignore")
+    page = sheetmosaic.render_workbook(path, hidden_sheets=True, on_notice="ignore")
     found = assert_html_is_ours(page, extra_tags=BOOK_TAGS)
     assert PAYLOAD in "".join(found.text)  # the tab's label
     assert ("href", "#sp-2-B2") in found.attributes  # the link, by the sheet's position
     assert ("id", "sp-2-B2") in found.attributes
     assert not any(MARK in value for _, value in found.attributes)
-    hidden = sheetpeek.render_workbook(path, on_notice="ignore")
+    hidden = sheetmosaic.render_workbook(path, on_notice="ignore")
     assert MARK not in hidden
 
 
@@ -1020,7 +1023,7 @@ def test_serve_shows_a_payload_as_text(served):
 @pytest.mark.parametrize("option", ["shown", "hover", "all"])
 def test_notes_drawn_hold_no_markup_from_the_file(build, option, tmp_path):
     sheet = read_or_refused(build(tmp_path))
-    page = sheetpeek.render(sheet.layout("excel", notes=option), HTMLBackend())
+    page = sheetmosaic.render(sheet.layout("excel", notes=option), HTMLBackend())
     found = assert_html_is_ours(page)
     if build is note_text:
         assert MARK in "".join(found.text)  # the note's text, as text

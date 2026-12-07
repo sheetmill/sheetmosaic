@@ -71,7 +71,7 @@ def _geometry(action: str) -> int:
     from capture.screen import geometry
     from capture.screen.session import CONTAINER, ExcelSession
 
-    folder = CONTAINER / "sheetpeek-capture"
+    folder = CONTAINER / "sheetmosaic-capture"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"geometry_{os.getpid()}.xlsx"
     Workbook().save(path)

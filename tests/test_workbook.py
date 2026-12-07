@@ -16,9 +16,9 @@ from openpyxl.chart import BarChart, Reference
 from openpyxl.styles import PatternFill
 from openpyxl.styles.colors import Color
 
-import sheetpeek
-from sheetpeek import LimitError, NotAWorksheetError, ReadLimits
-from sheetpeek.cli import main
+import sheetmosaic
+from sheetmosaic import LimitError, NotAWorksheetError, ReadLimits
+from sheetmosaic.cli import main
 from tests.workbooks import rewrite, save
 
 REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -105,7 +105,7 @@ def active_tab(path, index):
 
 def page(source, **options):
     options.setdefault("on_notice", "ignore")
-    result = sheetpeek.render_workbook(source, **options)
+    result = sheetmosaic.render_workbook(source, **options)
     assert result is not None
     return result
 
@@ -118,7 +118,7 @@ def nav(markup):
 
 
 def test_sheets_list_kind_state_and_tab_color(tabs):
-    with sheetpeek.open(tabs) as book:
+    with sheetmosaic.open(tabs) as book:
         found = [(s.name, s.kind, s.state, s.tab_color) for s in book.sheets]
     # Theme accent1 of the default theme is 4F81BD and indexed 12 is 0000FF, as drawn on the
     # tabs, and auto draws an uncolored tab (tab_strip).
@@ -134,7 +134,7 @@ def test_sheets_list_kind_state_and_tab_color(tabs):
 
 
 def test_sheets_tell_kinds_from_the_relationship_type(kinds):
-    with sheetpeek.open(kinds) as book:
+    with sheetmosaic.open(kinds) as book:
         assert [(s.name, s.kind, s.readable) for s in book.sheets] == [
             ("Data", "worksheet", True),
             ("Dialog", "dialogsheet", False),
@@ -146,26 +146,26 @@ def test_sheets_tell_kinds_from_the_relationship_type(kinds):
 
 @pytest.mark.parametrize(("name", "words"), [("Chart", "chartsheet"), ("Dialog", "dialog sheet")])
 def test_a_chartsheet_or_dialog_sheet_is_not_a_worksheet(kinds, name, words):
-    with sheetpeek.open(kinds) as book, pytest.raises(NotAWorksheetError, match=words) as caught:
+    with sheetmosaic.open(kinds) as book, pytest.raises(NotAWorksheetError, match=words) as caught:
         book.sheet(name)
     assert isinstance(caught.value, ValueError)
 
 
 def test_a_macro_sheet_renders_as_a_worksheet_with_its_notice(kinds):
-    sheet = sheetpeek.read(kinds, "Macro")
+    sheet = sheetmosaic.read(kinds, "Macro")
     assert sheet.cell(1, 1).value == "Macro"
     assert [n.code for n in sheet.notices] == ["sheet.macrosheet"]
 
 
 def test_the_default_sheet_skips_an_active_chartsheet(kinds):
-    assert sheetpeek.read(active_tab(kinds, 3)).name == "Data"
-    assert sheetpeek.read(active_tab(kinds, 2)).name == "Macro"
-    assert sheetpeek.read(active_tab(kinds, 1)).name == "Data"  # a dialog sheet
+    assert sheetmosaic.read(active_tab(kinds, 3)).name == "Data"
+    assert sheetmosaic.read(active_tab(kinds, 2)).name == "Macro"
+    assert sheetmosaic.read(active_tab(kinds, 1)).name == "Data"  # a dialog sheet
 
 
 def test_the_default_sheet_skips_a_hidden_active_sheet(tabs):
-    assert sheetpeek.read(active_tab(tabs, 6)).name == "Active"
-    assert sheetpeek.read(active_tab(tabs, 2)).name == "Index"
+    assert sheetmosaic.read(active_tab(tabs, 6)).name == "Active"
+    assert sheetmosaic.read(active_tab(tabs, 2)).name == "Index"
 
 
 def test_a_sheet_listed_without_a_part_still_counts_in_tab_and_name_indexes(tmp_path):
@@ -194,16 +194,16 @@ def test_a_sheet_listed_without_a_part_still_counts_in_tab_and_name_indexes(tmp_
 
     rewrite(path, WORKBOOK, edit)
     active_tab(path, 2)
-    assert sheetpeek.read(path).name == "Second"
-    assert sheetpeek.read(path, "Second").print_areas == (sheetpeek.CellRange(1, 1, 2, 2),)
-    assert sheetpeek.read(path, "Third").print_areas == (sheetpeek.CellRange(3, 3, 4, 4),)
+    assert sheetmosaic.read(path).name == "Second"
+    assert sheetmosaic.read(path, "Second").print_areas == (sheetmosaic.CellRange(1, 1, 2, 2),)
+    assert sheetmosaic.read(path, "Third").print_areas == (sheetmosaic.CellRange(3, 3, 4, 4),)
 
 
 def test_a_workbook_of_chartsheets_has_no_default_sheet(kinds):
     # with lxml installed, openpyxl writes the r: namespace before the name
     hide = r'(<sheet [^>]*?name="(?:Data|Macro)" sheetId="\d+") state="visible"'
     rewrite(kinds, WORKBOOK, lambda t: re.sub(hide, r'\1 state="hidden"', t))
-    assert sheetpeek.read(kinds).name == "Data"  # hidden, but the only readable kind left
+    assert sheetmosaic.read(kinds).name == "Data"  # hidden, but the only readable kind left
     rewrite(
         kinds,
         RELS,
@@ -213,19 +213,19 @@ def test_a_workbook_of_chartsheets_has_no_default_sheet(kinds):
         ).replace("xlMacrosheet", "dialogsheet"),
     )
     with pytest.raises(NotAWorksheetError, match="no worksheet"):
-        sheetpeek.read(kinds)
+        sheetmosaic.read(kinds)
 
 
 def test_very_hidden_sheets_render_by_name(tabs):
-    sheet = sheetpeek.read(tabs, "Secret")
+    sheet = sheetmosaic.read(tabs, "Secret")
     assert (sheet.state, sheet.cell(1, 1).value) == ("very_hidden", "secret")
 
 
 def test_a_one_sheet_render_reports_the_tab_color_as_an_option(tabs):
-    (notice,) = [n for n in sheetpeek.read(tabs).notices if n.code == "sheet.tab_color"]
+    (notice,) = [n for n in sheetmosaic.read(tabs).notices if n.code == "sheet.tab_color"]
     assert (notice.outcome, notice.reason) == ("omitted", "option")
     assert "render_workbook" in notice.message
-    assert not [n for n in sheetpeek.read(tabs, "Auto").notices if n.code == "sheet.tab_color"]
+    assert not [n for n in sheetmosaic.read(tabs, "Auto").notices if n.code == "sheet.tab_color"]
 
 
 # --- the workbook page
@@ -297,7 +297,7 @@ def test_chartsheets_and_dialog_sheets_get_a_tab_and_a_panel(kinds):
     assert re.findall(r">([^<]+)</a>", nav(markup)) == ["Data", "Dialog", "Macro", "Chart"]
     assert "&#x27;Chart&#x27; is a chartsheet: charts are not shown." in markup
     assert "&#x27;Dialog&#x27; is a dialog sheet, a legacy form: it is not shown." in markup
-    assert markup.count('<div class="sheetpeek') == 2
+    assert markup.count('<div class="sheetmosaic') == 2
 
 
 def linked_book(path):
@@ -338,7 +338,7 @@ def test_links_to_another_sheet_on_the_page_go_there(tmp_path):
 
 
 def test_a_one_sheet_render_keeps_its_links_and_ids(tmp_path):
-    markup = sheetpeek.render(linked_book(tmp_path / "links.xlsx"), "html", on_notice="ignore")
+    markup = sheetmosaic.render(linked_book(tmp_path / "links.xlsx"), "html", on_notice="ignore")
     assert re.findall(r'<a href="(#[^"]+)">', markup) == ["#sp-A1"]
     assert markup.count("<a>") == 5
 
@@ -349,7 +349,7 @@ def test_links_followed_on_the_page_are_not_reported(tmp_path):
     by_code = {(n.sheet, n.code): n for n in found}
     assert by_code[("From", "link.elsewhere")].count == 3
     assert ("To sheet", "link.elsewhere") not in by_code
-    one = sheetpeek.notices(linked_book(tmp_path / "again.xlsx"), "html", sheet="To sheet")
+    one = sheetmosaic.notices(linked_book(tmp_path / "again.xlsx"), "html", sheet="To sheet")
     assert [n.count for n in one if n.code == "link.elsewhere"] == [1]
 
 
@@ -367,9 +367,9 @@ def test_notices_are_delivered_per_sheet_and_for_the_workbook(tabs):
 
 
 def test_the_default_is_one_warning_per_sheet_and_one_for_the_workbook(kinds):
-    with pytest.warns(sheetpeek.NotShownWarning) as caught:
-        sheetpeek.render_workbook(kinds)
-    messages = [str(w.message) for w in caught if w.category is sheetpeek.NotShownWarning]
+    with pytest.warns(sheetmosaic.NotShownWarning) as caught:
+        sheetmosaic.render_workbook(kinds)
+    messages = [str(w.message) for w in caught if w.category is sheetmosaic.NotShownWarning]
     assert len(messages) == 2
     assert messages[0].startswith("sheet 'Macro' to html")
     assert messages[1].startswith("workbook to html: 2 kind(s)")
@@ -395,8 +395,8 @@ def fills_book(path):
 def test_generated_classes_are_unique_to_each_sheet(tmp_path):
     markup = page(fills_book(tmp_path / "fills.xlsx"))
     assert re.findall(r'<i class="(sp-f-[a-z-]+)"', markup) == ["sp-f-a-a", "sp-f-b-a"]
-    assert markup.count(".sheetpeek .sp-f-a-a {") == markup.count(".sheetpeek .sp-f-b-a {") == 1
-    single = sheetpeek.render(fills_book(tmp_path / "one.xlsx"), "html", on_notice="ignore")
+    assert markup.count(".sheetmosaic .sp-f-a-a {") == markup.count(".sheetmosaic .sp-f-b-a {") == 1
+    single = sheetmosaic.render(fills_book(tmp_path / "one.xlsx"), "html", on_notice="ignore")
     assert re.findall(r'<i class="(sp-f-[a-z-]+)"', single) == ["sp-f-a"]
 
 
@@ -415,13 +415,13 @@ def test_a_fragment_and_options(tabs):
     assert 'data-color-scheme="dark"' in markup
     assert ".sp-book > nav a { background: #3a3a3a; color: #bbbbbb; }" in markup
     with pytest.raises(TypeError):
-        sheetpeek.render_workbook(tabs, bogus=True)
+        sheetmosaic.render_workbook(tabs, bogus=True)
 
 
 def test_an_open_book_is_left_open_and_out_is_written(tabs):
     out = io.StringIO()
-    with sheetpeek.open(tabs) as book:
-        assert sheetpeek.render_workbook(book, out=out, on_notice="ignore") is None
+    with sheetmosaic.open(tabs) as book:
+        assert sheetmosaic.render_workbook(book, out=out, on_notice="ignore") is None
         assert book.sheet("Plain").cell(1, 1).value == "plain"
     assert "<title>tabs.xlsx</title>" in out.getvalue()
     with tabs.open("rb") as handle:
@@ -447,7 +447,7 @@ def test_cli_hidden_sheets_goes_with_all_sheets(tabs, capsys):
 
 def test_cli_all_sheets_reports_and_is_strict(tabs, capsys):
     assert main(["view", str(tabs), "--all-sheets", "--strict"]) == 3
-    assert "sheetpeek: sheet.hidden: hidden sheets not shown (2" in capsys.readouterr().err
+    assert "sheetmosaic: sheet.hidden: hidden sheets not shown (2" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -481,7 +481,7 @@ def test_render_still_warns_once(tabs):
         warnings.simplefilter("always")
         # garbage collection may emit an earlier test's unclosed file here
         warnings.simplefilter("ignore", ResourceWarning)
-        sheetpeek.render(tabs, "html")
+        sheetmosaic.render(tabs, "html")
     assert len(caught) == 1
 
 
@@ -497,7 +497,7 @@ def test_a_tab_color_reaches_css_only_as_hex(kinds, color):
     tab = f"<sheetPr><tabColor rgb={quoteattr(color)} />"
     rewrite(kinds, "xl/worksheets/sheet2.xml", lambda t: t.replace("<sheetPr>", tab, 1))
     markup = page(kinds)
-    with sheetpeek.open(kinds) as book:
+    with sheetmosaic.open(kinds) as book:
         expected = (
             f"{int(color, 16) & 0xFFFFFF:06X}"
             if re.fullmatch("[0-9A-Fa-f]{1,7}", color)
@@ -536,7 +536,7 @@ def test_a_dialog_sheets_tab_color_is_drawn(kinds):
 def test_a_tab_tint_is_read_as_excel_reads_it(kinds, tint, expected):
     tab = f'<sheetPr><tabColor theme="4" tint="{tint}" />'
     rewrite(kinds, "xl/worksheets/sheet2.xml", lambda t: t.replace("<sheetPr>", tab, 1))
-    with sheetpeek.open(kinds) as book:
+    with sheetmosaic.open(kinds) as book:
         assert book.sheets[1].tab_color == expected
 
 
@@ -544,5 +544,5 @@ def test_a_tab_color_is_read_only_from_sheet_properties(kinds):
     # sheetPr comes first; a tabColor anywhere else is not the tab's, and the read stops there.
     misplaced = '<customSheetViews><tabColor rgb="FF00FF00" /></customSheetViews><sheetPr>'
     rewrite(kinds, "xl/worksheets/sheet2.xml", lambda t: t.replace("<sheetPr>", misplaced, 1))
-    with sheetpeek.open(kinds) as book:
+    with sheetmosaic.open(kinds) as book:
         assert book.sheets[1].tab_color is None

@@ -50,7 +50,7 @@ BUILD_DIR = ROOT / "capture" / "build" / "package_more"
 SAVED = BUILD_DIR / "excel.tsv"
 CONTAINER_DIR = (
     Path.home() / "Library" / "Containers" / "com.microsoft.Excel" / "Data" / "Documents"
-    / "sheetpeek" / "package_more"
+    / "sheetmosaic" / "package_more"
 )  # fmt: skip
 SCRIPT = Path(__file__).with_name("package_more_open.applescript")
 RESTORE = Path(__file__).with_name("restore_alerts.applescript")
@@ -120,7 +120,7 @@ CASES: tuple[tuple[str, Callable[[bytes], bytes]], ...] = (
 )
 
 EXPECTED: dict[str, tuple[float, float, float, float, float] | None] = {
-    # What sheetpeek takes for each case today, by running it on the built workbook (in excel
+    # What sheetmosaic takes for each case today, by running it on the built workbook (in excel
     # mode, hidden columns shown): None where it refuses the file, else the widths of columns A
     # and B and the heights of rows 1 and 2 in points, and A1's font size. The capture shows
     # where Excel differs.

@@ -180,8 +180,8 @@ def run() -> None:
     if not edition:
         raise SystemExit("state the Excel edition (Excel > About Excel) in EXCEL_EDITION")
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
-    (CONTAINER / "sheetpeek-capture").mkdir(parents=True, exist_ok=True)
-    path = CONTAINER / "sheetpeek-capture" / f"cf_scales_{os.getpid()}.xlsx"
+    (CONTAINER / "sheetmosaic-capture").mkdir(parents=True, exist_ok=True)
+    path = CONTAINER / "sheetmosaic-capture" / f"cf_scales_{os.getpid()}.xlsx"
     found = environment(edition)
     session = ExcelSession(path, evidence=BUILD_DIR / "excel_timeouts")
     try:

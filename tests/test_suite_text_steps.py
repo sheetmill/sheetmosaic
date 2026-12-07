@@ -1,7 +1,7 @@
 """The screen suite ``text_steps`` (indents under other Normal fonts, shrink to fit by single
 characters; ARCHITECTURE.md §4.6 and §4.13), without Excel.
 
-Its workbooks are built and read back with sheetpeek; its measuring runs on a synthetic capture
+Its workbooks are built and read back with sheetmosaic; its measuring runs on a synthetic capture
 with known marks. The comparisons with ``tests/captures/text_steps.tsv`` are skipped until that
 capture exists.
 """
@@ -12,7 +12,7 @@ from capture import text_steps as suite
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 
 BLACK = (0, 0, 0)
@@ -30,7 +30,7 @@ def built(tmp_path_factory):
 
 def test_each_workbook_reads_back_with_its_normal_font(built):
     for group, path in built.items():
-        sheet = sheetpeek.read(path, platform="mac")
+        sheet = sheetmosaic.read(path, platform="mac")
         name, size = suite.FACES[group]
         assert (sheet.normal_font.name, sheet.normal_font.size) == (name, size), group
         for case in suite.cases(group):
@@ -38,14 +38,14 @@ def test_each_workbook_reads_back_with_its_normal_font(built):
 
 
 def test_the_cases_are_what_their_names_say(built):
-    sheet = sheetpeek.read(built["indent_calibri11"], platform="mac")
+    sheet = sheetmosaic.read(built["indent_calibri11"], platform="mac")
     for case in suite.cases("indent_calibri11"):
         face, size, align, _, level = case.name.rsplit(" ", 4)
         style = sheet.cell(*_at(case.cell)).style
         assert (style.h_align, style.indent) == (align, int(level)), case.name
         font = sheet.cell(*_at(case.cell)).font
         assert (font.name, font.size) == (face, float(size)), case.name
-    sheet = sheetpeek.read(built["shrink"], platform="mac")
+    sheet = sheetmosaic.read(built["shrink"], platform="mac")
     for case in suite.cases("shrink"):
         cell = sheet.cell(*_at(case.cell))
         if case.name.startswith("shrunk"):
@@ -110,8 +110,8 @@ def _captured():
 
 
 def _drawn(path, group):
-    """sheetpeek's runs for each case: the first run's left and the last run's right, points."""
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    """sheetmosaic's runs for each case: the first run's left and the last run's right, points."""
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     columns = {c.index: c for c in rendered.columns}
     found = {}
     for case in suite.cases(group):
@@ -129,8 +129,8 @@ def _drawn(path, group):
 
 
 @pytest.mark.excel
-def test_each_indent_level_moves_the_text_as_sheetpeek_moves_it(built):
-    # The ink's edge at each level less its edge at level 0, against sheetpeek's runs: the side
+def test_each_indent_level_moves_the_text_as_sheetmosaic_moves_it(built):
+    # The ink's edge at each level less its edge at level 0, against sheetmosaic's runs: the side
     # bearings cancel, so half a point (one device pixel on the Mac) is the tolerance.
     captured = _captured()
     wrong = {}
@@ -158,7 +158,7 @@ KNOWN_STEPS: dict[str, tuple[int, float]] = {}
 
 
 @pytest.mark.excel
-def test_each_shrunk_length_takes_the_step_sheetpeek_gives_it(built):
+def test_each_shrunk_length_takes_the_step_sheetmosaic_gives_it(built):
     # The ink width over the unshrunk reference's, to the nearest seventh (text_style_more's
     # steps: within 0.04 of k/7 at Calibri 11, 0.14 between steps).
     captured = _captured()
@@ -180,7 +180,7 @@ def test_each_shrunk_length_takes_the_step_sheetpeek_gives_it(built):
 def test_shrunk_text_takes_every_whole_point_advance(group, unshrunk):
     # The drawn "H" advance of each length: its ink width plus the unshrunk text's side bearings
     # (from the two references), over its length. Every one is a whole point, and every whole
-    # point from the unshrunk advance down to 1 is drawn: sheetpeek's sevenths are this at
+    # point from the unshrunk advance down to 1 is drawn: sheetmosaic's sevenths are this at
     # Calibri 11, where "H" is 7 pt, and a known deviation at other sizes (§4.13). Lengths whose
     # 1-pt text is too faint for the ink threshold have no ink and are left out.
     captured = _captured()
@@ -209,9 +209,9 @@ def test_shrunk_text_takes_every_whole_point_advance(group, unshrunk):
 @pytest.mark.parametrize(
     ("group", "unshrunk"), [("shrink_calibri16", 10), ("shrink_aptos_narrow11", 7)]
 )
-def test_each_shrunk_length_takes_the_level_sheetpeek_gives_it(built, group, unshrunk):
+def test_each_shrunk_length_takes_the_level_sheetmosaic_gives_it(built, group, unshrunk):
     # The level Excel draws, read as above (the "H" advance from the ink width and the unshrunk
-    # text's side bearings), against sheetpeek's scale times the unshrunk advance (§4.13).
+    # text's side bearings), against sheetmosaic's scale times the unshrunk advance (§4.13).
     captured = _captured()
     drawn = _drawn(built[group], group)
     short, long = (_ink_width(captured[(group, cell)]) for cell in suite.REFERENCES)

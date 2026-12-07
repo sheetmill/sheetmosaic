@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "tests" / "captures" / "theme_colors.tsv"
 CONTAINER_DIR = (
     Path.home() / "Library" / "Containers" / "com.microsoft.Excel" / "Data" / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )  # fmt: skip
 WORKBOOK = CONTAINER_DIR / "theme_colors.xlsx"
 THEMES = range(12)

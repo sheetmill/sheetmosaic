@@ -178,97 +178,97 @@ GROUPS = {
 FITTED_GROUPS = ("styled", "scripts")
 """``row_height_fitted``'s groups in the job ``fitted_rows``."""
 PURPOSES = {
-    "cells": "sheetpeek capture group cells: the text Excel shows in merged cells and for "
+    "cells": "sheetmosaic capture group cells: the text Excel shows in merged cells and for "
     "error values at set column widths (suites merge_width and error_width)",
-    "borders_fills": "sheetpeek capture group borders_fills: window pictures of each border "
+    "borders_fills": "sheetmosaic capture group borders_fills: window pictures of each border "
     "line style and each pattern fill at zoom 100 and 200 (suites borders and fills)",
-    "text_steps": "sheetpeek capture group text_steps: window pictures of indents under seven "
+    "text_steps": "sheetmosaic capture group text_steps: window pictures of indents under seven "
     "Normal fonts and of shrink to fit by single characters, at zoom 100 (suite text_steps)",
-    "shrink_fonts": "sheetpeek capture group shrink_fonts: window pictures of shrink to fit "
+    "shrink_fonts": "sheetmosaic capture group shrink_fonts: window pictures of shrink to fit "
     "under cell fonts the group text_steps does not hold, at zoom 100 (text_steps' group "
     "shrink_fonts)",
-    "font_cut": "sheetpeek capture group font_cut: window pictures of cells whose fonts lie "
+    "font_cut": "sheetmosaic capture group font_cut: window pictures of cells whose fonts lie "
     "past the workbook's font table's cut, under other themes and Normal fonts, at zoom 100 "
     "(suite font_cut)",
-    "font_faces": "sheetpeek capture group font_faces: window pictures of cells past the font "
+    "font_faces": "sheetmosaic capture group font_faces: window pictures of cells past the font "
     "table's cut beside reference cells in five faces, under two Normal fonts, at zoom 100 "
     "(font_cut's faces groups)",
-    "font_aptos": "sheetpeek capture group font_aptos: window pictures of cells past the font "
+    "font_aptos": "sheetmosaic capture group font_aptos: window pictures of cells past the font "
     "table's cut beside reference cells, under an Aptos Narrow theme and Normal font, at zoom "
     "100 (font_cut's group faces_aptos)",
-    "merge_rows": "sheetpeek capture group merge_rows: the heights Excel fits to rows around "
+    "merge_rows": "sheetmosaic capture group merge_rows: the heights Excel fits to rows around "
     "merges across rows, and the font it applies in each merge, read from Excel.",
-    "fitted_rows": "sheetpeek capture group fitted_rows: the heights Excel fits to rows of "
+    "fitted_rows": "sheetmosaic capture group fitted_rows: the heights Excel fits to rows of "
     "superscript, subscript and accounting-underlined text and of wrapped, justified and "
     "distributed text of one to six lines, and the font it applies, read from Excel.",
-    "wrap_band": "sheetpeek capture group wrap_band: the heights Excel fits to rows of "
+    "wrap_band": "sheetmosaic capture group wrap_band: the heights Excel fits to rows of "
     "wrapped two-word texts whose width steps by one unit across the column's last pixels or "
     "points, at several column widths, with each column's width and the applied font, read "
     "from Excel.",
-    "wrap_steps": "sheetpeek capture group wrap_steps: the heights Excel fits to rows of "
+    "wrap_steps": "sheetmosaic capture group wrap_steps: the heights Excel fits to rows of "
     "wrapped two-word texts across a column's last pixels or points, at columns placing "
     "autofit's later long-text steps and under a Courier 10 Normal font, with each column's "
     "width and the applied font, read from Excel.",
-    "refit_rows": "sheetpeek capture group refit_rows: the heights Excel lays out for rows "
+    "refit_rows": "sheetmosaic capture group refit_rows: the heights Excel lays out for rows "
     "storing a height without customHeight, below, at and above the height their cell fits, "
     'for a sheet as Excel for Mac saves it, for heights of 0 written as ht="0" and ht="", '
     "in sheets with a custom default height or zeroHeight, and for rows with spans and "
     "x14ac:dyDescent in a workbook of AppVersion 15.0300 under Arial 10, 11 and 8 Normal "
     "fonts, read from Excel.",
-    "saved_rows": "sheetpeek capture group saved_rows: a copy Excel saves of a workbook of one "
+    "saved_rows": "sheetmosaic capture group saved_rows: a copy Excel saves of a workbook of one "
     "cell a row, rows without customHeight with and without a height and one with it, and a "
     "cell in a lower-case face name, kept with the results for the rows Excel writes.",
-    "stored_rows": "sheetpeek capture group stored_rows: the heights and tops Excel lays out for "
+    "stored_rows": "sheetmosaic capture group stored_rows: the heights and tops Excel lays out for "
     "rows whose height a file stores in points, across the fractions of a pixel, as a row's ht "
     "with customHeight and without and as the sheet's defaultRowHeight, read from Excel.",
-    "row_labels": "sheetpeek capture group row_labels: a window picture at zoom 100 of text "
+    "row_labels": "sheetmosaic capture group row_labels: a window picture at zoom 100 of text "
     "beside a merge across columns and beside empty cells styled angled, in rows of a fixed "
     "height, and of turned text, merged or not, in fitted rows (row_bottoms' group labels)",
-    "line_budget": "sheetpeek capture group line_budget: window pictures of two-word texts as "
+    "line_budget": "sheetmosaic capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
-    "cf_package": "sheetpeek capture group cf_package: a window picture at zoom 100 of "
+    "cf_package": "sheetmosaic capture group cf_package: a window picture at zoom 100 of "
     "conditional formats in Excel 2010's extension under other spellings of its URI and of a "
     "rule's id (suite cf_package)",
-    "cf_rules": "sheetpeek capture group cf_rules: the fill and font color Excel displays, and "
+    "cf_rules": "sheetmosaic capture group cf_rules: the fill and font color Excel displays, and "
     "the text it shows, in cells under conditional formatting rules of every rule type, one "
     "rule a row drawing a red fill, read from Excel.",
-    "cf_bars": "sheetpeek capture group cf_bars: a window picture at zoom 100 of data bars over "
+    "cf_bars": "sheetmosaic capture group cf_bars: a window picture at zoom 100 of data bars over "
     "values of every kind, with their stops, lengths and colors varied (suite cf_bars)",
-    "cf_bars_ext": "sheetpeek capture group cf_bars_ext: a window picture at zoom 100 of data "
+    "cf_bars_ext": "sheetmosaic capture group cf_bars_ext: a window picture at zoom 100 of data "
     "bars with Excel 2010's extension: solid and gradient fills, borders, negative values and "
     "their axis, and a bar that hides its value (suite cf_bars_ext)",
-    "cf_icons": "sheetpeek capture group cf_icons: a window picture at zoom 100 of icon sets, "
+    "cf_icons": "sheetmosaic capture group cf_icons: a window picture at zoom 100 of icon sets, "
     "every 2007 set's icons, their thresholds and the text beside them (suite cf_icons)",
-    "picture_place": "sheetpeek capture group picture_place: a window picture at zoom 100 of "
+    "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
-    "picture_content": "sheetpeek capture group picture_content: a window picture at zoom 100 of "
+    "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
-    "picture_zoom": "sheetpeek capture group picture_zoom: window pictures at zooms 100 and 200 of "
-    "pictures under each anchor kind, whether Excel scales them with the sheet (suite "
+    "picture_zoom": "sheetmosaic capture group picture_zoom: window pictures at zooms 100 and 200 "
+    "of pictures under each anchor kind, whether Excel scales them with the sheet (suite "
     "picture_zoom)",
-    "note_marks": "sheetpeek capture group note_marks: window pictures at zooms 100 and 200 of the "
-    "marks of notes and threaded comments in cells (suite note_marks)",
-    "note_boxes": "sheetpeek capture group note_boxes: a window picture at zoom 100 of shown "
+    "note_marks": "sheetmosaic capture group note_marks: window pictures at zooms 100 and 200 of "
+    "the marks of notes and threaded comments in cells (suite note_marks)",
+    "note_boxes": "sheetmosaic capture group note_boxes: a window picture at zoom 100 of shown "
     "notes' boxes, in Excel's look and others, by anchor and style (suite note_boxes)",
-    "empty_styles": "sheetpeek capture group empty_styles: a window picture at zoom 100 of empty "
+    "empty_styles": "sheetmosaic capture group empty_styles: a window picture at zoom 100 of empty "
     "cells styled with one property each (wrap, alignment, a number format, a font) beside "
     "unstyled ones, with fills, borders and conditional formats true on a blank as controls "
     "(suite empty_styles)",
-    "cf_icons_ext": "sheetpeek capture group cf_icons_ext: a window picture at zoom 100 of "
+    "cf_icons_ext": "sheetmosaic capture group cf_icons_ext: a window picture at zoom 100 of "
     "the Excel 2010 extension's icon sets and of icons chosen one by one (suite cf_icons_ext)",
-    "cf_icon_size": "sheetpeek capture group cf_icon_size: a window picture at zoom 100 of an "
+    "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
-    "cf_scales": "sheetpeek capture group cf_scales: the fill Excel displays, and the text it "
+    "cf_scales": "sheetmosaic capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
-    "cf_stacking": "sheetpeek capture group cf_stacking: the format Excel displays, borders "
+    "cf_stacking": "sheetmosaic capture group cf_stacking: the format Excel displays, borders "
     "included, and the text it shows, in cells under several conditional formatting rules "
     "over their own formats and a table style, read from Excel.",
-    "text_style": "sheetpeek capture group text_style: window pictures of alignment, shrink to "
+    "text_style": "sheetmosaic capture group text_style: window pictures of alignment, shrink to "
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
 }
@@ -1163,7 +1163,7 @@ def manifest(group: str, job_id: str, workbooks: list[dict[str, Any]]) -> dict[s
     return {
         "schema": 1,
         "job_id": job_id,
-        "package": "sheetpeek",
+        "package": "sheetmosaic",
         "purpose": PURPOSES[group],
         "limits": {"job_seconds": 1800, "step_seconds": 600},
         "audit": False,

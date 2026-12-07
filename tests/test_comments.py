@@ -2,7 +2,7 @@
 
 import pytest
 
-import sheetpeek
+import sheetmosaic
 
 openpyxl = pytest.importorskip("openpyxl")
 
@@ -24,7 +24,7 @@ def test_a_note_reads_with_its_runs_and_its_box(tmp_path):
     path = _book(tmp_path, Note("C3", (Run("Ann:", bold=True), Run("\ntext", font="Arial",
                                                                    size=12, color="C00000")),
                                 visible=True, anchor=(3, 15, 1, 10, 5, 15, 5, 4)))  # fmt: skip
-    [note] = sheetpeek.read(path).comments
+    [note] = sheetmosaic.read(path).comments
     assert (note.ref, note.author, note.author_id, note.visible) == ("C3", "Ann", 0, True)
     assert note.anchor == (3, 15, 1, 10, 5, 15, 5, 4)
     assert [(s.text, s.font.name, s.font.size, s.font.bold) for s in note.text] == [
@@ -37,13 +37,13 @@ def test_a_note_reads_with_its_runs_and_its_box(tmp_path):
 
 def test_a_note_without_an_anchor_or_a_box(tmp_path):
     path = _book(tmp_path, Note("B2", (Run("x"),), shadow=False))
-    [note] = sheetpeek.read(path).comments
+    [note] = sheetmosaic.read(path).comments
     assert (note.anchor, note.visible, note.shadow) == (None, False, None)
     assert note.style.startswith("position:absolute;margin-left:59.25pt")
     # a note whose VML shape is missing reads with no box
     button = 'ObjectType="Button"'
     rewrite(path, "xl/drawings/vmlDrawing1.vml", lambda t: t.replace('ObjectType="Note"', button))
-    [bare] = sheetpeek.read(path).comments
+    [bare] = sheetmosaic.read(path).comments
     assert (bare.anchor, bare.style, bare.attributes) == (None, None, {})
 
 
@@ -51,7 +51,7 @@ def test_a_run_without_properties_takes_the_normal_font(tmp_path):
     path = _book(tmp_path, Note("B2", (Run("plain"),)))
     rewrite(path, "xl/comments1.xml",
             lambda t: t.replace(t[t.index("<r>"):t.index("<t ")], "<r>"))  # fmt: skip
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     [span] = sheet.comments[0].text
     assert (span.text, span.font) == ("plain", sheet.normal_font)
 
@@ -59,7 +59,7 @@ def test_a_run_without_properties_takes_the_normal_font(tmp_path):
 def test_a_thread_reads_in_order_beside_its_placeholder_note(tmp_path):
     path = _book(tmp_path, Note("C3", thread=Thread((("Ann", "first"), ("Bob", "reply")),
                                                     done=True)))  # fmt: skip
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     [placeholder] = sheet.comments
     first, reply = sheet.threaded_comments
     assert placeholder.author == f"tc={first.id}" == f"tc={placeholder.uid}"
@@ -71,14 +71,14 @@ def test_a_thread_reads_in_order_beside_its_placeholder_note(tmp_path):
 def test_a_sheet_without_notes_has_none(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
-    sheet = sheetpeek.read(save(wb, tmp_path / "plain.xlsx"))
+    sheet = sheetmosaic.read(save(wb, tmp_path / "plain.xlsx"))
     assert (sheet.comments, sheet.threaded_comments) == ((), ())
 
 
 def test_a_note_on_a_reference_that_is_no_cell_reads_without_a_box(tmp_path):
     path = _book(tmp_path, Note("B2", (Run("x"),)))
     rewrite(path, "xl/comments1.xml", lambda t: t.replace('ref="B2"', 'ref="B2:C3"'))
-    [note] = sheetpeek.read(path).comments
+    [note] = sheetmosaic.read(path).comments
     assert (note.ref, note.anchor, note.attributes) == ("B2:C3", None, {})
 
 
@@ -87,7 +87,7 @@ def _laid_out(tmp_path, option, platform="mac"):
                  Note("B2", (Run("shown"),), visible=True, anchor=(2, 15, 0, 10, 4, 15, 4, 4)),
                  Note("D2", (Run("hidden"),), anchor=(4, 15, 0, 10, 6, 15, 4, 4)),
                  Note("F2", thread=Thread((("Ann", "a thread"),))), cells=("A1", "H9"))  # fmt: skip
-    return sheetpeek.read(path, platform=platform).layout("excel", notes=option)
+    return sheetmosaic.read(path, platform=platform).layout("excel", notes=option)
 
 
 def test_the_notes_option_chooses_what_is_laid_out(tmp_path):
@@ -125,15 +125,15 @@ def test_a_style_length_past_a_float_is_left_out(tmp_path):
     path = _book(tmp_path, Note("B2", (Run("x"),), visible=True,
                                 style="margin-left:1e400pt;margin-top:1pt;width:9pt;height:9pt"),
                  cells=("A1", "C3"))  # fmt: skip
-    rendered = sheetpeek.read(path).layout("excel", notes="shown")
+    rendered = sheetmosaic.read(path).layout("excel", notes="shown")
     assert rendered.notes[0].box == (0.0, 1.0, 9.0, 9.0)  # the margin left out: 0
-    sheetpeek.render(rendered, "html", on_notice="ignore")
+    sheetmosaic.render(rendered, "html", on_notice="ignore")
 
 
 def _codes(rendered, backend="html"):
-    from sheetpeek.backends import get_backend
+    from sheetmosaic.backends import get_backend
 
-    return {n.code: n for n in sheetpeek.notices(rendered, get_backend(backend))}
+    return {n.code: n for n in sheetmosaic.notices(rendered, get_backend(backend))}
 
 
 def test_notes_are_reported_by_the_option_that_leaves_them_out(tmp_path):
@@ -142,7 +142,7 @@ def test_notes_are_reported_by_the_option_that_leaves_them_out(tmp_path):
     shown = _codes(_laid_out(tmp_path, "shown"))
     assert (shown["comment"].count, shown["comment.threaded"].count) == (2, 1)
     assert "comment.off" not in shown
-    text = _codes(sheetpeek.read(tmp_path / "notes0.xlsx").layout("characters", notes="all"),
+    text = _codes(sheetmosaic.read(tmp_path / "notes0.xlsx").layout("characters", notes="all"),
                   "text")  # fmt: skip
     assert (text["comment"].outcome, text["comment"].count) == ("approximated", 2)  # listed
 
@@ -154,13 +154,13 @@ def test_notes_past_the_used_range_extend_it_under_the_option(tmp_path):
     data = tmp_path / "data.xlsx"  # the same notes on a sheet whose data runs A1 to Z30
     data.write_bytes(_book(tmp_path, Note("B2", (Run("x"),)), Note("J20", (Run("y"),)),
                            cells=("A1", "D4", "E5", "Z30")).read_bytes())  # fmt: skip
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert _codes(sheet.layout("excel"))["comment.off"].count == 3  # every note of the sheet
     rendered = sheet.layout("excel", notes="shown")
     assert [(d.row, d.column) for d in rendered.notes] == [(2, 2), (20, 10), (3, 12)]
     assert (rendered.rows[0].index, rendered.rows[-1].index) == (2, 20)
     assert (rendered.columns[0].index, rendered.columns[-1].index) == (2, 12)
-    asked = sheetpeek.read(data, ref="D4:E5")  # a range cutting through the data leaves them out
+    asked = sheetmosaic.read(data, ref="D4:E5")  # a range cutting through the data leaves them out
     assert asked.layout("excel", notes="shown").notes == ()
 
 
@@ -168,7 +168,7 @@ def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
     import base64
     import re
 
-    page = sheetpeek.render(_laid_out(tmp_path, "hover"), "html", on_notice="ignore")
+    page = sheetmosaic.render(_laid_out(tmp_path, "hover"), "html", on_notice="ignore")
     marks = re.findall(r'<img class="sp-mark" alt="" src="data:image/svg\+xml;base64,([^"]+)" '
                        r'style="[^"]*width:(\d+)px;height:(\d+)px">', page)  # fmt: skip
     svgs = [base64.b64decode(m[0]).decode() for m in marks]
@@ -180,7 +180,7 @@ def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
     assert page.count('class="sp-note-box"') == 2
     assert page.count('<div class="sp-hover">') == 1  # D2's box, which the file does not show
     assert "a thread" not in page  # a thread's comments are not drawn
-    off = sheetpeek.render(_laid_out(tmp_path, "off"), "html", on_notice="ignore")
+    off = sheetmosaic.render(_laid_out(tmp_path, "off"), "html", on_notice="ignore")
     assert "sp-mark" not in off.split("</style>", 1)[1]
 
 
@@ -188,24 +188,26 @@ def test_text_outputs_list_the_notes_after_the_table(tmp_path):
     path = _book(tmp_path, Note("B2", (Run("Ann:", bold=True), Run("\nfirst line\nsecond"),)),
                  Note("C3", thread=Thread((("Ann", "a thread"), ("Bob", "a reply")), done=True)),
                  cells=("A1", "D4"))  # fmt: skip
-    sheet = sheetpeek.read(path)
-    text = sheetpeek.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore")
+    sheet = sheetmosaic.read(path)
+    text = sheetmosaic.render(sheet.layout("characters", notes="shown"), "text", on_notice="ignore")
     assert text.splitlines()[-2:] == [
         "B2  Ann: first line second", "C3  Ann: a thread | Bob: a reply (resolved)"]  # fmt: skip
-    markdown = sheetpeek.render(sheet.layout("characters", notes="all"), "markdown",
+    markdown = sheetmosaic.render(sheet.layout("characters", notes="all"), "markdown",
                                 on_notice="ignore")  # fmt: skip
     listed = markdown.splitlines()[-2:]
     assert listed[0] == "- B2: Ann: first line second"
     assert listed[1].startswith("- C3: Ann: a thread ")
     assert listed[1].endswith("(resolved)")
-    off = sheetpeek.render(sheet.layout("characters"), "text", on_notice="ignore")
+    off = sheetmosaic.render(sheet.layout("characters"), "text", on_notice="ignore")
     assert "first line" not in off
     found = _codes(sheet.layout("characters", notes="shown"), "text")
     assert (found["comment"].outcome, found["comment.threaded"].count) == ("approximated", 1)
     csv = _codes(sheet.layout("none", notes="shown"), "csv")
     assert csv["comment"].reason == "not_representable"
     pytest.importorskip("rich")
-    shown = sheetpeek.render(sheet.layout("characters", notes="shown"), "rich", on_notice="ignore")
+    shown = sheetmosaic.render(
+        sheet.layout("characters", notes="shown"), "rich", on_notice="ignore"
+    )
     assert "B2  Ann: first line second" in shown
 
 
@@ -230,8 +232,8 @@ def test_a_box_without_an_anchor_is_placed_from_the_sheets_corner_in_any_range(t
             Note("E4", (Run("y"),), visible=True, anchor=(0, 10, 0, 5, 5, 0, 6, 0)),
         ],
     )
-    whole = sheetpeek.read(path, platform="mac").layout("excel", notes="shown")
-    part = sheetpeek.read(path, ref="C2:H20", platform="mac").layout("excel", notes="shown")
+    whole = sheetmosaic.read(path, platform="mac").layout("excel", notes="shown")
+    part = sheetmosaic.read(path, ref="C2:H20", platform="mac").layout("excel", notes="shown")
     x = next(c.x_pt for c in whole.columns if c.index == 3)
     y = next(r.y_pt for r in whole.rows if r.index == 2)  # C2 on the whole sheet
     a = next(c.width_pt for c in whole.columns if c.index == 1)
@@ -243,7 +245,7 @@ def test_a_box_without_an_anchor_is_placed_from_the_sheets_corner_in_any_range(t
     assert whole.notes[1].box[:2] == (10.0, 5.0)
     assert part.notes[1].box[:2] == (10.0 - x, 5.0 - y)
     assert [str(c) for _, cells in _cuts(part) for c in cells] == ["E4"]
-    page = sheetpeek.render(part, "html", on_notice="ignore")
+    page = sheetmosaic.render(part, "html", on_notice="ignore")
     assert 'class="sp-note-box"' in page
 
 
@@ -253,7 +255,7 @@ def test_a_box_the_range_cuts_is_drawn_cut_and_reported(tmp_path):
     styled = Note("D5", (Run("style"),), visible=True,
                   style="margin-left:0pt;margin-top:0pt;width:20pt;height:10pt")  # fmt: skip
     path = _book(tmp_path, cut, outside, styled, cells=("A1", "Z30"))
-    rendered = sheetpeek.read(path, ref="C3:F8").layout("excel", notes="shown")
+    rendered = sheetmosaic.read(path, ref="C3:F8").layout("excel", notes="shown")
     draws = {(d.row, d.column): d for d in rendered.notes}
     assert draws[4, 4].box is not None  # reaches past column F: drawn as far as the edge
     assert draws[5, 5].box is None  # wholly outside: the mark alone
@@ -262,5 +264,5 @@ def test_a_box_the_range_cuts_is_drawn_cut_and_reported(tmp_path):
     assert [(o, [str(c) for c in cells]) for o, cells in _cuts(rendered)] == [
         ("approximated", ["D4"]), ("omitted", ["D5:E5"])]  # fmt: skip
     # a note on a cell the range leaves out is left out with its cell: no notice
-    narrow = sheetpeek.read(path, ref="D4:D4").layout("excel", notes="shown")
+    narrow = sheetmosaic.read(path, ref="D4:D4").layout("excel", notes="shown")
     assert [(d.row, d.column) for d in narrow.notes] == [(4, 4)]

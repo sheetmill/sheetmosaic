@@ -1,7 +1,7 @@
 """The capture suite ``wrap_band`` (where a fitted wrapped row takes a second line, ARCHITECTURE.md
 §4.7), without Excel.
 
-The workbooks are built and laid out with sheetpeek, whose column widths and row heights are
+The workbooks are built and laid out with sheetmosaic, whose column widths and row heights are
 compared with Excel's in ``tests/captures/wrap_band.tsv`` (Excel for Mac) and
 ``tests/captures/windows/wrap_band.tsv`` (Excel for Windows). The reading of Excel's answer runs
 on a synthetic answer.
@@ -10,7 +10,7 @@ on a synthetic answer.
 import pytest
 from capture import wrap_band as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 pytest.importorskip("openpyxl")
@@ -20,7 +20,7 @@ CAPTURES = {
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "wrap_band.tsv",
 }
 TALLER = {"mac": 0, "windows": 0}
-"""Rows Excel fits taller than sheetpeek. Where a line lies between the width Excel draws whole
+"""Rows Excel fits taller than sheetmosaic. Where a line lies between the width Excel draws whole
 (the column less its insets) and the width its row fitting keeps whole (the column less
 autofit's padding and long-text bonus), both fit it a line taller than drawn (§4.7)."""
 
@@ -34,7 +34,7 @@ def built(tmp_path_factory):
 def test_each_case_is_built_as_described(built):
     names = []
     for column, path in built.items():
-        sheet = sheetpeek.read(path)
+        sheet = sheetmosaic.read(path)
         for row, case in enumerate(suite.cases(column), 1):
             cell = sheet.cell(row, 1)
             assert (cell.font.name, cell.font.size) == case.face, case.name
@@ -46,11 +46,11 @@ def test_each_case_is_built_as_described(built):
 
 
 def test_each_column_is_its_width_on_its_platform(built):
-    # A w column is its pixels on Windows, an m column its points on the Mac, in sheetpeek's
+    # A w column is its pixels on Windows, an m column its points on the Mac, in sheetmosaic's
     # layout as in Excel's (both captures read every column's width back).
     for column, path in built.items():
         case = suite.cases(column)[0]
-        rendered = sheetpeek.read(path, platform=case.platform).layout("excel")
+        rendered = sheetmosaic.read(path, platform=case.platform).layout("excel")
         scale = 4 / 3 if case.platform == "windows" else 1
         assert rendered.columns[0].width_pt * scale == suite.column_size(column), column
 
@@ -76,14 +76,15 @@ def test_an_answer_reads_into_records(tmp_path):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", ["mac", "windows"])
-def test_sheetpeek_fits_the_rows_excel_fits_but_the_band(built, platform):
+def test_sheetmosaic_fits_the_rows_excel_fits_but_the_band(built, platform):
     path = CAPTURES[platform]
     lines = [r for r in path.read_text(encoding="utf-8").splitlines() if not r.startswith("# ")]
     header = lines[0].split("\t")
     records = [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
     assert len(records) == 628
     laid = {
-        column: sheetpeek.read(p, platform=platform).layout("excel") for column, p in built.items()
+        column: sheetmosaic.read(p, platform=platform).layout("excel")
+        for column, p in built.items()
     }
     taller, other = [], []
     for record in records:

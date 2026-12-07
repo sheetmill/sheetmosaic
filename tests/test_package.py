@@ -3,7 +3,7 @@ import zipfile
 import openpyxl
 import pytest
 
-from sheetpeek._package import relationships, worksheet_parts
+from sheetmosaic._package import relationships, worksheet_parts
 from tests.workbooks import replace_once, rewrite, save
 
 

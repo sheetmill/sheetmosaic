@@ -6,7 +6,7 @@
 #
 # Publishing uses trusted publishing (OpenID Connect), so no token is stored. Configure on
 # test.pypi.org and pypi.org a trusted publisher for owner `sheetmill`, repository
-# `sheetpeek`, workflow `release.yml`, environments `testpypi` and `pypi`. Give the GitHub
+# `sheetmosaic`, workflow `release.yml`, environments `testpypi` and `pypi`. Give the GitHub
 # environment `pypi` a required reviewer, so the PyPI step waits for manual approval.
 name: Release
 
@@ -44,7 +44,7 @@ jobs:
       - uses: astral-sh/setup-uv@v5
       - name: The tag matches the package version
         run: |
-          version=$(uv run --no-project python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/sheetpeek/__init__.py').read())[1])")
+          version=$(uv run --no-project python -c "import re; print(re.search(r'__version__ = \"(.+)\"', open('src/sheetmosaic/__init__.py').read())[1])")
           test "v${version}" = "${GITHUB_REF_NAME}" || { echo "tag ${GITHUB_REF_NAME} != v${version}"; exit 1; }
       - run: uv build
       - run: uvx twine check --strict dist/*
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: testpypi
-      url: https://test.pypi.org/project/sheetpeek/
+      url: https://test.pypi.org/project/sheetmosaic/
     permissions:
       id-token: write
     steps:
@@ -79,30 +79,30 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           uv venv /tmp/env
-          # Only sheetpeek itself is taken from TestPyPI; its dependencies, as its own metadata
+          # Only sheetmosaic itself is taken from TestPyPI; its dependencies, as its own metadata
           # declares them, come from PyPI.
           # TestPyPI's index can lag the upload by a minute.
           for attempt in 1 2 3 4 5 6; do
-            uv pip install -p /tmp/env --no-cache --no-deps --index-url https://test.pypi.org/simple/ "sheetpeek==${version}" && break
+            uv pip install -p /tmp/env --no-cache --no-deps --index-url https://test.pypi.org/simple/ "sheetmosaic==${version}" && break
             sleep 20
           done
-          /tmp/env/bin/python -I -c "from importlib.metadata import requires; print('\n'.join(r for r in requires('sheetpeek') if 'extra ==' not in r))" > /tmp/requirements.txt
+          /tmp/env/bin/python -I -c "from importlib.metadata import requires; print('\n'.join(r for r in requires('sheetmosaic') if 'extra ==' not in r))" > /tmp/requirements.txt
           cat /tmp/requirements.txt
           uv pip install -p /tmp/env -r /tmp/requirements.txt
           uv pip install -p /tmp/env openpyxl  # builds the check's workbook; not a dependency
-          SHEETPEEK_VERSION="${version}" /tmp/env/bin/python -I - <<'PY'
+          SHEETMOSAIC_VERSION="${version}" /tmp/env/bin/python -I - <<'PY'
           import os, pathlib, tempfile
-          import openpyxl, sheetpeek
-          assert sheetpeek.__version__ == os.environ["SHEETPEEK_VERSION"]
+          import openpyxl, sheetmosaic
+          assert sheetmosaic.__version__ == os.environ["SHEETMOSAIC_VERSION"]
           path = pathlib.Path(tempfile.mkdtemp()) / "check.xlsx"
           wb = openpyxl.Workbook()
           wb.active["A1"] = 1234.5
           wb.active["A1"].number_format = "#,##0.00"
           wb.save(path)
-          text = sheetpeek.render(path, "text")
+          text = sheetmosaic.render(path, "text")
           assert text == "1,234.50\n", repr(text)
-          assert sheetpeek.render(path, "html").startswith("<!doctype html>")
-          print(sheetpeek.__version__, text, end="")
+          assert sheetmosaic.render(path, "html").startswith("<!doctype html>")
+          print(sheetmosaic.__version__, text, end="")
           PY
 
   pypi:
@@ -110,7 +110,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/sheetpeek/
+      url: https://pypi.org/project/sheetmosaic/
     permissions:
       id-token: write
     steps:

@@ -15,13 +15,13 @@ import resource
 import sys
 import time
 
-import sheetpeek
+import sheetmosaic
 
 
 def main(path: str, label: str) -> None:
     rows = sheets = 0
     read_s = layout_s = 0.0
-    with sheetpeek.open(path, platform="mac") as book:
+    with sheetmosaic.open(path, platform="mac") as book:
         for name in book.sheet_names:
             start = time.perf_counter()
             try:
@@ -44,7 +44,7 @@ def main(path: str, label: str) -> None:
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     peak_mib = peak / 2**20 if sys.platform == "darwin" else peak / 2**10
     print(
-        f"{label} sheetpeek {sheetpeek.__version__}: {sheets} sheets, {rows:,} rows, "
+        f"{label} sheetmosaic {sheetmosaic.__version__}: {sheets} sheets, {rows:,} rows, "
         f"read {read_s:.2f} s, layout {layout_s:.2f} s, peak {peak_mib:.0f} MiB"
     )
 

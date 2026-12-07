@@ -7,7 +7,7 @@
 ARCHITECTURE.md §4.12 ("Merges" and "Spilled text removes every vertical border it crosses"),
 with §4.1 and §3.6 for where text spills and which gridlines it hides. One workbook, one window,
 at zoom 100 and 200, in the dark appearance as the other suites. Columns C to J are 14
-characters wide (84 pt in sheetpeek's layout), the merge rows 30 pt high and the spill rows
+characters wide (84 pt in sheetmosaic's layout), the merge rows 30 pt high and the spill rows
 24 pt; spacer rows keep the cases' sides from meeting. Borders are red ``FF0000``, blue
 ``0000FF`` and green ``00B050`` in thin, medium, thick and double (styles whose geometry the
 suite ``borders`` captured), never black, so that black text crossing a boundary is not taken
@@ -294,8 +294,8 @@ EXPECTED: dict[tuple[str, str], str] = {
     ("H8:H8", "down"): "none", ("D12:D12", "up"): "none", ("D12:D12", "down"): "none",
     ("C11:D12", "up"): "none", ("C11:D12", "down"): "none",
 }  # fmt: skip
-"""What sheetpeek draws on each edge (``style RRGGBB`` or ``none``) and each diagonal's box
-(``drawn`` or ``none``), from :func:`sheetpeek_drawn`; the capture shows where Excel differs."""
+"""What sheetmosaic draws on each edge (``style RRGGBB`` or ``none``) and each diagonal's box
+(``drawn`` or ``none``), from :func:`sheetmosaic_drawn`; the capture shows where Excel differs."""
 
 
 def references() -> list[str]:
@@ -367,11 +367,11 @@ def run() -> None:
     write()
 
 
-def sheetpeek_drawn(path: Path) -> dict[tuple[str, str], str]:
-    """What sheetpeek draws on each edge and diagonal of :data:`EDGES` and :data:`DIAGONALS`."""
-    import sheetpeek
+def sheetmosaic_drawn(path: Path) -> dict[tuple[str, str], str]:
+    """What sheetmosaic draws on each edge and diagonal of :data:`EDGES` and :data:`DIAGONALS`."""
+    import sheetmosaic
 
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     borders = rendered.borders
     assert borders is not None
     rows = {r.index: i for i, r in enumerate(rendered.rows)}

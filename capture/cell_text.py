@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CAPTURES = ROOT / "tests" / "captures"
 CONTAINER_DIR = (
     Path.home() / "Library" / "Containers" / "com.microsoft.Excel" / "Data" / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )  # fmt: skip
 WORKBOOK = CONTAINER_DIR / "cell_text.xlsx"
 MERGE_WIDTHS = (2.7109375, 3.7109375, 4.7109375, 5.7109375, 6.7109375, 8.7109375)

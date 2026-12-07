@@ -1,6 +1,6 @@
 """The screen suite ``rotation_more`` (ARCHITECTURE.md §4.17), without Excel.
 
-Its workbook is built and read back with sheetpeek as built, and sheetpeek's layout of each case
+Its workbook is built and read back with sheetmosaic as built, and sheetmosaic's layout of each case
 is the suite's ``EXPECTED``. Its measuring runs on a synthetic capture with known marks. The
 comparison with ``tests/captures/rotation_more.tsv`` is skipped until that capture exists.
 """
@@ -11,7 +11,7 @@ import openpyxl
 import pytest
 from capture import rotation, rotation_more
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 from tests.test_rotation import _TOPS
 
@@ -20,14 +20,14 @@ BLUE = (0, 0, 192)
 
 
 def drawn(path):
-    """What sheetpeek draws for each case of the workbook at ``path``, as ``EXPECTED`` holds it.
+    """What sheetmosaic draws for each case of the workbook at ``path``, as ``EXPECTED`` holds it.
 
     Lengths in points from the case's cell (or merge) left and top edges: each run's start of
     baseline, the baseline and its width; each underline's start and end against its run's and
     its top below the baseline; the slanted box's shift (``None``: drawn upright); for the
     ``neighbor`` case, the style drawn upright on each shared edge.
     """
-    book = sheetpeek.open(path, platform="mac")
+    book = sheetmosaic.open(path, platform="mac")
     found = {}
     for name, cell, case in rotation_more.placements():
         rendered = book.sheet(name).layout("excel")
@@ -85,7 +85,7 @@ def test_the_workbook_reads_back_as_built(tmp_path):
     assert placed == rotation_more.placements()
     assert [case for _, _, case in placed] == rotation_more.CASES
     assert len({case.name for case in rotation_more.CASES}) == len(rotation_more.CASES) == 43
-    book = sheetpeek.open(path, platform="mac")
+    book = sheetmosaic.open(path, platform="mac")
     letters = {"l": "left", "r": "right", "t": "top", "b": "bottom"}
     for name, cell, case in placed:
         sheet = book.sheet(name)
@@ -288,10 +288,10 @@ def _row(name):
 
 @pytest.fixture(scope="module")
 def widths(tmp_path_factory):
-    """Each case's cell (or merge) width in points, as sheetpeek lays it out."""
+    """Each case's cell (or merge) width in points, as sheetmosaic lays it out."""
     path = tmp_path_factory.mktemp("rotation_more") / "rotation_more.xlsx"
     rotation_more.build(path)
-    book = sheetpeek.open(path, platform="mac")
+    book = sheetmosaic.open(path, platform="mac")
     found = {}
     for name, _, case in rotation_more.placements():
         columns = {c.index: c for c in book.sheet(name).layout("excel").columns}
@@ -341,7 +341,7 @@ PINNED = {
     "between": (
         ["15 lrtb vertical top", "-75 lrtb left", "45 lrtb vertical distributed"],
         (
-            "top alignment at 15 degrees in a 45 pt row sits 2.1 pt across from sheetpeek's, "
+            "top alignment at 15 degrees in a 45 pt row sits 2.1 pt across from sheetmosaic's, "
             "vertical distributed and left at -75 elsewhere"
         ),
     ),
@@ -350,7 +350,7 @@ PINNED = {
         (
             "fill stops at the cell's edge in Excel (up to 25 pt off), not modeled; a merge down's "
             "angled text is not placed as without borders (12 pt); at 90 degrees fill and justify "
-            "sit 1.55 pt and distributed 2.0 pt left of sheetpeek's (its insets there)"
+            "sit 1.55 pt and distributed 2.0 pt left of sheetmosaic's (its insets there)"
         ),
     ),
     "height": (
@@ -386,7 +386,8 @@ PINNED = {
     ),
     "row": (
         ["45 accounting number"],
-        "a 45-degree number with an accounting underline fits a row 3 pt from sheetpeek's (64 pt)",
+        "a 45-degree number with an accounting underline fits a row 3 pt from "
+        "sheetmosaic's (64 pt)",
     ),
 }
 """Known deviations by test: the cases where Excel 16.115 differs, and why; how Excel places
@@ -404,7 +405,7 @@ def _pinned(key, names):
     "name",
     _pinned("between", _names("trigger", "neighbor", "top", "negative", "vertical", slanted=True)),
 )
-def test_text_between_slanted_sides_sits_where_sheetpeek_puts_it(name, widths):
+def test_text_between_slanted_sides_sits_where_sheetmosaic_puts_it(name, widths):
     # §4.17: top alignment at 15 to 75 and -45 degrees (top_slant_45: placed in height as without
     # borders), left, center and right at negative angles (taken as the mirror of the positive
     # ones), vertical justify and distributed, and the right or top side alone (slanting as any
@@ -423,7 +424,7 @@ def test_text_between_slanted_sides_sits_where_sheetpeek_puts_it(name, widths):
 @pytest.mark.parametrize(
     "name", _pinned("across", _names("merge", "vertical", "spread", slanted=False))
 )
-def test_angled_text_without_slanted_sides_sits_across_where_sheetpeek_puts_it(name, widths):
+def test_angled_text_without_slanted_sides_sits_across_where_sheetmosaic_puts_it(name, widths):
     # §4.17: a merge's text placed as without borders, vertical justify and distributed without
     # borders; fill, justify and distributed placed as left at positive angles and as right at
     # negative ones, distributed at 90 degrees centered.
@@ -437,7 +438,7 @@ def test_angled_text_without_slanted_sides_sits_across_where_sheetpeek_puts_it(n
 @pytest.mark.parametrize(
     "name", _pinned("height", _names("merge", "vertical", "spread", slanted=False))
 )
-def test_angled_text_without_slanted_sides_sits_in_height_where_sheetpeek_puts_it(name, widths):
+def test_angled_text_without_slanted_sides_sits_in_height_where_sheetmosaic_puts_it(name, widths):
     # §4.17: bottom-aligned angled text, and vertical justify and distributed, in height.
     record = _row(name)
     _, _, top, bottom = _ink(name, widths[name])
@@ -460,7 +461,7 @@ def _side_names():
 
 @pytest.mark.excel
 @pytest.mark.parametrize("name", _side_names())
-def test_the_sides_lie_where_sheetpeek_draws_them(name, widths):
+def test_the_sides_lie_where_sheetmosaic_draws_them(name, widths):
     # The dark run of each side at 25 % and 75 % of the row (of the merge): slanted by Excel's
     # own row height, h·cot θ at the top, or upright for a merge. With one side, the run is that
     # side, and its center is compared.
@@ -497,7 +498,7 @@ def test_the_sides_lie_where_sheetpeek_draws_them(name, widths):
 @pytest.mark.parametrize(
     "name", [c.name for c in rotation_more.CASES if "t" in c.cell.borders and not c.neighbors]
 )
-def test_the_top_side_lies_where_sheetpeek_draws_it(name, widths):
+def test_the_top_side_lies_where_sheetmosaic_draws_it(name, widths):
     # Slanted, the top side runs along the cell's top edge from h·cot θ to h·cot θ plus the
     # width (the "45 t" case: whether the top side alone slants); upright, over the cell.
     # A line's end and its antialiasing: within 1.5 pt.
@@ -523,7 +524,7 @@ NEIGHBOR_SIDES = {None: (0.0, 0.0), "thin": (0.5, 1.5), "thick": (2.5, 3.5)}
 @pytest.mark.xfail(
     strict=True,
     reason="16.115, a known deviation: a neighbor's thick side on an edge shared with a slanted "
-    "cell is not drawn upright in Excel as sheetpeek draws it (2.5 pt where none is expected)",
+    "cell is not drawn upright in Excel as sheetmosaic draws it (2.5 pt where none is expected)",
 )
 def test_a_neighbors_side_on_a_shared_edge_is_drawn_upright():
     # §4.17, slant_neighbor_side: D's, F's and the cells above and below's own thick sides on the
@@ -538,7 +539,7 @@ def test_a_neighbors_side_on_a_shared_edge_is_drawn_upright():
 
 @pytest.mark.excel
 @pytest.mark.parametrize("name", _names("stacked"))
-def test_stacked_characters_sit_where_sheetpeek_puts_them(name, widths):
+def test_stacked_characters_sit_where_sheetmosaic_puts_them(name, widths):
     # §4.17: each character centered on one axis, left, right, center and general in a
     # 20-character column: each line's ink center against its character's center.
     record = _row(name)
@@ -557,7 +558,7 @@ model's ink is 0.8 pt in from the run's ends (``tests/test_rotation.py``), withi
 
 @pytest.mark.excel
 @pytest.mark.parametrize("name", _pinned("underline", _names("underline")))
-def test_an_angled_accounting_underline_runs_where_sheetpeek_draws_it(name):
+def test_an_angled_accounting_underline_runs_where_sheetmosaic_draws_it(name):
     # §4.17, angled_acct_underline: the rule's start and end along the turned line against the
     # text's ink, and its distance below the ink across the line (the top of the 1 pt line 3 pt
     # below the baseline: its center 3.5 below, within a point).
@@ -571,7 +572,7 @@ def test_an_angled_accounting_underline_runs_where_sheetpeek_draws_it(name):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("name", _pinned("row", [c.name for c in rotation_more.CASES]))
-def test_each_row_is_as_tall_as_sheetpeek_makes_it(name):
+def test_each_row_is_as_tall_as_sheetmosaic_makes_it(name):
     # Set rows exactly; fitted ones (§4.17, fitted rows) within rotation's FITTED_BOUND, 2 pt.
     record = _row(name)
     expected = rotation_more.EXPECTED[name]["height"]

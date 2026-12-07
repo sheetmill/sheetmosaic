@@ -29,7 +29,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
 )
 SOURCE = CONTAINER_DIR / "excel_formulas_source.xlsx"
 COPY = CONTAINER_DIR / "excel_formulas.xlsx"

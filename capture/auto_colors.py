@@ -225,7 +225,7 @@ EXPECTED = {
     "border <color/>": "medium 000000",
     "border blue control": "medium 0000FF",
 }
-"""What sheetpeek draws for each case, by name: a fill as ``none``, ``solid RRGGBB`` or
+"""What sheetmosaic draws for each case, by name: a fill as ``none``, ``solid RRGGBB`` or
 ``lightGrid FG/BG`` (the colors drawn, automatic resolved); a font's color drawn; a border's
 style and color drawn on all four sides."""
 

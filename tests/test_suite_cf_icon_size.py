@@ -5,7 +5,7 @@ import pytest
 from capture import cf_icon_size as suite
 from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -23,7 +23,7 @@ def _position(cell):
 
 
 def test_every_cell_takes_the_top_icon_in_its_font_and_alignment(built):
-    sheet = sheetpeek.read(built, platform="mac")
+    sheet = sheetmosaic.read(built, platform="mac")
     rendered = sheet.layout("excel")
     heights = {r.index: r.height for r in sheet.rows}
     for case, slot, cell in suite.cases():
@@ -146,7 +146,7 @@ KNOWN = {("mac", "E27"): FACE, ("mac", "G27"): FACE, ("windows", "G27"): FACE}
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_icon_box_places_every_captured_icon(platform):
-    from sheetpeek._conditional_model import BAR_UNIT, icon_box
+    from sheetmosaic._conditional_model import BAR_UNIT, icon_box
 
     unit = BAR_UNIT[platform]
     captured = _captured(platform)
@@ -172,7 +172,7 @@ def test_icon_box_places_every_captured_icon(platform):
 
 
 def test_the_known_deviations_are_still_deviations():
-    from sheetpeek._conditional_model import BAR_UNIT, icon_box
+    from sheetmosaic._conditional_model import BAR_UNIT, icon_box
 
     for platform, cell in KNOWN:
         slot = next(s for _, s, c in suite.cases() if c == cell)
@@ -188,10 +188,10 @@ def test_the_known_deviations_are_still_deviations():
 def test_left_aligned_text_starts_after_the_icon_where_excel_starts_it(built):
     # The run's start is its pen position, the capture's its ink: within the digit's side
     # bearing (under a point). Only the Mac's capture holds the text apart from the icon.
-    from sheetpeek._conditional_model import BAR_UNIT
+    from sheetmosaic._conditional_model import BAR_UNIT
 
     captured = _captured("mac")
-    rendered = sheetpeek.read(built, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(built, platform="mac").layout("excel")
     starts = {}
     for row in rendered.rows:
         for run in row.runs:

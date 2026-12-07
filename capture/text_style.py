@@ -105,7 +105,7 @@ HEBREW = "אבג!"
 VERTICAL = {4: "top", 6: "center", 8: "justify", 10: "distributed", 12: "bottom"}
 UNDERLINES = {4: None, 6: "single", 8: "double", 10: "singleAccounting", 12: "doubleAccounting"}
 SAMPLE = "Hamburgefonstiv 0123"
-MISSING = "Sheetpeek Missing Sans"
+MISSING = "Sheetmosaic Missing Sans"
 """A font name no system has, for Excel's fallback."""
 
 

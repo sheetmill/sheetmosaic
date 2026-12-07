@@ -16,15 +16,15 @@ FOUND = {
 @pytest.fixture
 def recorded(tmp_path, monkeypatch):
     path = tmp_path / "geometry.json"
-    monkeypatch.setenv("SHEETPEEK_CAPTURE_GEOMETRY", str(path))
+    monkeypatch.setenv("SHEETMOSAIC_CAPTURE_GEOMETRY", str(path))
     return path
 
 
 def test_the_file_is_named_by_the_environment_or_lies_in_the_home_folder(recorded, monkeypatch):
     assert geometry.expected_path() == recorded
-    monkeypatch.delenv("SHEETPEEK_CAPTURE_GEOMETRY")
+    monkeypatch.delenv("SHEETMOSAIC_CAPTURE_GEOMETRY")
     assert geometry.expected_path().name == "geometry.json"
-    assert geometry.expected_path().parent.name == ".sheetpeek-capture"
+    assert geometry.expected_path().parent.name == ".sheetmosaic-capture"
 
 
 def test_a_capture_refuses_without_a_recorded_geometry(recorded):

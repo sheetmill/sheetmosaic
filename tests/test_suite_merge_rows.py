@@ -1,8 +1,8 @@
 """The capture suite ``merge_rows`` (rows Excel fits around vertical merges, ARCHITECTURE.md §4.7),
 without Excel.
 
-The workbook is built and laid out with sheetpeek, whose heights must be Excel's in
-``tests/captures/merge_rows.tsv``. ``PREDICTIONS`` stays as written before the run: sheetpeek's
+The workbook is built and laid out with sheetmosaic, whose heights must be Excel's in
+``tests/captures/merge_rows.tsv``. ``PREDICTIONS`` stays as written before the run: sheetmosaic's
 then held for 18 of the 22 rows, counting a merge's font in its first row, which Excel does not.
 The reading of Excel's answer runs on a synthetic answer.
 """
@@ -10,7 +10,7 @@ The reading of Excel's answer runs on a synthetic answer.
 import pytest
 from capture import merge_rows as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -23,12 +23,12 @@ def built(tmp_path_factory):
 def _heights(path):
     return {
         row.index: row.height_pt
-        for row in sheetpeek.read(path, platform="mac").layout("excel").rows
+        for row in sheetmosaic.read(path, platform="mac").layout("excel").rows
     }
 
 
 def test_each_case_is_built_and_merged_as_described(built):
-    sheet = sheetpeek.read(built, platform="mac")
+    sheet = sheetmosaic.read(built, platform="mac")
     merges = {str(m) for m in sheet.merges}
     for block in suite.BLOCKS:
         first = next(c.row for c in suite.CASES if c.block is block)
@@ -77,7 +77,7 @@ def _captured():
 
 
 @pytest.mark.excel
-def test_sheetpeek_fits_the_rows_excel_fits(built):
+def test_sheetmosaic_fits_the_rows_excel_fits(built):
     heights = _heights(built)
     assert {(c.block.label, c.offset): heights[c.row] for c in suite.CASES} == _captured()
 
@@ -89,4 +89,4 @@ def test_the_predictions_written_before_the_run_score_as_recorded():
         name: sum(table[key] == height for key, height in captured.items())
         for name, table in suite.PREDICTIONS.items()
     }
-    assert score == {"sheetpeek": 18, "last_row": 11, "first_row": 12, "font_every_row": 13}
+    assert score == {"sheetmosaic": 18, "last_row": 11, "first_row": 12, "font_every_row": 13}

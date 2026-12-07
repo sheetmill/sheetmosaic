@@ -1,9 +1,9 @@
 """The capture suite ``row_height_fitted`` (rows fitted to turned and to styled text,
 ARCHITECTURE.md §4.7, §4.16, §4.17), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and its reading of Excel's answer
+Its workbooks are built and read back with sheetmosaic as built, and its reading of Excel's answer
 runs on a synthetic answer. The comparisons with ``tests/captures/row_height_fitted.tsv`` are
-skipped until that capture exists; each compares sheetpeek's fitted row with Excel's, and the
+skipped until that capture exists; each compares sheetmosaic's fitted row with Excel's, and the
 cases that differ are named in ``PINNED`` with their reason, so a new difference fails and so
 does a fixed one.
 """
@@ -13,7 +13,7 @@ import collections
 import pytest
 from capture import row_height_fitted as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 
 CAPTURE = suite.OUTPUT
@@ -27,12 +27,12 @@ def built(tmp_path_factory):
 
 @pytest.fixture(scope="module")
 def laid_out(built):
-    """sheetpeek's height of each case's row, by case name."""
+    """sheetmosaic's height of each case's row, by case name."""
     folder, _ = built
     found = {}
     for group in suite.GROUPS:
         cases = suite.rows(group)
-        sheet = sheetpeek.read(
+        sheet = sheetmosaic.read(
             folder / suite.workbook_name(group), ref=f"A1:B{len(cases)}", platform="mac"
         )
         heights = {row.index: row.height_pt for row in sheet.layout("excel").rows}
@@ -46,7 +46,7 @@ def test_every_case_is_built_as_described(built):
     assert [p.name for p in paths] == [suite.workbook_name(g) for g in suite.GROUPS]
     assert len({c.name for c in suite.CASES}) == len(suite.CASES)
     for group in suite.GROUPS:
-        sheet = sheetpeek.read(folder / suite.workbook_name(group), platform="mac")
+        sheet = sheetmosaic.read(folder / suite.workbook_name(group), platform="mac")
         assert (sheet.normal_font.name, sheet.normal_font.size) == ("Calibri", 11.0)
         assert all(row.height is None for row in sheet.rows), group
         for row, case in suite.rows(group):
@@ -128,7 +128,7 @@ PINNED: dict[str, frozenset[str]] = {
     "styled": _names("both 6|both 7|both 8|subscript 6|subscript 7|subscript 8"),
     "scripts": _names("both 6.5|both 7.5|subscript 6.5|subscript 7.5"),
 }
-"""Cases where sheetpeek's row differs from Excel's, by comparison, with their reasons."""
+"""Cases where sheetmosaic's row differs from Excel's, by comparison, with their reasons."""
 
 
 @pytest.fixture(scope="module")
@@ -188,7 +188,7 @@ def test_every_scripts_case_has_its_predictions():
 @pytest.mark.excel
 def test_half_sizes_of_superscript_and_subscript_as_captured(captured, laid_out):
     # §4.13: superscript, subscript and both at the half sizes; which prediction each matches
-    # is reported, and sheetpeek's row is compared as the other groups' are.
+    # is reported, and sheetmosaic's row is compared as the other groups' are.
     cases = [c for c in suite.CASES if c.group == "scripts"]
     if any(c.name not in captured for c in cases):
         pytest.skip("scripts not captured yet: run python -m capture.row_height_fitted run")

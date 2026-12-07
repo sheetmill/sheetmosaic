@@ -1,7 +1,7 @@
 """The capture suite ``cf_rules`` (the cells each conditional format rule marks, ARCHITECTURE.md
 §4.21), without Excel.
 
-The workbook is built and laid out with sheetpeek. Where sheetpeek computes a rule (``cellIs``,
+The workbook is built and laid out with sheetmosaic. Where sheetmosaic computes a rule (``cellIs``,
 ``expression``, the text, blank and error types and ``timePeriod``, and no ``cf.formula`` notice
 on the cell),
 the cells it marks must be the ones Excel marks in ``tests/captures/cf_rules.tsv`` (Excel for
@@ -14,8 +14,8 @@ import datetime as dt
 import pytest
 from capture import cf_rules as suite
 
-import sheetpeek
-from sheetpeek import _cf_period
+import sheetmosaic
+from sheetmosaic import _cf_period
 
 pytest.importorskip("openpyxl")
 
@@ -37,7 +37,7 @@ def _day(platform):
 
 
 def _pin(monkeypatch, day):
-    """Measure the rules and compute TODAY() on opening from ``day``: sheetpeek's one clock."""
+    """Measure the rules and compute TODAY() on opening from ``day``: sheetmosaic's one clock."""
     monkeypatch.setattr(_cf_period, "now", lambda: dt.datetime(day.year, day.month, day.day, 12))
 
 
@@ -56,8 +56,8 @@ def built(tmp_path_factory):
 
 
 def _marks(path, platform):
-    """sheetpeek's mark for every value cell: True, False, or None where it does not compute."""
-    sheet = sheetpeek.read(path, platform=platform)
+    """sheetmosaic's mark for every value cell: True, False, or None where it does not compute."""
+    sheet = sheetmosaic.read(path, platform=platform)
     rendered = sheet.layout("excel")
     uncomputed = [a for n in rendered.notices if n.code == "cf.formula" for a in n.cells]
     marks = {}
@@ -74,7 +74,7 @@ def _marks(path, platform):
 
 
 def test_each_case_is_one_rule_over_its_row(built):
-    sheet = sheetpeek.read(built, platform="mac")
+    sheet = sheetmosaic.read(built, platform="mac")
     assert len(sheet.conditional_formats) == len(suite.CASES)
     rows = sorted(a.min_row for r in sheet.conditional_formats for a in r.ranges[:1])
     assert rows == [suite.row_of(c) for c in suite.CASES]
@@ -85,7 +85,7 @@ def test_each_case_is_one_rule_over_its_row(built):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
-def test_sheetpeek_marks_the_cells_excel_marks(built, platform, monkeypatch):
+def test_sheetmosaic_marks_the_cells_excel_marks(built, platform, monkeypatch):
     _pin(monkeypatch, _day(platform))
     captured = _captured(platform)
     marks = _marks(built, platform)

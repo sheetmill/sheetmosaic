@@ -1,8 +1,8 @@
 """The capture suite ``package_more`` (sizes no column, row or font can have), without Excel.
 
-Its workbooks are built, each holding the one change its case names, and read back with sheetpeek
+Its workbooks are built, each holding the one change its case names, and read back with sheetmosaic
 in a child under the watchdog (the cases are extreme numbers, and a regressed guard could turn
-one into a huge allocation); what sheetpeek takes for each is the suite's ``EXPECTED``. Its
+one into a huge allocation); what sheetmosaic takes for each is the suite's ``EXPECTED``. Its
 measuring (Excel's AppleScript answers turned into records) runs on synthetic answers. The
 comparison with ``tests/captures/package_more.tsv`` is skipped until that capture exists.
 """
@@ -14,15 +14,15 @@ import pytest
 from capture import package_more as suite
 from capture import package_probe
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.watchdog import in_child
 
 CAPTURE = suite.OUTPUT
 
 
-def sheetpeek_takes(names=None):
-    """Case → None where sheetpeek refuses it, else (width A, width B, height 1, height 2, size).
+def sheetmosaic_takes(names=None):
+    """Case → None where sheetmosaic refuses it, else (width A, width B, height 1, height 2, size).
 
     Widths and heights in points from the excel layout with hidden columns shown, as the
     ``package`` comparison in ``tests/test_captures.py`` lays them out. Run in a child.
@@ -33,12 +33,12 @@ def sheetpeek_takes(names=None):
         if names is not None and name not in names:
             continue
         try:
-            sheet = sheetpeek.read(io.BytesIO(case(data)), ref="A1:B2", platform="mac")
-        except sheetpeek.PackageError:
+            sheet = sheetmosaic.read(io.BytesIO(case(data)), ref="A1:B2", platform="mac")
+        except sheetmosaic.PackageError:
             found[name] = None
             continue
         rendered = sheet.layout("excel", show_hidden=True)
-        sheetpeek.render(rendered, "html")
+        sheetmosaic.render(rendered, "html")
         sheet.layout("characters")
         found[name] = (
             rendered.columns[0].width_pt,
@@ -51,13 +51,13 @@ def sheetpeek_takes(names=None):
 
 
 def normal_fonts():
-    """Case → (name, size) of the Normal font sheetpeek reads, for every case it reads."""
+    """Case → (name, size) of the Normal font sheetmosaic reads, for every case it reads."""
     data = package_probe.base()
     found = {}
     for name, case in suite.CASES:
         try:
-            font = sheetpeek.read(io.BytesIO(case(data)), ref="A1:B2", platform="mac").normal_font
-        except sheetpeek.PackageError:
+            font = sheetmosaic.read(io.BytesIO(case(data)), ref="A1:B2", platform="mac").normal_font
+        except sheetmosaic.PackageError:
             continue
         found[name] = (font.name, font.size)
     return found
@@ -65,7 +65,7 @@ def normal_fonts():
 
 @pytest.fixture(scope="module")
 def taken():
-    return in_child(sheetpeek_takes)
+    return in_child(sheetmosaic_takes)
 
 
 # --- the workbooks
@@ -142,7 +142,7 @@ def test_the_workbooks_read_back_as_built():
     assert fonts["font_size_minus_10"] == ("Calibri", 10.0)
 
 
-def test_expected_is_what_sheetpeek_takes(taken):
+def test_expected_is_what_sheetmosaic_takes(taken):
     assert taken == suite.EXPECTED
 
 
@@ -238,7 +238,7 @@ def test_write_measures_saved_answers_again(tmp_path):
 # --- the comparison with Excel
 #
 # Tolerance none. Excel answers whole or half points for widths (``width`` of a range) and
-# heights, and the ``package`` suite's 68 cases match sheetpeek's widths, heights and font sizes
+# heights, and the ``package`` suite's 68 cases match sheetmosaic's widths, heights and font sizes
 # exactly; a width a point off here is the rule failing (the 6 pt digit, or the edge where 0
 # starts), not noise. The comparison uses the
 # width in points, which needs no font measurements, and records
@@ -247,11 +247,11 @@ def test_write_measures_saved_answers_again(tmp_path):
 KNOWN_DEVIATIONS: dict[str, str] = {}
 
 PINNED = {
-    # Excel reports a size of 409.5 as 409 where sheetpeek keeps 409.5; both lay it out at 1,769 pt,
-    # wider than 409's 1,761.
+    # Excel reports a size of 409.5 as 409 where sheetmosaic keeps 409.5; both lay it out at
+    # 1,769 pt, wider than 409's 1,761.
     "font_size_409.5": "Excel reports 409.5 pt as 409",
 }
-"""Cases where sheetpeek differs from Excel for a reason recorded here, most of them in a sibling
+"""Cases where sheetmosaic differs from Excel for a reason recorded here, most of them in a sibling
 package. Each comparison asserts exactly these, so a new difference fails, and so does a fixed
 one (unpin it)."""
 

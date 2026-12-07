@@ -1,8 +1,8 @@
 """The screen suite ``merges_spill`` (borders of merges and where text spills), without Excel.
 
 ARCHITECTURE.md §4.12 ("Merges", and spilled text removing the vertical borders it crosses). The
-workbook is built and read back with sheetpeek as built, and sheetpeek's resolved borders are the
-suite's ``EXPECTED``. The measuring runs on a synthetic capture with known lines painted. The
+workbook is built and read back with sheetmosaic as built, and sheetmosaic's resolved borders are
+the suite's ``EXPECTED``. The measuring runs on a synthetic capture with known lines painted. The
 comparison with ``tests/captures/merges_spill.tsv`` is skipped until that capture exists.
 """
 
@@ -15,7 +15,7 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import Canvas
 
 CAPTURE = Path(__file__).with_name("captures") / "merges_spill.tsv"
@@ -45,7 +45,7 @@ def _built(tmp_path):
 
 def test_the_workbook_reads_back_as_built(tmp_path):
     path = _built(tmp_path)
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     names = {"l": "left", "r": "right", "t": "top", "b": "bottom"}
     for address, placed in suite.CELLS.items():
         letters, row = coordinate_from_string(address)
@@ -56,7 +56,7 @@ def test_the_workbook_reads_back_as_built(tmp_path):
             assert (side.style, side.color) == (style, suite.INK[color]), (address, edge)
         if placed.diagonal is not None:
             style, color = placed.diagonal
-            assert borders.diagonal == sheetpeek.Side(style, suite.INK[color]), address
+            assert borders.diagonal == sheetmosaic.Side(style, suite.INK[color]), address
             assert (borders.diagonal_up, borders.diagonal_down) == (True, True), address
         if placed.value is not None:
             assert cell.value == placed.value, address
@@ -64,12 +64,12 @@ def test_the_workbook_reads_back_as_built(tmp_path):
     assert sorted(str(m) for m in wb.active.merged_cells.ranges) == sorted(suite.MERGES)
 
 
-def test_expected_is_what_sheetpeek_draws(tmp_path):
-    assert suite.sheetpeek_drawn(_built(tmp_path)) == suite.EXPECTED
+def test_expected_is_what_sheetmosaic_draws(tmp_path):
+    assert suite.sheetmosaic_drawn(_built(tmp_path)) == suite.EXPECTED
 
 
 def test_the_spill_cases_spill_as_their_docstrings_say(tmp_path):
-    rendered = sheetpeek.read(_built(tmp_path)).layout("excel")
+    rendered = sheetmosaic.read(_built(tmp_path)).layout("excel")
     crossed = {row.index: row.crossed[:6] for row in rendered.rows}
     # Boundaries C|D, D|E, E|F, F|G, G|H, H|I.
     assert crossed[14] == (True, True, True, False, False, False)
@@ -237,7 +237,7 @@ def _color_name(hex6):
 
 
 @pytest.mark.excel
-def test_each_edge_draws_the_side_sheetpeek_resolves(captured):
+def test_each_edge_draws_the_side_sheetmosaic_resolves(captured):
     # Merges: the outline per segment, the anchor's sides on its own segments, no inner sides, a
     # neighbor competing per segment. Spill: crossed vertical sides gone over the whole row,
     # horizontal sides and the blocking cell's side kept.
@@ -248,7 +248,7 @@ def test_each_edge_draws_the_side_sheetpeek_resolves(captured):
         key = f"{record['zoom']} {record['cell']} {record['edge']} ({record['statement']})"
         if expected == "none":
             if record["rows"] or float(record["coverage"]) >= ABSENT_COVERAGE:
-                wrong.append(f"{key}: drawn {record['color']} {record['rows']}, sheetpeek none")
+                wrong.append(f"{key}: drawn {record['color']} {record['rows']}, sheetmosaic none")
             continue
         style, color = expected.split()
         rows = geometry[record["zoom"], style, record["edge"]]
@@ -256,15 +256,15 @@ def test_each_edge_draws_the_side_sheetpeek_resolves(captured):
         if found != (_color_name(color), rows, "solid") or (
             float(record["coverage"]) < DRAWN_COVERAGE
         ):
-            wrong.append(f"{key}: {found} {record['coverage']}, sheetpeek {expected} rows {rows}")
+            wrong.append(f"{key}: {found} {record['coverage']}, sheetmosaic {expected} rows {rows}")
     assert not wrong, "\n".join(wrong)
 
 
 @pytest.mark.excel
-def test_where_no_side_is_drawn_the_boundary_shows_what_sheetpeek_lays_out(captured, tmp_path):
+def test_where_no_side_is_drawn_the_boundary_shows_what_sheetmosaic_lays_out(captured, tmp_path):
     # A crossed vertical boundary and one inside a merge show no gridline (white, or a fill
     # where one covers it: the cell right or below paints over its neighbor's).
-    rendered = sheetpeek.read(_built(tmp_path)).layout("excel")
+    rendered = sheetmosaic.read(_built(tmp_path)).layout("excel")
     rows = {r.index: r for r in rendered.rows}
     fills = {v: k for k, v in suite.FILLS.items()}
 
@@ -304,7 +304,7 @@ def test_where_no_side_is_drawn_the_boundary_shows_what_sheetpeek_lays_out(captu
         if record["shows"] != expected:
             wrong.append(
                 f"{record['zoom']} {record['cell']} {record['edge']}: shows {record['shows']}, "
-                f"sheetpeek {expected}"
+                f"sheetmosaic {expected}"
             )
     assert not wrong, "\n".join(wrong)
 
@@ -319,7 +319,7 @@ NAMED_DIAGONALS = {
 
 
 @pytest.mark.excel
-def test_diagonals_run_across_the_box_sheetpeek_draws_them_in(captured):
+def test_diagonals_run_across_the_box_sheetmosaic_draws_them_in(captured):
     # A merge's diagonals are its anchor's, across the whole merge; a covered cell's are not drawn.
     wrong = []
     for record in (r for r in captured if r["kind"] == "diagonal"):

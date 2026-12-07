@@ -63,7 +63,7 @@ jobs:
       - run: uv run --no-sync python -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
       - run: uv run --no-sync pytest
 
-  # Neither sheetpeek nor xlio uses these parsers; openpyxl, which builds the test workbooks,
+  # Neither sheetmosaic nor xlio uses these parsers; openpyxl, which builds the test workbooks,
   # switches to them when they are installed. The suite must pass either way.
   test-optional-parsers:
     runs-on: ubuntu-latest
@@ -108,13 +108,13 @@ jobs:
         run: |
           uv venv /tmp/wheel-env
           uv pip install -p /tmp/wheel-env dist/*.whl
-          /tmp/wheel-env/bin/python -I -c "import sheetpeek; print(sheetpeek.__version__)"
+          /tmp/wheel-env/bin/python -I -c "import sheetmosaic; print(sheetmosaic.__version__)"
       - name: Install the sdist into a clean environment and run its tests
         run: |
           uv venv /tmp/sdist-env
           uv pip install -p /tmp/sdist-env dist/*.tar.gz pytest
           mkdir /tmp/sdist && tar xzf dist/*.tar.gz -C /tmp/sdist
-          cd /tmp/sdist/sheetpeek-*/ && /tmp/sdist-env/bin/python -m pytest -q
+          cd /tmp/sdist/sheetmosaic-*/ && /tmp/sdist-env/bin/python -m pytest -q
       - uses: actions/upload-artifact@v4
         with:
           name: dist

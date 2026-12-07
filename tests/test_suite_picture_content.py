@@ -9,7 +9,7 @@ pytest.importorskip("openpyxl")
 
 from capture import picture_content as suite
 
-import sheetpeek
+import sheetmosaic
 
 
 @pytest.fixture(scope="module")
@@ -21,7 +21,7 @@ def built(tmp_path_factory):
 
 @pytest.fixture(scope="module", params=["mac", "windows"])
 def sheet(built, request):
-    return sheetpeek.read(built, ref="A1:AA52", platform=request.param)
+    return sheetmosaic.read(built, ref="A1:AA52", platform=request.param)
 
 
 def test_every_picture_reads_back_in_z_order(sheet):
@@ -112,13 +112,13 @@ def captured(platform):
 
 @pytest.fixture(scope="module", params=["mac", "windows"])
 def capture(built, request):
-    sheet = sheetpeek.read(built, ref="A1:AA52", platform=request.param)
+    sheet = sheetmosaic.read(built, ref="A1:AA52", platform=request.param)
     draws = {d.picture.name.rsplit(" ", 1)[0]: d for d in sheet.layout("excel").pictures}
     return draws, captured(request.param)
 
 
 def test_each_quadrant_lies_where_the_frame_puts_it(capture):
-    from sheetpeek._pass_pictures import frame, point
+    from sheetmosaic._pass_pictures import frame, point
 
     draws, rows = capture
     errors = {}
@@ -244,8 +244,8 @@ def _quadrants_in_html(page):
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_html_draws_each_quadrant_where_excel_does(built, platform):
-    sheet = sheetpeek.read(built, ref="A1:AA52", platform=platform)
-    page = sheetpeek.render(sheet, "html", on_notice="ignore")
+    sheet = sheetmosaic.read(built, ref="A1:AA52", platform=platform)
+    page = sheetmosaic.render(sheet, "html", on_notice="ignore")
     drawn = _quadrants_in_html(page)
     names = [d.picture.name.rsplit(" ", 1)[0] for d in sheet.layout("excel").pictures]
     errors = {}

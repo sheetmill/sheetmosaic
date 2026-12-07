@@ -1,8 +1,8 @@
 """The capture suite ``row_bottoms`` (which cells set a row's shared bottom baseline,
 ARCHITECTURE.md §3.6), without Excel.
 
-Its workbooks are built and read back with sheetpeek; sheetpeek's layout of each case takes the
-candidate ``SHEETPEEK`` names, among the suite's ``PREDICTIONS``, written before the capture. The
+Its workbooks are built and read back with sheetmosaic; sheetmosaic's layout of each case takes the
+candidate ``SHEETMOSAIC`` names, among the suite's ``PREDICTIONS``, written before the capture. The
 comparison with ``tests/captures/row_bottoms.tsv`` is skipped until that capture exists.
 """
 
@@ -11,7 +11,7 @@ import pytest
 from capture import row_bottoms as suite
 from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.screen_canvas import SCALE, Canvas
 
@@ -29,10 +29,10 @@ def _at(cell):
 
 
 def laid_out(paths):
-    """sheetpeek's row height and last baseline, from the row's (a merge's) top, by case."""
+    """sheetmosaic's row height and last baseline, from the row's (a merge's) top, by case."""
     found = {}
     for group, path in paths.items():
-        rendered = sheetpeek.read(path, platform="mac").layout("excel")
+        rendered = sheetmosaic.read(path, platform="mac").layout("excel")
         for case in suite.cases(group):
             r, c = _at(case.cell)
             row = next(x for x in rendered.rows if x.index == r)
@@ -42,7 +42,7 @@ def laid_out(paths):
 
 
 def test_every_case_is_built_as_described(built):
-    sheet = sheetpeek.read(built["cells"], platform="mac")
+    sheet = sheetmosaic.read(built["cells"], platform="mac")
     for case in suite.cases("cells"):
         assert sheet.cell(*_at(case.cell)).value == suite.PROBE or "\n" in str(
             sheet.cell(*_at(case.cell)).value
@@ -59,21 +59,21 @@ def test_every_case_is_built_as_described(built):
 def test_every_case_has_its_candidates_written_before_the_capture():
     names = [case.name for case in suite.cases()]
     assert len(names) == len(set(names))
-    assert set(suite.PREDICTIONS) | set(suite.FITTED_ONLY) == set(names) == set(suite.SHEETPEEK)
+    assert set(suite.PREDICTIONS) | set(suite.FITTED_ONLY) == set(names) == set(suite.SHEETMOSAIC)
     assert not set(suite.PREDICTIONS) & set(suite.FITTED_ONLY)
     for name, candidates in (suite.PREDICTIONS | suite.FITTED_ONLY).items():
-        assert suite.SHEETPEEK[name] in candidates, name
+        assert suite.SHEETMOSAIC[name] in candidates, name
 
 
-def test_sheetpeek_takes_the_candidate_it_names(built):
+def test_sheetmosaic_takes_the_candidate_it_names(built):
     found = laid_out(built)
     for name, (height, last) in found.items():
         if name in suite.FITTED_ONLY:
-            assert height == suite.FITTED_ONLY[name][suite.SHEETPEEK[name]], name
+            assert height == suite.FITTED_ONLY[name][suite.SHEETMOSAIC[name]], name
             continue
-        assert last == suite.PREDICTIONS[name][suite.SHEETPEEK[name]], name
+        assert last == suite.PREDICTIONS[name][suite.SHEETMOSAIC[name]], name
         if name in suite.FITTED_HEIGHTS:
-            assert height == suite.FITTED_HEIGHTS[name][suite.SHEETPEEK[name]], name
+            assert height == suite.FITTED_HEIGHTS[name][suite.SHEETMOSAIC[name]], name
 
 
 def test_every_case_has_a_cell_of_its_own_left_of_and_below_the_markers():
@@ -131,7 +131,7 @@ SMALL_SUBSCRIPT = (
     "l + B(d) gives 4 (the drawn size's small-size metrics)"
 )
 PINNED: dict[str, str] = {
-    "45 degrees unmerged, fitted": "Excel fits 69 pt, sheetpeek 70: the 45-degree rule is within "
+    "45 degrees unmerged, fitted": "Excel fits 69 pt, sheetmosaic 70: the 45-degree rule is within "
     "2 pt (§4.17)",
     "superscript 6 glyph": "Excel raises a 6 pt superscript 4 pt, where floor(6/2) is 3",
     "subscript 6 probe": SMALL_SUBSCRIPT,
@@ -144,7 +144,7 @@ PINNED: dict[str, str] = {
     "subscript 8 probe": SMALL_SUBSCRIPT,
     "subscript 8 glyph": SMALL_SUBSCRIPT,
 }
-"""Cases where sheetpeek's baseline differs from Excel's, each with its reason."""
+"""Cases where sheetmosaic's baseline differs from Excel's, each with its reason."""
 
 
 def _uncaptured(captured):
@@ -191,7 +191,7 @@ def test_each_case_matches_one_candidate():
 
 
 @pytest.mark.excel
-def test_sheetpeek_places_each_probe_where_excel_does(built):
+def test_sheetmosaic_places_each_probe_where_excel_does(built):
     captured = _captured()
     missing = _uncaptured(captured)
     found = laid_out(built)

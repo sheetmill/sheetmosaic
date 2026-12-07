@@ -138,7 +138,7 @@ EXPECTED_GRID = {
     "grid_default": None, "grid_10_teal": TEAL, "grid_12": "0000FF", "grid_64": None,
     "grid_65": None, "grid_99999": None, "grid_x": None,
 }  # fmt: skip
-"""sheetpeek's ``Sheet.grid_color`` for each grid group (``None``: the automatic gray, drawn
+"""sheetmosaic's ``Sheet.grid_color`` for each grid group (``None``: the automatic gray, drawn
 2 device pixels wide; a color is drawn 1 device pixel wide)."""
 EXPECTED_DIGITS = {"rows_3": 3, "rows_4": 4, "rows_5": 5, "rows_7": 7, "rows_4_5": 5}
 """The digits of the last row the window shows, as built; 2 for the other groups while the
@@ -151,13 +151,13 @@ EXPECTED_BANDS = {
     ("Calibri", 28.0, 2): (50.0, 36.0), ("Calibri", 36.0, 2): (64.0, 46.0),
     ("Aptos Narrow", 11.0, 2): (22.0, 21.0),
 }  # fmt: skip
-"""sheetpeek's row band width and column band height in sheet points, by Normal font and
+"""sheetmosaic's row band width and column band height in sheet points, by Normal font and
 digits (``backends/html/_headings.bands``, rounded to 0.01)."""
 EXPECTED_HEADING_COLORS = {
     "dark": {"paper": "161616", "text": "FFFFFF", "separator": "565656"},
     "light": {"paper": "F7F7F7", "text": "5E5E5E", "separator": "E0DFDD"},
 }
-"""sheetpeek's heading colors (its HTML stylesheet's ``--sheetpeek-heading-*``)."""
+"""sheetmosaic's heading colors (its HTML stylesheet's ``--sheetmosaic-heading-*``)."""
 
 STRIP = 3
 """Screen points measured on each side of a boundary."""

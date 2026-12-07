@@ -19,7 +19,7 @@ cases. Two controls repeat what is captured: three wrapped lines in one cell (48
 merge over A:C (15 pt).
 
 ``PREDICTIONS`` gives each row's height under each candidate rule, written before the run:
-``sheetpeek``, what sheetpeek laid out before the run (a merge's font counted in its first row,
+``sheetmosaic``, what sheetmosaic laid out before the run (a merge's font counted in its first row,
 its wrapped lines in none); ``last_row`` and ``first_row``, the wrapped lines' height beyond the
 merged rows' added to its last or first row; ``font_every_row``, a merge's font counting in each
 of its rows.
@@ -53,7 +53,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "merge_rows"
 )
 SCRIPT = Path(__file__).with_name("row_height_more.applescript")
@@ -137,7 +137,7 @@ def build(folder: Path = CONTAINER_DIR) -> Path:
 
 # Each row's height under each candidate, by (label, offset); written before the run.
 PREDICTIONS: dict[str, dict[tuple[str, int], float]] = {
-    "sheetpeek": {
+    "sheetmosaic": {
         ("control: 3 wrapped lines, one cell", 1): 48.0,
         ("control: 3 wrapped lines, merge A:C", 1): 15.0,
         ("2 wrapped lines over 2 rows", 1): 15.0,

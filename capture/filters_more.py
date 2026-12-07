@@ -39,7 +39,7 @@ read. Measured, as ``filters`` measures (``capture.filters._measure``), for each
 button's box, its gaps to the cell's right and bottom boundaries and its top below the row's
 top, and the glyph inside it as a bitmap id, equal ids meaning identical glyphs, so they compare
 with ``tests/captures/filters.tsv``'s; E5 (under the header merged down) and L13, M13 (below
-the hidden header row) are measured for a button sheetpeek does not draw. Each case row's height
+the hidden header row) are measured for a button sheetmosaic does not draw. Each case row's height
 and column G's width, as Excel reports them (``height`` and ``width`` of the reference cell; 0 when
 hidden), are written once per group in ``size``: they show which rows the criteria left hidden.
 ``read`` writes ``tests/captures/filters_more.tsv``.
@@ -95,7 +95,7 @@ EXPECTED: dict[tuple[str, str], str | None] = {
     ("beside", "C4"): "plain", ("beside", "D4"): "plain", ("beside", "E4"): "plain",
     **{(g, c): "plain" for g in ("lr_sheet", "lr_table") for c in ("C4", "D4", "E4")},
 }  # fmt: skip
-"""sheetpeek's glyph for each case cell; ``None`` draws no button."""
+"""sheetmosaic's glyph for each case cell; ``None`` draws no button."""
 SIZES: dict[str, dict[str, float]] = {
     "main": {
         "A4": 15, "A5": 15, "A6": 15, "A7": 0, "A8": 15, "A9": 15,
@@ -105,7 +105,7 @@ SIZES: dict[str, dict[str, float]] = {
     "lr_sheet": {"A4": 15, "A5": 15, "A6": 15},
     "lr_table": {"A4": 15, "A5": 15, "A6": 15},
 }  # fmt: skip
-"""sheetpeek's row heights (``A<row>``) and column G's width (``G1``) in points, 0 hidden."""
+"""sheetmosaic's row heights (``A<row>``) and column G's width (``G1``) in points, 0 hidden."""
 GROUPS = ("main", "beside", "lr_sheet", "lr_table")
 REFUSALS = ("beside", "lr_sheet", "lr_table")
 """Groups whose file Excel may refuse: run on their own, a refusal is recorded as the answer."""

@@ -171,12 +171,12 @@ EXPECTED: dict[str, dict[str, list[tuple[str, str, str, str]]]] = {
         ],
     },
 }
-"""What sheetpeek's workbook page draws for each group in each appearance, from
-:func:`sheetpeek_view`: each tab left to right, as (name, fill at its top, fill at its bottom,
+"""What sheetmosaic's workbook page draws for each group in each appearance, from
+:func:`sheetmosaic_view`: each tab left to right, as (name, fill at its top, fill at its bottom,
 text color). An uncolored tab takes the page's scheme; the active tab is the first."""
 TAB_SIZE = (72.0, 20.0)
 TAB_GAP = 7.0
-"""sheetpeek's tab, in points: 72 wide (at least), 20 high, 7 apart (§4.15)."""
+"""sheetmosaic's tab, in points: 72 wide (at least), 20 high, 7 apart (§4.15)."""
 
 MARKERS = ("B2", "D6")
 ZOOM = 100
@@ -278,11 +278,11 @@ def build(path: Path) -> list[Tab]:
     return found
 
 
-def sheetpeek_view(path: Path, appearance: str) -> list[tuple[str, str, str, str]]:
-    """The tabs sheetpeek's workbook page draws: (name, top fill, bottom fill, text color)."""
-    import sheetpeek
+def sheetmosaic_view(path: Path, appearance: str) -> list[tuple[str, str, str, str]]:
+    """The tabs sheetmosaic's workbook page draws: (name, top fill, bottom fill, text color)."""
+    import sheetmosaic
 
-    page = sheetpeek.render_workbook(path, color_scheme=appearance, on_notice="ignore")
+    page = sheetmosaic.render_workbook(path, color_scheme=appearance, on_notice="ignore")
     assert page is not None
     nav = page[page.index("<nav>") : page.index("</nav>")]
     plain = re.search(r"\.sp-book > nav a \{ background: #(\w{6}); color: #(\w{6}); \}", page)

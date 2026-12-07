@@ -1,4 +1,4 @@
-"""Sphinx configuration for the sheetpeek documentation.
+"""Sphinx configuration for the sheetmosaic documentation.
 
 Build: ``uv run --group docs sphinx-build -W docs docs/_build/html``, then
 ``npx --yes pagefind@1.5.2 --site docs/_build/html`` for the search index (``pagefind.yml``).
@@ -6,12 +6,12 @@ Build: ``uv run --group docs sphinx-build -W docs docs/_build/html``, then
 
 from __future__ import annotations
 
-import sheetpeek
+import sheetmosaic
 
-project = "sheetpeek"
+project = "sheetmosaic"
 author = "Ethan Post"
 copyright = "2026, Ethan Post"  # noqa: A001 - the name Sphinx reads
-release = sheetpeek.__version__
+release = sheetmosaic.__version__
 version = ".".join(release.split(".")[:2])
 
 extensions = [
@@ -48,9 +48,9 @@ intersphinx_mapping = {
 }
 
 html_theme = "furo"
-html_title = f"sheetpeek {release}"
+html_title = f"sheetmosaic {release}"
 html_theme_options = {
-    "source_repository": "https://github.com/sheetmill/sheetpeek/",
+    "source_repository": "https://github.com/sheetmill/sheetmosaic/",
     "source_branch": "main",
     "source_directory": "docs/",
 }

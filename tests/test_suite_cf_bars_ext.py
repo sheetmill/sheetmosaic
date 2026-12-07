@@ -4,8 +4,8 @@
 import pytest
 from capture import cf_bars_ext as suite
 
-import sheetpeek
-from sheetpeek._read_conditional import NOT_COMPUTED
+import sheetmosaic
+from sheetmosaic._read_conditional import NOT_COMPUTED
 
 pytest.importorskip("openpyxl")
 
@@ -18,7 +18,7 @@ def built(tmp_path_factory):
 
 
 def test_each_case_is_one_rule_extended_where_it_says(built):
-    rules = sheetpeek.read(built, platform="mac").conditional_formats
+    rules = sheetmosaic.read(built, platform="mac").conditional_formats
     assert len(rules) == len(suite.CASES)
     for rule, case in zip(rules, suite.CASES, strict=True):
         assert rule.type == "dataBar"
@@ -77,7 +77,7 @@ def _position(cell):
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_a_data_bar_with_show_value_0_hides_the_value_as_excel_does(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     checked = 0
     for case, cell, _ in suite.cases():
         if case.group != "shown":
@@ -91,7 +91,7 @@ def test_a_data_bar_with_show_value_0_hides_the_value_as_excel_does(built, platf
 
 SHORT = (
     "Excel for Mac draws this 2007 bar's 90 % 189 pt long of a 213 pt room, where cf_bars' 90 % "
-    "bar in the same room is 192, as sheetpeek draws it; the 10 % and 46 % bars of the same rule "
+    "bar in the same room is 192, as sheetmosaic draws it; the 10 % and 46 % bars of the same rule "
     "match, and Windows matches: the cause is not found"
 )
 KNOWN = {("mac", "I21"): SHORT, ("mac", "I25"): SHORT}
@@ -101,11 +101,11 @@ KNOWN = {("mac", "I21"): SHORT, ("mac", "I25"): SHORT}
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_bar_box_and_axis_box_place_every_captured_bar(built, platform):
-    from sheetpeek._conditional_model import BAR_UNIT, axis_box, bar_box
+    from sheetmosaic._conditional_model import BAR_UNIT, axis_box, bar_box
 
     unit = BAR_UNIT[platform]
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     wrong = []
     for case, cell, _ in suite.cases():
         if case.ext is not None and "minLength" in case.ext:
@@ -155,9 +155,9 @@ def test_bar_box_and_axis_box_place_every_captured_bar(built, platform):
 
 @pytest.mark.excel
 def test_the_known_deviations_are_still_deviations(built):
-    from sheetpeek._conditional_model import BAR_UNIT, bar_box
+    from sheetmosaic._conditional_model import BAR_UNIT, bar_box
 
-    rendered = sheetpeek.read(built, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(built, platform="mac").layout("excel")
     for platform, cell in KNOWN:
         record = _captured(platform)[cell]
         unit = BAR_UNIT[platform]
@@ -172,7 +172,7 @@ def test_the_known_deviations_are_still_deviations(built):
 def test_html_draws_the_axis_dashed_and_the_border_under_the_fill(built):
     import re
 
-    html = sheetpeek.render(sheetpeek.read(built, platform="windows"), "html")
+    html = sheetmosaic.render(sheetmosaic.read(built, platform="windows"), "html")
     images = re.findall(r"background-image:([^;\"]*)", html)
     axes = [i for i in images if i.startswith("repeating-linear-gradient(#000000")]
     # the axis is drawn in every cell of a rule that has one, a zero's included

@@ -24,8 +24,8 @@ Normal font's height, ``ARCHITECTURE.md`` §4.7):
 It settles two rules of §4.7: a font's row is xlformat's row model at its face and size
 (``_rows.font_row_height``), and the
 wrapped-row height k(F + 1) plus the inset difference for fonts other than Calibri 11
-(``_rows.wrapped_height`` and ``_excel._row_model``). ``EXPECTED`` is what sheetpeek lays out
-today for each record, taken by running sheetpeek on the built workbooks; the capture shows
+(``_rows.wrapped_height`` and ``_excel._row_model``). ``EXPECTED`` is what sheetmosaic lays out
+today for each record, taken by running sheetmosaic on the built workbooks; the capture shows
 where Excel differs.
 
 ``run`` saves Excel's answer, with the Excel it came from, to ``capture/build/row_height_more/
@@ -59,7 +59,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "row_height_more"
 )
 SCRIPT = Path(__file__).with_name("row_height_more.applescript")
@@ -132,8 +132,8 @@ def _cases() -> list[Case]:
 
 CASES = _cases()
 
-# What sheetpeek lays out today for each record (``excel`` mode, ``RenderedRow.height_pt``), by
-# (workbook, row); ``tests/test_suite_row_height_more.py`` checks it against sheetpeek.
+# What sheetmosaic lays out today for each record (``excel`` mode, ``RenderedRow.height_pt``), by
+# (workbook, row); ``tests/test_suite_row_height_more.py`` checks it against sheetmosaic.
 EXPECTED: dict[tuple[int, int], float] = {
     # Arial at 11 and 14: xlformat's 14 and 18; wrapped three lines of 15 and 19 pt
     **{(1, r): h for r, h in ((1, 14), (2, 14), (3, 45))},

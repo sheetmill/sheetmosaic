@@ -129,7 +129,7 @@ def capture(
     edition: str | None = None,
     markers: tuple[str, str] = ("B2", "J20"),
     zooms: tuple[int, ...] = (100,),
-    folder: str = "sheetpeek-capture",
+    folder: str = "sheetmosaic-capture",
     name: str = "capture",
     postprocess: Callable[[Path], None] | None = None,
     top_row: int | None = None,
@@ -154,7 +154,7 @@ def capture(
     (CONTAINER / folder).mkdir(parents=True, exist_ok=True)
     path = CONTAINER / folder / f"{name}_{os.getpid()}.xlsx"
     header = environment(edition)
-    audit = os.environ.get("SHEETPEEK_CAPTURE_AUDIT") == "1"
+    audit = os.environ.get("SHEETMOSAIC_CAPTURE_AUDIT") == "1"
     header["settling"] = (
         f"still {STILL:g} s, give up {GIVE_UP:g} s, audit {'on' if audit else 'off'}"
     )
@@ -389,7 +389,7 @@ def read_only(
     out: Path,
     *,
     edition: str | None = None,
-    folder: str = "sheetpeek-capture",
+    folder: str = "sheetmosaic-capture",
     name: str = "capture",
     postprocess: Callable[[Path], None] | None = None,
 ) -> list[tuple[str, str, str]]:

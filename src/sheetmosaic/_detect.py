@@ -1,0 +1,594 @@
+"""The reader's detectors: what a workbook uses that sheetmosaic does not read yet.
+
+A detector reports what a file **uses**, never what it merely contains: an element counts only
+when it states something Excel draws differently from its default (a print area, not default
+margins; a filter with a range, not an empty ``autoFilter``). Elements that draw nothing on the
+sheet (margins, page setup, protection, validation, the selection) are never reported. Anything
+the sheet holds that no rule names is reported as unrecognized, so a feature nobody listed is
+not dropped silently either. A feature counts as used when the file sets it to something other
+than its default; ``ARCHITECTURE.md`` lists the rules.
+"""
+
+from __future__ import annotations
+
+import re
+import xml.etree.ElementTree as ET
+from collections.abc import Callable, Iterable, Iterator
+from dataclasses import dataclass, field
+from typing import Any
+
+import xlio
+
+from sheetmosaic._model import CellRange
+from sheetmosaic._notices import Collector, Outcome, Reason
+from sheetmosaic._package import LimitError
+from sheetmosaic._style import Code
+
+_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+_MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+_DRAWING = "http://schemas.openxmlformats.org/drawingml/2006/main"
+
+# What each reader code reports: outcome, reason, and what is drawn instead (or why not).
+CODES: dict[str, tuple[Outcome, Reason, str]] = {
+    "text.phonetic": ("omitted", "not_implemented", ""),
+    "font.cut": ("approximated", "file", "drawn in Excel's font for fonts past its font table"),
+    "style.row_column": (
+        "omitted",
+        "not_implemented",
+        "fills and borders of whole rows and columns, on cells the file has no element for",
+    ),
+    "view.right_to_left": ("approximated", "not_implemented", "drawn left to right"),
+    "view.formulas": (
+        "approximated",
+        "not_implemented",
+        "values are shown; Excel shows the formulas",
+    ),
+    "view.page_layout": ("approximated", "not_implemented", "drawn as the Normal view"),
+    "view.panes": ("omitted", "not_implemented", ""),
+    "cf": ("omitted", "not_implemented", ""),
+    "sparkline": ("omitted", "not_implemented", ""),
+    "slicer": ("omitted", "not_implemented", ""),
+    "timeline": ("omitted", "not_implemented", ""),
+    "drawing.picture": ("omitted", "not_implemented", ""),
+    "drawing.chart": ("omitted", "not_implemented", ""),
+    "drawing.shape": ("omitted", "not_implemented", ""),
+    "drawing.other": ("omitted", "not_implemented", ""),
+    "drawing.ole": ("omitted", "not_implemented", ""),
+    "control": ("omitted", "not_implemented", ""),
+    "picture.background": ("omitted", "not_implemented", ""),
+    "sheet.tab_color": (
+        "omitted",
+        "option",
+        "drawn only on the HTML workbook page (sheetmosaic.render_workbook)",
+    ),
+    "sheet.hidden": ("omitted", "option", "drawn only with hidden_sheets=True"),
+    "sheet.chartsheet": ("omitted", "not_implemented", ""),
+    "sheet.dialogsheet": (
+        "omitted",
+        "not_implemented",
+        "a legacy form: its frame and controls are not drawn",
+    ),
+    "sheet.macrosheet": (
+        "approximated",
+        "not_implemented",
+        "shown as a worksheet; its formulas are Excel 4.0 macros",
+    ),
+    "sheet.unknown_element": ("omitted", "not_implemented", ""),
+    "sheet.unknown_extension": ("omitted", "not_implemented", ""),
+}
+
+# Children of a sheet that draw nothing on it, or that are drawn through another element
+# (`sortState`, through the filter buttons' arrows, §4.19): never reported.
+_SILENT = frozenset(
+    {
+        "dimension",
+        "sheetCalcPr",
+        "sheetProtection",
+        "protectedRanges",
+        "scenarios",
+        "sortState",
+        "dataConsolidate",
+        "customSheetViews",
+        "phoneticPr",
+        "dataValidations",
+        "printOptions",
+        "pageMargins",
+        "pageSetup",
+        "headerFooter",
+        "customProperties",
+        "cellWatches",
+        "ignoredErrors",
+        "smartTags",
+        "webPublishItems",
+        "legacyDrawingHF",
+        "drawingHF",
+    }
+)
+# sheetPr and sheetViews are also checked below.
+_READ = frozenset(
+    {
+        "sheetPr", "sheetViews", "sheetFormatPr", "cols", "mergeCells", "hyperlinks", "sheetData",
+        "rowBreaks", "colBreaks", "autoFilter", "tableParts",
+    }
+)  # fmt: skip
+"""Children the model reads. Page breaks are read and, like the print area, not reported: Excel's
+Normal view draws neither, so a sheet with them is shown as Excel shows it (§4.18)."""
+
+# Sheet extension URIs. Conditional formatting's is compared exactly, as Excel does (captured:
+# lower-case "407d"; the upper-case form printed in [MS-XLSX] is ignored by Excel). The others
+# are matched ignoring case (unverified), so that none is missed: the suite extensions settles
+# none of them, as Excel 16.115 read none of its extensions even under their exact URIs.
+_CF_URI = "{78C0D931-6437-407d-A8EE-F0AAD7539E65}"
+_URIS_ANY_CASE: dict[str, str | None] = {
+    "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": "sparkline",
+    "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": "slicer",
+    "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": "slicer",
+    "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": "timeline",
+    # These draw nothing on the sheet (validation, protected ranges, ignored errors) or are
+    # drawn through the drawing part (web extensions).
+    "{CCE6A557-97BC-4B89-ADB6-D9C93CAAB3DF}": None,
+    "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}": None,
+    "{01252117-D84E-4E92-8308-4BE1C098FCBB}": None,
+    "{F7C9EE02-42E1-4005-9D12-6889AFFD525C}": None,
+}
+
+_SHEET_KINDS = (
+    ("/worksheet", "worksheet"),
+    ("/chartsheet", "chartsheet"),
+    ("/dialogsheet", "dialogsheet"),
+    ("macrosheet", "macrosheet"),  # Microsoft's xlMacrosheet and xlIntlMacrosheet
+)
+_OBJECT_TYPE = re.compile(rb'ObjectType\s*=\s*"([A-Za-z]+)"')
+
+
+@dataclass(frozen=True, slots=True)
+class WorkbookInfo:
+    """What the workbook part says about its sheets."""
+
+    kinds: dict[str, str] = field(default_factory=dict)
+    """Sheet name → ``worksheet``, ``chartsheet``, ``dialogsheet`` or ``macrosheet``."""
+    show_objects: str = "all"
+
+
+def _related(parts: xlio.Parts, part: str) -> list[tuple[str, str, str, bool]]:
+    """A part's relationships as (id, type, target, external); targets resolved to part names."""
+    return [
+        (r.id, r.type, r.target if r.external else (r.target_part or ""), r.external)
+        for r in parts.relationships(part)
+    ]
+
+
+def _workbook_part(parts: xlio.Parts) -> str:
+    """The workbook part's name, from the package's own relationship to it."""
+    return next(
+        (
+            r.target_part
+            for r in parts.relationships("")
+            if r.type.endswith("/officeDocument") and r.target_part
+        ),
+        "xl/workbook.xml",
+    )
+
+
+def workbook_info(parts: xlio.Parts) -> WorkbookInfo:
+    """Read sheet kinds and ``showObjects``."""
+    part = _workbook_part(parts)
+    rels = {rid: (kind, target) for rid, kind, target, _ in _related(parts, part)}
+    root = ET.fromstring(parts.read(part))
+    kinds: dict[str, str] = {}
+    for sheet in root.iter(f"{{{_MAIN}}}sheet"):
+        name = sheet.get("name", "")
+        kind_url = rels.get(sheet.get(f"{{{_REL}}}id", ""), ("", ""))[0]
+        kinds[name] = next(
+            (k for suffix, k in _SHEET_KINDS if suffix in kind_url.lower()), "worksheet"
+        )
+    properties = root.find(f"{{{_MAIN}}}workbookPr")
+    show_objects = properties.get("showObjects", "all") if properties is not None else "all"
+    return WorkbookInfo(kinds, show_objects)
+
+
+def book_notices(collector: Collector, info: WorkbookInfo) -> None:
+    """Workbook-level notices: sheets that cannot be shown as worksheets."""
+    for name, kind in info.kinds.items():
+        if kind == "chartsheet":
+            _report(collector, "sheet.chartsheet", context={"sheet": name}, detail=f"{name!r}")
+        elif kind == "dialogsheet":
+            _, _, how = CODES["sheet.dialogsheet"]
+            detail = f"{name!r}, {how}"
+            _report(collector, "sheet.dialogsheet", context={"sheet": name}, detail=detail)
+
+
+def hidden_sheets(collector: Collector, names: list[str], very_hidden: int) -> None:
+    """The workbook-level notice for hidden sheets a workbook page leaves out."""
+    _, _, how = CODES["sheet.hidden"]
+    detail = f"{very_hidden} of them very hidden; {how}" if very_hidden else how
+    context: dict[str, str | int | float] = {"very_hidden": very_hidden}
+    _report(collector, "sheet.hidden", count=len(names), detail=detail, context=context)
+
+
+def visible_style(styles: Any, index: int) -> bool:
+    """Whether a row or column style draws on empty cells: a fill or a border side.
+
+    ``styles`` is the workbook's ``xlio.Styles``.
+    """
+    formats = styles.cell_formats
+    if not 0 <= index < len(formats):
+        return False
+    fill = formats[index].fill
+    if fill is not None and getattr(fill, "pattern", "gradient") not in (None, "none"):
+        return True
+    border = formats[index].border
+    sides = ("left", "right", "top", "bottom")
+    return border is not None and any(
+        getattr(getattr(border, s, None), "style", None) not in (None, "none") for s in sides
+    )
+
+
+@dataclass(slots=True)
+class SheetContext:
+    """What a sheet's rules need besides the element: the package and what was found so far."""
+
+    collector: Collector
+    parts: xlio.Parts
+    rels: dict[str, tuple[str, str, bool]]
+    objects: bool
+    """Whether the workbook shows objects (``showObjects`` is not ``none``)."""
+
+
+Rule = Callable[[SheetContext, ET.Element], None]
+"""Reports what one child of the sheet uses."""
+
+RULES: dict[str, Rule] = {}
+"""Rules by a sheet child's local name (in the main namespace). A child with no rule, and not
+silent or read, is reported as unrecognized. A feature that comes to be drawn replaces its rule."""
+
+
+def rule(*names: str) -> Callable[[Rule], Rule]:
+    """Register a rule for sheet children with these local names."""
+
+    def register(function: Rule) -> Rule:
+        for name in names:
+            RULES[name] = function
+        return function
+
+    return register
+
+
+# The worksheet's children in the schema's order (CT_Worksheet), which a valid file follows: the
+# rules run in this order, so notices come in the order of the file's elements.
+_ORDER = {
+    name: i
+    for i, name in enumerate(
+        [
+            "sheetPr",
+            "dimension",
+            "sheetViews",
+            "sheetFormatPr",
+            "cols",
+            "sheetData",
+            "sheetCalcPr",
+            "sheetProtection",
+            "protectedRanges",
+            "scenarios",
+            "autoFilter",
+            "sortState",
+            "dataConsolidate",
+            "customSheetViews",
+            "mergeCells",
+            "phoneticPr",
+            "conditionalFormatting",
+            "dataValidations",
+            "hyperlinks",
+            "printOptions",
+            "pageMargins",
+            "pageSetup",
+            "headerFooter",
+            "rowBreaks",
+            "colBreaks",
+            "customProperties",
+            "cellWatches",
+            "ignoredErrors",
+            "smartTags",
+            "drawing",
+            "legacyDrawing",
+            "legacyDrawingHF",
+            "drawingHF",
+            "picture",
+            "oleObjects",
+            "controls",
+            "webPublishItems",
+            "tableParts",
+            "extLst",
+        ]
+    )
+}
+# Children whose rule reads a relationship: found through the sheet's relationships, wherever
+# the element stands (an ``mc:AlternateContent`` included), so an unwrapped one is not run again.
+_BY_RELATIONSHIP = frozenset({"drawing", "legacyDrawing", "picture", "tableParts"})
+
+
+def sheet_notices(
+    collector: Collector,
+    parts: xlio.Parts,
+    sheet: xlio.Sheet,
+    info: WorkbookInfo,
+    name: str,
+    ref: CellRange | None,
+    max_vml_bytes: int,
+) -> None:
+    """Report what one sheet uses at sheet level and from its other parts.
+
+    What xlio models is read from its models, the rest from ``Sheet.unparsed``; the rules run
+    in the schema's order of the elements. ``ref`` is the range the caller asked for, ``None``
+    when the caller gave none. Notes are counted by the census (``_pass_notes.presence``).
+    """
+    if info.kinds.get(name) == "macrosheet":
+        _report(collector, "sheet.macrosheet")
+    part = sheet.part
+    context = SheetContext(
+        collector,
+        parts,
+        {rid: (kind, target, external) for rid, kind, target, external in _related(parts, part)},
+        info.show_objects != "none",
+    )
+    steps: list[tuple[int, Callable[[], None]]] = []
+
+    def at(local: str, step: Callable[[], None]) -> None:
+        steps.append((_ORDER.get(local, len(_ORDER)), step))
+
+    def run(rule: Rule, element: ET.Element) -> Callable[[], None]:
+        return lambda: rule(context, element)
+
+    def unknown(local: str, element: str) -> Callable[[], None]:
+        return lambda: _report(
+            collector, "sheet.unknown_element", detail=f"<{local}>", context={"element": element}
+        )
+
+    properties = sheet.properties.source
+    if properties is not None:
+        at("sheetPr", run(_sheet_properties, properties))
+    views = sheet.views
+    if views and views[0].source is not None:
+        view = views[0].source
+        at("sheetViews", lambda: _view(collector, view))
+    for found in sheet.conditional_formats:
+        if not found.extension and found.source is not None:
+            at("conditionalFormatting", run(_conditional, found.source))
+    hf = {
+        item.element.get(f"{{{_REL}}}id")
+        for item in sheet.unparsed
+        if item.path == "worksheet/legacyDrawingHF"
+    }
+    related = [r for r in sheet.relationships if not r.external and r.target_part]
+    drawing = next((r for r in related if r.type.endswith("/drawing")), None)
+    if drawing is not None and context.objects:
+        target = drawing.target_part or ""
+        at("drawing", lambda: _drawing(collector, parts, target))
+    vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
+    if vml is not None and context.objects:
+        target_vml = vml.target_part or ""
+        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes))
+    if sheet.background is not None:
+        at("picture", lambda: _report(collector, "picture.background"))
+    for item in sheet.unparsed:
+        if item.path.count("/") != 1:
+            continue  # inside a modeled element: read or ignored with it
+        for child in _children((item.element,)):
+            local, namespace = _local(child)
+            if namespace != _MAIN:
+                at(local, unknown(local, child.tag))
+            elif local in _BY_RELATIONSHIP:
+                continue
+            elif local in RULES:
+                at(local, run(RULES[local], child))
+            elif local not in _SILENT and local not in _READ:
+                at(local, unknown(local, local))
+    if sheet.extensions:
+        elements = [e.element for e in sheet.extensions]
+        at("extLst", lambda: _extensions(collector, elements))
+    for _, step in sorted(steps, key=lambda s: s[0]):
+        step()
+
+
+@rule("sheetPr")
+def _sheet_properties(context: SheetContext, child: ET.Element) -> None:
+    tab = child.find(f"{{{_MAIN}}}tabColor")
+    if tab is not None and not _true(tab.get("auto")) and tab.attrib:
+        _report(context.collector, "sheet.tab_color")
+
+
+@rule("sheetViews")
+def _sheet_views(context: SheetContext, child: ET.Element) -> None:
+    view = child.find(f"{{{_MAIN}}}sheetView")
+    if view is not None:
+        _view(context.collector, view)
+
+
+@rule("conditionalFormatting")
+def _conditional(context: SheetContext, child: ET.Element) -> None:
+    # A rule of a type Excel knows is reported by the layout where it cannot be computed
+    # (§4.21); one of another type is left out, reported here.
+    _unknown_rules(context.collector, child.iter(f"{{{_MAIN}}}cfRule"))
+
+
+def _unknown_rules(collector: Collector, rules: Iterable[ET.Element]) -> None:
+    """Report the rules of a type Excel does not know, with the types' names."""
+    from sheetmosaic._read_conditional import TYPES
+
+    unknown = [r.get("type") or "" for r in rules if r.get("type") not in TYPES]
+    if unknown:
+        names = ", ".join(sorted(set(unknown))) or "(none)"
+        _report(collector, "cf", count=len(unknown), context={"types": names})
+
+
+@rule("oleObjects", "controls")
+def _embedded(context: SheetContext, child: ET.Element) -> None:
+    local = _local(child)[0]
+    item, code = ("oleObject", "drawing.ole") if local == "oleObjects" else ("control", "control")
+    count = sum(1 for e in child.iter() if _local(e)[0] == item)
+    if count and context.objects:
+        _report(context.collector, code, count=count)
+
+
+@rule("extLst")
+def _extension_list(context: SheetContext, child: ET.Element) -> None:
+    _extensions(context.collector, child)
+
+
+def _report(
+    collector: Collector,
+    code: str,
+    *,
+    count: int = 1,
+    detail: str = "",
+    context: dict[str, str | int | float] | None = None,
+    row: int | None = None,
+    column: int | None = None,
+    cells: CellRange | None = None,
+) -> None:
+    outcome, reason, how = CODES[code]
+    collector.add(
+        code,
+        outcome,
+        reason,
+        count=count,
+        detail=detail or how,
+        context=context,
+        row=row,
+        column=column,
+        cells=cells,
+    )
+
+
+def report_cells(collector: Collector, code: str, cells: Iterable[CellRange]) -> None:
+    """Report a cell-level code over ranges."""
+    for cell_range in cells:
+        _report(collector, code, cells=cell_range)
+
+
+def report_style(collector: Collector, code: Code, row: int, column: int) -> None:
+    """Report one style finding at a cell."""
+    name, detail, context = code
+    _report(collector, name, detail=detail, context=dict(context), row=row, column=column)
+
+
+def _view(collector: Collector, view: ET.Element) -> None:
+    if _true(view.get("rightToLeft")):
+        _report(collector, "view.right_to_left")
+    if _true(view.get("showFormulas")):
+        _report(collector, "view.formulas")
+    if view.get("view") in ("pageLayout", "pageBreakPreview"):
+        _report(collector, "view.page_layout", context={"view": view.get("view", "")})
+    pane = view.find(f"{{{_MAIN}}}pane")
+    if pane is not None:
+        state = pane.get("state", "split")
+        # A frozen pane is drawn (HTML) or, like printing, has nothing to show (§4.18).
+        if state not in ("frozen", "frozenSplit") and (
+            _number(pane.get("xSplit")) or _number(pane.get("ySplit"))
+        ):
+            _report(collector, "view.panes", context={"state": state})
+
+
+def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
+    for ext in ext_list:
+        if _local(ext)[0] != "ext":
+            continue
+        uri = ext.get("uri", "")
+        if uri == _CF_URI:
+            _unknown_rules(collector, [e for e in ext.iter() if _local(e)[0] == "cfRule"])
+        elif uri.upper() == _CF_URI.upper():
+            continue  # Excel ignores the extension unless its URI matches exactly (captured)
+        elif uri.upper() in _URIS_ANY_CASE:
+            code = _URIS_ANY_CASE[uri.upper()]
+            if code is not None:
+                _report(collector, code)
+        else:
+            _report(collector, "sheet.unknown_extension", detail=uri, context={"uri": uri})
+
+
+def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
+    try:
+        root = ET.fromstring(parts.read(part))
+    except (KeyError, ET.ParseError):
+        return
+    counts: dict[str, int] = {}
+    for anchor in root:
+        for item in _children(list(anchor)):
+            _drawn(item, counts, grouped=False)
+    for code, count in counts.items():
+        _report(collector, code, count=count)
+
+
+def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
+    """Count a drawn object's code; a picture outside a group is read (``Sheet.pictures``)."""
+    local = _local(item)[0]
+    code = None
+    if local == "pic":
+        code = "drawing.picture" if grouped else None
+    elif local == "graphicFrame":
+        data = item.find(f".//{{{_DRAWING}}}graphicData")
+        uri = data.get("uri", "") if data is not None else ""
+        if uri.endswith("/chart") or "chartex" in uri:
+            code = "drawing.chart"
+        elif uri.endswith("/slicer") or uri.endswith("/timeslicer"):
+            code = None  # reported through the sheet's extension list
+        else:
+            code = "drawing.other"
+    elif local in ("sp", "cxnSp"):
+        code = "drawing.shape"
+    elif local == "grpSp":
+        for child in _children(list(item)):
+            _drawn(child, counts, grouped=True)
+    elif local in ("contentPart",):
+        code = "drawing.other"
+    if code:
+        counts[code] = counts.get(code, 0) + 1
+
+
+def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:
+    """Form controls in a legacy (VML) drawing; notes are reported from the comments part.
+
+    VML is often not well-formed XML, so it is searched, not parsed. A part over ``limit``
+    bytes is refused before it is read, as xlio refuses it when it reads notes' boxes.
+    """
+    try:
+        if parts.size(part) > limit:
+            raise LimitError(f"{part}: more than the limit of {limit} bytes of VML")
+        data = parts.read(part)
+    except KeyError:
+        return
+    controls = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note")
+    if controls:
+        _report(collector, "control", count=controls)
+
+
+def _children(elements: Iterable[ET.Element]) -> Iterator[ET.Element]:
+    """Elements, with an ``mc:AlternateContent`` replaced by its first choice's children."""
+    for element in elements:
+        if element.tag == f"{{{_MC}}}AlternateContent":
+            choice = element.find(f"{{{_MC}}}Choice")
+            if choice is not None:
+                yield from _children(list(choice))
+        else:
+            yield element
+
+
+def _local(element: ET.Element) -> tuple[str, str]:
+    """(local name, namespace) of an element."""
+    tag = element.tag
+    if tag.startswith("{"):
+        namespace, _, local = tag[1:].partition("}")
+        return local, namespace
+    return tag, ""
+
+
+def _true(value: str | None) -> bool:
+    return value in ("1", "true")
+
+
+def _number(value: str | None) -> bool:
+    try:
+        return bool(value) and float(value or 0) > 0
+    except ValueError:
+        return False

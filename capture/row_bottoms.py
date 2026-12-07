@@ -32,7 +32,7 @@ is its own workbook and window at zoom 100, in the dark appearance as the other 
   baseline (the row's shared bottom) and the neighbor's (its raise or lowering). The candidates:
   the size taken whole (its ceiling) or as it is; raise ``floor(S/2)`` and lowering
   ``floor(S/5)``; a superscript's bottom its own ``B``, a subscript's ``l + B(d)``, ``d`` the
-  drawn size ``round(2S/3)``; and sheetpeek's layout before the run.
+  drawn size ``round(2S/3)``; and sheetmosaic's layout before the run.
 - ``labels``. Rows 4 to 7 fixed at 32 pt: the probe alone, beside the neighbor merged across
   columns (E5:F5), and beside an empty cell styled Calibri 24 turned 45 and 90 degrees (E6, E7):
   whether they count for the row's bottom. Rows 8 on are fitted (no height): "Rotated text here"
@@ -409,7 +409,7 @@ PREDICTIONS: dict[str, dict[str, float]] = {
     "empty styled neighbor at 90 degrees": {"counted": 26, "not counted": 29},
 }  # fmt: skip
 """Each case's last baseline under each candidate (for ``scripts_<k>``: ``whole``, the size
-taken whole; ``own``, as it is; ``before``, sheetpeek's layout before the run). For the fitted
+taken whole; ``own``, as it is; ``before``, sheetmosaic's layout before the run). For the fitted
 row of ``column_style``, a counted column style makes the row Calibri 24's 31 pt and puts the
 probe on 31 - 6."""
 FITTED_HEIGHTS = {"column style, fitted row": {"counted": 31, "not counted": 15}}
@@ -432,7 +432,7 @@ Below 9 points the 90-degree pad held at 7 (``held at 7``) or following ``2·flo
 down (``scaled``, 2 less); text in a merge not counted (the Normal font's 15) or counted as the
 same text unmerged. A merge across rows, or wrapped text in a merge, counts with a height no
 rule gives, so only ``not counted`` is written."""
-SHEETPEEK: dict[str, str] = {
+SHEETMOSAIC: dict[str, str] = {
     "probe alone": "own",
     "neighbor with a value": "counted",
     "empty styled neighbor": "counted",
@@ -746,7 +746,7 @@ SHEETPEEK: dict[str, str] = {
     "90 degrees unmerged, fitted": "counted",
     "45 degrees unmerged, fitted": "counted",
 }
-"""The candidate sheetpeek's layout takes for each case (before each capture, the commit of its
+"""The candidate sheetmosaic's layout takes for each case (before each capture, the commit of its
 predictions records them)."""
 
 

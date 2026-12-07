@@ -1,8 +1,8 @@
 """The capture suite ``rotation_placement`` (angled and stacked text at more angles, rows and
 sizes, ARCHITECTURE.md §4.17), without Excel where it can be.
 
-The workbook is built and read back with sheetpeek. The comparisons with
-``tests/captures/rotation_placement.tsv`` model each case's ink from sheetpeek's own layout, as
+The workbook is built and read back with sheetmosaic. The comparisons with
+``tests/captures/rotation_placement.tsv`` model each case's ink from sheetmosaic's own layout, as
 ``tests/test_suite_rotation_more.py`` does, and skip until the capture exists. The cases that
 differ are named in ``PINNED`` with their reasons, so a new difference fails and so does a fixed
 one.
@@ -14,7 +14,7 @@ import pytest
 from capture import rotation_more as rm
 from capture import rotation_placement as suite
 
-import sheetpeek
+import sheetmosaic
 from tests.test_rotation import _TOPS
 
 INK_BOUND = 1.5
@@ -26,7 +26,7 @@ def laid_out(tmp_path_factory):
     """Each case's runs (x, baseline, width and angle from its cell's left and top) and width."""
     path = tmp_path_factory.mktemp("rotation_placement") / "rotation_placement.xlsx"
     rm.build(path, suite.CASES)
-    book = sheetpeek.open(path, platform="mac")
+    book = sheetmosaic.open(path, platform="mac")
     found = {}
     for name, cell, case in rm.placements(suite.CASES):
         rendered = book.sheet(name).layout("excel")
@@ -48,7 +48,7 @@ def test_the_workbook_reads_back_as_built(tmp_path):
     placed = rm.build(path, suite.CASES)
     assert [case for _, _, case in placed] == suite.CASES
     assert len({c.name for c in suite.CASES}) == len(suite.CASES)
-    book = sheetpeek.open(path, platform="mac")
+    book = sheetmosaic.open(path, platform="mac")
     for name, cell, case in placed:
         style = book.sheet(name).cell(int(cell[1:]), 5).style
         stored = case.cell.rotation
@@ -100,7 +100,7 @@ def _names(text):
 
 PINNED: dict[str, frozenset[str]] = {
     # Fill stops at the cell's edge in Excel, which the ink model does not cut (30 and -15: 20 and
-    # 31 pt); right placement at -15 sits 1.9 pt from sheetpeek's and fill and justify at -90 1.55
+    # 31 pt); right placement at -15 sits 1.9 pt from sheetmosaic's and fill and justify at -90 1.55
     # pt (its insets there); in 30 pt rows a box at 20 degrees is taller than the row and clipped.
     "across": _names("-15 distributed|-15 fill|-15 justify|-90 fill|-90 justify|20 top 30|30 fill"),
     # Bottom-aligned angled text sits 1.2 to 4.4 pt higher in Excel at 30 to 85 and -75 to -90
@@ -112,13 +112,13 @@ PINNED: dict[str, frozenset[str]] = {
         "85 fill|85 justify|85 left"
     ),
     # Top alignment between slanted sides at 15 to 20 degrees and at 50 lies 1.5 to 2.1 pt across
-    # from sheetpeek's (8 to 13 pt where the box is taller than its 30 pt row).
+    # from sheetmosaic's (8 to 13 pt where the box is taller than its 30 pt row).
     "between": _names(
         "15 lrtb top 30|15 lrtb top 45|20 lrtb top 30|20 lrtb top 50|20 lrtb top 70|"
         "20 lrtb top 90|50 lrtb top 90"
     ),
 }
-"""Cases where Excel 16.115 differs from sheetpeek, by comparison, with their reasons."""
+"""Cases where Excel 16.115 differs from sheetmosaic, by comparison, with their reasons."""
 
 
 def _check(key, wrong):
@@ -134,7 +134,7 @@ def _angled(group, slanted):
 
 
 @pytest.mark.excel
-def test_angled_text_sits_across_where_sheetpeek_puts_it(laid_out):
+def test_angled_text_sits_across_where_sheetmosaic_puts_it(laid_out):
     """§4.17: spread alignments by the angle's sign, and top alignment without sides."""
     found = _captured()
     wrong = {}
@@ -148,7 +148,7 @@ def test_angled_text_sits_across_where_sheetpeek_puts_it(laid_out):
 
 
 @pytest.mark.excel
-def test_angled_text_sits_in_height_where_sheetpeek_puts_it(laid_out):
+def test_angled_text_sits_in_height_where_sheetmosaic_puts_it(laid_out):
     """§4.17: how high bottom- and top-aligned angled text sits, without sides."""
     found = _captured()
     wrong = {}
@@ -180,7 +180,7 @@ def test_top_aligned_text_between_slanted_sides_as_captured(laid_out):
 
 
 @pytest.mark.excel
-def test_stacked_characters_sit_where_sheetpeek_puts_them(laid_out):
+def test_stacked_characters_sit_where_sheetmosaic_puts_them(laid_out):
     """§4.17: each line's ink center against its character's center, as rotation_more compares
     it; "WiW"'s "i" draws two bands, its dot and its stem, each centered on the "i"."""
     found = _captured()

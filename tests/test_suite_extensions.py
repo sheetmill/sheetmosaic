@@ -1,7 +1,7 @@
 """The screen suite ``extensions`` (sheet extension URIs and case, ARCHITECTURE.md §3.7), no Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek takes each
-extension for is the suite's ``expected``, from sheetpeek's own table. Its measuring runs on a
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic takes each
+extension for is the suite's ``expected``, from sheetmosaic's own table. Its measuring runs on a
 synthetic capture with known marks, and its reading of a saved sheet on hand-written XML. The
 comparison with ``tests/captures/extensions.tsv`` is skipped until that capture exists.
 """
@@ -15,8 +15,8 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
-from sheetpeek import _detect
+import sheetmosaic
+from sheetmosaic import _detect
 from tests.screen_canvas import SCALE, Canvas
 
 
@@ -36,7 +36,7 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
     assert len(placed) == len(extensions.GROUPS) * len(extensions.CASES)
     for group, chosen in extensions.GROUPS.items():
         path = tmp_path / f"extensions_{group}.xlsx"
-        sheet = sheetpeek.read(path)
+        sheet = sheetmosaic.read(path)
         assert sheet.name == extensions.SHEET
         with zipfile.ZipFile(path) as package:
             xml = package.read("xl/worksheets/sheet1.xml").decode()
@@ -44,9 +44,9 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
         for uri in chosen.values():
             assert f'<ext uri="{uri}"' in xml, group
         assert extensions.IGNORED in xml
-        codes = {n.code for n in sheetpeek.notices(path, "html")}
-        # what sheetpeek takes each extension for: the sparkline reported, the rest silent,
-        # nothing reported as unknown while sheetpeek matches the URI
+        codes = {n.code for n in sheetmosaic.notices(path, "html")}
+        # what sheetmosaic takes each extension for: the sparkline reported, the rest silent,
+        # nothing reported as unknown while sheetmosaic matches the URI
         took = extensions.expected(group)
         assert ("sparkline" in codes) == took.get("sparkline", False), group
         assert ("sheet.unknown_extension" in codes) == (not all(took.values())), group
@@ -54,7 +54,7 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
 
 def test_the_cells_hold_what_the_cases_say(tmp_path):
     extensions.build(tmp_path)
-    sheet = sheetpeek.read(tmp_path / "extensions_exact.xlsx")
+    sheet = sheetmosaic.read(tmp_path / "extensions_exact.xlsx")
 
     def value(address):
         letters, row = coordinate_from_string(address)
@@ -66,7 +66,7 @@ def test_the_cells_hold_what_the_cases_say(tmp_path):
     assert column_index_from_string(extensions.SPARKLINE[0]) > sheet.ref.max_col
 
 
-def test_sheetpeek_matches_every_lower_case_uri_today():
+def test_sheetmosaic_matches_every_lower_case_uri_today():
     assert set(extensions.URIS.values()) <= set(_detect._URIS_ANY_CASE)
     assert extensions.expected("exact") == dict.fromkeys(extensions.URIS, True)
     for kind in extensions.URIS:
@@ -308,7 +308,7 @@ def _controls_read(records):
 
 
 @pytest.mark.excel
-def test_sheetpeek_matches_each_uri_as_excel_does():
+def test_sheetmosaic_matches_each_uri_as_excel_does():
     records = _captured()
     if not _controls_read(records):
         pytest.skip("the exact control shows Excel reading none of the extensions")
@@ -322,7 +322,7 @@ def test_sheetpeek_matches_each_uri_as_excel_does():
         if reads is None:
             continue
         settled += 1
-        # sheetpeek takes a re-cased URI as its kind exactly when Excel reads it; where Excel
+        # sheetmosaic takes a re-cased URI as its kind exactly when Excel reads it; where Excel
         # ignores it, compare that URI exactly, as conditional formatting's
         assert extensions.expected(group)[kind] == reads, (
             kind,
@@ -365,14 +365,14 @@ def _agreeing():
     return lines
 
 
-def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, monkeypatch):
+def test_the_comparison_accepts_a_capture_that_agrees_with_sheetmosaic(tmp_path, monkeypatch):
     path = tmp_path / "extensions.tsv"
     monkeypatch.setattr(extensions, "OUTPUT", path)
     lines = _agreeing()
     checks = (
         test_the_controls_show_what_the_exact_uris_draw,
         test_every_exact_uri_is_read_and_written_back,
-        test_sheetpeek_matches_each_uri_as_excel_does,
+        test_sheetmosaic_matches_each_uri_as_excel_does,
         test_the_screen_and_the_save_agree,
     )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -384,7 +384,7 @@ def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, m
         (
             lambda line: line.startswith("screen\tsparkline_lower\tJ4"),
             ("\t2400\t", "\t0\t"),
-            test_sheetpeek_matches_each_uri_as_excel_does,
+            test_sheetmosaic_matches_each_uri_as_excel_does,
         ),
         (
             lambda line: line.startswith("save\tsparkline_lower\t"),
@@ -394,7 +394,7 @@ def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, m
         (
             lambda line: line.startswith("save\tvalidation_lower\t"),
             ("\texact\t", "\tother:x\t"),
-            test_sheetpeek_matches_each_uri_as_excel_does,
+            test_sheetmosaic_matches_each_uri_as_excel_does,
         ),
         (
             lambda line: line.startswith("screen\texact\tG9"),

@@ -4,7 +4,7 @@
 import pytest
 from capture import cf_icons_ext as suite
 
-import sheetpeek
+import sheetmosaic
 
 pytest.importorskip("openpyxl")
 
@@ -17,7 +17,7 @@ def built(tmp_path_factory):
 
 
 def test_each_case_is_one_extension_rule_as_written(built):
-    rules = sheetpeek.read(built, platform="mac").conditional_formats
+    rules = sheetmosaic.read(built, platform="mac").conditional_formats
     assert len(rules) == len(suite.CASES)
     for rule, case in zip(rules, suite.CASES, strict=True):
         assert rule.type == "iconSet", case.name
@@ -73,7 +73,7 @@ def test_reverse_leaves_custom_icons_alone_and_no_icons_draws_nothing(platform):
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_each_cell_takes_the_icon_excel_draws(built, platform):
     captured = _captured(platform)
-    rendered = sheetpeek.read(built, platform=platform).layout("excel")
+    rendered = sheetmosaic.read(built, platform=platform).layout("excel")
     for case, cell, value in suite.cases():
         icon = rendered.cell(*_position(cell)).icon
         got = None if icon is None else (icon.icon_set, icon.index)
@@ -82,5 +82,5 @@ def test_each_cell_takes_the_icon_excel_draws(built, platform):
             want = None
         assert got == want, cell
         assert (got is None) == (captured[cell]["icon_left"] == ""), cell
-    statuses = {r.status for r in sheetpeek.read(built, platform=platform).conditional_formats}
+    statuses = {r.status for r in sheetmosaic.read(built, platform=platform).conditional_formats}
     assert statuses == {"shown"}

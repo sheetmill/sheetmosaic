@@ -9,7 +9,7 @@ stops it too"), §4.2 (``####`` for cells whose font differs from the Normal fon
 hidden zero's cell still blocks spill). Each group is its own workbook and window, at zoom 100,
 in the dark appearance as the other suites, Normal font Calibri 11. Every workbook carries the
 calculation properties Excel writes (``calcId`` 191029, ``<fileVersion appName="xl">``), so that
-Excel and sheetpeek both show the cached values; each neighbor cell is written as Excel saves it
+Excel and sheetmosaic both show the cached values; each neighbor cell is written as Excel saves it
 (``patch_part`` replaces the cell openpyxl wrote):
 
 - ``blockers``: C4 to C12 hold the same long text, its neighbor D empty (the control: the text
@@ -239,7 +239,7 @@ EXPECTED: dict[str, dict[str, dict[str, Any]]] = {
         "C18": _spilled("", "111100", "11100"),
     },
 }  # fmt: skip
-"""What sheetpeek draws for each case, by group and cell, from its ``excel`` layout.
+"""What sheetmosaic draws for each case, by group and cell, from its ``excel`` layout.
 
 A spilling text: C's and D's text, ``ink_columns`` (C to H: the run's visible part, or D's own
 text) and ``hidden_gridlines`` (C|D to G|H: ``RenderedRow.crossed``). A number: its text, the

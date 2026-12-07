@@ -1,23 +1,23 @@
 # HTML
 
-The `html` backend ({class}`sheetpeek.backends.HTMLBackend`) draws a sheet laid out in `excel`
+The `html` backend ({class}`sheetmosaic.backends.HTMLBackend`) draws a sheet laid out in `excel`
 mode as static HTML: no script, and nothing read from the viewer's system. Column widths, row
 heights, where each text starts and where it is cut, fills and gridlines come from Excel's own
 layout; spilled text lies over its neighbors' fills, as Excel draws it.
 
 ```python
->>> import tempfile, pathlib, openpyxl, sheetpeek
->>> from sheetpeek.backends import HTMLBackend
+>>> import tempfile, pathlib, openpyxl, sheetmosaic
+>>> from sheetmosaic.backends import HTMLBackend
 >>> path = pathlib.Path(tempfile.mkdtemp()) / "notes.xlsx"
 >>> wb = openpyxl.Workbook()
 >>> wb.active["A1"] = "A note long enough to spill"
 >>> wb.active["B2"] = 42
 >>> wb.save(path)
->>> sheet = sheetpeek.read(path)
->>> page = sheetpeek.render(sheet, "html")
+>>> sheet = sheetmosaic.read(path)
+>>> page = sheetmosaic.render(sheet, "html")
 >>> page.splitlines()[0]
 '<!doctype html>'
->>> part = sheetpeek.render(sheet, HTMLBackend(fragment=True, row_headings=True))
+>>> part = sheetmosaic.render(sheet, HTMLBackend(fragment=True, row_headings=True))
 >>> part.startswith("<style>")
 True
 >>> '<th class="sp-rowhead" scope="row">2</th>' in part
@@ -26,22 +26,22 @@ True
 
 Angled text is turned with CSS's `transform: rotate()` about the start of its baseline, as
 Excel turns it, and spills by the box it turns into; stacked text draws a character a line. The
-render model carries the angle on each run ({attr}`sheetpeek.TextRun.angle`).
+render model carries the angle on each run ({attr}`sheetmosaic.TextRun.angle`).
 
 ```python
 >>> from openpyxl.styles import Alignment
 >>> wb.active["A1"].alignment = Alignment(textRotation=45)
 >>> wb.save(path)
->>> rendered = sheetpeek.read(path).layout("excel")
+>>> rendered = sheetmosaic.read(path).layout("excel")
 >>> rendered.rows[0].runs[0].angle
 45.0
->>> "transform:rotate(-45deg)" in sheetpeek.render(rendered, "html")
+>>> "transform:rotate(-45deg)" in sheetmosaic.render(rendered, "html")
 True
 ```
 
 ## Options
 
-- `fragment=True` writes the stylesheet and a `<div class="sheetpeek">` to place in a page of
+- `fragment=True` writes the stylesheet and a `<div class="sheetmosaic">` to place in a page of
   your own, instead of a whole document.
 - `column_headings=True` and `row_headings=True` add Excel's column letters and row numbers.
 - `color_scheme="light"` (the default) or `"dark"` colors the headings; the cells stay white
@@ -84,41 +84,41 @@ True
 >>> for row in (2, 3):
 ...     wb.active.row_dimensions[row].outlineLevel = 1
 >>> wb.save(path)
->>> '<td class="sp-ol">' in sheetpeek.render(path, "html", on_notice="ignore")
+>>> '<td class="sp-ol">' in sheetmosaic.render(path, "html", on_notice="ignore")
 True
->>> "sp-ol" in sheetpeek.render(path, HTMLBackend(buttons="none"), on_notice="ignore")
+>>> "sp-ol" in sheetmosaic.render(path, HTMLBackend(buttons="none"), on_notice="ignore")
 False
->>> "--sheetpeek-zoom:1.5" in sheetpeek.render(path, HTMLBackend(zoom=150), on_notice="ignore")
+>>> "--sheetmosaic-zoom:1.5" in sheetmosaic.render(path, HTMLBackend(zoom=150), on_notice="ignore")
 True
 ```
 
 ## Restyling
 
-The colors are CSS custom properties on `.sheetpeek`, and every element the backend writes has
+The colors are CSS custom properties on `.sheetmosaic`, and every element the backend writes has
 a stable class name, so a stylesheet of your own can restyle a page and the output stays
 static. **These names are public interface:** a change to them is listed in the changelog like
 an API change.
 
 | custom property | what it colors | default |
 |---|---|---|
-| `--sheetpeek-paper` | the cells | `#ffffff` |
-| `--sheetpeek-ink` | text in the automatic color | `#000000` |
-| `--sheetpeek-grid` | gridlines; a sheet with a grid color of its own sets it from the file | `#d4d4d4` |
-| `--sheetpeek-heading-paper` | the headings' background | `#f7f7f7`, dark `#161616` |
-| `--sheetpeek-heading-ink` | the headings' text | `#5e5e5e`, dark `#ffffff` |
-| `--sheetpeek-heading-grid` | the headings' lines | `#e0dfdd`, dark `#565656` |
-| `--sheetpeek-zoom` | set by the page when its zoom is not 100: the zoom as a factor, which scales the headings' font | `1` |
-| `--sheetpeek-freeze` | a frozen pane's freeze lines | `#9b9b9b` |
-| `--sheetpeek-page-break` | the page-break marks, when the `page_breaks` option asks for them | `#0000d0` |
-| `--sheetpeek-outline-paper` | the outline gutter | `#e6e6e6`, dark `#555555` |
-| `--sheetpeek-outline-ink` | the outline's bars, ticks and dots | `#999999` |
-| `--sheetpeek-outline-button` | the outline buttons' borders | `#8a8a8a`, dark `#333333` |
-| `--sheetpeek-outline-button-paper` | the outline buttons' background | `#ffffff` |
-| `--sheetpeek-outline-stroke` | the minus and plus in the outline buttons | `#333333` |
+| `--sheetmosaic-paper` | the cells | `#ffffff` |
+| `--sheetmosaic-ink` | text in the automatic color | `#000000` |
+| `--sheetmosaic-grid` | gridlines; a sheet with a grid color of its own sets it from the file | `#d4d4d4` |
+| `--sheetmosaic-heading-paper` | the headings' background | `#f7f7f7`, dark `#161616` |
+| `--sheetmosaic-heading-ink` | the headings' text | `#5e5e5e`, dark `#ffffff` |
+| `--sheetmosaic-heading-grid` | the headings' lines | `#e0dfdd`, dark `#565656` |
+| `--sheetmosaic-zoom` | set by the page when its zoom is not 100: the zoom as a factor, which scales the headings' font | `1` |
+| `--sheetmosaic-freeze` | a frozen pane's freeze lines | `#9b9b9b` |
+| `--sheetmosaic-page-break` | the page-break marks, when the `page_breaks` option asks for them | `#0000d0` |
+| `--sheetmosaic-outline-paper` | the outline gutter | `#e6e6e6`, dark `#555555` |
+| `--sheetmosaic-outline-ink` | the outline's bars, ticks and dots | `#999999` |
+| `--sheetmosaic-outline-button` | the outline buttons' borders | `#8a8a8a`, dark `#333333` |
+| `--sheetmosaic-outline-button-paper` | the outline buttons' background | `#ffffff` |
+| `--sheetmosaic-outline-stroke` | the minus and plus in the outline buttons | `#333333` |
 
 | class | element |
 |---|---|
-| `sheetpeek` | the wrapper `<div>`, with `data-color-scheme` |
+| `sheetmosaic` | the wrapper `<div>`, with `data-color-scheme` |
 | `sp-nogrid` | on the wrapper of a sheet that hides its gridlines |
 | `sp-crossed` | a cell whose left gridline text or a merge crosses |
 | `sp-clip` | a text's clip window |
@@ -150,7 +150,7 @@ the workbook page, `sp-`, the sheet's position and its coordinate, such as `sp-2
 ```css
 /* Dark cells: the file's own fills and font colors are inline styles and stay as they are,
    so text the file colors black stays black. */
-.sheetpeek { --sheetpeek-paper: #1e1e1e; --sheetpeek-ink: #e6e6e6; --sheetpeek-grid: #3a3a3a; }
+.sheetmosaic { --sheetmosaic-paper: #1e1e1e; --sheetmosaic-ink: #e6e6e6; --sheetmosaic-grid: #3a3a3a; }
 ```
 
 ## Conditional formats, pictures and notes
@@ -158,7 +158,7 @@ the workbook page, `sp-`, the sheet's position and its coordinate, such as `sp-2
 Conditional formats are drawn as the layout resolves them (the usage page's "Conditional
 formatting"): a rule's font, fill and borders as the cell's own, a data bar and an icon as
 background images of the cell, beneath its text and over its fill, at the size and place Excel
-draws them on the sheet's platform. The icons are sheetpeek's own artwork in Excel's colors.
+draws them on the sheet's platform. The icons are sheetmosaic's own artwork in Excel's colors.
 
 Pictures are drawn over the cells, in z-order, each an `<img>` with the picture's alt text and its
 image as a `data:` URI in the page (the SVG version where the file has one), cut at the edge of the
@@ -172,7 +172,7 @@ cell's corner as an SVG image with hard edges, as Excel draws it, and a note's b
 line, shadow and text, and the line from the cell. The browser wraps the box's text. Under
 `notes="hover"` a box the file does not show appears while the pointer is on its cell, through CSS
 alone. A box is cut at the edge of the range, as pictures are, and reported (`comment.cut`).
-{func}`sheetpeek.render_workbook` takes the same `notes` for every sheet.
+{func}`sheetmosaic.render_workbook` takes the same `notes` for every sheet.
 
 ```python
 >>> from openpyxl.comments import Comment
@@ -180,8 +180,8 @@ alone. A box is cut at the edge of the range, as pictures are, and reported (`co
 >>> wb.active.append(["Total", 42])
 >>> wb.active["B1"].comment = Comment("Checked", "Ann")
 >>> wb.save(path)
->>> laid_out = sheetpeek.read(path).layout("excel", notes="all")
->>> page = sheetpeek.render(laid_out, "html", on_notice="ignore")
+>>> laid_out = sheetmosaic.read(path).layout("excel", notes="all")
+>>> page = sheetmosaic.render(laid_out, "html", on_notice="ignore")
 >>> 'class="sp-mark"' in page, 'class="sp-note-box"' in page
 (True, True)
 ```
@@ -215,26 +215,26 @@ name stays an `<a>` without a target (`link.elsewhere`).
 >>> wb.active["A3"] = "Back to the top"
 >>> wb.active["A3"].hyperlink = Hyperlink(ref="A3", location="A1", tooltip="First row")
 >>> wb.save(path)
->>> page = sheetpeek.render(path, "html", on_notice="ignore")
+>>> page = sheetmosaic.render(path, "html", on_notice="ignore")
 >>> '<a href="https://example.com/" rel="noopener noreferrer">' in page
 True
 >>> "javascript" in page
 False
 >>> '<td id="sp-A1">' in page, '<a href="#sp-A1" title="First row">' in page
 (True, True)
->>> [n.code for n in sheetpeek.notices(path, "html")]
+>>> [n.code for n in sheetmosaic.notices(path, "html")]
 ['link.scheme']
 ```
 
 ## The whole workbook
 
-{func}`sheetpeek.render_workbook` draws every sheet on one page, an option beside the one sheet a
-page that {func}`sheetpeek.render` draws. Each sheet is drawn as above in a section of its own,
+{func}`sheetmosaic.render_workbook` draws every sheet on one page, an option beside the one sheet a
+page that {func}`sheetmosaic.render` draws. Each sheet is drawn as above in a section of its own,
 and a strip of tabs, as Excel's, follows them (`tabs="top"` puts it first): the visible sheets in
 workbook order, each tab in its tab color (filled with white text; the active one a gradient to a
 light tint of it). A chartsheet or a dialog sheet gets a tab and a line saying it is not shown.
 Hidden sheets have no tab, as in Excel, unless `hidden_sheets=True`; hidden rows and columns are a
-separate option, `show_hidden=True`, as for {meth}`sheetpeek.Sheet.layout`. The page has no script: a tab is a link to its sheet's section, and
+separate option, `show_hidden=True`, as for {meth}`sheetmosaic.Sheet.layout`. The page has no script: a tab is a link to its sheet's section, and
 in a browser with CSS's `:has()` only the chosen sheet shows. A link to a cell of another sheet on
 the page goes there. Every option of the `html` backend applies.
 
@@ -247,10 +247,10 @@ the page goes there. Every option of the `html` backend applies.
 >>> wb.create_sheet("Detail")["B2"] = 42
 >>> wb.create_sheet("Notes").sheet_state = "hidden"
 >>> wb.save(path)
->>> with sheetpeek.open(path) as book:
+>>> with sheetmosaic.open(path) as book:
 ...     [(s.name, s.state, s.tab_color) for s in book.sheets]
 [('Summary', 'visible', '4472C4'), ('Detail', 'visible', None), ('Notes', 'hidden', None)]
->>> page = sheetpeek.render_workbook(path, on_notice="ignore")
+>>> page = sheetmosaic.render_workbook(path, on_notice="ignore")
 >>> '<a href="#sp-1" class="sp-first sp-t-a">Summary</a><a href="#sp-2">Detail</a>' in page
 True
 >>> '<a href="#sp-2-B2">' in page, '<td id="sp-2-B2">' in page
@@ -258,7 +258,7 @@ True
 ```
 
 Each section's id is `sp-` and the sheet's position in the workbook, from 1, and a cell a link goes
-to is `sp-<n>-<cell>`. `sheetpeek view book.xlsx --all-sheets` writes the same page (`--hidden-sheets` for hidden
+to is `sp-<n>-<cell>`. `sheetmosaic view book.xlsx --all-sheets` writes the same page (`--hidden-sheets` for hidden
 sheets, `--hidden` for hidden rows and columns). The text
 outputs have no workbook page.
 

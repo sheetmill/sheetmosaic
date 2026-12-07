@@ -1,4 +1,4 @@
-"""Snapshot what sheetpeek's reader gives for a folder of workbooks, and diff two snapshots.
+"""Snapshot what sheetmosaic's reader gives for a folder of workbooks, and diff two snapshots.
 
 Used to change the reader without changing what it reads: snapshot a corpus with the version
 before the change and with the one after, and every difference is listed for a reason to be
@@ -8,7 +8,7 @@ merges, links and outline, the rows the file lists, its sheet format, view, prin
 notices with their cells, and its filters when it has any. A value is digested as what it is,
 not as it prints: an error by its text and ``ERROR.TYPE``, the other values (``bool``, numbers,
 dates as serial numbers, text) by Python's ``repr``; every other digested item is built of those
-and of sheetpeek's own dataclasses (``tests/test_reader_snapshot.py`` checks it).
+and of sheetmosaic's own dataclasses (``tests/test_reader_snapshot.py`` checks it).
 
 Volatile functions are held still: xlrecalc's clock reads ``FIXED_NOW`` and ``random`` is
 reseeded for each workbook, so two snapshots of one tree agree. Each sheet's record counts the
@@ -185,9 +185,9 @@ def _hold_still() -> None:
         if getattr(module, "dt", None) is not dt:
             raise RuntimeError(f"{module.__name__} no longer imports datetime as dt")
         module.dt = shim  # type: ignore[attr-defined]
-    # sheetpeek's one clock, which it gives xlrecalc's Loader (now=): the same moment, as the
+    # sheetmosaic's one clock, which it gives xlrecalc's Loader (now=): the same moment, as the
     # class xlrecalc now checks it against. A release without that clock has nothing to pin.
-    from sheetpeek import _cf_period
+    from sheetmosaic import _cf_period
 
     if hasattr(_cf_period, "now"):
         _cf_period.now = lambda: _Fixed(*FIXED_NOW)  # type: ignore[attr-defined]
@@ -212,11 +212,11 @@ def _volatile(path: str) -> dict[str, int]:
 
 def snap(listing: str, out: str, start: int = 0, stop: int | None = None) -> None:
     """Append the records of lines ``start`` to ``stop`` of ``listing`` to ``out``."""
-    import sheetpeek
+    import sheetmosaic
 
     _hold_still()
 
-    limits = sheetpeek.ReadLimits(max_cells=MAX_CELLS)
+    limits = sheetmosaic.ReadLimits(max_cells=MAX_CELLS)
     paths = [p for p in Path(listing).read_text().split("\n") if p][start:stop]
     with open(out, "a", encoding="utf-8") as handle:
         for path in paths:
@@ -227,7 +227,7 @@ def snap(listing: str, out: str, start: int = 0, stop: int | None = None) -> Non
             except Exception:
                 volatile = {}
             try:
-                with sheetpeek.open(path, limits=limits, platform="mac") as book:
+                with sheetmosaic.open(path, limits=limits, platform="mac") as book:
                     infos = [(i.name, i.kind, i.state, i.tab_color) for i in book.sheets]
                     head = {
                         "file": path,
@@ -258,7 +258,7 @@ def sweep(
     limit_gib: float = 4.0,
     seconds: float = float("inf"),
 ) -> None:
-    """Snapshot ``listing`` with the sheetpeek under ``source``, ``workers`` chunks at a time.
+    """Snapshot ``listing`` with the sheetmosaic under ``source``, ``workers`` chunks at a time.
 
     The list is cut into chunks of ``chunk`` files, each snapshotted by ``snap`` in a child
     process under ``tests/watchdog.py`` (killed past ``limit_gib`` GiB, or past ``seconds``), and
@@ -275,7 +275,7 @@ def sweep(
     parts = [f"{out}.{k}" for k in range(len(starts))]
     for part in parts:
         Path(part).unlink(missing_ok=True)
-    os.environ["PYTHONPATH"] = os.path.abspath(source)  # the children read this sheetpeek
+    os.environ["PYTHONPATH"] = os.path.abspath(source)  # the children read this sheetmosaic
 
     def one(k: int) -> str | None:
         start = starts[k]

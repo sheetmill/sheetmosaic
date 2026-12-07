@@ -1,6 +1,6 @@
 """The capture suite ``odd_values`` (odd ``textRotation`` and undefined ``numFmtId``), no Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and what sheetpeek reads from
+Its workbooks are built and read back with sheetmosaic as built, and what sheetmosaic reads from
 each is the suite's ``EXPECTED``. The parsing of the script's answers and the writing of the
 TSV run on synthetic answers. The comparison with ``tests/captures/odd_values.tsv`` is skipped
 until that capture exists.
@@ -23,8 +23,8 @@ def test_every_case_builds_with_its_values_and_reads_back_as_expected(tmp_path):
         assert f'textRotation="{case.rotation}"' in styles, case
         assert f'numFmtId="{case.format_id}"' in styles, case
         assert "<numFmt " not in styles, case  # no id is defined: 4 is built in
-        # EXPECTED is what sheetpeek reads today, not a guess at Excel
-        assert odd_values.sheetpeek_reads(path.read_bytes()) == odd_values.EXPECTED[case.name]
+        # EXPECTED is what sheetmosaic reads today, not a guess at Excel
+        assert odd_values.sheetmosaic_reads(path.read_bytes()) == odd_values.EXPECTED[case.name]
 
 
 def test_the_cases_are_named_once_between_two_controls():
@@ -73,7 +73,7 @@ def test_a_piece_of_the_styles_must_be_there_once():
         ("45.0", (45, False)),
     ],
 )
-def test_excel_orientations_read_as_sheetpeek_rotations(orientation, expected):
+def test_excel_orientations_read_as_sheetmosaic_rotations(orientation, expected):
     assert odd_values.degrees(orientation) == expected
 
 
@@ -133,18 +133,18 @@ def _captured():
 DEVIATIONS: dict[str, str] = {}
 
 # Tolerances: none. Every compared value is a whole angle, a format code or the text a cell
-# shows: Excel answers them exactly, and sheetpeek either reads them as Excel does or not.
+# shows: Excel answers them exactly, and sheetmosaic either reads them as Excel does or not.
 
 
 def _compare(rows):
-    """Each odd case where sheetpeek reads it otherwise than Excel, with what each reads."""
+    """Each odd case where sheetmosaic reads it otherwise than Excel, with what each reads."""
     found = {}
     for row in rows[1:-1]:
         name = row["case"]
         rotation, stacked, number_format, text = odd_values.EXPECTED[name]
         if row["outcome"] == "refused":
-            # Excel refusing the file is the answer; sheetpeek reads every case.
-            found[name] = f"Excel refuses it ({row['A1']}); sheetpeek reads it"
+            # Excel refusing the file is the answer; sheetmosaic reads every case.
+            found[name] = f"Excel refuses it ({row['A1']}); sheetmosaic reads it"
             continue
         excel = (
             row["A1"],
@@ -154,7 +154,7 @@ def _compare(rows):
         )
         ours = (odd_values.TEXT, (rotation, stacked), number_format, text)
         if excel != ours:
-            found[name] = {"excel": excel, "sheetpeek": ours}
+            found[name] = {"excel": excel, "sheetmosaic": ours}
     return found
 
 
@@ -192,7 +192,7 @@ def _agreeing():
     return rows
 
 
-def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, monkeypatch):
+def test_the_comparison_accepts_a_capture_that_agrees_with_sheetmosaic(tmp_path, monkeypatch):
     path = tmp_path / "odd_values.tsv"
     monkeypatch.setattr(odd_values, "OUTPUT", path)
     checks = (

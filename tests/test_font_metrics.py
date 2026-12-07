@@ -17,8 +17,8 @@ from typing import Any
 import pytest
 import xlformat
 
-import sheetpeek
-from sheetpeek import _excel, _platform, _read, _rows, _text_styles
+import sheetmosaic
+from sheetmosaic import _excel, _platform, _read, _rows, _text_styles
 from tests.watchdog import in_child
 
 openpyxl = pytest.importorskip("openpyxl")
@@ -85,23 +85,23 @@ def workbook(face: str, size: float = 14) -> io.BytesIO:
     return data
 
 
-def lay_out(face: str, platform: str) -> sheetpeek.RenderedSheet:
-    sheet = sheetpeek.read(workbook(face), platform=platform)
+def lay_out(face: str, platform: str) -> sheetmosaic.RenderedSheet:
+    sheet = sheetmosaic.read(workbook(face), platform=platform)
     rendered = sheet.layout("excel")
-    sheetpeek.render(rendered, "html")
+    sheetmosaic.render(rendered, "html")
     return rendered
 
 
-def runs(rendered: sheetpeek.RenderedSheet) -> list[tuple[float, float, float, float]]:
+def runs(rendered: sheetmosaic.RenderedSheet) -> list[tuple[float, float, float, float]]:
     return [(r.height_pt, t.x, t.y - r.y_pt, t.width) for r in rendered.rows for t in r.runs]
 
 
-def rules(rendered: sheetpeek.RenderedSheet) -> list[tuple[float, float]]:
+def rules(rendered: sheetmosaic.RenderedSheet) -> list[tuple[float, float]]:
     """Each line's offset from its run's baseline, and its thickness."""
     return [(u.y - t.y, u.thickness) for r in rendered.rows for t in r.runs for u in t.rules]
 
 
-def no_metrics(rendered: sheetpeek.RenderedSheet) -> list[dict[str, Any]]:
+def no_metrics(rendered: sheetmosaic.RenderedSheet) -> list[dict[str, Any]]:
     return [dict(n.context) for n in rendered.notices if n.code == "font.no_metrics"]
 
 
@@ -173,8 +173,8 @@ def test_a_normal_font_without_column_metrics_keeps_xlios_digit(monkeypatch):
     wb._fonts[0] = Font(name="Arial", sz=10)
     data = io.BytesIO()
     wb.save(data)
-    assert _read._normal_digit(sheetpeek.Font("Arial", 10.0), xlformat.Platform.MAC) == 6.0
-    sheet = sheetpeek.read(io.BytesIO(data.getvalue()))
+    assert _read._normal_digit(sheetmosaic.Font("Arial", 10.0), xlformat.Platform.MAC) == 6.0
+    sheet = sheetmosaic.read(io.BytesIO(data.getvalue()))
     assert sheet.normal_font.name == "Arial"
 
 
@@ -211,10 +211,10 @@ def every_size(platform: str) -> tuple[int, list[str]]:
             data = io.BytesIO()
             wb.save(data)
             try:
-                sheet = sheetpeek.read(io.BytesIO(data.getvalue()), platform=platform)
+                sheet = sheetmosaic.read(io.BytesIO(data.getvalue()), platform=platform)
                 for mode in ("excel", "characters", "none"):
-                    sheetpeek.render(sheet.layout(mode), "html")
-                sheetpeek.render(sheet, "text")
+                    sheetmosaic.render(sheet.layout(mode), "html")
+                sheetmosaic.render(sheet, "text")
                 done += 1
             except Exception as error:
                 failures.append(f"{face} {size}: {type(error).__name__}: {error}")
@@ -237,7 +237,7 @@ def test_a_face_spelled_in_two_cases_gives_one_notice_a_function(tmp_path, platf
     wb.active["A2"] = "x"
     wb.active["A2"].font = Font(name="consolas", sz=11, u="single")
     wb.save(tmp_path / "faces.xlsx")
-    rendered = sheetpeek.read(tmp_path / "faces.xlsx", platform=platform).layout("excel")
+    rendered = sheetmosaic.read(tmp_path / "faces.xlsx", platform=platform).layout("excel")
     found = no_metrics(rendered)
     assert found
     assert len(found) == len({n["function"] for n in found})

@@ -3,7 +3,7 @@
 ## Issues and bug reports
 
 Bug reports are welcome. The most useful report includes a small workbook that shows the
-problem, along with what Excel shows (a screenshot helps), what sheetpeek shows, and your Excel
+problem, along with what Excel shows (a screenshot helps), what sheetmosaic shows, and your Excel
 version and platform.
 
 ## Pull requests
@@ -37,7 +37,7 @@ pip and other tools ignore it and resolve the latest versions the dependency gro
 
 ## Regenerating the Carlito table
 
-`src/sheetpeek/_carlito.py` holds Carlito's advance widths, which the HTML backend uses to space
+`src/sheetmosaic/_carlito.py` holds Carlito's advance widths, which the HTML backend uses to space
 Calibri text as Excel does. It is generated from Carlito's four font files (SIL Open Font
 License 1.1, from https://github.com/googlefonts/carlito), which are never committed:
 

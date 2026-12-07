@@ -1,7 +1,7 @@
-"""Every call sheetpeek, its tests and its benchmarks make into xlformat, xlrecalc or xlio that
+"""Every call sheetmosaic, its tests and its benchmarks make into xlformat, xlrecalc or xlio that
 takes a ``platform`` passes one.
 
-The providers' defaults follow their own default platform; sheetpeek shows a sheet as the platform
+The providers' defaults follow their own default platform; sheetmosaic shows a sheet as the platform
 it was read with, so a call that left the platform out would follow the provider's default
 instead. The source is read, not run: each call is resolved to the provider's function through
 the module's imports, and its signature says whether it takes ``platform``.
@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = (
-    ROOT / "src" / "sheetpeek",
+    ROOT / "src" / "sheetmosaic",
     ROOT / "tests",
     ROOT / "bench",
     ROOT / "capture",

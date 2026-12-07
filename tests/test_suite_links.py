@@ -1,6 +1,6 @@
 """The screen suite ``links`` (hyperlinks, ARCHITECTURE.md §4.10), without Excel.
 
-Its workbook is built and read back with sheetpeek as built, and what sheetpeek draws for each
+Its workbook is built and read back with sheetmosaic as built, and what sheetmosaic draws for each
 case is the suite's ``EXPECTED`` (``FOLLOW_EXPECTED`` for where a link goes). Its measuring runs
 on a synthetic capture with known marks, and its reading of the follow step on a synthetic
 ``formats.tsv``. The comparison with ``tests/captures/links.tsv`` is skipped until that capture
@@ -17,8 +17,8 @@ from capture.xmlform import standard_form
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
-from sheetpeek._hyperlink import location_place
+import sheetmosaic
+from sheetmosaic._hyperlink import location_place
 from tests.screen_canvas import SCALE, Canvas
 
 GREEN = (0, 128, 0)
@@ -49,7 +49,7 @@ def test_the_links_workbook_reads_back_as_built(tmp_path):
     assert links.build(path) == links.CASES
     assert len({c.name for c in links.CASES}) == len(links.CASES)
     assert set(links.EXPECTED) == {c.name for c in links.CASES}
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert sheet.name == "Links"
     drawn = {}
     for case in links.CASES:
@@ -65,7 +65,7 @@ def test_the_links_workbook_reads_back_as_built(tmp_path):
     assert _cell(sheet, "C8").hyperlink.display == "display text much longer than the value"
     assert _cell(sheet, "G8").hyperlink.display == "ghost"
     assert _cell(sheet, "G10").hyperlink.source == "element"  # the element wins
-    codes = {n.code for n in sheetpeek.notices(sheet, "html")}
+    codes = {n.code for n in sheetmosaic.notices(sheet, "html")}
     assert {"link.conflict", "link.empty_cell"} <= codes
 
 
@@ -74,7 +74,7 @@ def test_each_link_goes_where_follow_expected_says(tmp_path):
     links.build(path)
     assert [c.name for c in links.FOLLOWS] == list(links.FOLLOW_EXPECTED)
     for case in links.FOLLOWS:
-        link = _cell(sheetpeek.read(path, case.sheet), case.cell).hyperlink
+        link = _cell(sheetmosaic.read(path, case.sheet), case.cell).hyperlink
         place = None
         if link.location is not None:
             name, row, column = location_place(link.location, case.sheet)
@@ -286,11 +286,11 @@ def test_display_is_not_drawn():
 
 
 @pytest.mark.excel
-def test_links_go_where_sheetpeek_takes_them():
+def test_links_go_where_sheetmosaic_takes_them():
     for name, record in _captured("follow").items():
         expected = links.FOLLOW_EXPECTED[name]
         if expected is None:
-            continue  # sheetpeek takes it to no place in the workbook; the record informs
+            continue  # sheetmosaic takes it to no place in the workbook; the record informs
         assert record["followed"] == "yes", (name, record["followed"])
         place = f"{record['after_sheet']}!{record['after_cell'].replace('$', '')}"
         assert place == expected, (name, place)
@@ -324,14 +324,14 @@ def _agreeing():
     return lines
 
 
-def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, monkeypatch):
+def test_the_comparison_accepts_a_capture_that_agrees_with_sheetmosaic(tmp_path, monkeypatch):
     path = tmp_path / "links.tsv"
     monkeypatch.setattr(links, "OUTPUT", path)
     lines = _agreeing()
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     test_a_link_has_no_look_of_its_own()
     test_display_is_not_drawn()
-    test_links_go_where_sheetpeek_takes_them()
+    test_links_go_where_sheetmosaic_takes_them()
     # and refuses one that does not: a linked Normal cell drawn in the link color, display
     # drawn, a location without a sheet taken on the active sheet
     mutations = {
@@ -340,7 +340,7 @@ def test_the_comparison_accepts_a_capture_that_agrees_with_sheetpeek(tmp_path, m
         "the first sheet active": (
             "\tSecond\t$B$5",
             "\tLinks\t$B$5",
-            test_links_go_where_sheetpeek_takes_them,
+            test_links_go_where_sheetmosaic_takes_them,
         ),
     }
     for name, (old, new, check) in mutations.items():

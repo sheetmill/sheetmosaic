@@ -5,10 +5,10 @@ The rules are ARCHITECTURE.md §4.20's, captured by the screen suite ``tables``.
 
 import pytest
 
-from sheetpeek import CellStyle, Font
-from sheetpeek._dxf import stack
-from sheetpeek._fill_border_model import Borders, Pattern, Side
-from sheetpeek._table_model import DifferentialFormat
+from sheetmosaic import CellStyle, Font
+from sheetmosaic._dxf import stack
+from sheetmosaic._fill_border_model import Borders, Pattern, Side
+from sheetmosaic._table_model import DifferentialFormat
 
 PLAIN = CellStyle("General", Font("Calibri", 11.0))
 WHITE_BOLD = DifferentialFormat(bold=True, color="FFFFFF")

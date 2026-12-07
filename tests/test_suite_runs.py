@@ -1,6 +1,6 @@
 """The screen suite ``runs`` (rich-text runs, ARCHITECTURE.md §4.16), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and sheetpeek's layout of each
+Its workbooks are built and read back with sheetmosaic as built, and sheetmosaic's layout of each
 case is the suite's ``EXPECTED``. Its measuring runs on a synthetic capture with known marks.
 The comparison with ``tests/captures/runs.tsv`` is skipped until that capture exists.
 """
@@ -15,7 +15,7 @@ from capture.screen.window import MARKER
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import SCALE, Canvas
 
 BLACK, RED, BLUE, GREEN = (0, 0, 0), (255, 0, 0), (0, 0, 255), (0, 176, 80)
@@ -33,9 +33,9 @@ def label(font):
 
 
 def drawn(path):
-    """What sheetpeek draws for each case of the workbook at ``path``, as ``EXPECTED`` holds it."""
+    """What sheetmosaic draws for each case of the workbook at ``path``, as ``EXPECTED`` has it."""
     group = path.stem.removeprefix("runs_")
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     columns = {c.index: c for c in rendered.columns}
     found = {}
     for case in runs.cases(group):
@@ -46,7 +46,7 @@ def drawn(path):
         words = []
         for line in lines:
             pieces = line.spans or (
-                sheetpeek.TextSpan(line.text, line.font),  # one font: the run's color is drawn
+                sheetmosaic.TextSpan(line.text, line.font),  # one font: the run's color is drawn
             )
             for span in pieces:
                 color = (span.font.color if line.spans else line.color) or "000000"
@@ -76,7 +76,7 @@ def test_the_runs_workbooks_read_back_as_built(tmp_path):
     assert found == runs.CASES
     for group in runs.GROUPS:
         path = tmp_path / f"runs_{group}.xlsx"
-        sheet = sheetpeek.read(path, platform="mac")
+        sheet = sheetmosaic.read(path, platform="mac")
         for case in runs.cases(group):
             letters, row = coordinate_from_string(case.cell)
             cell = sheet.cell(row, column_index_from_string(letters))
@@ -235,13 +235,13 @@ def _floats(text):
 
 SMALL_RUNS_BASELINE = {"C14": (18.0,)}
 """9 pt runs in a 20 pt cell: the row is the cell font's 26 pt in both, but Excel puts the runs'
-baseline 8 pt above the bottom where sheetpeek puts it 5 pt above (21), the cell font's. Where
+baseline 8 pt above the bottom where sheetmosaic puts it 5 pt above (21), the cell font's. Where
 Excel places small runs in a taller row is not modeled, a known deviation (ARCHITECTURE §4.16)."""
 
 
 @pytest.mark.excel
 def test_runs_fit_rows_as_captured():
-    # Excel's row height (its own read, exact) against sheetpeek's for every case of the main
+    # Excel's row height (its own read, exact) against sheetmosaic's for every case of the main
     # group: each line takes the height of its largest run (C10: 16 + 27 + 16), a fitted row
     # counts the runs' fonts and not the cell's (C14), superscript and subscript runs (J22, J24).
     captured = _captured()["main"]
@@ -302,14 +302,14 @@ def _word(record, k):
 
 
 UPSTREAM: dict[tuple[str, str], tuple[tuple[str, str, float], ...]] = {}
-"""Words drawn as Excel draws them where a sibling package does not give sheetpeek the means yet:
-compared at Excel's fonts and colors, and each must still differ from sheetpeek's (unpin it)."""
+"""Words drawn as Excel draws them where a sibling package does not give sheetmosaic the means yet:
+compared at Excel's fonts and colors, and each must still differ from sheetmosaic's (unpin it)."""
 
 
 @pytest.mark.excel
 @pytest.mark.parametrize("group", runs.GROUPS)
-def test_each_word_is_drawn_in_the_font_and_color_sheetpeek_gives_it(group):
-    # Each "HH" word against the reference cell holding "HH" in the font sheetpeek gives the
+def test_each_word_is_drawn_in_the_font_and_color_sheetmosaic_gives_it(group):
+    # Each "HH" word against the reference cell holding "HH" in the font sheetmosaic gives the
     # word: its ink width and height within a device pixel (half a point; glyphs are set on whole
     # points, so a word's raster is its reference's), its ink area within 12 % (bold is about half
     # again regular's), its color the nearest of the four the cases use, and a raised or lowered

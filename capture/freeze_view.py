@@ -80,7 +80,7 @@ COLUMN_BREAK = 8
 """The manual column break's ``id``: after column H."""
 MARKERS = ("D4", "P23")
 END = "S26"
-"""A value past the print area and the breaks, so that sheetpeek's drawn range holds them."""
+"""A value past the print area and the breaks, so that sheetmosaic's drawn range holds them."""
 YELLOW, TEAL, BLUE, BLACK = "FFFF00", "008080", "0000FF", "000000"
 SPILL_RIGHT = "underlined text spills across the freeze line"
 SPILL_LEFT = "right-aligned text spills left"
@@ -144,13 +144,13 @@ EXPECTED = {
     "break_color": "0000D0",
     "break_width": 3.0,
 }
-"""What sheetpeek draws: the freeze line and a manual break's mark, colors and widths in screen
+"""What sheetmosaic draws: the freeze line and a manual break's mark, colors and widths in screen
 points (CSS px), over fills, borders and text; in the Normal view nothing at the breaks or the
 print area's edges (``backends/html/_panes.py``)."""
 EXPECTED_ZOOM = {"5": 5, "401": 401, "85.5": 100, "abc": 100, "empty": 100, "85": 85}
-"""sheetpeek's ``Sheet.view.zoom`` for each crafted group."""
+"""sheetmosaic's ``Sheet.view.zoom`` for each crafted group."""
 EXPECTED_SPILL = {"spill right": (-50.0, 139.0), "spill left": (-69.0, 51.0)}
-"""Where sheetpeek draws each spilled text, the left and right of its glyph advances in sheet
+"""Where sheetmosaic draws each spilled text, the left and right of its glyph advances in sheet
 points from the freeze line (``TextRun.x`` and ``x + width``, rounded to whole points)."""
 
 STRIP = 3
@@ -303,7 +303,7 @@ def read_zoom(name: str) -> str:
     out = _out(name)
     out.mkdir(parents=True, exist_ok=True)
     (out / "refused.txt").unlink(missing_ok=True)
-    folder = CONTAINER / "sheetpeek-capture"
+    folder = CONTAINER / "sheetmosaic-capture"
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"freeze_view_{name}_{os.getpid()}.xlsx"
     found = environment(edition)

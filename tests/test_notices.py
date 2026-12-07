@@ -26,10 +26,10 @@ from openpyxl.worksheet.pagebreak import Break
 from openpyxl.worksheet.table import Table
 from openpyxl.worksheet.views import Pane
 
-import sheetpeek
-from sheetpeek import cli
-from sheetpeek._notices import FEATURES, CellSet, Notice, deliver, visible
-from sheetpeek.backends import _support, backend_names, get_backend
+import sheetmosaic
+from sheetmosaic import cli
+from sheetmosaic._notices import FEATURES, CellSet, Notice, deliver, visible
+from sheetmosaic.backends import _support, backend_names, get_backend
 from tests.workbooks import replace_once, replace_part, rewrite, save
 
 FILES = Path(__file__).parent / "files"
@@ -49,7 +49,7 @@ ELSEWHERE = {
     "grid.color": "only where gridlines are shown, and All hides them; tests/test_theme.py",
     "sheet.hidden": "only on the workbook page, which leaves hidden sheets out; "
     "tests/test_workbook.py",
-    "cf.formula": "only with a rule sheetpeek cannot compute; tests/test_conditional.py",
+    "cf.formula": "only with a rule sheetmosaic cannot compute; tests/test_conditional.py",
     "cf.suppressed": "only below such a rule; tests/test_conditional.py",
     "picture.outside": "only with a picture past the range; tests/test_pictures.py",
     "comment.cut": "only under notes= with a box past the range; tests/test_comments.py",
@@ -366,7 +366,7 @@ def codes(notices):
 
 
 def test_every_reader_code_is_reported(every):
-    with sheetpeek.open(every, platform="mac") as book:
+    with sheetmosaic.open(every, platform="mac") as book:
         found = codes(book.notices)
         for name in ("All", "Macro"):
             found |= codes(book.sheet(name).notices)
@@ -375,12 +375,14 @@ def test_every_reader_code_is_reported(every):
 
 
 def test_every_layout_code_is_reported(every):
-    sheet = sheetpeek.read(every, "All", platform="mac")
+    sheet = sheetmosaic.read(every, "All", platform="mac")
     found = codes(sheet.layout("excel").notices) | codes(
         sheet.layout("characters", show_hidden=True).notices
     )
     hidden = _with_hidden(every.parent / "hidden.xlsx")
-    found |= codes(sheetpeek.read(hidden, platform="mac").layout("none", show_hidden=True).notices)
+    found |= codes(
+        sheetmosaic.read(hidden, platform="mac").layout("none", show_hidden=True).notices
+    )
     expected = {c for c, f in FEATURES.items() if f.source == "layout"} - set(ELSEWHERE)
     assert expected - found == set()
 
@@ -394,7 +396,7 @@ def _with_hidden(path):
 
 
 def test_every_census_code_is_present(every):
-    found = set(sheetpeek.read(every, "All", platform="mac").layout("excel").features)
+    found = set(sheetmosaic.read(every, "All", platform="mac").layout("excel").features)
     expected = {c for c, f in FEATURES.items() if f.source == "census"} - set(ELSEWHERE)
     assert expected - found == set()
 
@@ -408,8 +410,8 @@ def test_every_census_code_is_declared(name):
 @pytest.mark.parametrize("name", backend_names())
 def test_every_feature_is_shown_or_reported(every, name):
     backend = get_backend(name)
-    rendered = sheetpeek.read(every, "All", platform="mac").layout(backend.mode)
-    reported = {n.code for n in sheetpeek.notices(rendered, backend) if n.output == backend.name}
+    rendered = sheetmosaic.read(every, "All", platform="mac").layout(backend.mode)
+    reported = {n.code for n in sheetmosaic.notices(rendered, backend) if n.output == backend.name}
     for code in rendered.features:
         support = backend.support[code]
         assert support.outcome is None or code in reported, code
@@ -425,8 +427,8 @@ def test_an_undeclared_feature_is_reported(every):
         def render(self, sheet, out):
             out.write("")
 
-    rendered = sheetpeek.read(every, "All", platform="mac").layout("none")
-    found = [n for n in sheetpeek.notices(rendered, Bare()) if n.output == "bare"]
+    rendered = sheetmosaic.read(every, "All", platform="mac").layout("none")
+    found = [n for n in sheetmosaic.notices(rendered, Bare()) if n.output == "bare"]
     assert codes(found) == set(rendered.features)
     assert all(n.context.get("undeclared") == 1 and n.outcome == "omitted" for n in found)
 
@@ -441,7 +443,7 @@ def test_a_removed_declaration_is_reported(every, monkeypatch):
         return table
 
     monkeypatch.setattr(_support, "text", without_fill)
-    found = [n for n in sheetpeek.notices(every, "text", sheet="All") if n.code == "fill"]
+    found = [n for n in sheetmosaic.notices(every, "text", sheet="All") if n.code == "fill"]
     assert [n.context.get("undeclared") for n in found] == [1]
 
 
@@ -464,7 +466,7 @@ def test_a_plain_openpyxl_workbook_gives_no_notice(tmp_path, name):
         wb.active.cell(row, 2).number_format = "#,##0.00"
         wb.active.cell(row, 3).number_format = "yyyy-mm-dd"
     path = save(wb, tmp_path / "plain.xlsx")
-    assert sheetpeek.notices(path, name) == ()
+    assert sheetmosaic.notices(path, name) == ()
 
 
 @pytest.mark.parametrize("name", backend_names())
@@ -476,7 +478,7 @@ def test_a_plain_xlsxwriter_workbook_gives_no_notice(tmp_path, name):
     money = workbook.add_format({"num_format": "#,##0.00"})
     _plain_rows(lambda r, c, v: sheet.write(r - 1, c - 1, v, money if c == 2 and r > 1 else None))
     workbook.close()
-    assert sheetpeek.notices(path, name) == ()
+    assert sheetmosaic.notices(path, name) == ()
 
 
 @pytest.mark.parametrize("name", backend_names())
@@ -484,10 +486,10 @@ def test_workbooks_saved_by_excel_give_no_reader_notice(name):
     files = sorted(FILES.glob("*.xlsx"))
     assert files
     for path in files:
-        with sheetpeek.open(path, platform="mac") as book:
+        with sheetmosaic.open(path, platform="mac") as book:
             assert book.notices == ()
             for sheet_name in book.sheet_names:
-                found = sheetpeek.notices(book.sheet(sheet_name), name)
+                found = sheetmosaic.notices(book.sheet(sheet_name), name)
                 assert [n for n in found if n.output is None] == [], path.name
 
 
@@ -511,7 +513,7 @@ def test_boilerplate_is_not_reported(tmp_path):
             '<tableParts count="0" /></worksheet>',
         ),
     )
-    assert sheetpeek.read(path, platform="mac").notices == ()
+    assert sheetmosaic.read(path, platform="mac").notices == ()
 
 
 def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
@@ -520,7 +522,7 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
         wb.active["A1"] = 1
         path = save(wb, tmp_path / f"ext{len(list(tmp_path.iterdir()))}.xlsx")
         rewrite(path, SHEET1, replace_once("</worksheet>", extensions(*uris) + "</worksheet>"))
-        return codes(sheetpeek.read(path, platform="mac").notices)
+        return codes(sheetmosaic.read(path, platform="mac").notices)
 
     assert sheet_with(CF_URI) == {"cf"}
     # Excel ignores the upper-case form that [MS-XLSX] prints (captured): nothing is drawn.
@@ -532,9 +534,9 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
 
 
 def test_a_linked_picture_is_refused_as_unsafe(every):
-    rendered = sheetpeek.read(every, "All", platform="mac").layout("excel")
+    rendered = sheetmosaic.read(every, "All", platform="mac").layout("excel")
     found = [
-        n for n in sheetpeek.notices(rendered, get_backend("html")) if n.code == "picture.linked"
+        n for n in sheetmosaic.notices(rendered, get_backend("html")) if n.code == "picture.linked"
     ]
     assert [(n.outcome, n.reason) for n in found] == [("omitted", "unsafe")]
     assert "never fetches" in found[0].message
@@ -548,23 +550,23 @@ def test_objects_hidden_by_the_workbook_are_not_reported(every, tmp_path):
         "xl/workbook.xml",
         lambda t: re.sub(r"<workbookPr\b", '<workbookPr showObjects="none"', t, count=1),
     )
-    found = codes(sheetpeek.read(path, "All", platform="mac").notices)
+    found = codes(sheetmosaic.read(path, "All", platform="mac").notices)
     assert not {c for c in found if c.startswith("drawing") or c == "control"}
 
 
 def test_a_dialog_sheet_is_reported_not_shown_blank(every):
     # openpyxl loads a dialog sheet as an empty worksheet; it is not drawn as a blank sheet.
-    with sheetpeek.open(every, platform="mac") as book:
+    with sheetmosaic.open(every, platform="mac") as book:
         found = [n for n in book.notices if n.code == "sheet.dialogsheet"]
         assert [(n.outcome, n.context["sheet"], n.level) for n in found] == [
             ("omitted", "Dialog", "workbook")
         ]
-        with pytest.raises(sheetpeek.NotAWorksheetError, match="dialog sheet"):
+        with pytest.raises(sheetmosaic.NotAWorksheetError, match="dialog sheet"):
             book.sheet("Dialog")
 
 
 def test_chartsheets_and_dialog_sheets_are_listed_as_not_shown(every, capsys):
-    with sheetpeek.open(every, platform="mac") as book:
+    with sheetmosaic.open(every, platform="mac") as book:
         assert [(n.code, n.context["sheet"]) for n in book.notices] == [
             ("sheet.dialogsheet", "Dialog"),
             ("sheet.chartsheet", "Chart"),
@@ -585,10 +587,10 @@ def test_cells_hidden_from_view_are_not_reported(tmp_path):
         ws.cell(row, 1, "x").comment = Comment("a note", "author")
     ws.row_dimensions[2].hidden = True
     path = save(wb, tmp_path / "hidden_note.xlsx")
-    sheet = sheetpeek.read(path, platform="mac")
-    (off,) = [n for n in sheetpeek.notices(sheet.layout("excel"), get_backend("html"))
+    sheet = sheetmosaic.read(path, platform="mac")
+    (off,) = [n for n in sheetmosaic.notices(sheet.layout("excel"), get_backend("html"))
               if n.code == "comment.off"]  # fmt: skip
-    assert off.count == 2  # A1 and A3: a hidden row's note is not counted (sheetpeek's choice)
+    assert off.count == 2  # A1 and A3: a hidden row's note is not counted (sheetmosaic's choice)
     shown = sheet.layout("excel", notes="shown")
     assert [(d.row, d.column) for d in shown.notes] == [(1, 1), (3, 1)]
 
@@ -597,9 +599,9 @@ def test_cells_hidden_from_view_are_not_reported(tmp_path):
 
 
 def test_render_warns_once(every):
-    with pytest.warns(sheetpeek.NotShownWarning) as caught:
-        sheetpeek.render(every, "csv", sheet="All")
-    ours = [w for w in caught if w.category is sheetpeek.NotShownWarning]
+    with pytest.warns(sheetmosaic.NotShownWarning) as caught:
+        sheetmosaic.render(every, "csv", sheet="All")
+    ours = [w for w in caught if w.category is sheetmosaic.NotShownWarning]
     assert len(ours) == 1
     assert "sheet 'All' to csv" in str(ours[0].message)
 
@@ -607,10 +609,10 @@ def test_render_warns_once(every):
 def test_on_notice_takes_every_notice_instead_of_the_warning(every):
     received = []
     with warnings.catch_warnings():
-        warnings.simplefilter("error", sheetpeek.NotShownWarning)
-        sheetpeek.render(every, "csv", sheet="All", on_notice=received.append)
-        sheetpeek.render(every, "csv", sheet="All", on_notice="ignore")
-    assert tuple(received) == sheetpeek.notices(every, "csv", sheet="All")
+        warnings.simplefilter("error", sheetmosaic.NotShownWarning)
+        sheetmosaic.render(every, "csv", sheet="All", on_notice=received.append)
+        sheetmosaic.render(every, "csv", sheet="All", on_notice="ignore")
+    assert tuple(received) == sheetmosaic.notices(every, "csv", sheet="All")
 
 
 def test_nothing_to_report_issues_no_warning(tmp_path):
@@ -618,17 +620,17 @@ def test_nothing_to_report_issues_no_warning(tmp_path):
     wb.active["A1"] = 1
     path = save(wb, tmp_path / "one.xlsx")
     with warnings.catch_warnings():
-        warnings.simplefilter("error", sheetpeek.NotShownWarning)
-        sheetpeek.render(path, "html")
+        warnings.simplefilter("error", sheetmosaic.NotShownWarning)
+        sheetmosaic.render(path, "html")
 
 
 def test_a_bad_handler_is_refused(every):
     with pytest.raises(TypeError):
-        sheetpeek.render(every, "csv", sheet="All", on_notice="loud")  # type: ignore[arg-type]
+        sheetmosaic.render(every, "csv", sheet="All", on_notice="loud")  # type: ignore[arg-type]
 
 
 def test_notices_are_ordered_reader_layout_output(every):
-    found = sheetpeek.notices(every, "html", sheet="All")
+    found = sheetmosaic.notices(every, "html", sheet="All")
     stages = [
         "output" if n.output else FEATURES[n.code].source for n in found if n.code in FEATURES
     ]
@@ -637,15 +639,16 @@ def test_notices_are_ordered_reader_layout_output(every):
 
 
 def test_matches_takes_a_code_and_the_codes_under_it():
-    notice = sheetpeek.Notice("border.diagonal", "omitted", "not_implemented", "m", "S")
+    notice = sheetmosaic.Notice("border.diagonal", "omitted", "not_implemented", "m", "S")
     assert notice.matches("border")
     assert notice.matches("border.diagonal")
     assert not notice.matches("bord")
     assert not notice.matches("border.diagonal.x")
     assert notice.level == "cells"
-    assert sheetpeek.Notice("cf", "omitted", "not_implemented", "m", "S").level == "sheet"
+    assert sheetmosaic.Notice("cf", "omitted", "not_implemented", "m", "S").level == "sheet"
     assert (
-        sheetpeek.Notice("sheet.chartsheet", "omitted", "not_implemented", "m").level == "workbook"
+        sheetmosaic.Notice("sheet.chartsheet", "omitted", "not_implemented", "m").level
+        == "workbook"
     )
 
 
@@ -660,13 +663,13 @@ def test_cells_are_coalesced_into_ranges():
 
 
 def test_visible_splits_ranges_around_hidden_rows_and_columns():
-    notice = sheetpeek.Notice(
+    notice = sheetmosaic.Notice(
         "border",
         "omitted",
         "not_implemented",
         "borders not shown (9 cells): x",
         "S",
-        (sheetpeek.CellRange.parse("A1:C3"),),
+        (sheetmosaic.CellRange.parse("A1:C3"),),
         9,
     )
     (kept,) = visible([notice], {2}, {2})
@@ -676,7 +679,7 @@ def test_visible_splits_ranges_around_hidden_rows_and_columns():
 
 
 def test_the_warnings_view_keeps_only_the_old_warnings(every):
-    sheet = sheetpeek.read(every, "All", platform="mac")
+    sheet = sheetmosaic.read(every, "All", platform="mac")
     assert len(sheet.notices) > 20
     assert [w[:9] for w in sheet.warnings] == ["1 formula"]
 
@@ -689,13 +692,13 @@ def test_an_html_page_can_list_what_it_does_not_show(every, tmp_path):
         SHEET1,
         lambda t: t.replace("{00000000-0000-0000-0000-000000000000}", "&lt;script&gt;x"),
     )
-    page = sheetpeek.render(
-        path, sheetpeek.backends.HTMLBackend(notices=True), sheet="All", on_notice="ignore"
+    page = sheetmosaic.render(
+        path, sheetmosaic.backends.HTMLBackend(notices=True), sheet="All", on_notice="ignore"
     )
     assert '<details class="sp-notices"' in page
     assert "unrecognized sheet extensions not shown" in page
     assert "<script" not in page
-    plain = sheetpeek.render(path, "html", sheet="All", on_notice="ignore")
+    plain = sheetmosaic.render(path, "html", sheet="All", on_notice="ignore")
     assert "sp-notices" not in plain
 
 
@@ -705,8 +708,8 @@ def test_an_html_page_can_list_what_it_does_not_show(every, tmp_path):
 def test_the_cli_reports_after_the_output(every, capsys):
     assert cli.main(["view", str(every), "-s", "All", "-t", "csv"]) == 0
     err = capsys.readouterr().err
-    assert "sheetpeek: border: borders not shown" in err
-    assert "sheetpeek: font.bold: bold text not shown in csv" in err
+    assert "sheetmosaic: border: borders not shown" in err
+    assert "sheetmosaic: font.bold: bold text not shown in csv" in err
     assert "  cells:" not in err
 
 
@@ -720,8 +723,8 @@ def test_the_cli_notice_options(every, capsys):
     assert "font.bold" in err
     assert cli.main(["view", str(every), "-s", "All", "-t", "csv", "--suppress", "font"]) == 0
     err = capsys.readouterr().err
-    assert "sheetpeek: font." not in err
-    assert "sheetpeek: border:" in err
+    assert "sheetmosaic: font." not in err
+    assert "sheetmosaic: border:" in err
 
 
 def test_strict_passes_a_plain_workbook(tmp_path, capsys):
@@ -733,7 +736,7 @@ def test_strict_passes_a_plain_workbook(tmp_path, capsys):
 
 
 def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
-    # openpyxl warns that it drops these extensions; sheetpeek reports them as notices instead.
+    # openpyxl warns that it drops these extensions; sheetmosaic reports them as notices instead.
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
     path = save(wb, tmp_path / "extensions.xlsx")
@@ -748,10 +751,10 @@ def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
         warnings.simplefilter("always")
         # garbage collection may emit an earlier test's unclosed file here
         warnings.simplefilter("ignore", ResourceWarning)
-        sheetpeek.render(path, "html")
-    assert [w.category for w in caught] == [sheetpeek.NotShownWarning]
+        sheetmosaic.render(path, "html")
+    assert [w.category for w in caught] == [sheetmosaic.NotShownWarning]
     assert {"cf", "sparkline", "slicer", "sheet.unknown_extension"} <= codes(
-        sheetpeek.read(path, platform="mac").notices
+        sheetmosaic.read(path, platform="mac").notices
     )
 
 
@@ -770,7 +773,7 @@ def _row_column_notice(tmp_path, style_row=None, style_column=None, edit=None):
     if edit is not None:
         rewrite(path, "xl/styles.xml", edit)
     found = [
-        n for n in sheetpeek.read(path, platform="mac").notices if n.code == "style.row_column"
+        n for n in sheetmosaic.read(path, platform="mac").notices if n.code == "style.row_column"
     ]
     return found[0].context if found else None
 
@@ -805,19 +808,19 @@ def test_black_text_and_white_fills_are_not_reported_where_an_output_draws_them_
     ws["A2"].fill = PatternFill("solid", fgColor="FFFFFFFF")
     ws["A3"] = CellRichText(["a", TextBlock(InlineFont(color="FF000000", b=True), "b")])
     quiet = save(wb, tmp_path / "quiet.xlsx")
-    assert {"font.color", "fill"}.isdisjoint(codes(sheetpeek.notices(quiet, "text")))
+    assert {"font.color", "fill"}.isdisjoint(codes(sheetmosaic.notices(quiet, "text")))
     ws["B1"] = "red"
     ws["B1"].font = Font(color="FFFF0000")
     ws["B2"] = "yellow"
     ws["B2"].fill = PatternFill("solid", fgColor="FFFFFF00")
     ws["B3"] = CellRichText(["a", TextBlock(InlineFont(color="FF0000FF"), "b")])
     loud = save(wb, tmp_path / "loud.xlsx")
-    found = {n.code: n for n in sheetpeek.notices(loud, "text")}
+    found = {n.code: n for n in sheetmosaic.notices(loud, "text")}
     assert found["font.color"].cells == (
-        sheetpeek.CellRange.parse("B1"),
-        sheetpeek.CellRange.parse("B3"),
+        sheetmosaic.CellRange.parse("B1"),
+        sheetmosaic.CellRange.parse("B3"),
     )
-    assert found["fill"].cells == (sheetpeek.CellRange.parse("B2"),)
+    assert found["fill"].cells == (sheetmosaic.CellRange.parse("B2"),)
 
 
 def test_notes_past_the_used_range_are_reported_unless_a_range_leaves_them_out(tmp_path):
@@ -831,11 +834,11 @@ def test_notes_past_the_used_range_are_reported_unless_a_range_leaves_them_out(t
                      Note("C6", thread=Thread((("Ann", "c"),)))])  # fmt: skip
 
     def off(sheet):
-        found = sheetpeek.notices(sheet.layout("excel"), get_backend("html"))
+        found = sheetmosaic.notices(sheet.layout("excel"), get_backend("html"))
         return next(n.count for n in found if n.code == "comment.off")
 
-    assert off(sheetpeek.read(path, platform="mac")) == 3
-    assert off(sheetpeek.read(path, ref="D1:I9", platform="mac")) == 1  # E3 only
+    assert off(sheetmosaic.read(path, platform="mac")) == 3
+    assert off(sheetmosaic.read(path, ref="D1:I9", platform="mac")) == 1  # E3 only
 
 
 # --- the substituted outcome: for information, never "not shown"
@@ -854,7 +857,7 @@ def _substituted(sheet="Sheet"):
 
 def test_a_substituted_notice_alone_issues_no_warning():
     with warnings.catch_warnings():
-        warnings.simplefilter("error", sheetpeek.NotShownWarning)
+        warnings.simplefilter("error", sheetmosaic.NotShownWarning)
         deliver((_substituted(),), None, "Sheet", "html", 1)
     found = []
     deliver((_substituted(),), found.append, "Sheet", "html", 1)
@@ -863,7 +866,7 @@ def test_a_substituted_notice_alone_issues_no_warning():
 
 def test_the_warning_leaves_substituted_notices_out_of_its_summary():
     other = Notice("font.bold", "omitted", "not_representable", "bold not shown", "Sheet")
-    with pytest.warns(sheetpeek.NotShownWarning) as caught:
+    with pytest.warns(sheetmosaic.NotShownWarning) as caught:
         deliver((_substituted(), other), None, "Sheet", "csv", 1)
     assert "bold" in str(caught[0].message)
     assert "fallback face" not in str(caught[0].message)

@@ -119,7 +119,7 @@ FACES = (
     ("Courier New", 11), ("Calibri", 11),
 )  # fmt: skip
 SHRUNK = {7: "HHHg", 6: "H" * 7 + "g", 4: "H" * 10 + "g", 2: "H" * 16 + "g"}
-"""Texts of "H"s and a "g" and the step ``k/7`` sheetpeek shrinks each to in a default column."""
+"""Texts of "H"s and a "g" and the step ``k/7`` sheetmosaic shrinks each to in a default column."""
 THREE = "aaa\nbbb\nccc"
 HXG = "Hxg"
 INDENT_NARROW = {
@@ -616,12 +616,12 @@ EXPECTED: dict[str, dict[str, dict[str, Any]]] = {
     },
 }
 # fmt: on
-"""What sheetpeek draws for each case, by group and cell, as far as the comparison needs it (zoom
+"""What sheetmosaic draws for each case, by group and cell, as far as the comparison needs it (zoom
 100, points): the row's height, the cell's text, the number of lines and their baselines below
 the row's top, the first glyph's advance from the cell's left edge (``left``), the drawn size
 over the font's in sevenths (``scale``), and each rule (kind, lines, offset from its run's
 baseline, top below the row's top, start from the cell's left edge, end from its right edge).
-``tests/test_suite_text_style_more.py`` derives it from sheetpeek's layout (``drawn``)."""
+``tests/test_suite_text_style_more.py`` derives it from sheetmosaic's layout (``drawn``)."""
 
 
 def _font(size: float, name: str = "Calibri", **options: Any) -> Font:

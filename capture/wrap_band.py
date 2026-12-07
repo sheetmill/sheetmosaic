@@ -62,7 +62,7 @@ CONTAINER_DIR = (
     / "com.microsoft.Excel"
     / "Data"
     / "Documents"
-    / "sheetpeek"
+    / "sheetmosaic"
     / "wrap_band"
 )
 SCRIPT = Path(__file__).with_name("wrap_band.applescript")

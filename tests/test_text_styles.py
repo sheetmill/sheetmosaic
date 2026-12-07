@@ -12,12 +12,12 @@ import pytest
 import xlformat
 from openpyxl.styles import Alignment, Font
 
-import sheetpeek
-from sheetpeek import TextRule, _platform
-from sheetpeek._model import Font as ModelFont
-from sheetpeek._rows import script_parts, script_size
-from sheetpeek._text_styles import shrink_scale
-from sheetpeek.backends.html import HTMLBackend
+import sheetmosaic
+from sheetmosaic import TextRule, _platform
+from sheetmosaic._model import Font as ModelFont
+from sheetmosaic._rows import script_parts, script_size
+from sheetmosaic._text_styles import shrink_scale
+from sheetmosaic.backends.html import HTMLBackend
 from tests.workbooks import rewrite, save
 
 HEBREW = "אבג!"
@@ -30,7 +30,7 @@ def book(tmp_path, build):
 
 
 def lay_out(tmp_path, build, mode="excel"):
-    return sheetpeek.read(book(tmp_path, build), platform="mac").layout(mode)
+    return sheetmosaic.read(book(tmp_path, build), platform="mac").layout(mode)
 
 
 def runs_of(rendered, row, column=None):
@@ -59,7 +59,7 @@ def test_the_styles_are_read(tmp_path):
         ws["A3"] = "x"
         ws["A3"].font = Font(vertAlign="baseline")
 
-    sheet = sheetpeek.read(book(tmp_path, build), platform="mac")
+    sheet = sheetmosaic.read(book(tmp_path, build), platform="mac")
     one = sheet.cell(1, 1).style
     assert (one.font.vert_align, one.shrink, one.reading_order, one.justify_last_line) == (
         "superscript",
@@ -83,7 +83,7 @@ def test_a_reading_order_no_interface_writes_reads_as_context(tmp_path, value):
     rewrite(
         path, "xl/styles.xml", lambda t: t.replace('readingOrder="1"', f'readingOrder="{value}"')
     )
-    sheet = sheetpeek.read(path, platform="mac")
+    sheet = sheetmosaic.read(path, platform="mac")
     assert sheet.cell(1, 1).style.reading_order == 0
     rendered = sheet.layout("excel")
     assert "text.reading_order" not in rendered.features
@@ -246,7 +246,7 @@ def test_rules_are_one_pixel_at_whole_pixels_in_html(tmp_path):
         '<i class="sp-rule sp-double" style="left:4px;top:16px;width:29px;color:#FF0000">' in page
     )
     assert '<i class="sp-rule" style="left:4px;top:12px;width:28px;color:#FF0000">' in page
-    assert ".sheetpeek .sp-rule { position: absolute; height: 1px;" in page
+    assert ".sheetmosaic .sp-rule { position: absolute; height: 1px;" in page
 
 
 def test_rules_at_36_points_are_two_points_thick(tmp_path):
@@ -304,7 +304,7 @@ def test_superscript_is_drawn_smaller_in_html(tmp_path):
         ws["A1"] = "HHH"
         ws["A1"].font = Font(vertAlign="superscript")
 
-    assert "font:7pt 'sheetpeek-calibri'" in html(lay_out(tmp_path, build))
+    assert "font:7pt 'sheetmosaic-calibri'" in html(lay_out(tmp_path, build))
 
 
 # Shrink to fit (suite text_style).
@@ -352,7 +352,7 @@ def test_shrink_scale_is_bounded():
 
 
 def test_windows_shrinks_by_whole_pixels_never_6_down_to_2():
-    from sheetpeek._text_styles import shrink_levels
+    from sheetmosaic._text_styles import shrink_levels
 
     # Calibri 11's "H" is 9 px on Windows (6.75 pt), Calibri 16's 13 px (9.75 pt)
     assert [round(a / 0.75) for a in shrink_levels(6.75, "windows")] == [8, 7, 5, 4, 3, 2]
@@ -432,7 +432,7 @@ def test_windows_insets_are_device_pixels_of_the_cells_font(tmp_path):
         ws["A1"], ws["A2"] = "H", "H"
         ws["A2"].font = Font(name="Calibri", size=24)
 
-    rendered = sheetpeek.read(book(tmp_path, build), platform="windows").layout("excel")
+    rendered = sheetmosaic.read(book(tmp_path, build), platform="windows").layout("excel")
     assert [runs_of(rendered, r, 1)[0].x for r in (1, 2)] == [2.25, 3.75]
 
 
@@ -449,7 +449,7 @@ def test_windows_draws_a_rule_past_its_row_on_into_the_row_below(tmp_path):
     path = book(tmp_path, build)
     clips = {}
     for platform in ("mac", "windows"):
-        rendered = sheetpeek.read(path, platform=platform).layout("excel")
+        rendered = sheetmosaic.read(path, platform=platform).layout("excel")
         (run,) = runs_of(rendered, 1, 1)
         assert max(r.y + r.gap + r.thickness for r in run.rules) > run.clip[3]
         clips[platform] = html(rendered).count('class="sp-clip"')
@@ -478,7 +478,7 @@ def test_characters_mode_clips_shrunk_text_and_keeps_hashes(tmp_path):
     assert rendered.cell(1, 1).spill == (0, 0)
     assert rendered.cell(1, 1).lines == ("a text t",)
     assert rendered.cell(2, 1).text == "########"
-    found = sheetpeek.notices(rendered, "text")
+    found = sheetmosaic.notices(rendered, "text")
     assert [n.outcome for n in found if n.code == "text.shrink"] == ["approximated"]
 
 
@@ -597,7 +597,7 @@ def test_what_each_output_reports(tmp_path):
     codes = {"font.vert_align", "font.underline_accounting", "text.shrink", "text.reading_order"}
 
     def found(to):
-        return {n.code: n.outcome for n in sheetpeek.notices(path, to) if n.code in codes}
+        return {n.code: n.outcome for n in sheetmosaic.notices(path, to) if n.code in codes}
 
     assert found("html") == {}
     assert found("rich") == dict.fromkeys(codes, "approximated")
@@ -628,7 +628,7 @@ def test_a_row_fits_the_lines_of_distributed_text(tmp_path):
     wb.active.row_dimensions[1]  # listed, so Excel fits it
     path = tmp_path / "distributed.xlsx"
     wb.save(path)
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     lines = {round(run.y) for run in rendered.rows[0].runs}
     assert rendered.rows[0].height_pt == 16.0 * len(lines)
     assert len(lines) > 1

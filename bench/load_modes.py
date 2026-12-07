@@ -69,14 +69,14 @@ def measure(path: Path, mode: str) -> None:
     """Run one mode in this process and print one line."""
     start = time.perf_counter()
     if mode == "package-check":
-        from sheetpeek._package import ReadLimits, open_package
+        from sheetmosaic._package import ReadLimits, open_package
 
         with path.open("rb") as handle:
             open_package(handle, ReadLimits(), str(path)).close()
         loaded = time.perf_counter()
         cells = 0
     elif mode == "cell-stream":
-        import xlio  # sheetpeek's reader: one pass of xlio's cell stream, runs included
+        import xlio  # sheetmosaic's reader: one pass of xlio's cell stream, runs included
 
         with xlio.open(path) as book:
             loaded = time.perf_counter()

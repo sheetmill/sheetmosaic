@@ -1,6 +1,6 @@
 """The screen suite ``spill_neighbors`` (ARCHITECTURE.md §4.1, §4.2 and §4.18), without Excel.
 
-Its workbooks are built and read back with sheetpeek as built, and sheetpeek's layout of each
+Its workbooks are built and read back with sheetmosaic as built, and sheetmosaic's layout of each
 case is the suite's ``EXPECTED``. Its measuring runs on a synthetic capture with known marks.
 The comparison with ``tests/captures/spill_neighbors.tsv`` is skipped until that capture exists.
 """
@@ -13,7 +13,7 @@ from capture import spill_neighbors
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import Canvas
 
 GRAY = (212, 212, 212)
@@ -21,9 +21,9 @@ BLACK = (0, 0, 0)
 
 
 def drawn(path):
-    """What sheetpeek draws for each case of the workbook at ``path``, as ``EXPECTED`` holds it."""
+    """What sheetmosaic draws for each case of the workbook at ``path``, as ``EXPECTED`` has it."""
     group = path.stem.removeprefix("spill_neighbors_")
-    rendered = sheetpeek.read(path, platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, platform="mac").layout("excel")
     columns = {c.index: c for c in rendered.columns}
     found = {}
     for case in spill_neighbors.cases(group):
@@ -71,7 +71,7 @@ def test_the_workbooks_read_back_as_built(tmp_path):
     assert found == spill_neighbors.CASES
     for group in spill_neighbors.GROUPS:
         path = tmp_path / f"spill_neighbors_{group}.xlsx"
-        sheet = sheetpeek.read(path, platform="mac")
+        sheet = sheetmosaic.read(path, platform="mac")
         assert sheet.notices == (), group
         assert sheet.view.show_zeros is (group != "zeros")
         for case in spill_neighbors.cases(group):
@@ -249,7 +249,7 @@ def test_a_neighbor_stops_the_spill_as_captured(case):
 
 @pytest.mark.excel
 @pytest.mark.parametrize("case", _spill_cases(), ids=lambda c: f"{c.group}-{c.cell}")
-def test_a_neighbor_shows_the_text_sheetpeek_gives_it(case):
+def test_a_neighbor_shows_the_text_sheetmosaic_gives_it(case):
     # Excel's text of D (its own read): empty for ="" and for a hidden zero, a space for " ".
     found = _captured()
     if case.group not in found:
@@ -273,7 +273,7 @@ WIDE_RIGHT_BEARINGS = {
 
 
 @pytest.mark.excel
-def test_numbers_in_other_fonts_show_the_text_sheetpeek_gives_them():
+def test_numbers_in_other_fonts_show_the_text_sheetmosaic_gives_them():
     # §4.2: a number whose font is not the Normal font is formatted in its own font against the
     # Normal font's column (xlformat). Excel's text is its own read, so it is compared exactly,
     # every cell at once so that one run shows every disagreement. The row heights are §4.7's.
@@ -293,7 +293,7 @@ def test_numbers_in_other_fonts_show_the_text_sheetpeek_gives_them():
 
 
 @pytest.mark.excel
-def test_numbers_in_other_fonts_are_placed_where_sheetpeek_places_them():
+def test_numbers_in_other_fonts_are_placed_where_sheetmosaic_places_them():
     # The ink lies inside the glyphs' advances by their side bearings: under a tenth of an em on
     # the right for a digit, a "#" or an exponent's digit, up to about 0.15 em on the left, where a
     # leading "1" is narrow (Calibri and Arial both). The ink ends on a device pixel: half a

@@ -1,7 +1,7 @@
 """The screen suite ``text_style_more`` (text styles at other sizes and fonts, ARCHITECTURE.md
 §4.13, §4.7 and §3.6), without Excel.
 
-Its workbook is built and read back with sheetpeek as built, and sheetpeek's layout of each case
+Its workbook is built and read back with sheetmosaic as built, and sheetmosaic's layout of each case
 is the suite's ``EXPECTED``. Its measuring runs on a synthetic capture with known marks. The
 comparison with ``tests/captures/text_style_more.tsv`` is skipped until that capture exists.
 """
@@ -12,7 +12,7 @@ from capture import text_style_more as suite
 from openpyxl.utils import column_index_from_string
 from openpyxl.utils.cell import coordinate_from_string
 
-import sheetpeek
+import sheetmosaic
 from tests.screen_canvas import Canvas
 
 BLACK = (0, 0, 0)
@@ -24,7 +24,7 @@ def _at(cell):
 
 
 def drawn(path, group):
-    """What sheetpeek draws for each case of ``group`` in the workbook at ``path``, by cell.
+    """What sheetmosaic draws for each case of ``group`` in the workbook at ``path``, by cell.
 
     ``baselines`` from the row's top; ``left`` the first glyph's advance from the cell's left
     edge, ``right`` the end of the widest line from the (last) cell's right edge; ``level`` the
@@ -33,7 +33,7 @@ def drawn(path, group):
     baseline, top from the row's top, start from the cell's left, end from the right,
     thickness).
     """
-    rendered = sheetpeek.read(path, group.capitalize(), platform="mac").layout("excel")
+    rendered = sheetmosaic.read(path, group.capitalize(), platform="mac").layout("excel")
     columns = {c.index: c for c in rendered.columns}
     found = {}
     for case in suite.cases(group):
@@ -87,7 +87,7 @@ FIELDS = {
     "faces": ("baselines",),
     "overflow": ("row_height", "baselines"),
 }
-"""What the comparison of each group needs of sheetpeek's layout."""
+"""What the comparison of each group needs of sheetmosaic's layout."""
 
 
 # --- the workbook
@@ -103,7 +103,7 @@ def test_the_workbook_reads_back_as_built(built):
     path, found = built
     assert found == suite.cases()
     for group in suite.GROUPS:
-        sheet = sheetpeek.read(path, group.capitalize(), platform="mac")
+        sheet = sheetmosaic.read(path, group.capitalize(), platform="mac")
         for case in suite.cases(group):
             assert sheet.cell(*_at(case.cell)).value is not None, case.name
         assert drawn(path, group) == suite.EXPECTED[group], group
@@ -119,14 +119,14 @@ def test_the_cases_are_what_their_names_say(built):
         if " shrunk " in case.name and "/7" in case.name and "20 pt" not in case.name:
             step = int(case.name.split(" shrunk ")[1].split("/")[0])
             assert expected["shrunk"][case.cell]["level"] == {2: 3}.get(step, step), case.name
-    # the wrapped pairs measure what their keys say, and sheetpeek wraps the wider ones
+    # the wrapped pairs measure what their keys say, and sheetmosaic wraps the wider ones
     import xlformat
 
     font = xlformat.Font("Calibri", 11)
     for table in (suite.INDENT_NARROW, suite.INDENT_WIDE):
         for width, text in table.items():
             assert xlformat.text_width(text, font=font, platform="mac") == width
-    sheet = sheetpeek.read(path, "Rules", platform="mac")
+    sheet = sheetmosaic.read(path, "Rules", platform="mac")
     for row, size in zip((4, 6, 8, 10), suite.RULE_SIZES, strict=True):
         assert sheet.cell(row, 3).font.size == size
 
@@ -271,7 +271,7 @@ def _group(name, zoom=100):
 
 
 PINNED: dict[str, frozenset[str]] = {
-    "test_rules_sit_where_sheetpeek_puts_them_at_other_sizes:200": frozenset(
+    "test_rules_sit_where_sheetmosaic_puts_them_at_other_sizes:200": frozenset(
         (
             "double 14",
             "double 36",
@@ -286,7 +286,7 @@ PINNED: dict[str, frozenset[str]] = {
         )
     ),
     "test_shrink_steps_at_other_sizes": frozenset(("C10", "E7", "G7")),
-    "test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it:100": frozenset(
+    "test_shrunk_text_keeps_the_baseline_sheetmosaic_gives_it:100": frozenset(
         (
             "center 15 shrunk 2/7",
             "center 30 shrunk 2/7",
@@ -296,7 +296,7 @@ PINNED: dict[str, frozenset[str]] = {
             "top 60 shrunk 2/7",
         )
     ),
-    "test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it:200": frozenset(
+    "test_shrunk_text_keeps_the_baseline_sheetmosaic_gives_it:200": frozenset(
         (
             "center 30 shrunk 2/7",
             "center 60 shrunk 2/7",
@@ -310,17 +310,17 @@ PINNED: dict[str, frozenset[str]] = {
 these, so a new difference fails and so does a fixed one (unpin it). Their reasons (the vertical
 metrics of styled text, not yet modeled):
 
-- test_lines_that_do_not_fit_their_block_start_where_sheetpeek_starts_them: three wrapped lines in
-  a 20 pt row: Excel starts the block where its lines fall, sheetpeek shows one line.
-- test_rules_sit_where_sheetpeek_puts_them_at_other_sizes: at zoom 200, sheetpeek keeps zoom
+- test_lines_that_do_not_fit_their_block_start_where_sheetmosaic_starts_them: three wrapped lines in
+  a 20 pt row: Excel starts the block where its lines fall, sheetmosaic shows one line.
+- test_rules_sit_where_sheetmosaic_puts_them_at_other_sizes: at zoom 200, sheetmosaic keeps zoom
   100's rules.
 - test_shrink_steps_at_other_sizes: in a cell font larger or smaller than the Calibri 11 Normal
   font, three lengths take a level one below the levels' fit test (Calibri 9, 10 "H"s; Calibri 16
   and 20, 7 "H"s): the test's margin seems to depend on the fonts, which the text_steps capture
   does not vary.
-- test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it: the text named 2/7, drawn at level 3
+- test_shrunk_text_keeps_the_baseline_sheetmosaic_gives_it: the text named 2/7, drawn at level 3
   (4.7 pt), sits top and centered a point lower than its drawn size gives at zoom 100 and, top,
-  a point higher at zoom 200, where sheetpeek keeps zoom 100's placement.
+  a point higher at zoom 200, where sheetmosaic keeps zoom 100's placement.
 """
 
 
@@ -353,7 +353,7 @@ def test_superscript_and_subscript_fit_rows_and_baselines_as_captured():
 @pytest.mark.excel
 def test_superscript_numbers_show_what_their_drawn_size_allows():
     # Excel's shown text (its read, exact) for the raised, lowered and plain numbers: digits or
-    # "#", as sheetpeek measures them at the drawn size. The plain numbers are the control.
+    # "#", as sheetmosaic measures them at the drawn size. The plain numbers are the control.
     captured = _group("vert")
     wrong = []
     for case in suite.cases("vert"):
@@ -367,14 +367,14 @@ def test_superscript_numbers_show_what_their_drawn_size_allows():
 
 @pytest.mark.excel
 @pytest.mark.parametrize("zoom", [100, 200])
-def test_rules_sit_where_sheetpeek_puts_them_at_other_sizes(zoom):
-    # Each rule's top from the cell's top (``rule_tops``): sheetpeek's baseline plus
+def test_rules_sit_where_sheetmosaic_puts_them_at_other_sizes(zoom):
+    # Each rule's top from the cell's top (``rule_tops``): sheetmosaic's baseline plus
     # rule_metrics' offset, a double's second line its gap below the first. Not from the
     # measured baseline: a double underline at 9 pt starts a point above the baseline, over the
     # bottom pixel row of the "H"s, which the measurer then counts as the rule's, so it reads
     # that baseline a point high (11 where its row's other cases read 12). Each rule starts on
     # a device pixel, so its top is within half a point at zoom 100 of where Excel puts it;
-    # sheetpeek's are whole points, so half a point at both zooms. Ends are compared within a
+    # sheetmosaic's are whole points, so half a point at both zooms. Ends are compared within a
     # point (a device pixel and the 1 pt overrun of single and double underlines).
     captured = _group("rules", zoom)
     wrong = []
@@ -399,11 +399,11 @@ def test_rules_sit_where_sheetpeek_puts_them_at_other_sizes(zoom):
             wrong.append((case.name, "tops", offsets, want))
         if zoom == 100 and sorted(_floats(record["rule_thickness"])) != sorted(thick):
             wrong.append((case.name, "thickness", record["rule_thickness"], thick))
-    _pinned(f"test_rules_sit_where_sheetpeek_puts_them_at_other_sizes:{zoom}", wrong)
+    _pinned(f"test_rules_sit_where_sheetmosaic_puts_them_at_other_sizes:{zoom}", wrong)
 
 
 def _gap(thickness, zoom):
-    """Points from a double rule's first line's top to its second's, as sheetpeek draws them.
+    """Points from a double rule's first line's top to its second's, as sheetmosaic draws them.
 
     Two thicknesses; a 1 point rule is 1 screen point at any zoom, so 2 screen points.
     """
@@ -414,7 +414,7 @@ def _gap(thickness, zoom):
 def test_accounting_underlines_in_merges_wrapped_and_distributed_text():
     # A merge's rule spans the merge (from 3 pt after its left gridline to 2 pt before its right
     # one); wrapped text has one rule (two for double) a line; distributed words one rule under
-    # the line. Ends within a point; tops within half a point of sheetpeek's.
+    # the line. Ends within a point; tops within half a point of sheetmosaic's.
     captured = _group("rules")
     wrong = []
     for case in suite.cases("rules"):
@@ -439,7 +439,7 @@ def test_accounting_underlines_in_merges_wrapped_and_distributed_text():
 @pytest.mark.excel
 def test_an_accounting_baseline_in_a_fixed_row():
     # Bottom aligned "HHH" with a single accounting underline in rows fixed at 15, 20 and 30 pt:
-    # sheetpeek puts its baseline 6 pt above the bottom, the plain text's 3 pt. Half a point.
+    # sheetmosaic puts its baseline 6 pt above the bottom, the plain text's 3 pt. Half a point.
     captured = _group("rules")
     wrong = []
     for case in suite.cases("rules"):
@@ -454,7 +454,7 @@ def test_an_accounting_baseline_in_a_fixed_row():
 
 
 KNOWN_STEPS: dict[str, int] = {}
-"""Cells whose captured step differs from sheetpeek's, each with its reason."""
+"""Cells whose captured step differs from sheetmosaic's, each with its reason."""
 
 
 @pytest.mark.excel
@@ -467,7 +467,7 @@ def test_shrink_steps_at_other_sizes():
     for case in suite.cases("steps"):
         record = captured[case.cell]
         face, size = case.name.split(" scale ")[0].rsplit(" ", 1)
-        step = round(float(record["width_ratio"]) * _advance(sheetpeek.Font(face, float(size))))
+        step = round(float(record["width_ratio"]) * _advance(sheetmosaic.Font(face, float(size))))
         expected = suite.EXPECTED["steps"][case.cell]["level"]
         if step != expected:
             wrong[case.cell] = step
@@ -476,7 +476,7 @@ def test_shrink_steps_at_other_sizes():
 
 @pytest.mark.excel
 @pytest.mark.parametrize("zoom", [100, 200])
-def test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it(zoom):
+def test_shrunk_text_keeps_the_baseline_sheetmosaic_gives_it(zoom):
     # The baseline is the bottom of the ink's left quarter (all "H"); half a point. Unshrunk
     # "HHHg" in the same row and alignment is the control; rows 10 to 16 separate a baseline
     # kept from the unshrunk size, one shared with a larger neighbor and one from the shrunk
@@ -490,12 +490,12 @@ def test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it(zoom):
         expected = suite.EXPECTED["shrunk"][case.cell]["baselines"]
         if len(found) != 1 or abs(found[0] - expected[0]) > 0.5:
             wrong.append((case.name, found, expected))
-    _pinned(f"test_shrunk_text_keeps_the_baseline_sheetpeek_gives_it:{zoom}", wrong)
+    _pinned(f"test_shrunk_text_keeps_the_baseline_sheetmosaic_gives_it:{zoom}", wrong)
 
 
 @pytest.mark.excel
 def test_when_nothing_fits_shrunk_text_is_clipped_at_its_cell():
-    # sheetpeek draws 60 "H"s at 1/7, clipped at the cell's right edge. Excel draws no ink at
+    # sheetmosaic draws 60 "H"s at 1/7, clipped at the cell's right edge. Excel draws no ink at
     # zoom 100 (a known deviation, pinned: nothing is drawn when even 1/7 does not fit).
     captured = _group("shrunk")
     for cell in ("C18", "O18"):
@@ -510,9 +510,9 @@ ASCENDER = 7.5
 
 
 @pytest.mark.excel
-def test_lines_that_do_not_fit_their_block_start_where_sheetpeek_starts_them():
+def test_lines_that_do_not_fit_their_block_start_where_sheetmosaic_starts_them():
     # Three lines in 15 and 20 pt rows, centered, bottom and top aligned: the bands' bottoms
-    # ("aaa", "bbb", "ccc" do not descend; "bbb"'s ascender only rises) against sheetpeek's
+    # ("aaa", "bbb", "ccc" do not descend; "bbb"'s ascender only rises) against sheetmosaic's
     # baselines of the lines that show, half a point. A line shows when its tallest ink (the
     # x-height of "aaa" and "ccc", the ascender of "bbb") starts inside the row; one cut by the
     # row's bottom ends there.
@@ -537,13 +537,13 @@ def test_lines_that_do_not_fit_their_block_start_where_sheetpeek_starts_them():
             abs(a - b) > 0.5 for a, b in zip(bottoms, shown, strict=True)
         ):
             wrong.append((case.name, bottoms, shown))
-    _pinned("test_lines_that_do_not_fit_their_block_start_where_sheetpeek_starts_them", wrong)
+    _pinned("test_lines_that_do_not_fit_their_block_start_where_sheetmosaic_starts_them", wrong)
 
 
 @pytest.mark.excel
 def test_an_indent_and_wrapped_lines_as_captured():
     # The number of lines tells whether an indent narrows the width a wrapped line may take
-    # (sheetpeek breaks at the full width); the ink's left (left aligned) or right (right
+    # (sheetmosaic breaks at the full width); the ink's left (left aligned) or right (right
     # aligned) edge, within a point (a glyph's side bearing and a device pixel), where the
     # first line starts or ends.
     captured = _group("wrap")
@@ -561,7 +561,7 @@ def test_an_indent_and_wrapped_lines_as_captured():
 
 @pytest.mark.excel
 def test_justify_and_the_vertical_spreads_in_fitting():
-    # Excel's row height (its read) for each spread alone in a fitted row, against sheetpeek's.
+    # Excel's row height (its read) for each spread alone in a fitted row, against sheetmosaic's.
     captured = _group("wrap")
     wrong = []
     for case in suite.cases("wrap"):
@@ -576,7 +576,7 @@ def test_justify_and_the_vertical_spreads_in_fitting():
 
 @pytest.mark.excel
 def test_baselines_of_sizes_and_faces_xlformat_has_not_measured():
-    # Each line's baseline (the bottom of its "H") against sheetpeek's, which takes the nearest
+    # Each line's baseline (the bottom of its "H") against sheetmosaic's, which takes the nearest
     # measured size and Calibri's metrics for other faces; Calibri 11 is the control. Half a
     # point, a device pixel at zoom 100.
     captured = _group("faces")
@@ -596,7 +596,7 @@ CAP_HEIGHT = 0.644
 
 
 @pytest.mark.excel
-def test_lines_that_overflow_their_row_sit_where_sheetpeek_puts_them():
+def test_lines_that_overflow_their_row_sit_where_sheetmosaic_puts_them():
     # §3.6: three and two wrapped lines in rows of 15 to 32 pt, a line taller than its 15 pt row,
     # and vertical justify and distributed in a 20 pt row: each visible line's baseline (the
     # ink's bottom under its "H"), half a point. A line cut by the row's bottom reads there.
@@ -615,4 +615,4 @@ def test_lines_that_overflow_their_row_sit_where_sheetpeek_puts_them():
             abs(a - b) > 0.5 for a, b in zip(found, shown, strict=True)
         ):
             wrong.append((case.name, found, shown))
-    _pinned("test_lines_that_overflow_their_row_sit_where_sheetpeek_puts_them", wrong)
+    _pinned("test_lines_that_overflow_their_row_sit_where_sheetmosaic_puts_them", wrong)

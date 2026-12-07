@@ -269,7 +269,7 @@ def write(path: Path, scale: float) -> dict[str, int]:
 
 
 def main(directory: str | None, scale: float) -> None:
-    folder = Path(directory) if directory else Path(tempfile.mkdtemp(prefix="sheetpeek-bench-"))
+    folder = Path(directory) if directory else Path(tempfile.mkdtemp(prefix="sheetmosaic-bench-"))
     path = folder / f"large-{scale:g}.xlsx"
     shape = write(path, scale)
     size = path.stat().st_size / 2**20

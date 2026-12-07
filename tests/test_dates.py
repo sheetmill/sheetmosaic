@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-import sheetpeek
-from sheetpeek._dates import iso_serial
+import sheetmosaic
+from sheetmosaic._dates import iso_serial
 from tests.workbooks import raw_sheet
 
 
@@ -93,6 +93,6 @@ def test_a_date_cell_reads_as_its_serial(tmp_path):
         "<c r='B1' t='d'><v>1900-02-29</v></c>"
         "</row></sheetData>",
     )
-    sheet = sheetpeek.read(path)
+    sheet = sheetmosaic.read(path)
     assert [sheet.cell(1, c).value for c in (1, 2)] == [45293, 60]
     assert sheet.cell(1, 1).kind == "number"

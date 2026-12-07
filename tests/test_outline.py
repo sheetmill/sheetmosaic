@@ -10,11 +10,11 @@ import openpyxl
 import pytest
 from openpyxl.worksheet.properties import Outline as OutlineProperties
 
-import sheetpeek
-from sheetpeek import Outline, OutlineMark
-from sheetpeek._pass_outline import groups
-from sheetpeek.backends import HTMLBackend, MarkdownBackend, TextBackend
-from sheetpeek.backends.html._outline import _centered
+import sheetmosaic
+from sheetmosaic import Outline, OutlineMark
+from sheetmosaic._pass_outline import groups
+from sheetmosaic.backends import HTMLBackend, MarkdownBackend, TextBackend
+from sheetmosaic.backends.html._outline import _centered
 from tests.workbooks import SHEET1, replace_once, rewrite, save
 
 # The sheet: row -> (level, hidden, collapsed); summaries below and right.
@@ -75,7 +75,7 @@ def book(tmp_path):
 
 
 def test_levels_collapsed_flags_and_settings_are_read(book):
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     rows = {r.index: (r.outline_level, r.hidden, r.collapsed) for r in sheet.rows}
     assert {i: v for i, v in rows.items() if v != (0, False, False)} == ROWS
     columns = {c.letter: (c.outline_level, c.hidden, c.collapsed) for c in sheet.columns}
@@ -86,7 +86,7 @@ def test_levels_collapsed_flags_and_settings_are_read(book):
 def test_the_depth_is_the_deepest_level_in_the_whole_sheet(book):
     # Captured (outline): Excel derives the depth from the rows; openpyxl writes no outlineLevelRow.
     assert "outlineLevelRow" not in _part(book)
-    sheet = sheetpeek.read(book, ref="A1:B3")
+    sheet = sheetmosaic.read(book, ref="A1:B3")
     assert sheet.outline is not None
     assert (sheet.outline.row_depth, sheet.outline.column_depth) == (3, 2)
     assert sheet.outline.rows_beyond == (0, 1)  # row 4, below the range, is grouped
@@ -96,7 +96,7 @@ def test_a_sheet_without_levels_has_no_outline(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
     wb.active.row_dimensions[1].collapsed = True  # a flag without a group
-    sheet = sheetpeek.read(save(wb, tmp_path / "plain.xlsx"))
+    sheet = sheetmosaic.read(save(wb, tmp_path / "plain.xlsx"))
     assert sheet.outline is None
     assert sheet.rows[0].collapsed
     assert sheet.layout("excel").outline is None
@@ -136,13 +136,13 @@ def test_show_outline_symbols(book, view, properties, shown):
             SHEET1,
             replace_once("<sheetView ", f'<sheetView showOutlineSymbols="{view}" '),
         )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert sheet.outline is not None
     assert sheet.outline.show_symbols is shown
     rendered = sheet.layout("excel")
     assert (rendered.outline is not None) is shown
     assert ("outline" in rendered.features) is shown
-    assert ("outline" in {n.code for n in sheetpeek.notices(sheet, "markdown")}) is shown
+    assert ("outline" in {n.code for n in sheetmosaic.notices(sheet, "markdown")}) is shown
 
 
 @pytest.mark.parametrize(
@@ -155,7 +155,7 @@ def test_a_level_outside_0_to_7_is_read_as_excel_reads_it(book, text, level):
         SHEET1,
         replace_once('<row r="4" outlineLevel="1"', f'<row r="4" outlineLevel="{text}"'),
     )
-    sheet = sheetpeek.read(book)
+    sheet = sheetmosaic.read(book)
     assert sheet.rows[3].outline_level == level
     assert "outline.level" not in {n.code for n in sheet.notices}
 
@@ -174,7 +174,7 @@ def test_the_expected_symbols(book):
     # Captured (outline): buttons on rows 7, 8, 11, 12 and 17, + on the collapsed groups' rows 11
     # and 17; a dot on each visible detail row in the lane after its level unless a button is
     # there (rows 4, 5, 6); lane 3 holds the level-3 group.
-    outline = sheetpeek.read(book).layout("excel").outline
+    outline = sheetmosaic.read(book).layout("excel").outline
     assert outline is not None
     assert (outline.row_lanes, outline.column_lanes) == (4, 3)
     assert by_index(outline.rows) == {
@@ -206,7 +206,7 @@ def test_summaries_above_and_left_mirror_the_symbols(tmp_path):
     for row in (3, 4):
         ws.row_dimensions[row].outlineLevel = 1
     ws.sheet_properties.outlinePr = OutlineProperties(summaryBelow=False, summaryRight=False)
-    outline = sheetpeek.read(save(wb, tmp_path / "above.xlsx")).layout("excel").outline
+    outline = sheetmosaic.read(save(wb, tmp_path / "above.xlsx")).layout("excel").outline
     assert outline is not None
     assert by_index(outline.rows) == {
         2: [(1, "open")],
@@ -216,7 +216,7 @@ def test_summaries_above_and_left_mirror_the_symbols(tmp_path):
 
 
 def test_hidden_rows_shown_get_their_bars_and_keep_the_files_button(book):
-    outline = sheetpeek.read(book).layout("excel", show_hidden=True).outline
+    outline = sheetmosaic.read(book).layout("excel", show_hidden=True).outline
     assert outline is not None
     marks = by_index(outline.rows)
     assert marks[9] == [(1, "bar"), (2, "start"), (3, "dot")]
@@ -224,7 +224,7 @@ def test_hidden_rows_shown_get_their_bars_and_keep_the_files_button(book):
 
 
 def test_a_range_that_cuts_a_group_draws_its_bars_and_reports_the_button(book):
-    rendered = sheetpeek.read(book, ref="A1:B8").layout("excel")
+    rendered = sheetmosaic.read(book, ref="A1:B8").layout("excel")
     assert rendered.outline is not None
     marks = by_index(rendered.outline.rows)
     assert marks[8] == [(1, "bar"), (2, "open")]  # rows 4-11's button is on row 12
@@ -237,7 +237,7 @@ def test_a_range_that_cuts_a_group_draws_its_bars_and_reports_the_button(book):
 
 def test_a_group_running_in_from_above_has_no_tick(book):
     # Row 7 is the summary of the level-3 group on row 6, outside the range.
-    rendered = sheetpeek.read(book, ref="A7:B12").layout("excel")
+    rendered = sheetmosaic.read(book, ref="A7:B12").layout("excel")
     assert rendered.outline is not None
     marks = by_index(rendered.outline.rows)
     assert marks[7] == [(1, "bar"), (2, "bar"), (3, "open")]
@@ -245,7 +245,7 @@ def test_a_group_running_in_from_above_has_no_tick(book):
 
 
 def test_a_cut_reports_the_summary_when_it_is_the_next_row(book):
-    rendered = sheetpeek.read(book, ref="A1:B11").layout("excel")
+    rendered = sheetmosaic.read(book, ref="A1:B11").layout("excel")
     cut = [dict(n.context) for n in rendered.notices if n.code == "outline.cut"]
     assert cut == [{"axis": "rows", "first": 4, "last": 11, "summary": 12}]
 
@@ -254,7 +254,7 @@ def test_a_cut_reports_the_summary_when_it_is_the_next_row(book):
 
 
 def html(path, **options):
-    return sheetpeek.render(path, HTMLBackend(**options), on_notice="ignore")
+    return sheetmosaic.render(path, HTMLBackend(**options), on_notice="ignore")
 
 
 def gutter_cells(text):
@@ -312,11 +312,13 @@ def test_level_buttons_are_drawn_beside_both_headings(book):
 def test_buttons_none_leaves_the_gutter_out_and_reports_it(book):
     text = html(book, buttons="none")
     assert "sp-ol" not in text
-    found = [n for n in sheetpeek.notices(book, HTMLBackend(buttons="none")) if n.code == "outline"]
+    found = [
+        n for n in sheetmosaic.notices(book, HTMLBackend(buttons="none")) if n.code == "outline"
+    ]
     assert [(n.outcome, n.reason) for n in found] == [("omitted", "option")]
 
 
-@pytest.mark.parametrize("backend", [HTMLBackend, TextBackend, sheetpeek.backends.RichBackend])
+@pytest.mark.parametrize("backend", [HTMLBackend, TextBackend, sheetmosaic.backends.RichBackend])
 def test_an_unknown_buttons_value_is_refused(backend):
     with pytest.raises(ValueError, match="buttons"):
         backend(buttons="interactive")
@@ -327,7 +329,7 @@ def test_a_page_without_an_outline_carries_none_of_its_markup(tmp_path):
     wb.active["A1"] = 1
     text = html(save(wb, tmp_path / "plain.xlsx"), column_headings=True, row_headings=True)
     assert "sp-ol" not in text
-    assert "--sheetpeek-outline" not in text
+    assert "--sheetmosaic-outline" not in text
 
 
 def test_the_dark_gutter_colors_are_the_expected_ones(book):
@@ -351,7 +353,7 @@ def test_text_draws_a_gutter_of_characters(tmp_path):
     # openpyxl would give a grouped column a width; the XML keeps the default
     columns = '<cols><col min="2" max="2" outlineLevel="1"/></cols><sheetData>'
     rewrite(path, SHEET1, replace_once("<sheetData>", columns))
-    lines = sheetpeek.render(path, "text", on_notice="ignore").splitlines()
+    lines = sheetmosaic.render(path, "text", on_notice="ignore").splitlines()
     pad = " " * 3  # two lanes and a space
     # columns A, B (start), C (summary, its button in the middle of 8): 8 + 1 + 8 + 1 + 8
     assert lines[0] == pad + " " * 9 + "┌" + "─" * 7 + "─" + "───-"
@@ -360,28 +362,28 @@ def test_text_draws_a_gutter_of_characters(tmp_path):
     assert lines[3] == "┌·" + " " * 8 + "2"
     assert lines[4] == "│·" + " " * 8 + "3"
     assert lines[5] == "-" + " " * 9 + "4"
-    plain = sheetpeek.render(path, TextBackend(buttons="none"), on_notice="ignore")
+    plain = sheetmosaic.render(path, TextBackend(buttons="none"), on_notice="ignore")
     assert plain.splitlines()[0] == "       1 b        c"
 
 
 def test_rich_draws_the_same_gutter(book):
     pytest.importorskip("rich")
-    from sheetpeek.backends import RichBackend
+    from sheetmosaic.backends import RichBackend
 
-    text = sheetpeek.render(book, RichBackend(color_system=None), on_notice="ignore")
-    plain = sheetpeek.render(book, "text", on_notice="ignore")
+    text = sheetmosaic.render(book, RichBackend(color_system=None), on_notice="ignore")
+    plain = sheetmosaic.render(book, "text", on_notice="ignore")
     assert [line.rstrip() for line in text.splitlines()] == plain.splitlines()
 
 
 @pytest.mark.parametrize("name", ["markdown", "csv", "tsv"])
 def test_outputs_without_a_gutter_report_the_outline(book, name):
-    found = [n for n in sheetpeek.notices(book, name) if n.code == "outline"]
+    found = [n for n in sheetmosaic.notices(book, name) if n.code == "outline"]
     assert [(n.outcome, n.reason) for n in found] == [("omitted", "not_representable")]
-    assert "┌" not in sheetpeek.render(book, name, on_notice="ignore")
+    assert "┌" not in sheetmosaic.render(book, name, on_notice="ignore")
 
 
 def test_the_symbols_are_laid_out_in_every_mode(book):
-    marks = sheetpeek.read(book).layout("none").outline
+    marks = sheetmosaic.read(book).layout("none").outline
     assert marks is not None
     assert OutlineMark(4, 1, "start") in marks.rows
-    assert sheetpeek.render(book, MarkdownBackend(), on_notice="ignore").startswith("|")
+    assert sheetmosaic.render(book, MarkdownBackend(), on_notice="ignore").startswith("|")

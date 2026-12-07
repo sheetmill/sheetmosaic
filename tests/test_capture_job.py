@@ -22,13 +22,13 @@ def _sha(path):
 
 
 def test_writing_a_job_again_gives_the_same_bytes(tmp_path):
-    first = job.write("cells", "sheetpeek-test-cells", tmp_path / "a")
-    second = job.write("cells", "sheetpeek-test-cells", tmp_path / "b")
+    first = job.write("cells", "sheetmosaic-test-cells", tmp_path / "a")
+    second = job.write("cells", "sheetmosaic-test-cells", tmp_path / "b")
     for name in ("job.json", "files/cell_text.xlsx"):
         assert _sha(first / name) == _sha(second / name), name
     doc = json.loads((first / "job.json").read_text(encoding="utf-8"))
-    assert doc["package"] == "sheetpeek"
-    assert doc["purpose"].startswith("sheetpeek capture group cells")
+    assert doc["package"] == "sheetmosaic"
+    assert doc["purpose"].startswith("sheetmosaic capture group cells")
     (workbook,) = doc["workbooks"]
     assert workbook["steps"][0] == {"op": "open"}
     assert [s["range"] for s in workbook["steps"][1:]] == cell_text.specs()
@@ -79,7 +79,7 @@ def _result(folder, job_folder, grids, *, manifest_sha=None):
 
 
 def test_a_result_reads_into_the_macs_schema_and_rows(tmp_path):
-    job_folder = job.write("cells", "sheetpeek-test-cells", tmp_path / "jobs")
+    job_folder = job.write("cells", "sheetmosaic-test-cells", tmp_path / "jobs")
     result = _result(tmp_path / "result", job_folder, _mac_grids())
     out = tmp_path / "windows"
     written = job.read("cells", job_folder, result, out)
@@ -94,7 +94,7 @@ def test_a_result_reads_into_the_macs_schema_and_rows(tmp_path):
 
 
 def test_a_result_of_another_job_is_refused(tmp_path):
-    job_folder = job.write("cells", "sheetpeek-test-cells", tmp_path / "jobs")
+    job_folder = job.write("cells", "sheetmosaic-test-cells", tmp_path / "jobs")
     result = _result(tmp_path / "result", job_folder, _mac_grids(), manifest_sha="0" * 64)
     with pytest.raises(ValueError, match="manifest_sha256"):
         job.read("cells", job_folder, result, tmp_path / "windows")
@@ -108,8 +108,8 @@ of its corners at zoom 100."""
 
 
 def test_writing_a_screen_job_again_gives_the_same_bytes(tmp_path):
-    first = job.write("borders_fills", "sheetpeek-test-bf", tmp_path / "a")
-    second = job.write("borders_fills", "sheetpeek-test-bf", tmp_path / "b")
+    first = job.write("borders_fills", "sheetmosaic-test-bf", tmp_path / "a")
+    second = job.write("borders_fills", "sheetmosaic-test-bf", tmp_path / "b")
     for name in ("job.json", "files/borders.xlsx", "files/fills.xlsx"):
         assert _sha(first / name) == _sha(second / name), name
     doc = json.loads((first / "job.json").read_text(encoding="utf-8"))
@@ -198,7 +198,7 @@ def _screen_result(folder, job_folder, gray=(224, 224, 224), group="borders_fill
 def test_a_screen_result_reads_into_the_macs_schema_with_its_measured_gray(tmp_path):
     from capture import borders, fills
 
-    job_folder = job.write("borders_fills", "sheetpeek-test-bf", tmp_path / "jobs")
+    job_folder = job.write("borders_fills", "sheetmosaic-test-bf", tmp_path / "jobs")
     result = _screen_result(tmp_path / "result", job_folder, gray=(201, 202, 203))
     out = tmp_path / "windows"
     written = job.read("borders_fills", job_folder, result, out)
@@ -221,7 +221,7 @@ def test_a_screen_result_reads_into_the_macs_schema_with_its_measured_gray(tmp_p
 
 
 def test_a_screen_result_without_a_gridline_is_refused(tmp_path):
-    job_folder = job.write("borders_fills", "sheetpeek-test-bf", tmp_path / "jobs")
+    job_folder = job.write("borders_fills", "sheetmosaic-test-bf", tmp_path / "jobs")
     result = _screen_result(tmp_path / "result", job_folder, gray=(255, 255, 255))
     with pytest.raises(ValueError, match="no gridline gray"):
         job.read("borders_fills", job_folder, result, tmp_path / "windows")
@@ -242,8 +242,8 @@ def test_display_reads_keep_the_macs_form():
 def test_a_text_steps_job_has_a_window_a_group_and_reads_into_one_file(tmp_path):
     from capture import text_steps
 
-    first = job.write("text_steps", "sheetpeek-test-ts", tmp_path / "a")
-    second = job.write("text_steps", "sheetpeek-test-ts", tmp_path / "b")
+    first = job.write("text_steps", "sheetmosaic-test-ts", tmp_path / "a")
+    second = job.write("text_steps", "sheetmosaic-test-ts", tmp_path / "b")
     doc = json.loads((first / "job.json").read_text(encoding="utf-8"))
     names = [wb["file"] for wb in doc["workbooks"]]
     # shrink_fonts, added later, is a job of its own, so that this one is written as it ran
@@ -265,7 +265,7 @@ def test_a_text_steps_job_has_a_window_a_group_and_reads_into_one_file(tmp_path)
 def test_a_text_style_job_reads_the_displayed_font_and_alignment(tmp_path):
     from capture import text_style
 
-    folder = job.write("text_style", "sheetpeek-test-tst", tmp_path / "a")
+    folder = job.write("text_style", "sheetmosaic-test-tst", tmp_path / "a")
     doc = json.loads((folder / "job.json").read_text(encoding="utf-8"))
     groups = [g for g in text_style.GROUPS if g != "line_budget"]  # a job of its own
     assert [wb["file"] for wb in doc["workbooks"]] == [
@@ -296,7 +296,7 @@ def test_displayed_fonts_and_alignments_keep_the_macs_keys():
 def test_the_shrink_fonts_job_reads_into_a_file_of_its_own(tmp_path):
     from capture import text_steps
 
-    first = job.write("shrink_fonts", "sheetpeek-test-sf", tmp_path / "a")
+    first = job.write("shrink_fonts", "sheetmosaic-test-sf", tmp_path / "a")
     doc = json.loads((first / "job.json").read_text(encoding="utf-8"))
     assert [wb["file"] for wb in doc["workbooks"]] == ["text_steps_shrink_fonts.xlsx"]
     result = _screen_result(tmp_path / "result", first, group="shrink_fonts", rows_n=16)
@@ -310,7 +310,7 @@ def test_the_shrink_fonts_job_reads_into_a_file_of_its_own(tmp_path):
 def test_the_line_budget_job_reads_into_a_file_of_its_own(tmp_path):
     from capture import text_style
 
-    first = job.write("line_budget", "sheetpeek-test-lb", tmp_path / "a")
+    first = job.write("line_budget", "sheetmosaic-test-lb", tmp_path / "a")
     doc = json.loads((first / "job.json").read_text(encoding="utf-8"))
     assert [wb["file"] for wb in doc["workbooks"]] == ["text_style_line_budget.xlsx"]
     result = _screen_result(tmp_path / "result", first, group="line_budget", rows_n=22)
@@ -327,7 +327,7 @@ def test_the_font_cut_job_rewrites_its_themes_and_reads_font_colors(tmp_path):
 
     from capture import font_cut
 
-    folder = job.write("font_cut", "sheetpeek-test-fc", tmp_path / "a")
+    folder = job.write("font_cut", "sheetmosaic-test-fc", tmp_path / "a")
     doc = json.loads((folder / "job.json").read_text(encoding="utf-8"))
     assert [wb["file"] for wb in doc["workbooks"]] == [
         f"font_cut_{group}.xlsx" for group in font_cut.GROUPS if group not in font_cut.FACES
@@ -352,7 +352,7 @@ def test_the_merge_rows_job_reads_into_the_macs_rows(tmp_path):
     # A result made from the Mac's merge_rows capture reads back into its rows exactly.
     from capture import merge_rows
 
-    job_folder = job.write("merge_rows", "sheetpeek-test-merge-rows", tmp_path / "jobs")
+    job_folder = job.write("merge_rows", "sheetmosaic-test-merge-rows", tmp_path / "jobs")
     mac = (CAPTURES / "merge_rows.tsv").read_text(encoding="utf-8").splitlines()
     body = [line for line in mac if not line.startswith("# ")]
     records = [dict(zip(body[0].split("\t"), line.split("\t"), strict=True)) for line in body[1:]]
@@ -392,8 +392,8 @@ def test_the_fitted_rows_job_reads_into_the_macs_rows(tmp_path):
     # back into those rows exactly; wrap_rows' rows from a synthetic answer, as its reader does.
     from capture import row_height_fitted, wrap_rows
 
-    first = job.write("fitted_rows", "sheetpeek-test-fitted-rows", tmp_path / "a")
-    again = job.write("fitted_rows", "sheetpeek-test-fitted-rows", tmp_path / "b")
+    first = job.write("fitted_rows", "sheetmosaic-test-fitted-rows", tmp_path / "a")
+    again = job.write("fitted_rows", "sheetmosaic-test-fitted-rows", tmp_path / "b")
     names = [*(row_height_fitted.workbook_name(g) for g in job.FITTED_GROUPS), "wrap_rows.xlsx"]
     for name in ("job.json", *(f"files/{n}" for n in names)):
         assert _sha(first / name) == _sha(again / name), name
@@ -457,8 +457,8 @@ def test_the_wrap_band_job_reads_into_the_suites_rows(tmp_path):
     # takes, with each workbook's column width and width.
     from capture import wrap_band
 
-    first = job.write("wrap_band", "sheetpeek-test-wrap-band", tmp_path / "a")
-    again = job.write("wrap_band", "sheetpeek-test-wrap-band", tmp_path / "b")
+    first = job.write("wrap_band", "sheetmosaic-test-wrap-band", tmp_path / "a")
+    again = job.write("wrap_band", "sheetmosaic-test-wrap-band", tmp_path / "b")
     names = [wrap_band.workbook_name(c) for c in wrap_band.COLUMN_KEYS]
     for name in ("job.json", *(f"files/{n}" for n in names)):
         assert _sha(first / name) == _sha(again / name), name
@@ -529,8 +529,8 @@ def test_each_wrap_band_text_is_its_target_wide_on_its_platform():
 def test_the_wrap_steps_job_reads_into_the_suites_rows(tmp_path):
     from capture import wrap_steps
 
-    first = job.write("wrap_steps", "sheetpeek-test-wrap-steps", tmp_path / "a")
-    again = job.write("wrap_steps", "sheetpeek-test-wrap-steps", tmp_path / "b")
+    first = job.write("wrap_steps", "sheetmosaic-test-wrap-steps", tmp_path / "a")
+    again = job.write("wrap_steps", "sheetmosaic-test-wrap-steps", tmp_path / "b")
     names = [c.workbook for c in wrap_steps.COLUMN_LIST]
     for name in ("job.json", *(f"files/{n}" for n in names)):
         assert _sha(first / name) == _sha(again / name), name
@@ -581,8 +581,8 @@ def test_the_wrap_steps_job_reads_into_the_suites_rows(tmp_path):
 def test_the_stored_rows_job_reads_one_record_a_row(tmp_path):
     from capture import stored_rows
 
-    first = job.write("stored_rows", "sheetpeek-test-stored-rows", tmp_path / "a")
-    again = job.write("stored_rows", "sheetpeek-test-stored-rows", tmp_path / "b")
+    first = job.write("stored_rows", "sheetmosaic-test-stored-rows", tmp_path / "a")
+    again = job.write("stored_rows", "sheetmosaic-test-stored-rows", tmp_path / "b")
     names = [stored_rows.workbook_name(f, s) for f, s in stored_rows.workbooks()]
     for name in ("job.json", *(f"files/{n}" for n in names)):
         assert _sha(first / name) == _sha(again / name), name
@@ -627,8 +627,8 @@ def test_the_saved_rows_job_reads_the_rows_of_the_copy_excel_saved(tmp_path):
 
     from capture import saved_rows
 
-    first = job.write("saved_rows", "sheetpeek-test-saved-rows", tmp_path / "a")
-    again = job.write("saved_rows", "sheetpeek-test-saved-rows", tmp_path / "b")
+    first = job.write("saved_rows", "sheetmosaic-test-saved-rows", tmp_path / "a")
+    again = job.write("saved_rows", "sheetmosaic-test-saved-rows", tmp_path / "b")
     name = "saved_rows_source.xlsx"
     for part in ("job.json", f"files/{name}"):
         assert _sha(first / part) == _sha(again / part), part
@@ -679,7 +679,7 @@ def test_the_cf_rules_job_reads_into_the_rows_the_macs_reads_give(tmp_path):
     from capture.screen.run import write_tsv
     from openpyxl.utils import get_column_letter
 
-    job_folder = job.write("cf_rules", "sheetpeek-test-cf-rules", tmp_path / "jobs")
+    job_folder = job.write("cf_rules", "sheetmosaic-test-cf-rules", tmp_path / "jobs")
     rows = len(cf_rules.CASES)
     columns = max(len(c.values) for c in cf_rules.CASES)
     red = {(cf_rules.row_of(c), cf_rules.FIRST) for c in cf_rules.CASES[::2]}
@@ -734,8 +734,8 @@ def test_the_cf_rules_job_reads_into_the_rows_the_macs_reads_give(tmp_path):
 def test_the_cf_stacking_job_reads_each_case_with_its_borders(tmp_path):
     from capture import cf_stacking
 
-    first = job.write("cf_stacking", "sheetpeek-test-cf-stacking", tmp_path / "a")
-    again = job.write("cf_stacking", "sheetpeek-test-cf-stacking", tmp_path / "b")
+    first = job.write("cf_stacking", "sheetmosaic-test-cf-stacking", tmp_path / "a")
+    again = job.write("cf_stacking", "sheetmosaic-test-cf-stacking", tmp_path / "b")
     for name in ("job.json", "files/cf_stacking.xlsx"):
         assert _sha(first / name) == _sha(again / name), name
     rows = max(int(cell[1:]) for _, _, cell in cf_stacking.cells()) - cf_stacking.TOP + 1
@@ -774,8 +774,8 @@ def test_the_cf_stacking_job_reads_each_case_with_its_borders(tmp_path):
 def test_the_cf_scales_job_reads_each_value_cell(tmp_path):
     from capture import cf_scales
 
-    first = job.write("cf_scales", "sheetpeek-test-cf-scales", tmp_path / "a")
-    again = job.write("cf_scales", "sheetpeek-test-cf-scales", tmp_path / "b")
+    first = job.write("cf_scales", "sheetmosaic-test-cf-scales", tmp_path / "a")
+    again = job.write("cf_scales", "sheetmosaic-test-cf-scales", tmp_path / "b")
     for name in ("job.json", "files/cf_scales.xlsx"):
         assert _sha(first / name) == _sha(again / name), name
     rows = len(cf_scales.CASES)

@@ -160,14 +160,14 @@ def test_what_a_shown_note_draws(platform):
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_the_layout_puts_each_mark_and_box_where_excel_draws_them(tmp_path, platform):
-    import sheetpeek
+    import sheetmosaic
 
     found = {}
     for suite, ref, name in ((note_marks, "A1:J12", "note_marks"),
                              (note_boxes, "A1:R36", "note_boxes")):  # fmt: skip
         path = tmp_path / f"{name}.xlsx"
         suite.build(path)
-        rendered = sheetpeek.read(path, ref=ref, platform=platform).layout("excel", notes="shown")
+        rendered = sheetmosaic.read(path, ref=ref, platform=platform).layout("excel", notes="shown")
         draws = {(d.row, d.column): d for d in rendered.notes}
         rows = _rows(name, platform)
         for case in suite.CASES:

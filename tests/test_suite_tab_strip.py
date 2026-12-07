@@ -1,7 +1,7 @@
 """The screen suite ``tab_strip``: its workbooks, its measuring, and the comparison.
 
 ARCHITECTURE.md §4.15 (the tab strip, tab colors). The workbooks are built and read back with
-sheetpeek; the measuring runs on a synthetic capture (``Canvas``) with a strip painted below
+sheetmosaic; the measuring runs on a synthetic capture (``Canvas``) with a strip painted below
 the cells; the comparison with ``tests/captures/tab_strip.tsv`` is skipped until the suite has
 been captured.
 """
@@ -19,7 +19,7 @@ from capture import tab_strip as suite
 from capture.screen.run import write_tsv
 from capture.screen.window import MARKER
 
-import sheetpeek
+import sheetmosaic
 from tests.capture_report import REPORT
 from tests.screen_canvas import Canvas
 
@@ -29,7 +29,7 @@ FILL_TOLERANCE = 8
 up to 6 (``00B050`` showed as ``06B050`` in the suite ``tables``)."""
 GRADIENT_TOLERANCE = 12
 """Per channel, for the active tab's two ends: sampled 3 points inside the fill's top and 2 above
-its bottom, not at the gradient's very ends, which sheetpeek's stops stand for."""
+its bottom, not at the gradient's very ends, which sheetmosaic's stops stand for."""
 INK_TOLERANCE = 24
 """Per channel, for a tab's text color: the core of 11 to 12 pt strokes (about 2 device pixels
 wide), where smoothing leaves more of the fill than in the 18 pt strokes of other suites."""
@@ -53,12 +53,12 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
     assert len(placed) == sum(len(tabs) for tabs in suite.GROUPS.values())
     for group, tabs in suite.GROUPS.items():
         path = tmp_path / f"tab_strip_{group}.xlsx"
-        with sheetpeek.open(path) as book:
+        with sheetmosaic.open(path) as book:
             found = [(s.name, s.state) for s in book.sheets]
         states = {"veryHidden": "very_hidden"}
         assert found == [(t.name, states.get(t.state, t.state)) for t in tabs], group
         for appearance in suite.APPEARANCES:
-            view = suite.sheetpeek_view(path, appearance)
+            view = suite.sheetmosaic_view(path, appearance)
             assert view == suite.EXPECTED[appearance][group], (appearance, group)
 
 
@@ -79,7 +79,7 @@ def test_the_precedence_group_carries_two_kinds_in_each_tab_color(tmp_path):
             sheet = package.read(f"xl/worksheets/sheet{k}.xml").decode()
             found = re.findall(r"<tabColor [^>]*/>", sheet)
             assert found == ([tab.xml] if tab.xml else []), tab.name
-    with sheetpeek.open(tmp_path / "tab_strip_precedence.xlsx") as book:
+    with sheetmosaic.open(tmp_path / "tab_strip_precedence.xlsx") as book:
         colors = [s.tab_color for s in book.sheets]
     # theme before rgb, rgb before indexed, rgb over auto, as Excel draws them (§4.15, captured)
     assert colors == [None, "C00000", "C0504D", "0070C0", "C0504D"]
@@ -280,10 +280,10 @@ def test_the_strip_shows_the_visible_sheets_in_file_order(captured):
 
 
 @pytest.mark.excel
-def test_tab_colors_as_sheetpeek_draws_them(captured):
+def test_tab_colors_as_sheetmosaic_draws_them(captured):
     # An inactive colored tab is its color, solid, with white text; the active tab runs from
-    # sheetpeek's first stop to its second, with Excel's green text; the precedence group's
-    # tabs show the kind sheetpeek takes. An uncolored inactive tab is the page's scheme, which
+    # sheetmosaic's first stop to its second, with Excel's green text; the precedence group's
+    # tabs show the kind sheetmosaic takes. An uncolored inactive tab is the page's scheme, which
     # is reported, not asserted: it is a page's choice, not Excel's color.
     uncolored = []
     compared = 0
@@ -308,7 +308,7 @@ def test_tab_colors_as_sheetpeek_draws_them(captured):
                 continue
             compared += 1
     REPORT["tab_strip colors"] = (
-        f"tab_strip: {compared} tabs drawn in sheetpeek's colors; uncolored tabs on screen "
+        f"tab_strip: {compared} tabs drawn in sheetmosaic's colors; uncolored tabs on screen "
         f"(fill/text): {', '.join(uncolored)}"
     )
 
@@ -332,7 +332,7 @@ def test_auto_draws_an_uncolored_tab(captured):
 
 @pytest.mark.excel
 def test_tab_size_and_spacing(captured):
-    # sheetpeek's tab is 72 x 20 pt, 7 pt apart: measured on the filled tabs next to each other
+    # sheetmosaic's tab is 72 x 20 pt, 7 pt apart: measured on the filled tabs next to each other
     # (Rgb, Theme, Tint, Indexed), whose edges show against the strip.
     runs = [(a, tabs) for (a, g), tabs in captured.items() if g == "colors"]
     if not runs:

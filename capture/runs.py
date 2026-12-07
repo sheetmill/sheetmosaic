@@ -525,7 +525,7 @@ EXPECTED: dict[str, dict[str, dict[str, Any]]] = {
 }
 
 
-"""What sheetpeek draws for each case, by group and cell: the row's height, the text drawn, each
+"""What sheetmosaic draws for each case, by group and cell: the row's height, the text drawn, each
 line's baseline below the row's top, each word's font (as the references name it), color and
 baseline shift, and for the spilling texts the reach of the last advance past C's right edge and
 the columns spilled into. All in points at zoom 100."""
