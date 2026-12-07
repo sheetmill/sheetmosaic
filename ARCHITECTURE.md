@@ -2514,8 +2514,8 @@ default, that rule; `"full"`, every formula evaluated, no cached value trusted; 
 but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
 `"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
 line on standard error) and will be removed in 1.0. xlrecalc 0.15 takes only those earlier
-words, and sheetmosaic passes the mode to it in them (`_recalc._loader`); the xlrecalc after 0.15
-takes the three. `open`, `read`, `Book`, `make_server` and the command line's
+words, and sheetmosaic passes the mode to it in them (`_recalc._loader`); xlrecalc 0.16 takes
+the three. `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.

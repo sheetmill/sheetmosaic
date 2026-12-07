@@ -39,7 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--recalc-on-load` take `"excel"`, `"full"` and `"off"`:
   `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values
   but those of formulas without one and of volatile ones. xlrecalc 0.15, which takes only the earlier
-  words, is given them.
+  words, is given them; xlrecalc 0.16 takes the three.
 - A font whose name is in none of xlformat's tables is drawn and measured in the face
   `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
   on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
