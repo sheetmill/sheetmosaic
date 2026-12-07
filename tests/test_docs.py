@@ -195,8 +195,8 @@ def former_name_lines(path: Path, text: str) -> list[int]:
     """Lines of ``text`` that name the former name, or use the former prefix, outside what keeps it.
 
     Kept: the captures and their job manifests (``tests/captures/``, data Excel and the capture
-    runs wrote); the changelog's released entries (history) and, in its unreleased section, the
-    entry for the rename; the note in README.md and ``docs/index.md``, and in an sdist's
+    runs wrote); the changelog's released entries (history), among them 0.10.0's entry for the
+    rename; the note in README.md and ``docs/index.md``, and in an sdist's
     ``PKG-INFO``, which carries README.md.
     """
     relative = path.relative_to(ROOT).as_posix()
@@ -207,9 +207,6 @@ def former_name_lines(path: Path, text: str) -> list[int]:
     if relative == "CHANGELOG.md":
         released = next(i for i, line in enumerate(lines) if line.startswith("## [0."))
         kept |= {i for i in range(released, len(lines)) if not lines[i].startswith("[")}
-        start = next(i for i, line in enumerate(lines) if line.startswith("- Renamed to "))
-        end = next(i for i in range(start + 1, len(lines)) if not lines[i].startswith("  "))
-        kept |= set(range(start, end))
     if relative in ("README.md", "docs/index.md", "PKG-INFO"):
         kept |= {i for i, line in enumerate(lines) if line == FORMER_NOTE}
     return [
@@ -279,4 +276,4 @@ def test_the_former_name_scan_finds_it_outside_what_keeps_it():
             f"[0.9.0]: https://github.com/sheetmill/{FORMER}/compare/v0.8.0...v0.9.0",
         ]
     )
-    assert former_name_lines(ROOT / "CHANGELOG.md", changelog) == [5, 8]
+    assert former_name_lines(ROOT / "CHANGELOG.md", changelog) == [3, 4, 5, 8]
