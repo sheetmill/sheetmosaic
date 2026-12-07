@@ -2597,8 +2597,10 @@ above.
 - **`FormatError`**: the cell is formatted again with `"General"` at the same width, and the sheet
   records one `format.refused` notice naming the format. This is what Excel's repair does.
 - **A name in none of xlformat's tables** is drawn in the face `xlformat.fallback_font` names
-  for it, xlformat's rule for the face Excel draws instead (unverified, no capture in this
-  repository yet): sheetmosaic passes the font's family class (`Font.family`, read by xlio) and
+  for it, xlformat's rule for the face Excel measures a name it lacks as: its widths are
+  captured by xlformat on both platforms ([its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97);
+  that Excel draws the glyphs in that face, and the rows and positions laid out in it, are
+  unverified (no capture in this repository yet). sheetmosaic passes the font's family class (`Font.family`, read by xlio) and
   measures the text in that face, with one `font.fallback` notice per name and style, its
   context `{"font": ..., "style": ..., "drawn": ...}` naming both faces (outcome `substituted`,
   reason `file`). xlformat's rule follows the style on the Mac (Times New Roman regular,

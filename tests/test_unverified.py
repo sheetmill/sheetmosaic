@@ -20,6 +20,13 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
+    "docs/usage.md": (
+        "Excel draws the glyphs in that face is unverified, with no capture in this repository "
+        "yet). One",
+    ),
+    "src/sheetmosaic/_notices.py": (
+        "97; that Excel draws the glyphs in that face is unverified). A substituted notice is for",
+    ),
     "src/sheetmosaic/_conditional_model.py": (
         "either end scaled with the size: both unverified (no capture in this repository yet).",
         "vertical alignment (``justify`` and ``distributed`` as ``top``, unverified: no capture "

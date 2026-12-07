@@ -337,9 +337,10 @@ workbook gives no notice at all. Anything a sheet holds that sheetmosaic does no
 reported as `sheet.unknown_element` or `sheet.unknown_extension`.
 
 The outcome `substituted` is for information. It marks text drawn in a face other than the one
-the file names, as Excel draws it: for a font Excel does not have, the face Excel measures it as
-(xlformat's substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). One notice
-has it, `font.fallback`: a font in none of xlformat's tables is drawn in the face
+the file names: for a font Excel does not have, the face Excel measures it as (its widths are
+captured by xlformat on both platforms, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97; that
+Excel draws the glyphs in that face is unverified, with no capture in this repository yet). One
+notice has it, `font.fallback`: a font in none of xlformat's tables is drawn in the face
 `xlformat.fallback_font` names for it.
 
 {func}`sheetmosaic.render` issues one {class}`~sheetmosaic.NotShownWarning` per call when there is

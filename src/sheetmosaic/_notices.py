@@ -22,10 +22,10 @@ from sheetmosaic._model import CellRange
 
 Outcome = Literal["omitted", "approximated", "substituted"]
 """``omitted``: nothing of the feature is drawn; ``approximated``: something else is drawn;
-``substituted``: drawn as Excel draws it, in a face other than the one the file names (the face
-Excel measures a name it lacks as: xlformat's substitution captures, its ``CAPTURING.md`` section 2
-item 97). A substituted notice is for information: it does not count toward
-:class:`NotShownWarning` or the CLI's ``--strict``."""
+``substituted``: drawn in a face other than the one the file names, the face Excel measures a name
+it lacks as (its widths captured by xlformat on both platforms, its ``CAPTURING.md`` section 2 item
+97; that Excel draws the glyphs in that face is unverified). A substituted notice is for
+information: it does not count toward :class:`NotShownWarning` or the CLI's ``--strict``."""
 
 Reason = Literal[
     "not_implemented", "not_representable", "needs_dependency", "option", "unsafe", "file"

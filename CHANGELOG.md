@@ -62,11 +62,11 @@ Requires `xlrecalc>=0.16,<1`, `xlio==0.8.*` and `xlformat>=0.15,<1`. The package
 - The notice `font.fallback`: a font in none of xlformat's tables is drawn in the face
   `xlformat.fallback_font` names, given in its context (`drawn`). Its outcome is the new
   `substituted`.
-- A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn as Excel draws
-  it, in a face other than the one the file names (the face Excel measures a name it lacks as,
-  from xlformat's substitution captures:
+- A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn in a face
+  other than the one the file names, the face Excel measures a name it lacks as (its widths
+  captured by xlformat on both platforms:
   [CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md)
-  section 2 item 97). It is for information: a substituted notice does not count toward
+  section 2 item 97; that Excel draws the glyphs in that face is unverified). It is for information: a substituted notice does not count toward
   `NotShownWarning` or the CLI's `--strict`; `on_notice`, `sheetmosaic.notices` and `--notices`
   still give it.
 
