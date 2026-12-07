@@ -105,7 +105,7 @@ def _html(sheet, **options):
 
 
 def _images(page):
-    return re.findall(r'<img class="sp-picture" alt="([^"]*)" src="data:([^;]+);base64,([^"]+)" '
+    return re.findall(r'<img class="sm-picture" alt="([^"]*)" src="data:([^;]+);base64,([^"]+)" '
                       r'style="([^"]+)">', page)  # fmt: skip
 
 
@@ -163,7 +163,7 @@ def test_a_picture_html_cannot_draw_is_an_empty_box_and_reported(tmp_path):
     sheet = sheetmosaic.read(path)
     page = _html(sheet)
     assert _images(page) == []
-    assert page.count('class="sp-picture sp-placeholder"') == 2
+    assert page.count('class="sm-picture sm-placeholder"') == 2
     found = _codes(sheet)
     assert (found["picture.format"].outcome, found["picture.linked"].reason) == (
         "omitted",
@@ -178,7 +178,7 @@ def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):
         sheet = opened.sheet()
         assert len(_images(_html(sheet))) == 1  # read while the book is open
     page = _html(sheet)
-    assert (_images(page), page.count("sp-placeholder")) == ([], 2)  # the class and the box
+    assert (_images(page), page.count("sm-placeholder")) == ([], 2)  # the class and the box
     assert _codes(sheet)["picture.unread"].outcome == "omitted"
 
 
@@ -189,7 +189,7 @@ def test_crop_rotation_and_flips_are_drawn_in_a_frame(tmp_path):
     sheet = sheetmosaic.read(path)
     assert "picture.transform" not in _codes(sheet)  # shown
     page = _html(sheet)
-    frames = re.findall(r'<div class="sp-frame" style="([^"]+)"><img class="sp-image" alt="" '
+    frames = re.findall(r'<div class="sm-frame" style="([^"]+)"><img class="sm-image" alt="" '
                         r'src="data:image/png;base64,[^"]+" style="([^"]+)">', page)  # fmt: skip
     # A1 is 64 by 20 px: the crop moves the image a third of the frame left and widens it;
     # the turned frame is the box with its sides swapped, flipped and then turned
@@ -242,7 +242,7 @@ def test_a_picture_past_the_used_range_extends_it(tmp_path):
     assert (draw.left, draw.top, draw.width, draw.height) == (48.0, 15.0, 192.0, 45.0)
     assert not [n for n in rendered.notices if n.code.startswith("picture")]
     page = _html(sheet)
-    assert 'class="sp-pictures" style="left:0px;top:0px;width:320px;height:80px"' in page
+    assert 'class="sm-pictures" style="left:0px;top:0px;width:320px;height:80px"' in page
 
 
 def test_a_given_range_cutting_the_data_cuts_the_picture(tmp_path):
@@ -255,7 +255,7 @@ def test_a_given_range_cutting_the_data_cuts_the_picture(tmp_path):
     assert (draw.left, draw.top, draw.width, draw.height) == (48.0, 15.0, 192.0, 30.0)
     assert [n.code for n in rendered.notices] == ["picture.cut"]
     page = _html(sheetmosaic.read(path, ref="A1:C3"))
-    assert 'class="sp-pictures" style="left:0px;top:0px;width:192px;height:60px"' in page
+    assert 'class="sm-pictures" style="left:0px;top:0px;width:192px;height:60px"' in page
 
 
 def test_a_picture_too_far_from_the_data_is_cut_not_reached(tmp_path):

@@ -20,7 +20,7 @@ layout; spilled text lies over its neighbors' fills, as Excel draws it.
 >>> part = sheetmosaic.render(sheet, HTMLBackend(fragment=True, row_headings=True))
 >>> part.startswith("<style>")
 True
->>> '<th class="sp-rowhead" scope="row">2</th>' in part
+>>> '<th class="sm-rowhead" scope="row">2</th>' in part
 True
 ```
 
@@ -84,9 +84,9 @@ True
 >>> for row in (2, 3):
 ...     wb.active.row_dimensions[row].outlineLevel = 1
 >>> wb.save(path)
->>> '<td class="sp-ol">' in sheetmosaic.render(path, "html", on_notice="ignore")
+>>> '<td class="sm-ol">' in sheetmosaic.render(path, "html", on_notice="ignore")
 True
->>> "sp-ol" in sheetmosaic.render(path, HTMLBackend(buttons="none"), on_notice="ignore")
+>>> "sm-ol" in sheetmosaic.render(path, HTMLBackend(buttons="none"), on_notice="ignore")
 False
 >>> "--sheetmosaic-zoom:1.5" in sheetmosaic.render(path, HTMLBackend(zoom=150), on_notice="ignore")
 True
@@ -119,33 +119,33 @@ an API change.
 | class | element |
 |---|---|
 | `sheetmosaic` | the wrapper `<div>`, with `data-color-scheme` |
-| `sp-nogrid` | on the wrapper of a sheet that hides its gridlines |
-| `sp-crossed` | a cell whose left gridline text or a merge crosses |
-| `sp-clip` | a text's clip window |
-| `sp-run` | a text |
-| `sp-center` | a centered text |
-| `sp-rule`, `sp-double` | an underline or strikethrough, at its thickness (1 px for a 1 pt rule); a double underline |
-| `sp-colhead`, `sp-rowhead`, `sp-corner` | the headings |
-| `sp-ol`, `sp-olbutton`, `sp-ollevel` | the outline gutter's cells, its − and + buttons, its level buttons |
-| `sp-fb` | a filter button, over its header cell |
-| `sp-fills`, `sp-borders` | the layers of pattern and gradient fills and of borders, each a box per fill or line; their own classes (`sp-f-…`, `sp-b-…`) are generated per page, as is a grid color's (`sp-g-…`, on the wrapper) |
-| `sp-book` | the workbook page's wrapper `<div>`, around its `<nav>` of tabs and a `<section>` per sheet |
-| `sp-first`, `sp-hidden` | on the workbook page, the tab and section shown first; a hidden sheet's tab. A tab color's class (`sp-t-…`) is generated |
-| `sp-notshown` | on the workbook page, the line that says a chartsheet or dialog sheet is not shown |
-| `sp-freeze` | a freeze line |
-| `sp-panes`, `sp-pane`, `sp-pane-top`, `sp-pane-left`, `sp-pane-corner` | a sheet with frozen panes, and the copies of its frozen rows, columns and corner |
-| `sp-pagebreak` | a page-break mark |
-| `sp-area` | a block of the print area, when `render(print_area=True)` shows several |
-| `sp-notices` | the `<details>` list of notices, when the backend's `notices` option asks for it |
-| `sp-pictures` | the layer of pictures over the cells |
-| `sp-picture`, `sp-placeholder` | a picture's box: an `<img>`, or a `<div>` around a cropped, turned or flipped picture's frame (`sp-frame`) and image (`sp-image`); a box with `sp-placeholder` stands for a picture the page cannot draw |
-| `sp-notes` | the layer of notes and threaded comments, over the pictures |
-| `sp-mark` | a note's or a thread's mark in its cell's corner |
-| `sp-note-box`, `sp-note-line` | a note's box, and the line from its cell to the box |
-| `sp-hover`, `sp-note-cell`, `sp-hide` | under `notes="hover"`, a note shown on hover: its cell's area, which the pointer is on, and the box it shows |
+| `sm-nogrid` | on the wrapper of a sheet that hides its gridlines |
+| `sm-crossed` | a cell whose left gridline text or a merge crosses |
+| `sm-clip` | a text's clip window |
+| `sm-run` | a text |
+| `sm-center` | a centered text |
+| `sm-rule`, `sm-double` | an underline or strikethrough, at its thickness (1 px for a 1 pt rule); a double underline |
+| `sm-colhead`, `sm-rowhead`, `sm-corner` | the headings |
+| `sm-ol`, `sm-olbutton`, `sm-ollevel` | the outline gutter's cells, its − and + buttons, its level buttons |
+| `sm-fb` | a filter button, over its header cell |
+| `sm-fills`, `sm-borders` | the layers of pattern and gradient fills and of borders, each a box per fill or line; their own classes (`sm-f-…`, `sm-b-…`) are generated per page, as is a grid color's (`sm-g-…`, on the wrapper) |
+| `sm-book` | the workbook page's wrapper `<div>`, around its `<nav>` of tabs and a `<section>` per sheet |
+| `sm-first`, `sm-hidden` | on the workbook page, the tab and section shown first; a hidden sheet's tab. A tab color's class (`sm-t-…`) is generated |
+| `sm-notshown` | on the workbook page, the line that says a chartsheet or dialog sheet is not shown |
+| `sm-freeze` | a freeze line |
+| `sm-panes`, `sm-pane`, `sm-pane-top`, `sm-pane-left`, `sm-pane-corner` | a sheet with frozen panes, and the copies of its frozen rows, columns and corner |
+| `sm-pagebreak` | a page-break mark |
+| `sm-area` | a block of the print area, when `render(print_area=True)` shows several |
+| `sm-notices` | the `<details>` list of notices, when the backend's `notices` option asks for it |
+| `sm-pictures` | the layer of pictures over the cells |
+| `sm-picture`, `sm-placeholder` | a picture's box: an `<img>`, or a `<div>` around a cropped, turned or flipped picture's frame (`sm-frame`) and image (`sm-image`); a box with `sm-placeholder` stands for a picture the page cannot draw |
+| `sm-notes` | the layer of notes and threaded comments, over the pictures |
+| `sm-mark` | a note's or a thread's mark in its cell's corner |
+| `sm-note-box`, `sm-note-line` | a note's box, and the line from its cell to the box |
+| `sm-hover`, `sm-note-cell`, `sm-hide` | under `notes="hover"`, a note shown on hover: its cell's area, which the pointer is on, and the box it shows |
 
-A cell that a link on the page goes to has the id `sp-` and its coordinate, such as `sp-C2`; on
-the workbook page, `sp-`, the sheet's position and its coordinate, such as `sp-2-C2`.
+A cell that a link on the page goes to has the id `sm-` and its coordinate, such as `sm-C2`; on
+the workbook page, `sm-`, the sheet's position and its coordinate, such as `sm-2-C2`.
 
 ```css
 /* Dark cells: the file's own fills and font colors are inline styles and stay as they are,
@@ -164,7 +164,7 @@ Pictures are drawn over the cells, in z-order, each an `<img>` with the picture'
 image as a `data:` URI in the page (the SVG version where the file has one), cut at the edge of the
 range. A cropped, turned or flipped picture is an image inside a frame, turned and flipped with CSS.
 The page fetches nothing: a linked picture, an EMF, WMF or TIFF image, or an image that cannot be
-read is an empty box (`sp-placeholder`), and reported.
+read is an empty box (`sm-placeholder`), and reported.
 
 Notes and threaded comments are drawn when the sheet is laid out with them
 (`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its
@@ -182,7 +182,7 @@ alone. A box is cut at the edge of the range, as pictures are, and reported (`co
 >>> wb.save(path)
 >>> laid_out = sheetmosaic.read(path).layout("excel", notes="all")
 >>> page = sheetmosaic.render(laid_out, "html", on_notice="ignore")
->>> 'class="sp-mark"' in page, 'class="sp-note-box"' in page
+>>> 'class="sm-mark"' in page, 'class="sm-note-box"' in page
 (True, True)
 ```
 
@@ -220,7 +220,7 @@ name stays an `<a>` without a target (`link.elsewhere`).
 True
 >>> "javascript" in page
 False
->>> '<td id="sp-A1">' in page, '<a href="#sp-A1" title="First row">' in page
+>>> '<td id="sm-A1">' in page, '<a href="#sm-A1" title="First row">' in page
 (True, True)
 >>> [n.code for n in sheetmosaic.notices(path, "html")]
 ['link.scheme']
@@ -251,14 +251,14 @@ the page goes there. Every option of the `html` backend applies.
 ...     [(s.name, s.state, s.tab_color) for s in book.sheets]
 [('Summary', 'visible', '4472C4'), ('Detail', 'visible', None), ('Notes', 'hidden', None)]
 >>> page = sheetmosaic.render_workbook(path, on_notice="ignore")
->>> '<a href="#sp-1" class="sp-first sp-t-a">Summary</a><a href="#sp-2">Detail</a>' in page
+>>> '<a href="#sm-1" class="sm-first sm-t-a">Summary</a><a href="#sm-2">Detail</a>' in page
 True
->>> '<a href="#sp-2-B2">' in page, '<td id="sp-2-B2">' in page
+>>> '<a href="#sm-2-B2">' in page, '<td id="sm-2-B2">' in page
 (True, True)
 ```
 
-Each section's id is `sp-` and the sheet's position in the workbook, from 1, and a cell a link goes
-to is `sp-<n>-<cell>`. `sheetmosaic view book.xlsx --all-sheets` writes the same page (`--hidden-sheets` for hidden
+Each section's id is `sm-` and the sheet's position in the workbook, from 1, and a cell a link goes
+to is `sm-<n>-<cell>`. `sheetmosaic view book.xlsx --all-sheets` writes the same page (`--hidden-sheets` for hidden
 sheets, `--hidden` for hidden rows and columns). The text
 outputs have no workbook page.
 

@@ -67,7 +67,7 @@ CSS = (
   --sheetmosaic-heading-ink: #ffffff;
   --sheetmosaic-heading-grid: #565656;
 }
-.sheetmosaic.sp-nogrid { --sheetmosaic-grid: transparent; }
+.sheetmosaic.sm-nogrid { --sheetmosaic-grid: transparent; }
 .sheetmosaic table {
   table-layout: fixed; border-collapse: separate; border-spacing: 0;
   border-right: 1px solid var(--sheetmosaic-grid); border-bottom: 1px solid var(--sheetmosaic-grid);
@@ -85,40 +85,40 @@ CSS = (
   border-left: 1px solid var(--sheetmosaic-heading-grid);
   border-top: 1px solid var(--sheetmosaic-heading-grid);
 }
-.sheetmosaic .sp-crossed { border-left-color: transparent; }
-.sheetmosaic .sp-clip { position: absolute; overflow: hidden; }
-.sheetmosaic .sp-run {
+.sheetmosaic .sm-crossed { border-left-color: transparent; }
+.sheetmosaic .sm-clip { position: absolute; overflow: hidden; }
+.sheetmosaic .sm-run {
   position: absolute; white-space: pre; line-height: 1;
   font-kerning: none; font-variant-ligatures: none;
 }
-.sheetmosaic .sp-center { transform: translateX(-50%); }
-.sheetmosaic .sp-rule { position: absolute; height: 1px; background: currentColor; }
-.sheetmosaic .sp-rule.sp-double {
+.sheetmosaic .sm-center { transform: translateX(-50%); }
+.sheetmosaic .sm-rule { position: absolute; height: 1px; background: currentColor; }
+.sheetmosaic .sm-rule.sm-double {
   height: 3px; box-sizing: border-box; background: none;
   border-top: 1px solid; border-bottom: 1px solid;
 }
 .sheetmosaic a { color: inherit; text-decoration: inherit; }
-.sheetmosaic .sp-pictures { position: absolute; overflow: hidden; pointer-events: none; }
-.sheetmosaic .sp-picture {
+.sheetmosaic .sm-pictures { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetmosaic .sm-picture {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
   pointer-events: auto;
 }
-.sheetmosaic .sp-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
-.sheetmosaic .sp-notes { position: absolute; overflow: hidden; pointer-events: none; }
-.sheetmosaic .sp-mark {
+.sheetmosaic .sm-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
+.sheetmosaic .sm-notes { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetmosaic .sm-mark {
   position: absolute; display: block; max-width: none; margin: 0; image-rendering: pixelated;
 }
-.sheetmosaic .sp-note-box {
+.sheetmosaic .sm-note-box {
   position: absolute; box-sizing: border-box; overflow: hidden; border-style: solid;
   color: #000000; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.2;
   padding: calc(3.6pt * var(--sheetmosaic-zoom, 1)) calc(7.2pt * var(--sheetmosaic-zoom, 1));
 }
-.sheetmosaic .sp-note-line { position: absolute; height: 1px; transform-origin: 0 50%; }
-.sheetmosaic .sp-note-cell { position: absolute; pointer-events: auto; }
-.sheetmosaic .sp-hover .sp-hide { display: none; }
-.sheetmosaic .sp-hover:hover .sp-hide { display: block; }
-.sheetmosaic .sp-frame { position: absolute; overflow: hidden; }
-.sheetmosaic .sp-image {
+.sheetmosaic .sm-note-line { position: absolute; height: 1px; transform-origin: 0 50%; }
+.sheetmosaic .sm-note-cell { position: absolute; pointer-events: auto; }
+.sheetmosaic .sm-hover .sm-hide { display: none; }
+.sheetmosaic .sm-hover:hover .sm-hide { display: block; }
+.sheetmosaic .sm-frame { position: absolute; overflow: hidden; }
+.sheetmosaic .sm-image {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
 }
 """

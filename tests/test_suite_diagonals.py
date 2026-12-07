@@ -65,7 +65,7 @@ def drawn(path):
     """What sheetmosaic's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
     group = path.stem.removeprefix("diagonals_")
     page = sheetmosaic.render(path, "html", on_notice=lambda notice: None, platform="mac")
-    boxes = re.findall(r'<i class="(sp-b-[a-z]+)" style="([^"]*)"></i>', page)
+    boxes = re.findall(r'<i class="(sm-b-[a-z]+)" style="([^"]*)"></i>', page)
     sheet = sheetmosaic.read(path, platform="mac")
     ordered = sorted(suite.cases(group), key=lambda c: _rc(c.cell))
     with_lines = []

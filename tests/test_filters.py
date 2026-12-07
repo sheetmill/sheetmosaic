@@ -202,7 +202,7 @@ def test_the_census_counts_the_buttons(tmp_path):
 # --- HTML
 
 BUTTON = re.compile(
-    r'<span class="sp-fb" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px">'
+    r'<span class="sm-fb" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px">'
 )
 
 
@@ -229,7 +229,7 @@ def test_a_button_fills_a_15_pt_row_and_stops_at_17_screen_points(tmp_path):
     assert second == (str(rights[1] - 20), "0", "20", "20")
     assert 'aria-label="filter button"' in page
     assert 'aria-label="filter button: filtered"' in page
-    assert ".sheetmosaic .sp-fb" in page
+    assert ".sheetmosaic .sm-fb" in page
     # A 30 pt row: 17 screen points (23 px), 1 px above the row's bottom gridline (captured).
     openpyxl_book = openpyxl.load_workbook(path)
     openpyxl_book.active.row_dimensions[1].height = 30
@@ -243,7 +243,7 @@ def test_a_button_fills_a_15_pt_row_and_stops_at_17_screen_points(tmp_path):
 def test_buttons_none_leaves_them_out(tmp_path):
     path = book(tmp_path, lambda ws: setattr(ws.auto_filter, "ref", "A1:B4"))
     page = html(path, buttons="none")
-    assert "sp-fb" not in page
+    assert "sm-fb" not in page
     notices = sheetmosaic.notices(
         sheetmosaic.read(path), to=sheetmosaic.backends.HTMLBackend(buttons="none")
     )
@@ -259,7 +259,7 @@ def test_a_merged_headers_buttons_are_drawn_in_its_first_cell(tmp_path):
     page = html(book(tmp_path, build))
     first_cell = re.search(r'<td colspan="2">(.*?)</td>', page)
     assert first_cell is not None
-    assert first_cell[1].count("sp-fb") == 2
+    assert first_cell[1].count("sm-fb") == 2
     assert len(BUTTON.findall(page)) == 3
 
 

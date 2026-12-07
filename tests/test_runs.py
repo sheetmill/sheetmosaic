@@ -313,8 +313,8 @@ def test_underlines_and_strikethrough_follow_their_runs(tmp_path):
     assert (struck.kind, struck.x0) == ("strike", line.x + first.width)
     assert struck.x1 == pytest.approx(line.x + line.width)
     page = sheetmosaic.render(rendered, "html")
-    assert 'class="sp-rule" style="' in page
-    assert re.search(r'<i class="sp-rule" style="[^"]*color:#0000FF"', page)
+    assert 'class="sm-rule" style="' in page
+    assert re.search(r'<i class="sm-rule" style="[^"]*color:#0000FF"', page)
 
 
 def test_a_section_color_replaces_each_runs_color(tmp_path):
@@ -336,7 +336,7 @@ def test_html_nests_a_span_per_run_with_no_line_height(excel):
     HTMLBackend(fragment=True).render(excel, out)
     page = out.getvalue()
     line = re.search(
-        r'<span class="sp-run" style="([^"]*)">((?:<span [^>]*>[^<]*</span>)+)</span>', page
+        r'<span class="sm-run" style="([^"]*)">((?:<span [^>]*>[^<]*</span>)+)</span>', page
     )
     assert line is not None
     # The positioned run takes the largest run's font, so that no run grows its line box.

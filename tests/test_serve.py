@@ -356,12 +356,12 @@ def test_the_print_area_and_the_sheets_own_rules_reach_the_page(server, folder):
     _with_area(folder, "Sheet!$C$4:$D$5,Sheet!$A$1:$B$2", name="area.xlsx")
     status, body, _ = get(server, "/view/area.xlsx?print_area=1")
     assert status == 200
-    assert body.count('<div class="sp-area">') == 2
+    assert body.count('<div class="sm-area">') == 2
     assert get(server, "/view/area.xlsx?print_area=1&ref=A1:B2")[0] == 404
     _frozen(folder)
     status, body, _ = get(server, "/view/frozen.xlsx")
-    assert body.count('class="sp-freeze"') == 2
-    assert ".sheetmosaic .sp-freeze {" in body  # the fragment's own stylesheet is kept
+    assert body.count('class="sm-freeze"') == 2
+    assert ".sheetmosaic .sm-freeze {" in body  # the fragment's own stylesheet is kept
 
 
 def test_notes_are_served_as_the_option_asks(folder):
@@ -382,7 +382,7 @@ def test_notes_are_served_as_the_option_asks(folder):
             server.shutdown()
             server.server_close()
         assert status == 200
-        assert ('class="sp-note-box"' in body) == drawn
+        assert ('class="sm-note-box"' in body) == drawn
     with pytest.raises(ValueError, match="unknown notes"):
         make_server(folder, port=0, notes="some")
 

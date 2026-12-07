@@ -252,7 +252,7 @@ def test_html_turns_the_run_and_its_rules_about_the_baseline_start(tmp_path):
     turns = re.findall(r"transform:rotate\((-?[\d.]+)deg\);transform-origin:([^\"]+)\"", markup)
     assert [angle for angle, _ in turns] == ["-30", "-30"]  # the run and its underline
     assert turns[0][1].startswith("0px ")
-    assert "sp-clip" in markup  # an angled run is always clipped by its window
+    assert "sm-clip" in markup  # an angled run is always clipped by its window
 
 
 def test_angled_rich_text_keeps_its_runs(tmp_path):

@@ -17,7 +17,7 @@ a line on its gridline are Excel's in screen points, which are CSS px at any pag
 - where two lines meet, each reaches over the other's band, so corners are square.
 
 Diagonals are an SVG line from corner to corner of the cell or merge, in a second layer written
-after the text, which they cross as in Excel. Each distinct line is one generated class (``sp-b-``
+after the text, which they cross as in Excel. Each distinct line is one generated class (``sm-b-``
 and letters), not a public interface.
 """
 
@@ -113,7 +113,7 @@ class Borders:
     """The border layer of a page."""
 
     def __init__(self, page: Page) -> None:
-        self.classes = Classes(f"sp-b-{page.tag}")
+        self.classes = Classes(f"sm-b-{page.tag}")
         self.lines: list[str] = []
         self.at: list[tuple[int, int]] = []
         """Each line's left and top, for a frozen pane's copy, which writes only its own."""
@@ -283,13 +283,13 @@ class Borders:
         """Write the lines; with ``window`` (px), only those starting left of and above it."""
         lines = self.lines if window is None else inside(self.lines, self.at, window)
         if lines:
-            out.write(f'<div class="sp-borders">{"".join(lines)}</div>')
+            out.write(f'<div class="sm-borders">{"".join(lines)}</div>')
 
     def write_over(self, out: TextIO, window: tuple[float, float] | None = None) -> None:
         """Write the diagonals after the text, so they lie over it; ``window`` as for ``write``."""
         lines = self.over if window is None else inside(self.over, self.over_at, window)
         if lines:
-            out.write(f'<div class="sp-borders">{"".join(lines)}</div>')
+            out.write(f'<div class="sm-borders">{"".join(lines)}</div>')
 
 
 def _runs(line: list[Side | None] | tuple[Side | None, ...]) -> list[tuple[int, int, Side]]:

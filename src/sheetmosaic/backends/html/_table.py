@@ -39,7 +39,7 @@ def _grid_css(color: str | None) -> str:
     """
     if color is None:
         return ""
-    name = f".sheetmosaic.sp-g-{color}"
+    name = f".sheetmosaic.sm-g-{color}"
     return (
         f"{name} {{ --sheetmosaic-grid: #{color}; }}\n"
         f"{name} table {{ border-right-width: 0.5px; border-bottom-width: 0.5px; }}\n"
@@ -88,14 +88,14 @@ class Page:
     Args:
         sheet: The sheet, laid out in ``excel`` mode.
         backend: The backend and its options.
-        scope: What the ids of cells that links go to start with: ``sp``, or on the workbook
+        scope: What the ids of cells that links go to start with: ``sm``, or on the workbook
             page the sheet's section id, so that ids stay unique on the page.
-        tag: Letters and a hyphen after the generated class prefixes (``sp-f-``, ``sp-b-``),
+        tag: Letters and a hyphen after the generated class prefixes (``sm-f-``, ``sm-b-``),
             unique to each sheet on the workbook page; empty for one sheet.
     """
 
     def __init__(
-        self, sheet: RenderedSheet, backend: HTMLBackend, *, scope: str = "sp", tag: str = ""
+        self, sheet: RenderedSheet, backend: HTMLBackend, *, scope: str = "sm", tag: str = ""
     ) -> None:
         if sheet.mode != "excel":
             raise ValueError("the HTML backend draws a sheet laid out in excel mode")
@@ -159,9 +159,9 @@ class Page:
         """
         self.copy = rows is not None or columns is not None
         sheet = self.sheet
-        classes = "sheetmosaic" if sheet.sheet.show_gridlines else "sheetmosaic sp-nogrid"
+        classes = "sheetmosaic" if sheet.sheet.show_gridlines else "sheetmosaic sm-nogrid"
         if self.grid_color:
-            classes += f" sp-g-{self.grid_color}"
+            classes += f" sm-g-{self.grid_color}"
         zoom = f' style="--sheetmosaic-zoom:{self.zoom / 100:g}"' if self.zoom != 100 else ""
         out.write(f'<div class="{classes}" data-color-scheme="{self.backend.color_scheme}"{zoom}>')
         window = None
@@ -309,7 +309,7 @@ class Page:
         if found is not None:
             attrs += f' id="{found}"'
         if p and rows[i].crossed[p - 1]:
-            attrs += ' class="sp-crossed"'
+            attrs += ' class="sm-crossed"'
         if style:
             attrs += f' style="{";".join(style)}"'
         if colspan > 1:

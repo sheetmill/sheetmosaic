@@ -74,7 +74,7 @@ def drawn(path):
     """What sheetmosaic's HTML draws for each case of the workbook at ``path``, as ``EXPECTED``."""
     group = path.stem.removeprefix("gradients_")
     page = sheetmosaic.render(path, "html", platform="mac")
-    boxes = re.findall(r'<i class="(sp-f-[a-z]+)" style="([^"]*)"></i>', page)
+    boxes = re.findall(r'<i class="(sm-f-[a-z]+)" style="([^"]*)"></i>', page)
     sheet = sheetmosaic.read(path, platform="mac")
     found = {}
     ordered = sorted(suite.cases(group), key=lambda c: _rc(c.cell))

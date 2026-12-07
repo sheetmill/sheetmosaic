@@ -468,7 +468,7 @@ categories and filters, docutils' report and halt levels, pandoc's "Not renderin
 locations, and pandas' `on_bad_lines` callable. `sheetmosaic view` writes one line per notice to
 standard error after the output, the code first; `--notices`, `--suppress` and `--strict` (exit
 status 3) control it. `HTMLBackend(notices=True)` lists them in a collapsed
-`<details class="sp-notices">` after the sheet; `serve` turns it on.
+`<details class="sm-notices">` after the sheet; `serve` turns it on.
 
 ## 4. Excel layout rules the model reproduces
 
@@ -1080,9 +1080,9 @@ diagonals; no output compares two cells' sides. A range read cuts off the sides 
 beyond it (not read).
 
 **HTML** draws two layers of absolutely positioned boxes before the table's text, and the
-diagonals in a third after it, in sheet coordinates: the fill layer (`sp-fills`: SVG tiles drawn `pixelated` and anchored at the sheet's
+diagonals in a third after it, in sheet coordinates: the fill layer (`sm-fills`: SVG tiles drawn `pixelated` and anchored at the sheet's
 origin, CSS linear gradients, SVG path gradients in four bands) and the border layer
-(`sp-borders`: one box per run of equal sides along a line, reaching over the bands of the lines
+(`sm-borders`: one box per run of equal sides along a line, reaching over the bands of the lines
 across its ends; dashes as SVG tiles on white; diagonals as SVG lines, after the text). Both stay in CSS px at any
 page scale. Tiles and dashes are in whole screen points, one to a CSS px, so a 1× display draws
 them exactly too. Every dashed side of `borders` (zoom 100 and 200) has the tiles' dash and gap
@@ -1328,8 +1328,8 @@ text changed nothing (captured once, doubtful), so it is not applied. A file's v
 0, 1 or 2 is read as 0.
 
 **Drawn in HTML** (`backends/html/_text.py`): a run's `font` size is `font.size × scale`; its
-rules are `<i class="sp-rule">` elements beside it in its clip window, `TextRule.thickness` high
-(1 px for a 1 pt rule at any page scale), a double underline one `sp-double` element with a top
+rules are `<i class="sm-rule">` elements beside it in its clip window, `TextRule.thickness` high
+(1 px for a 1 pt rule at any page scale), a double underline one `sm-double` element with a top
 and a bottom border, its lines `TextRule.gap` apart (3 px high for 1 pt lines); a right-to-left run
 has `direction: rtl`.
 
@@ -1400,7 +1400,7 @@ device pixel's worth** of the color, half the default line's 2: Excel anti-alias
 pixels, 0.4 and 0.6 of the color over white (the heavier second at zoom 100, first at 200). A
 fill covers it as it covers the gray one; the headings keep their colors. The first
 `<sheetView>` is read, as for gridlines.
-- **HTML:** a generated class `sp-g-RRGGBB` on the wrapper sets `--sheetmosaic-grid` and draws the
+- **HTML:** a generated class `sm-g-RRGGBB` on the wrapper sets `--sheetmosaic-grid` and draws the
   cells' gridlines 0.5 CSS px wide: one device pixel on a 2× display, as Excel draws it; a 1×
   display rounds it (decided). Measured in WebKit's snapshots: at 2× the line is one device pixel
   in the full color, against the gray line's two; at 1× both are one pixel; over 30 columns every
@@ -1482,19 +1482,19 @@ option; one sheet per page stays the default everywhere.
   worksheet's section is the `html` backend's sheet; a chartsheet's or dialog sheet's says that
   it is not shown. The strip is below the sheets, as in Excel's window; `tabs="top"` draws it
   above them.
-- **Ids by position, not by name:** a sheet's section is `sp-<n>`, its position in the workbook
-  from 1, and a cell a link goes to is `sp-<n>-<cell>`, so ids are unique on the page and no
-  file string reaches an id or an `href`. A one-sheet page keeps `sp-<cell>`.
+- **Ids by position, not by name:** a sheet's section is `sm-<n>`, its position in the workbook
+  from 1, and a cell a link goes to is `sm-<n>-<cell>`, so ids are unique on the page and no
+  file string reaches an id or an `href`. A one-sheet page keeps `sm-<cell>`.
 - **Without script.** A tab is a link to its section. In a browser with CSS's `:has()`, a
   section shows when it is the URL's target or holds it, and the active sheet's when none is;
   the shown section's tab takes the active style. Elsewhere every section shows, one after
   another, and the active sheet's tab is the active one. The page's first section is the active
   sheet's (`activeTab`) when it is a visible sheet on the page, else the first tab's.
 - **Links across sheets work:** a `location` naming a cell of another sheet on the page, drawn
-  there (not in a hidden row or column, inside the used range), goes to `#sp-<n>-<cell>` (a
+  there (not in a hidden row or column, inside the used range), goes to `#sm-<n>-<cell>` (a
   merge's first visible cell), and the census counts it as `link.internal`. A link to a sheet
   not on the page, a cell not drawn or a defined name stays `link.elsewhere`.
-- **Generated classes** (`sp-f-`, `sp-b-`) carry a per-sheet tag (`sp-f-a-`, `sp-f-b-`, ...), so
+- **Generated classes** (`sm-f-`, `sm-b-`) carry a per-sheet tag (`sm-f-a-`, `sm-f-b-`, ...), so
   two sheets' rules do not collide in the one stylesheet.
 - **Notices:** each sheet's as for `render`, without `sheet.tab_color` (drawn); then the
   workbook's: the chartsheets and dialog sheets on the page, and `sheet.hidden` (omitted, option)
@@ -1781,7 +1781,7 @@ sheet (decided). When on, each range of the print area is read as a sheet of its
 file's order, as Excel prints each on its own pages (decided: one block per range, not their
 bounding range); a range of whole columns or rows is cut to the used range before `max_cells` is
 checked (a `$A:$C` area is otherwise 3 million cells). Blocks are separated by a blank line, an
-empty record in CSV and TSV; HTML draws them in one page, each a `<div class="sp-area">` with its
+empty record in CSV and TSV; HTML draws them in one page, each a `<div class="sm-area">` with its
 own fill and border classes. The blocks' notices are merged (`_notices.merge`): equal ones
 kept once, those of one kind about cells joined into one with their counts added; the page lists
 them after the last block. A sheet without a print area is shown whole, without a notice; a
@@ -2765,11 +2765,11 @@ points.
   every run keeps its exact offset from its own cell. Font sizes stay in points.
 - **Fills** paint the cell and its own gridlines, and the right neighbor's left gridline and the
   top gridline of the cell below take the fill's color, as Excel's fill covers them. A crossed
-  boundary (`RenderedRow.crossed`) gets the class `sp-crossed`, a transparent gridline.
+  boundary (`RenderedRow.crossed`) gets the class `sm-crossed`, a transparent gridline.
 - **Pattern and gradient fills, and borders** (§4.12) are two layers of absolutely positioned
-  boxes (`sp-fills`, `sp-borders`) written before the table's text, so text lies over them and
+  boxes (`sm-fills`, `sm-borders`) written before the table's text, so text lies over them and
   they over the cells' backgrounds and gridlines; their sizes are CSS px, not points. Each
-  distinct fill or line is a generated class in the page's stylesheet (`sp-f-` and `sp-b-` and
+  distinct fill or line is a generated class in the page's stylesheet (`sm-f-` and `sm-b-` and
   letters, not public interface).
 - **Baseline:** with `line-height: 1`, a run's `top` is its baseline less 0.8418 em, in pixels;
   0.8418 em is where the baseline of Calibri and Carlito sits in a 1 em box (ascent 0.952,
@@ -2816,30 +2816,30 @@ points.
 - **Paper, headings and colors.** Excel 16 for Mac keeps its cells white in dark mode, so the
   paper is always white and automatic ink black. Excel for Windows in a dark theme is not
   captured (unverified); its pages are drawn the same way. `column_headings` and `row_headings` add `<th>`
-  cells (`sp-colhead` in a `<thead>`, `sp-rowhead` with `scope="row"`, `sp-corner`);
+  cells (`sm-colhead` in a `<thead>`, `sm-rowhead` with `scope="row"`, `sm-corner`);
   `color_scheme="light" | "dark"` (default light, never read from the system) changes only the
-  headings, as in Excel. A sheet without gridlines gets `sp-nogrid`. The heading sizes and
+  headings, as in Excel. A sheet without gridlines gets `sm-nogrid`. The heading sizes and
   colors and the grid color are §4.14's.
 - **The outline gutter** (§4.11) is cells of the table, so it scrolls with it: a `<col>` and a
-  `<td class="sp-ol">` before the row headings, and a row of them above the column headings.
-  Each holds absolutely positioned segments (`<i>`), buttons (`sp-olbutton`, strokes as `<i>`, no
-  glyph) and level buttons (`sp-ollevel`), sized in CSS px, not points; the column gutter is the
+  `<td class="sm-ol">` before the row headings, and a row of them above the column headings.
+  Each holds absolutely positioned segments (`<i>`), buttons (`sm-olbutton`, strokes as `<i>`, no
+  glyph) and level buttons (`sm-ollevel`), sized in CSS px, not points; the column gutter is the
   row gutter's geometry transposed. The level buttons sit in the headings' bands, so they are
   drawn only with both headings. `buttons="none"` leaves the gutter out; `"static"`, the
   default, draws it, and leaves room for working buttons later. Its stylesheet is written only on
   a page that draws a gutter. Its colors are captured in the light appearance and the dark one.
 - **The CSS surface is public interface**, changed only with a changelog entry: the custom
   properties, classes and ids that docs/html.md's tables list ("Restyling"), and the ids
-  `sp-<cell>` of cells a link goes to. Explicit
+  `sm-<cell>` of cells a link goes to. Explicit
   colors from the file (fills, font and section
   colors) are inline styles, so restyled dark paper keeps a cell's explicit dark text (§9).
 - **Links** (§4.10): a linked cell's runs sit inside one `<a>`, so spilled text stays
   clickable; the anchor inherits color and decoration (`.sheetmosaic a`), since the cell's format
   draws a link. `href` only for an allowed URL (with `rel="noopener noreferrer"`, and
-  `target="_blank"` with `new_tab=True`) or a cell on the page (`#sp-C2`, the id on the cell
+  `target="_blank"` with `new_tab=True`) or a cell on the page (`#sm-C2`, the id on the cell
   that draws it, a merge's first visible cell); `title` is the tooltip alone.
-- **Text styles** (§4.13): underlines and strikethrough are `<i class="sp-rule">` elements at
-  their thickness (1 px for a 1 pt rule, at any page scale), a double one `sp-double`.
+- **Text styles** (§4.13): underlines and strikethrough are `<i class="sm-rule">` elements at
+  their thickness (1 px for a 1 pt rule, at any page scale), a double one `sm-double`.
   Superscript, subscript and shrunk runs take their drawn size; a right-to-left run
   `direction: rtl`.
 - **Rich text** (§4.16): a nested span per run inside the positioned run, each with
@@ -2848,9 +2848,9 @@ points.
 - **Page or fragment:** a page is a standalone document titled with the sheet's name; a
   fragment is the stylesheet and the `<div class="sheetmosaic">`, for a host page.
 - **The workbook page** (§4.15) holds every sheet's `<div class="sheetmosaic">` in a `<div
-  class="sp-book">` with a `<nav>` of tabs; its classes `sp-book`, `sp-first`, `sp-hidden` and
-  `sp-notshown`, the section ids `sp-<n>` and the cell ids `sp-<n>-<cell>` join the public interface
-  (`sp-t-` and letters, a tab color, is generated).
+  class="sm-book">` with a `<nav>` of tabs; its classes `sm-book`, `sm-first`, `sm-hidden` and
+  `sm-notshown`, the section ids `sm-<n>` and the cell ids `sm-<n>-<cell>` join the public interface
+  (`sm-t-` and letters, a tab color, is generated).
 - **Size** (`bench/html_size.py`, 5,000 rows × 20 columns, 100,000 cells and 97,144 runs, Apple
   M4 Pro): 11.1 MB of HTML, 111 bytes per cell, 0.58 MB gzipped. The same grid with every cell
   using a drawn feature (borders, pattern fills, runs, angled text, links, outlines) is 33.8 MB,

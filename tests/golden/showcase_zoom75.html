@@ -28,7 +28,7 @@
   --sheetmosaic-heading-ink: #ffffff;
   --sheetmosaic-heading-grid: #565656;
 }
-.sheetmosaic.sp-nogrid { --sheetmosaic-grid: transparent; }
+.sheetmosaic.sm-nogrid { --sheetmosaic-grid: transparent; }
 .sheetmosaic table {
   table-layout: fixed; border-collapse: separate; border-spacing: 0;
   border-right: 1px solid var(--sheetmosaic-grid); border-bottom: 1px solid var(--sheetmosaic-grid);
@@ -46,40 +46,40 @@
   border-left: 1px solid var(--sheetmosaic-heading-grid);
   border-top: 1px solid var(--sheetmosaic-heading-grid);
 }
-.sheetmosaic .sp-crossed { border-left-color: transparent; }
-.sheetmosaic .sp-clip { position: absolute; overflow: hidden; }
-.sheetmosaic .sp-run {
+.sheetmosaic .sm-crossed { border-left-color: transparent; }
+.sheetmosaic .sm-clip { position: absolute; overflow: hidden; }
+.sheetmosaic .sm-run {
   position: absolute; white-space: pre; line-height: 1;
   font-kerning: none; font-variant-ligatures: none;
 }
-.sheetmosaic .sp-center { transform: translateX(-50%); }
-.sheetmosaic .sp-rule { position: absolute; height: 1px; background: currentColor; }
-.sheetmosaic .sp-rule.sp-double {
+.sheetmosaic .sm-center { transform: translateX(-50%); }
+.sheetmosaic .sm-rule { position: absolute; height: 1px; background: currentColor; }
+.sheetmosaic .sm-rule.sm-double {
   height: 3px; box-sizing: border-box; background: none;
   border-top: 1px solid; border-bottom: 1px solid;
 }
 .sheetmosaic a { color: inherit; text-decoration: inherit; }
-.sheetmosaic .sp-pictures { position: absolute; overflow: hidden; pointer-events: none; }
-.sheetmosaic .sp-picture {
+.sheetmosaic .sm-pictures { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetmosaic .sm-picture {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
   pointer-events: auto;
 }
-.sheetmosaic .sp-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
-.sheetmosaic .sp-notes { position: absolute; overflow: hidden; pointer-events: none; }
-.sheetmosaic .sp-mark {
+.sheetmosaic .sm-placeholder { box-sizing: border-box; border: 1px solid #a6a6a6; }
+.sheetmosaic .sm-notes { position: absolute; overflow: hidden; pointer-events: none; }
+.sheetmosaic .sm-mark {
   position: absolute; display: block; max-width: none; margin: 0; image-rendering: pixelated;
 }
-.sheetmosaic .sp-note-box {
+.sheetmosaic .sm-note-box {
   position: absolute; box-sizing: border-box; overflow: hidden; border-style: solid;
   color: #000000; white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.2;
   padding: calc(3.6pt * var(--sheetmosaic-zoom, 1)) calc(7.2pt * var(--sheetmosaic-zoom, 1));
 }
-.sheetmosaic .sp-note-line { position: absolute; height: 1px; transform-origin: 0 50%; }
-.sheetmosaic .sp-note-cell { position: absolute; pointer-events: auto; }
-.sheetmosaic .sp-hover .sp-hide { display: none; }
-.sheetmosaic .sp-hover:hover .sp-hide { display: block; }
-.sheetmosaic .sp-frame { position: absolute; overflow: hidden; }
-.sheetmosaic .sp-image {
+.sheetmosaic .sm-note-line { position: absolute; height: 1px; transform-origin: 0 50%; }
+.sheetmosaic .sm-note-cell { position: absolute; pointer-events: auto; }
+.sheetmosaic .sm-hover .sm-hide { display: none; }
+.sheetmosaic .sm-hover:hover .sm-hide { display: block; }
+.sheetmosaic .sm-frame { position: absolute; overflow: hidden; }
+.sheetmosaic .sm-image {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
 }
 body { margin: 8px; background: #ffffff; }
@@ -88,17 +88,17 @@ body { margin: 8px; background: #ffffff; }
 <body>
 <div class="sheetmosaic" data-color-scheme="light" style="--sheetmosaic-zoom:0.75"><table style="width:399px;font:8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif">
 <colgroup><col style="width:22px"><col style="width:76px"><col style="width:53px"><col style="width:53px"><col style="width:53px"><col style="width:88px"><col style="width:53px"></colgroup>
-<thead><tr style="height:21px"><th class="sp-corner"></th><th class="sp-colhead" scope="col">A</th><th class="sp-colhead" scope="col">B</th><th class="sp-colhead" scope="col">C</th><th class="sp-colhead" scope="col">D</th><th class="sp-colhead" scope="col">E</th><th class="sp-colhead" scope="col">G</th></tr></thead>
+<thead><tr style="height:21px"><th class="sm-corner"></th><th class="sm-colhead" scope="col">A</th><th class="sm-colhead" scope="col">B</th><th class="sm-colhead" scope="col">C</th><th class="sm-colhead" scope="col">D</th><th class="sm-colhead" scope="col">E</th><th class="sm-colhead" scope="col">G</th></tr></thead>
 <tbody>
-<tr style="height:19px"><th class="sp-rowhead" scope="row">1</th><td colspan="4"><span class="sp-run" style="left:25px;top:24.215px;font:bold 10.5pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.066pt">Quarterly report, all regions</span></td><td></td><td></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">2</th><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sp-run" style="left:25px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.067pt">Region</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sp-run" style="left:101px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:-0.039pt">Sales</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sp-run" style="left:154px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.024pt">Change</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sp-run" style="left:207px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.035pt">Updated</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sp-run" style="left:260px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.092pt">Note</span></td><td style="border-left-color:#DDEBF7"></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">3</th><td style="border-top-color:#DDEBF7"><span class="sp-run" style="left:25px;top:57.74px;letter-spacing:0.12pt">North</span></td><td style="border-top-color:#DDEBF7"><span class="sp-run sp-center" style="left:125.5px;top:57.74px;letter-spacing:-0.359pt">#########</span></td><td style="border-top-color:#DDEBF7"><span class="sp-run" style="right:197px;top:57.74px;letter-spacing:0.245pt">12.5%</span></td><td style="border-top-color:#DDEBF7"><span class="sp-run sp-center" style="left:231.5px;top:57.74px;letter-spacing:-0.359pt">#########</span></td><td style="border-top-color:#DDEBF7"><span class="sp-run" style="left:260px;top:57.74px;letter-spacing:-0.016pt">on target</span></td><td></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">4</th><td><span class="sp-run" style="left:25px;top:72.74px;letter-spacing:0.135pt">South</span></td><td><span class="sp-run" style="right:250px;top:72.74px;letter-spacing:0.288pt">98,765.40</span></td><td><span class="sp-run" style="right:197px;top:72.74px;letter-spacing:0.126pt">-4.3%</span></td><td><span class="sp-run sp-center" style="left:231.5px;top:72.74px;letter-spacing:-0.359pt">#########</span></td><td></td><td></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">5</th><td><span class="sp-run" style="left:25px;top:87.74px;letter-spacing:-0.118pt">East</span></td><td><span class="sp-run" style="right:250px;top:87.74px;color:#FF0000;letter-spacing:0.222pt">-4,321.50</span></td><td><span class="sp-run" style="right:197px;top:87.74px;letter-spacing:0.227pt">0.0%</span></td><td><span class="sp-run sp-center" style="left:231.5px;top:87.74px;letter-spacing:-0.359pt">#########</span></td><td><span class="sp-run" style="left:260px;top:87.74px;letter-spacing:0.01pt">a note long enough to spill</span></td><td class="sp-crossed"></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">6</th><td><span class="sp-run" style="left:25px;top:102.74px;letter-spacing:-0.046pt">West</span></td><td><span class="sp-run sp-center" style="left:125.5px;top:102.74px;letter-spacing:-0.359pt">#########</span></td><td></td><td></td><td></td><td></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">7</th><td><span class="sp-run" style="left:25px;top:117.74px;font:italic bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.065pt">Total</span></td><td><span class="sp-run sp-center" style="left:125.5px;top:117.74px;letter-spacing:-0.359pt">#########</span></td><td><span class="sp-run sp-center" style="left:178.5px;top:117.74px;letter-spacing:-0.143pt">TRUE</span></td><td><span class="sp-run" style="left:207px;top:117.74px;letter-spacing:-0.012pt">| pipes, commas</span></td><td class="sp-crossed"></td><td></td></tr>
-<tr style="height:48px"><th class="sp-rowhead" scope="row">8</th><td><span class="sp-run" style="left:25px;top:132.74px;letter-spacing:0.005pt">Wrapped note</span><span class="sp-run" style="left:25px;top:147.74px;letter-spacing:0.005pt">in a narrow</span><span class="sp-run" style="left:25px;top:162.74px;letter-spacing:0.21pt">column</span></td><td><span class="sp-clip" style="left:99px;top:131px;width:52px;height:47px"><span class="sp-run" style="right:2px;top:34.74px;letter-spacing:0.073pt">right aligned spill</span></span></td><td style="background:#FFFF00;border-color:#FFFF00"></td><td style="border-left-color:#FFFF00"></td><td><span class="sp-run" style="left:260px;top:165.74px;letter-spacing:0.046pt">hidden row below</span></td><td></td></tr>
-<tr style="height:15px"><th class="sp-rowhead" scope="row">10</th><td><span class="sp-run" style="left:25px;top:180.74px;color:#0070C0;letter-spacing:0.075pt">Underlined</span><i class="sp-rule" style="left:25px;top:191px;width:52px;color:#0070C0"></i></td><td><span class="sp-run sp-center" style="left:178px;top:180.74px;letter-spacing:-0.04pt">centered across</span></td><td class="sp-crossed" style="border-top-color:#FFFF00"></td><td class="sp-crossed"></td><td></td><td></td></tr>
+<tr style="height:19px"><th class="sm-rowhead" scope="row">1</th><td colspan="4"><span class="sm-run" style="left:25px;top:24.215px;font:bold 10.5pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.066pt">Quarterly report, all regions</span></td><td></td><td></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">2</th><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sm-run" style="left:25px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.067pt">Region</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sm-run" style="left:101px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:-0.039pt">Sales</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sm-run" style="left:154px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.024pt">Change</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sm-run" style="left:207px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.035pt">Updated</span></td><td style="background:#DDEBF7;border-color:#DDEBF7"><span class="sm-run" style="left:260px;top:42.74px;font:bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.092pt">Note</span></td><td style="border-left-color:#DDEBF7"></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">3</th><td style="border-top-color:#DDEBF7"><span class="sm-run" style="left:25px;top:57.74px;letter-spacing:0.12pt">North</span></td><td style="border-top-color:#DDEBF7"><span class="sm-run sm-center" style="left:125.5px;top:57.74px;letter-spacing:-0.359pt">#########</span></td><td style="border-top-color:#DDEBF7"><span class="sm-run" style="right:197px;top:57.74px;letter-spacing:0.245pt">12.5%</span></td><td style="border-top-color:#DDEBF7"><span class="sm-run sm-center" style="left:231.5px;top:57.74px;letter-spacing:-0.359pt">#########</span></td><td style="border-top-color:#DDEBF7"><span class="sm-run" style="left:260px;top:57.74px;letter-spacing:-0.016pt">on target</span></td><td></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">4</th><td><span class="sm-run" style="left:25px;top:72.74px;letter-spacing:0.135pt">South</span></td><td><span class="sm-run" style="right:250px;top:72.74px;letter-spacing:0.288pt">98,765.40</span></td><td><span class="sm-run" style="right:197px;top:72.74px;letter-spacing:0.126pt">-4.3%</span></td><td><span class="sm-run sm-center" style="left:231.5px;top:72.74px;letter-spacing:-0.359pt">#########</span></td><td></td><td></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">5</th><td><span class="sm-run" style="left:25px;top:87.74px;letter-spacing:-0.118pt">East</span></td><td><span class="sm-run" style="right:250px;top:87.74px;color:#FF0000;letter-spacing:0.222pt">-4,321.50</span></td><td><span class="sm-run" style="right:197px;top:87.74px;letter-spacing:0.227pt">0.0%</span></td><td><span class="sm-run sm-center" style="left:231.5px;top:87.74px;letter-spacing:-0.359pt">#########</span></td><td><span class="sm-run" style="left:260px;top:87.74px;letter-spacing:0.01pt">a note long enough to spill</span></td><td class="sm-crossed"></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">6</th><td><span class="sm-run" style="left:25px;top:102.74px;letter-spacing:-0.046pt">West</span></td><td><span class="sm-run sm-center" style="left:125.5px;top:102.74px;letter-spacing:-0.359pt">#########</span></td><td></td><td></td><td></td><td></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">7</th><td><span class="sm-run" style="left:25px;top:117.74px;font:italic bold 8.25pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif;letter-spacing:0.065pt">Total</span></td><td><span class="sm-run sm-center" style="left:125.5px;top:117.74px;letter-spacing:-0.359pt">#########</span></td><td><span class="sm-run sm-center" style="left:178.5px;top:117.74px;letter-spacing:-0.143pt">TRUE</span></td><td><span class="sm-run" style="left:207px;top:117.74px;letter-spacing:-0.012pt">| pipes, commas</span></td><td class="sm-crossed"></td><td></td></tr>
+<tr style="height:48px"><th class="sm-rowhead" scope="row">8</th><td><span class="sm-run" style="left:25px;top:132.74px;letter-spacing:0.005pt">Wrapped note</span><span class="sm-run" style="left:25px;top:147.74px;letter-spacing:0.005pt">in a narrow</span><span class="sm-run" style="left:25px;top:162.74px;letter-spacing:0.21pt">column</span></td><td><span class="sm-clip" style="left:99px;top:131px;width:52px;height:47px"><span class="sm-run" style="right:2px;top:34.74px;letter-spacing:0.073pt">right aligned spill</span></span></td><td style="background:#FFFF00;border-color:#FFFF00"></td><td style="border-left-color:#FFFF00"></td><td><span class="sm-run" style="left:260px;top:165.74px;letter-spacing:0.046pt">hidden row below</span></td><td></td></tr>
+<tr style="height:15px"><th class="sm-rowhead" scope="row">10</th><td><span class="sm-run" style="left:25px;top:180.74px;color:#0070C0;letter-spacing:0.075pt">Underlined</span><i class="sm-rule" style="left:25px;top:191px;width:52px;color:#0070C0"></i></td><td><span class="sm-run sm-center" style="left:178px;top:180.74px;letter-spacing:-0.04pt">centered across</span></td><td class="sm-crossed" style="border-top-color:#FFFF00"></td><td class="sm-crossed"></td><td></td><td></td></tr>
 </tbody></table></div>
 </body>
 </html>

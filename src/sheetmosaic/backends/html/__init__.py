@@ -8,7 +8,7 @@ over a neighbor's fill. Every position is a whole CSS pixel rounded from its exa
 every size the difference of two rounded positions, so nothing drifts on large sheets. Calibri
 runs are spaced from Carlito's widths to Excel's whole-point glyphs. The output has no script.
 
-The custom properties ``--sheetmosaic-*`` and the class names ``sheetmosaic`` and ``sp-*`` are a
+The custom properties ``--sheetmosaic-*`` and the class names ``sheetmosaic`` and ``sm-*`` are a
 public interface for callers' stylesheets.
 """
 
@@ -67,7 +67,7 @@ class HTMLBackend:
         row_headings: Add Excel's row numbers before each row.
         color_scheme: ``"light"`` or ``"dark"``, for the headings; never read from the system.
         notices: Add, after the sheet, a collapsed list of what the page does not show
-            (``<details class="sp-notices">``).
+            (``<details class="sm-notices">``).
         new_tab: Open links to web pages and e-mail addresses in a new tab
             (``target="_blank"``). Links within the page are not affected.
         local_links: Also link ``file:`` URLs and relative, UNC and drive-letter paths, which
@@ -182,18 +182,18 @@ class HTMLBackend:
     ) -> None:
         """Write several ranges of one sheet, such as its print areas, one below another.
 
-        Each block is a ``<div class="sp-area">`` holding the sheet's markup; the notices, when
+        Each block is a ``<div class="sm-area">`` holding the sheet's markup; the notices, when
         asked for, follow the last block: every block's, merged (``notices``, else worked out
         here). Fill and border classes are made unique to each block.
         """
-        pages = [Page(s, self, scope=f"sp-{k}", tag=letters(k) + "-") for k, s in enumerate(sheets)]
+        pages = [Page(s, self, scope=f"sm-{k}", tag=letters(k) + "-") for k, s in enumerate(sheets)]
         shared = {outline_css(s, self) for s in sheets} | {panes_css(s, self) for s in sheets}
         shared |= {buttons_css(s, self) for s in sheets}
         stylesheet = CSS + "".join(sorted(shared - {""})) + "".join(p.css() for p in pages)
-        stylesheet += ".sp-area + .sp-area { margin-top: 16px; }\n"
+        stylesheet += ".sm-area + .sm-area { margin-top: 16px; }\n"
         self._head(sheets[0], stylesheet, out)
         for page in pages:
-            out.write('<div class="sp-area">')
+            out.write('<div class="sm-area">')
             write_sheet(page, out)
             out.write("</div>\n")
         if self.notices:

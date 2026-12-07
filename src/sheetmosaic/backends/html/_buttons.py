@@ -23,14 +23,14 @@ _LARGEST = 17.0
 """The largest button, in screen points."""
 
 CSS = """
-.sheetmosaic .sp-fb {
+.sheetmosaic .sm-fb {
   position: absolute;
   box-sizing: border-box;
   border: 1px solid rgba(0, 0, 0, 0.4);
   border-radius: 2px;
   background: linear-gradient(#fefefe, #f5f5f5);
 }
-.sheetmosaic .sp-fb svg { display: block; width: 100%; height: 100%; fill: #7b7b7b; }
+.sheetmosaic .sm-fb svg { display: block; width: 100%; height: 100%; fill: #7b7b7b; }
 """
 
 _TRIANGLE = "M9 13h16l-8 10z"
@@ -70,7 +70,7 @@ def button(page: Page, row: RenderedRow, column: RenderedColumn, state: FilterBu
     top = max(top, bottom - 1 - size)
     left = page.x(right_pt) - size
     return (
-        f'<span class="sp-fb" style="left:{left}px;top:{top}px;width:{size}px;height:{size}px">'
+        f'<span class="sm-fb" style="left:{left}px;top:{top}px;width:{size}px;height:{size}px">'
         f'<svg viewBox="0 0 34 34" role="img" aria-label="{_LABELS[state]}">'
         f'<path d="{_GLYPHS[state]}"/></svg></span>'
     )

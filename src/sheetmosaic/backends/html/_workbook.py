@@ -53,20 +53,20 @@ _NOT_SHOWN = {
 _STATE_TITLES = {"hidden": "hidden sheet", "very_hidden": "very hidden sheet"}
 
 _BOOK_CSS = """\
-.sp-book > nav { display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 0;
+.sm-book > nav { display: flex; flex-wrap: wrap; gap: 4px 9px; margin: 0;
   font: 12px/27px system-ui, sans-serif; }
-.sp-book > nav a { display: block; min-width: 96px; padding: 0 10px; box-sizing: border-box;
+.sm-book > nav a { display: block; min-width: 96px; padding: 0 10px; box-sizing: border-box;
   text-align: center; white-space: pre; text-decoration: none; border-radius: 5px; }
-.sp-book > nav a.sp-hidden { font-style: italic; }
-.sp-book > section { margin: 0 0 16px; }
-.sp-book .sp-notshown { font: 13px/1.4 system-ui, sans-serif; }
+.sm-book > nav a.sm-hidden { font-style: italic; }
+.sm-book > section { margin: 0 0 16px; }
+.sm-book .sm-notshown { font: 13px/1.4 system-ui, sans-serif; }
 """
 _SCHEMES = {  # an uncolored tab: (paper, ink), and the active one's
     "light": (("e6e6e6", "444444"), ("ffffff", ACTIVE_INK)),
     "dark": (("3a3a3a", "bbbbbb"), ("ffffff", ACTIVE_INK)),
 }
 _HAS = "selector(:has(a))"
-_NONE_TARGETED = ".sp-book:not(:has(> section:target, > section :target))"
+_NONE_TARGETED = ".sm-book:not(:has(> section:target, > section :target))"
 
 
 def render_workbook(
@@ -113,7 +113,7 @@ def render_workbook(
             :class:`~sheetmosaic.NotShownWarning` per sheet with something to report.
         **html_options: Options of :class:`~sheetmosaic.backends.HTMLBackend`, such as
             ``column_headings=True``; ``fragment=True`` writes the stylesheet and a
-            ``<div class="sp-book">`` instead of a whole page.
+            ``<div class="sm-book">`` instead of a whole page.
 
     Returns:
         The page, or ``None`` when it was written to ``out``.
@@ -209,7 +209,7 @@ class _WorkbookPage:
                     f"the workbook page is over {limits.max_cells} cells by sheet "
                     f"{info.name!r}: render fewer sheets, or one sheet at a time"
                 )
-            self.pages[index] = Page(rendered, backend, scope=f"sp-{index}", tag=letters(k) + "-")
+            self.pages[index] = Page(rendered, backend, scope=f"sm-{index}", tag=letters(k) + "-")
         links = BookLinks(list(self.pages.values()))
         for page in self.pages.values():
             page.book = links
@@ -241,16 +241,16 @@ class _WorkbookPage:
                 f"<style>\n{css}body {{ margin: 8px; background: {background}; }}\n</style>\n"
                 "</head>\n<body>\n"
             )
-        out.write('<div class="sp-book">\n')
+        out.write('<div class="sm-book">\n')
         if self.tabs_first:
             self.write_tabs(out)
         for k, (index, info) in enumerate(self.tabs):
-            first = ' class="sp-first"' if k == self.first else ""
-            out.write(f'<section id="sp-{index}"{first}>\n')
+            first = ' class="sm-first"' if k == self.first else ""
+            out.write(f'<section id="sm-{index}"{first}>\n')
             page = self.pages.get(index)
             if page is None:
                 name = html.escape(one_line(repr(info.name)))
-                out.write(f'<p class="sp-notshown">{name} {_NOT_SHOWN[info.kind]}</p>\n')
+                out.write(f'<p class="sm-notshown">{name} {_NOT_SHOWN[info.kind]}</p>\n')
             else:
                 write_sheet(page, out)
                 if backend.notices:
@@ -271,8 +271,8 @@ class _WorkbookPage:
             classes = " ".join(
                 c
                 for c in (
-                    "sp-first" if k == self.first else "",
-                    "sp-hidden" if info.state != "visible" else "",
+                    "sm-first" if k == self.first else "",
+                    "sm-hidden" if info.state != "visible" else "",
                     self.color_class(k),
                 )
                 if c
@@ -281,22 +281,22 @@ class _WorkbookPage:
             attributes = f' class="{classes}"' if classes else ""
             attributes += f' title="{title}"' if title else ""
             label = html.escape(one_line(info.name))
-            out.write(f'<a href="#sp-{index}"{attributes}>{label}</a>')
+            out.write(f'<a href="#sm-{index}"{attributes}>{label}</a>')
         out.write("</nav>\n")
 
     def color_class(self, k: int) -> str:
         """The generated class of the ``k``-th tab's color, or ``""`` for an uncolored tab."""
-        return f"sp-t-{letters(k)}" if self.tabs[k][1].tab_color else ""
+        return f"sm-t-{letters(k)}" if self.tabs[k][1].tab_color else ""
 
     def tab_css(self) -> str:
         """Each tab's colors, inactive and active, and which section shows (§4.15)."""
         (paper, ink), (active_paper, active_ink) = _SCHEMES[self.backend.color_scheme]
-        rules = [f".sp-book > nav a {{ background: #{paper}; color: #{ink}; }}\n"]
+        rules = [f".sm-book > nav a {{ background: #{paper}; color: #{ink}; }}\n"]
         active: list[str] = []
         fallback = ""
         for k, (index, info) in enumerate(self.tabs):
             color = info.tab_color
-            selector = f".sp-book > nav a.sp-t-{letters(k)}"
+            selector = f".sm-book > nav a.sm-t-{letters(k)}"
             if color:
                 text = "000000" if _luma(color) >= _DARK_TEXT_FROM else "ffffff"
                 rules.append(f"{selector} {{ background: #{color}; color: #{text}; }}\n")
@@ -306,18 +306,18 @@ class _WorkbookPage:
                 )
             else:
                 body = f"background: #{active_paper}; color: #{active_ink}; font-weight: bold;"
-            target = f".sp-book:has(#sp-{index}:target, #sp-{index} :target) > nav "
-            target += f'a[href="#sp-{index}"]'
+            target = f".sm-book:has(#sm-{index}:target, #sm-{index} :target) > nav "
+            target += f'a[href="#sm-{index}"]'
             if k == self.first:
-                target += f", {_NONE_TARGETED} > nav a.sp-first"
-                fallback = f"@supports not {_HAS} {{ .sp-book > nav a.sp-first {{ {body} }} }}\n"
+                target += f", {_NONE_TARGETED} > nav a.sm-first"
+                fallback = f"@supports not {_HAS} {{ .sm-book > nav a.sm-first {{ {body} }} }}\n"
             active.append(f"  {target} {{ {body} }}\n")
         return (
             "".join(rules)
             + f"@supports {_HAS} {{\n"
-            + "  .sp-book > section { display: none; }\n"
-            + "  .sp-book > section:target, .sp-book > section:has(:target) { display: block; }\n"
-            + f"  {_NONE_TARGETED} > section.sp-first {{ display: block; }}\n"
+            + "  .sm-book > section { display: none; }\n"
+            + "  .sm-book > section:target, .sm-book > section:has(:target) { display: block; }\n"
+            + f"  {_NONE_TARGETED} > section.sm-first {{ display: block; }}\n"
             + "".join(active)
             + "}\n"
             + fallback

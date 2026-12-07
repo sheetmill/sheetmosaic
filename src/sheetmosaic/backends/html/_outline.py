@@ -42,20 +42,20 @@ _CSS = """\
   --sheetmosaic-outline-ink: #999999;
   --sheetmosaic-outline-button: #333333;
 }
-.sheetmosaic td.sp-ol {
+.sheetmosaic td.sm-ol {
   position: relative; overflow: hidden; padding: 0; border: 0;
   background: var(--sheetmosaic-outline-paper);
 }
-.sheetmosaic .sp-ol i {
+.sheetmosaic .sm-ol i {
   position: absolute; display: block; background: var(--sheetmosaic-outline-ink);
 }
-.sheetmosaic .sp-olbutton, .sheetmosaic .sp-ollevel {
+.sheetmosaic .sm-olbutton, .sheetmosaic .sm-ollevel {
   position: absolute; display: block; box-sizing: border-box; width: 16px; height: 16px;
   border: 1px solid var(--sheetmosaic-outline-button); border-radius: 2px;
   background: var(--sheetmosaic-outline-button-paper);
 }
-.sheetmosaic .sp-olbutton i { background: var(--sheetmosaic-outline-stroke); }
-.sheetmosaic .sp-ollevel {
+.sheetmosaic .sm-olbutton i { background: var(--sheetmosaic-outline-stroke); }
+.sheetmosaic .sm-ollevel {
   font: 11px/14px system-ui, sans-serif; text-align: center; font-weight: normal;
   color: var(--sheetmosaic-outline-stroke);
 }
@@ -136,8 +136,8 @@ def _cell(marks: list[OutlineMark], length: int, summary_after: bool, rows: bool
             strokes = '<i style="left:3px;top:6.5px;width:8px;height:1px"></i>'
             if kind == 2:
                 strokes += '<i style="left:6.5px;top:3px;width:1px;height:8px"></i>'
-            parts.append(f'<b class="sp-olbutton" style="left:{left}px;top:{top}px">{strokes}</b>')
-    return f'<td class="sp-ol">{"".join(parts)}</td>'
+            parts.append(f'<b class="sm-olbutton" style="left:{left}px;top:{top}px">{strokes}</b>')
+    return f'<td class="sm-ol">{"".join(parts)}</td>'
 
 
 def _levels(count: int, along: int, rows: bool) -> str:
@@ -149,7 +149,7 @@ def _levels(count: int, along: int, rows: bool) -> str:
         # buttons sit 5 points into bands of 21 and 22 (captured, outline)
         middle = -(-(along - _BUTTON) // 2)
         left, top = (lane, middle) if rows else (middle, lane)
-        parts.append(f'<b class="sp-ollevel" style="left:{left}px;top:{top}px">{k + 1}</b>')
+        parts.append(f'<b class="sm-ollevel" style="left:{left}px;top:{top}px">{k + 1}</b>')
     return "".join(parts)
 
 
@@ -166,11 +166,11 @@ def write_header(page: Page, out: TextIO) -> None:
         return
     out.write(f'<tr style="height:{page.gy}px">')
     if page.gx:
-        out.write('<td class="sp-ol"></td>')
+        out.write('<td class="sm-ol"></td>')
     if page.backend.row_headings:
         width = page.x(0) - page.gx
         levels = _levels(outline.column_lanes, width, rows=False)
-        out.write(f'<td class="sp-ol">{levels}</td>')
+        out.write(f'<td class="sm-ol">{levels}</td>')
     by_index = _by_index(outline.columns)
     for c in page.sheet.columns:
         width = page.x((c.x_pt or 0) + (c.width_pt or 0)) - page.x(c.x_pt or 0)
@@ -184,7 +184,7 @@ def lead(page: Page) -> str:
     if outline is None or not page.gx:
         return ""
     levels = _levels(outline.row_lanes, page.y(0) - page.gy, rows=True)
-    return f'<td class="sp-ol">{levels}</td>'
+    return f'<td class="sm-ol">{levels}</td>'
 
 
 def write_row(page: Page, row: RenderedRow, out: TextIO) -> None:

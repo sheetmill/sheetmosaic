@@ -285,29 +285,29 @@ def sheetmosaic_view(path: Path, appearance: str) -> list[tuple[str, str, str, s
     page = sheetmosaic.render_workbook(path, color_scheme=appearance, on_notice="ignore")
     assert page is not None
     nav = page[page.index("<nav>") : page.index("</nav>")]
-    plain = re.search(r"\.sp-book > nav a \{ background: #(\w{6}); color: #(\w{6}); \}", page)
+    plain = re.search(r"\.sm-book > nav a \{ background: #(\w{6}); color: #(\w{6}); \}", page)
     assert plain is not None
     paper, ink = plain.groups()
     colored = {
         tag: (fill, text)
         for tag, fill, text in re.findall(
-            r"nav a\.sp-t-(\w+) \{ background: #(\w{6}); color: #(\w{6}); \}", page
+            r"nav a\.sm-t-(\w+) \{ background: #(\w{6}); color: #(\w{6}); \}", page
         )
     }
     active = re.search(
-        r"@supports not .*?a\.sp-first \{ background: ([^;]+); color: #(\w{6})", page
+        r"@supports not .*?a\.sm-first \{ background: ([^;]+); color: #(\w{6})", page
     )
     assert active is not None
     stops = re.findall(r"#(\w{6})", active.group(1))
     found = []
     for classes, label in re.findall(
-        r'<a href="#sp-\d+"(?: class="([^"]*)")?[^>]*>([^<]+)</a>', nav
+        r'<a href="#sm-\d+"(?: class="([^"]*)")?[^>]*>([^<]+)</a>', nav
     ):
         names = classes.split()
-        if "sp-first" in names:
+        if "sm-first" in names:
             look = (stops[0], stops[-1], active.group(2))
         else:
-            tag = next((c[5:] for c in names if c.startswith("sp-t-")), None)
+            tag = next((c[5:] for c in names if c.startswith("sm-t-")), None)
             look = (colored[tag][0],) * 2 + (colored[tag][1],) if tag else (paper, paper, ink)
         found.append((label, *(c.upper() for c in look)))
     return found

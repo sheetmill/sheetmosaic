@@ -75,12 +75,12 @@ LINK_SCHEMES = ("http", "https", "mailto")
 
 
 # A cell's id on a one-sheet page, and a sheet's or its cell's on the workbook page.
-IDS = r"sp-[A-Z]+[0-9]+|sp-[0-9]+(?:-[A-Z]+[0-9]+)?"
+IDS = r"sm-[A-Z]+[0-9]+|sm-[0-9]+(?:-[A-Z]+[0-9]+)?"
 
 
 def safe_href(value: str) -> bool:
     """Whether a link goes somewhere sheetmosaic allows: a page of serve, a cell, or a URL."""
-    if value.startswith(("/", "#sp-")):
+    if value.startswith(("/", "#sm-")):
         return value.startswith("/") or re.fullmatch(f"#(?:{IDS})", value) is not None
     return urlsplit(value).scheme.lower() in LINK_SCHEMES
 
@@ -911,8 +911,8 @@ def test_the_workbook_page_shows_sheet_names_as_text(tmp_path):
     page = sheetmosaic.render_workbook(path, hidden_sheets=True, on_notice="ignore")
     found = assert_html_is_ours(page, extra_tags=BOOK_TAGS)
     assert PAYLOAD in "".join(found.text)  # the tab's label
-    assert ("href", "#sp-2-B2") in found.attributes  # the link, by the sheet's position
-    assert ("id", "sp-2-B2") in found.attributes
+    assert ("href", "#sm-2-B2") in found.attributes  # the link, by the sheet's position
+    assert ("id", "sm-2-B2") in found.attributes
     assert not any(MARK in value for _, value in found.attributes)
     hidden = sheetmosaic.render_workbook(path, on_notice="ignore")
     assert MARK not in hidden

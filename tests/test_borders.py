@@ -311,11 +311,11 @@ def test_a_slant_dash_dot_diagonal_is_reported_on_windows_too(tmp_path):
 
 
 def lines(page):
-    return re.findall(r'<i class="(sp-b-[a-z]+)" style="([^"]*)"></i>', page)
+    return re.findall(r'<i class="(sm-b-[a-z]+)" style="([^"]*)"></i>', page)
 
 
 def rules(page):
-    return dict(re.findall(r"\.sheetmosaic \.(sp-b-[a-z]+) \{ ([^}]*) \}", page))
+    return dict(re.findall(r"\.sheetmosaic \.(sm-b-[a-z]+) \{ ([^}]*) \}", page))
 
 
 def geometry(style):
@@ -405,8 +405,8 @@ def test_a_diagonal_is_a_line_from_corner_to_corner(tmp_path):
 
 def test_no_border_layer_without_borders(tmp_path):
     page = sheetmosaic.render(bordered(tmp_path, {"A1": ("x", None)}), "html", platform="mac")
-    assert "sp-borders" not in page
-    assert "sp-fills" not in page
+    assert "sm-borders" not in page
+    assert "sm-fills" not in page
 
 
 # --- dashes against the screen capture (borders.tsv): lengths, not phase

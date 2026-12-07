@@ -51,12 +51,12 @@ def run(page: Page, run: TextRun) -> str:
         else (page.x(left), page.x(right), page.y(top), page.y(bottom))
     )
     if run.align == "left":
-        anchor, classes = f"left:{page.x(run.x) - x0}px", "sp-run"
+        anchor, classes = f"left:{page.x(run.x) - x0}px", "sm-run"
     elif run.align == "right":
-        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sp-run"
+        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sm-run"
     else:
         center = (page.x(run.x) + page.x(run.x + run.width)) / 2 - x0
-        anchor, classes = f"left:{center:g}px", "sp-run sp-center"
+        anchor, classes = f"left:{center:g}px", "sm-run sm-center"
     baseline = page.y(run.y) - y0 - _BASELINE * drawn * 4 / 3
     style = [anchor, f"top:{_number(baseline)}px"]
     if _face(run.font, drawn) != page.normal_face:
@@ -75,7 +75,7 @@ def run(page: Page, run: TextRun) -> str:
     if inside:
         return span
     return (
-        f'<span class="sp-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
+        f'<span class="sm-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
         f'height:{y1 - y0}px">{span}</span>'
     ) + _below(page, run, lambda rule: run.color)
 
@@ -123,7 +123,7 @@ def _rule(
     width = page.x(rule.x1) - left
     if width <= 0:
         return ""
-    classes = "sp-rule sp-double" if rule.lines == 2 else "sp-rule"
+    classes = "sm-rule sm-double" if rule.lines == 2 else "sm-rule"
     tint = f";color:#{color}" if color else ""
     double = rule.lines == 2
     if rule.thickness > 1 or (double and rule.gap != 2 * rule.thickness):
@@ -181,12 +181,12 @@ def _spanned(page: Page, run: TextRun) -> str:
     left, top, right, bottom = run.clip
     x0, x1, y0, y1 = page.x(left), page.x(right), page.y(top), page.y(bottom)
     if run.align == "left":
-        anchor, classes = f"left:{page.x(run.x) - x0}px", "sp-run"
+        anchor, classes = f"left:{page.x(run.x) - x0}px", "sm-run"
     elif run.align == "right":
-        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sp-run"
+        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sm-run"
     else:
         center = (page.x(run.x) + page.x(run.x + run.width)) / 2 - x0
-        anchor, classes = f"left:{center:g}px", "sp-run sp-center"
+        anchor, classes = f"left:{center:g}px", "sm-run sm-center"
     largest = max(run.spans, key=lambda s: s.font.size * s.scale)
     face = (largest.font, page.size(largest.font.size * largest.scale))
     baseline = page.y(run.y) - y0 - _BASELINE * face[1] * 4 / 3
@@ -198,7 +198,7 @@ def _spanned(page: Page, run: TextRun) -> str:
     inner = "".join(_span(page, span, face) for span in run.spans)
     rules = "".join(_rule(page, r, _rule_color(run, r), x0, y0, run) for r in run.rules)
     return (
-        f'<span class="sp-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
+        f'<span class="sm-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
         f'height:{y1 - y0}px"><span class="{classes}" style="{";".join(style)}">{inner}</span>'
         f"{rules}</span>"
     ) + _below(page, run, lambda rule: _rule_color(run, rule))
@@ -224,7 +224,7 @@ def _below(page: Page, run: TextRun, color: Callable[[TextRule], str | None]) ->
         return ""
     rules = "".join(_rule(page, rule, color(rule), x0, y0, run) for rule in run.rules)
     return (
-        f'<span class="sp-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
+        f'<span class="sm-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
         f'height:{y1 - y0}px">{rules}</span>'
     )
 

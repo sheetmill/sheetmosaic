@@ -169,7 +169,7 @@ def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
     import re
 
     page = sheetmosaic.render(_laid_out(tmp_path, "hover"), "html", on_notice="ignore")
-    marks = re.findall(r'<img class="sp-mark" alt="" src="data:image/svg\+xml;base64,([^"]+)" '
+    marks = re.findall(r'<img class="sm-mark" alt="" src="data:image/svg\+xml;base64,([^"]+)" '
                        r'style="[^"]*width:(\d+)px;height:(\d+)px">', page)  # fmt: skip
     svgs = [base64.b64decode(m[0]).decode() for m in marks]
     # a note's triangle and a thread's flag, 6 and 8 pt on the Mac: 8 and 11 px
@@ -177,11 +177,11 @@ def test_html_draws_marks_and_boxes_and_hides_the_others_until_hover(tmp_path):
         ("8", True), ("8", True), ("11", False)]  # fmt: skip
     assert 'fill="#6B67DA"' in svgs[2]
     assert all('shape-rendering="crispEdges"' in s for s in svgs)
-    assert page.count('class="sp-note-box"') == 2
-    assert page.count('<div class="sp-hover">') == 1  # D2's box, which the file does not show
+    assert page.count('class="sm-note-box"') == 2
+    assert page.count('<div class="sm-hover">') == 1  # D2's box, which the file does not show
     assert "a thread" not in page  # a thread's comments are not drawn
     off = sheetmosaic.render(_laid_out(tmp_path, "off"), "html", on_notice="ignore")
-    assert "sp-mark" not in off.split("</style>", 1)[1]
+    assert "sm-mark" not in off.split("</style>", 1)[1]
 
 
 def test_text_outputs_list_the_notes_after_the_table(tmp_path):
@@ -246,7 +246,7 @@ def test_a_box_without_an_anchor_is_placed_from_the_sheets_corner_in_any_range(t
     assert part.notes[1].box[:2] == (10.0 - x, 5.0 - y)
     assert [str(c) for _, cells in _cuts(part) for c in cells] == ["E4"]
     page = sheetmosaic.render(part, "html", on_notice="ignore")
-    assert 'class="sp-note-box"' in page
+    assert 'class="sm-note-box"' in page
 
 
 def test_a_box_the_range_cuts_is_drawn_cut_and_reported(tmp_path):

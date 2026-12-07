@@ -12,7 +12,7 @@ paints over that gridline (``ARCHITECTURE.md`` §4.12, screen suite ``fills``).
   angle being taken in the unit cell; the corners take the end stops in both.
 - **Path gradients** are an SVG of four bands around the first stop's rectangle.
 
-Each distinct fill is one generated class (``sp-f-`` and letters) in the page's stylesheet,
+Each distinct fill is one generated class (``sm-f-`` and letters) in the page's stylesheet,
 which the page writes before the sheet; the classes are not a public interface.
 """
 
@@ -29,8 +29,8 @@ if TYPE_CHECKING:
     from sheetmosaic.backends.html._table import Page
 
 _LAYER_CSS = """\
-.sheetmosaic .sp-fills i, .sheetmosaic .sp-borders i { position: absolute; display: block; }
-.sheetmosaic .sp-fills i { image-rendering: pixelated; background-repeat: repeat; }
+.sheetmosaic .sm-fills i, .sheetmosaic .sm-borders i { position: absolute; display: block; }
+.sheetmosaic .sm-fills i { image-rendering: pixelated; background-repeat: repeat; }
 """
 
 
@@ -98,7 +98,7 @@ class Fills:
 
     def __init__(self, page: Page) -> None:
         self.page = page
-        self.classes = Classes(f"sp-f-{page.tag}")
+        self.classes = Classes(f"sm-f-{page.tag}")
         self.boxes: list[str] = []
         self.at: list[tuple[int, int]] = []
         """Each box's left and top, for a frozen pane's copy, which writes only its own."""
@@ -163,7 +163,7 @@ class Fills:
         """Write the boxes; with ``window`` (px), only those starting left of and above it."""
         boxes = self.boxes if window is None else inside(self.boxes, self.at, window)
         if boxes:
-            out.write(f'<div class="sp-fills">{"".join(boxes)}</div>')
+            out.write(f'<div class="sm-fills">{"".join(boxes)}</div>')
 
 
 def inside(boxes: list[str], at: list[tuple[int, int]], window: tuple[float, float]) -> list[str]:

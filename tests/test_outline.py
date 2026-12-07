@@ -259,7 +259,7 @@ def html(path, **options):
 
 def gutter_cells(text):
     body = text[text.index("<tbody>") :]
-    return re.findall(r'<tr style="height:(\d+)px"><td class="sp-ol">(.*?)</td>', body)
+    return re.findall(r'<tr style="height:(\d+)px"><td class="sm-ol">(.*?)</td>', body)
 
 
 def test_the_gutter_is_sized_by_depth(book):
@@ -283,7 +283,7 @@ def test_bars_ticks_dots_and_buttons_are_placed_as_expected(book):
     # row 7: the level-3 group's minus button fills lane 3 (x = 3 + 32), centered on the row,
     # the bar running into it
     assert '<i style="left:39px;top:0px;width:2px;height:3px"></i>' in cells[7]
-    assert '<b class="sp-olbutton" style="left:35px;top:3px">' in cells[7]
+    assert '<b class="sm-olbutton" style="left:35px;top:3px">' in cells[7]
     # row 11 (the ninth drawn): a plus with no bar in lane 2
     plus = cells[9]
     assert plus.count("<i ") == 3
@@ -299,19 +299,19 @@ def test_a_button_is_centered_on_its_row(height, top):
 
 def test_level_buttons_are_drawn_beside_both_headings(book):
     text = html(book, column_headings=True, row_headings=True)
-    assert text.count('class="sp-ollevel"') == 4 + 3
+    assert text.count('class="sm-ollevel"') == 4 + 3
     assert "<thead><tr" in text
     assert text.count("<thead>") == 1
     support = HTMLBackend(column_headings=True, row_headings=True).support["outline"]
     assert support.outcome is None
     without = HTMLBackend().support["outline"]
     assert (without.outcome, without.reason) == ("approximated", "option")
-    assert 'class="sp-ollevel"' not in html(book)
+    assert 'class="sm-ollevel"' not in html(book)
 
 
 def test_buttons_none_leaves_the_gutter_out_and_reports_it(book):
     text = html(book, buttons="none")
-    assert "sp-ol" not in text
+    assert "sm-ol" not in text
     found = [
         n for n in sheetmosaic.notices(book, HTMLBackend(buttons="none")) if n.code == "outline"
     ]
@@ -328,7 +328,7 @@ def test_a_page_without_an_outline_carries_none_of_its_markup(tmp_path):
     wb = openpyxl.Workbook()
     wb.active["A1"] = 1
     text = html(save(wb, tmp_path / "plain.xlsx"), column_headings=True, row_headings=True)
-    assert "sp-ol" not in text
+    assert "sm-ol" not in text
     assert "--sheetmosaic-outline" not in text
 
 

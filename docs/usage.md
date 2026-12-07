@@ -299,7 +299,7 @@ North      1234.5
 B2  Checked against the ledger
 <BLANKLINE>
 >>> page = sheetmosaic.render(sheet.layout("excel", notes="hover"), "html", on_notice="ignore")
->>> 'class="sp-hover"' in page
+>>> 'class="sm-hover"' in page
 True
 ```
 

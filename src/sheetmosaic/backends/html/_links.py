@@ -60,7 +60,7 @@ class Links:
 
 
 def _id(page: Page, place: tuple[int, int]) -> str:
-    """The id of the cell drawn at a grid position: the page's scope (``sp``), its coordinate."""
+    """The id of the cell drawn at a grid position: the page's scope (``sm``), its coordinate."""
     return f"{page.scope}-{page.sheet.rows[place[0]].cells[place[1]].cell.coordinate}"
 
 

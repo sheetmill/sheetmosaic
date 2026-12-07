@@ -235,7 +235,7 @@ def test_the_page_has_a_tab_for_each_visible_sheet_in_file_order(tabs):
     markup = page(tabs)
     labels = re.findall(r">([^<]+)</a>", nav(markup))
     assert labels == ["Active", "Theme", "Index", "Auto", "Plain"]  # as Excel (tab_strip)
-    assert re.findall(r'<section id="(sp-\d+)"', markup) == [f"sp-{i}" for i in range(1, 6)]
+    assert re.findall(r'<section id="(sm-\d+)"', markup) == [f"sm-{i}" for i in range(1, 6)]
     assert ">hidden<" not in markup
     assert ">secret<" not in markup
 
@@ -243,8 +243,8 @@ def test_the_page_has_a_tab_for_each_visible_sheet_in_file_order(tabs):
 def test_hidden_sheets_are_drawn_on_request(tabs):
     markup = page(tabs, hidden_sheets=True)
     assert re.findall(r">([^<]+)</a>", nav(markup))[5:] == ["Hidden", "Secret"]
-    assert '<a href="#sp-6" class="sp-hidden sp-t-f" title="hidden sheet">' in markup
-    assert '<a href="#sp-7" class="sp-hidden sp-t-g" title="very hidden sheet">' in markup
+    assert '<a href="#sm-6" class="sm-hidden sm-t-f" title="hidden sheet">' in markup
+    assert '<a href="#sm-7" class="sm-hidden sm-t-g" title="very hidden sheet">' in markup
 
 
 def test_the_tab_strip_is_below_the_sheets_or_above_on_request(tabs):
@@ -275,21 +275,21 @@ def test_tab_colors_as_excel_draws_them(tabs):
     markup = page(tabs)
     # Inactive: filled solid, white text on a dark color. Active: a gradient from near white to
     # a light tint, with Excel's green text. Auto: an uncolored tab (tab_strip).
-    assert ".sp-book > nav a.sp-t-b { background: #4F81BD; color: #ffffff; }" in markup
-    assert ".sp-book > nav a.sp-t-c { background: #0000FF; color: #ffffff; }" in markup
-    assert "sp-t-d" not in markup  # auto
-    assert "sp-t-e" not in markup  # none
+    assert ".sm-book > nav a.sm-t-b { background: #4F81BD; color: #ffffff; }" in markup
+    assert ".sm-book > nav a.sm-t-c { background: #0000FF; color: #ffffff; }" in markup
+    assert "sm-t-d" not in markup  # auto
+    assert "sm-t-e" not in markup  # none
     active = "background: linear-gradient(#FFE6E6, #FF9999); color: #278452; font-weight: bold;"
-    assert f".sp-book > nav a.sp-first {{ {active} }}" in markup
-    assert '<a href="#sp-1" class="sp-first sp-t-a">Active</a>' in markup
+    assert f".sm-book > nav a.sm-first {{ {active} }}" in markup
+    assert '<a href="#sm-1" class="sm-first sm-t-a">Active</a>' in markup
 
 
 def test_the_active_tab_is_the_first_shown(tabs):
     markup = page(active_tab(tabs, 2))
-    assert '<a href="#sp-3" class="sp-first sp-t-c">Index</a>' in markup
-    assert '<section id="sp-3" class="sp-first">' in markup
+    assert '<a href="#sm-3" class="sm-first sm-t-c">Index</a>' in markup
+    assert '<section id="sm-3" class="sm-first">' in markup
     markup = page(active_tab(tabs, 5))  # hidden: the first tab instead
-    assert '<section id="sp-1" class="sp-first">' in markup
+    assert '<section id="sm-1" class="sm-first">' in markup
 
 
 def test_chartsheets_and_dialog_sheets_get_a_tab_and_a_panel(kinds):
@@ -329,9 +329,9 @@ def linked_book(path):
 
 def test_links_to_another_sheet_on_the_page_go_there(tmp_path):
     markup = page(linked_book(tmp_path / "links.xlsx"))
-    hrefs = re.findall(r'<a href="(#sp-\d+-[^"]+)">', markup)
-    assert hrefs == ["#sp-2-B2", "#sp-2-C3", "#sp-1-A1", "#sp-1-A2"]  # the last one back
-    for target in ("sp-2-B2", "sp-2-C3", "sp-1-A1", "sp-1-A2"):
+    hrefs = re.findall(r'<a href="(#sm-\d+-[^"]+)">', markup)
+    assert hrefs == ["#sm-2-B2", "#sm-2-C3", "#sm-1-A1", "#sm-1-A2"]  # the last one back
+    for target in ("sm-2-B2", "sm-2-C3", "sm-1-A1", "sm-1-A2"):
         assert markup.count(f'id="{target}"') == 1, target
     # The hidden sheet, a cell not drawn and a defined name: anchors that go nowhere.
     assert markup.count("<a>") == 3
@@ -339,7 +339,7 @@ def test_links_to_another_sheet_on_the_page_go_there(tmp_path):
 
 def test_a_one_sheet_render_keeps_its_links_and_ids(tmp_path):
     markup = sheetmosaic.render(linked_book(tmp_path / "links.xlsx"), "html", on_notice="ignore")
-    assert re.findall(r'<a href="(#[^"]+)">', markup) == ["#sp-A1"]
+    assert re.findall(r'<a href="(#[^"]+)">', markup) == ["#sm-A1"]
     assert markup.count("<a>") == 5
 
 
@@ -378,7 +378,7 @@ def test_the_default_is_one_warning_per_sheet_and_one_for_the_workbook(kinds):
 
 def test_the_page_lists_its_notices_on_request(kinds):
     markup = page(kinds, notices=True)
-    assert markup.count('<details class="sp-notices"') == 2
+    assert markup.count('<details class="sm-notices"') == 2
     assert "chartsheets not shown: &#x27;Chart&#x27;" in markup
 
 
@@ -394,10 +394,10 @@ def fills_book(path):
 
 def test_generated_classes_are_unique_to_each_sheet(tmp_path):
     markup = page(fills_book(tmp_path / "fills.xlsx"))
-    assert re.findall(r'<i class="(sp-f-[a-z-]+)"', markup) == ["sp-f-a-a", "sp-f-b-a"]
-    assert markup.count(".sheetmosaic .sp-f-a-a {") == markup.count(".sheetmosaic .sp-f-b-a {") == 1
+    assert re.findall(r'<i class="(sm-f-[a-z-]+)"', markup) == ["sm-f-a-a", "sm-f-b-a"]
+    assert markup.count(".sheetmosaic .sm-f-a-a {") == markup.count(".sheetmosaic .sm-f-b-a {") == 1
     single = sheetmosaic.render(fills_book(tmp_path / "one.xlsx"), "html", on_notice="ignore")
-    assert re.findall(r'<i class="(sp-f-[a-z-]+)"', single) == ["sp-f-a"]
+    assert re.findall(r'<i class="(sm-f-[a-z-]+)"', single) == ["sm-f-a"]
 
 
 def test_the_page_bounds_its_cells_together(tabs):
@@ -410,10 +410,10 @@ def test_the_page_bounds_its_cells_together(tabs):
 def test_a_fragment_and_options(tabs):
     markup = page(tabs, fragment=True, column_headings=True, color_scheme="dark")
     assert markup.startswith("<style>\n")
-    assert '<div class="sp-book">' in markup
+    assert '<div class="sm-book">' in markup
     assert "<body>" not in markup
     assert 'data-color-scheme="dark"' in markup
-    assert ".sp-book > nav a { background: #3a3a3a; color: #bbbbbb; }" in markup
+    assert ".sm-book > nav a { background: #3a3a3a; color: #bbbbbb; }" in markup
     with pytest.raises(TypeError):
         sheetmosaic.render_workbook(tabs, bogus=True)
 
@@ -433,7 +433,7 @@ def test_an_open_book_is_left_open_and_out_is_written(tabs):
 
 def test_cli_all_sheets(tabs, capsys):
     assert main(["view", str(tabs), "--all-sheets", "-t", "html", "--notices", "none"]) == 0
-    assert '<div class="sp-book">' in capsys.readouterr().out
+    assert '<div class="sm-book">' in capsys.readouterr().out
     assert main(["view", str(tabs), "--all-sheets", "--hidden", "--notices", "none"]) == 0
     assert ">Secret</a>" not in capsys.readouterr().out  # --hidden is rows and columns
     assert main(["view", str(tabs), "--all-sheets", "--hidden-sheets", "--notices", "none"]) == 0
@@ -507,7 +507,7 @@ def test_a_tab_color_reaches_css_only_as_hex(kinds, color):
     assert "<b>" not in markup
     assert "GGGG" not in markup
     assert "x:url" not in markup
-    assert f"nav a.sp-t-b {{ background: #{expected};" in markup
+    assert f"nav a.sm-t-b {{ background: #{expected};" in markup
 
 
 def test_a_dialog_sheets_tab_color_is_drawn(kinds):
@@ -516,7 +516,7 @@ def test_a_dialog_sheets_tab_color_is_drawn(kinds):
         "xl/worksheets/sheet2.xml",
         lambda t: t.replace("<sheetPr>", '<sheetPr><tabColor rgb="FF00FF00" />', 1),
     )
-    assert ".sp-book > nav a.sp-t-b { background: #00FF00; color: #000000; }" in page(kinds)
+    assert ".sm-book > nav a.sm-t-b { background: #00FF00; color: #000000; }" in page(kinds)
 
 
 @pytest.mark.parametrize(

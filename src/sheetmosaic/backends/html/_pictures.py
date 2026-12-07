@@ -56,7 +56,7 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
     width = page.x(sheet.width_pt) - left
     height = page.y((last.y_pt or 0.0) + (last.height_pt or 0.0)) - top
     out.write(
-        f'<div class="sp-pictures" style="left:{left}px;top:{top}px;'
+        f'<div class="sm-pictures" style="left:{left}px;top:{top}px;'
         f'width:{width}px;height:{height}px">{"".join(marks)}</div>'
     )
 
@@ -67,9 +67,9 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
     alt = html.escape(picture.description or "", quote=True)
     source = _source(draw) if kind(picture) == "image" else None
     if source is None:
-        return f'<div class="sp-picture sp-placeholder" title="{alt}" style="{box}"></div>'
+        return f'<div class="sm-picture sm-placeholder" title="{alt}" style="{box}"></div>'
     if not transformed(picture):
-        return f'<img class="sp-picture" alt="{alt}" src="{source}" style="{box}">'
+        return f'<img class="sm-picture" alt="{alt}" src="{source}" style="{box}">'
     # The frame, flipped and then turned about its center (CSS applies the last first), cuts the
     # image, which the crop moves and stretches (layout's ``frame``).
     found = frame(draw)
@@ -83,11 +83,11 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
         turn.append(f"scale({-1 if found.flip_h else 1},{-1 if found.flip_v else 1})")
     transform = f";transform:{' '.join(turn)}" if turn else ""
     return (
-        f'<div class="sp-picture" style="{box}">'
-        f'<div class="sp-frame" style="left:{_px((found.left - draw.left) * scale)}px;'
+        f'<div class="sm-picture" style="{box}">'
+        f'<div class="sm-frame" style="left:{_px((found.left - draw.left) * scale)}px;'
         f"top:{_px((found.top - draw.top) * scale)}px;width:{_px(width)}px;"
         f'height:{_px(height)}px{transform}">'
-        f'<img class="sp-image" alt="{alt}" src="{source}" style="left:{_px(-left * image_w)}px;'
+        f'<img class="sm-image" alt="{alt}" src="{source}" style="left:{_px(-left * image_w)}px;'
         f'top:{_px(-top * image_h)}px;width:{_px(image_w)}px;height:{_px(image_h)}px">'
         "</div></div>"
     )

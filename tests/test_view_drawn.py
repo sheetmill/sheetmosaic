@@ -84,9 +84,9 @@ def test_lines_tiles_and_symbols_keep_their_screen_size(tmp_path):
     path = _workbook(tmp_path)
     at_100, at_200 = _html(path), _html(path, zoom=200)
     # Borders, rules and gridlines are drawn in CSS px that do not depend on the zoom.
-    for pattern in (r"border-left:(\d+)px", r"border-bottom:(\d+)px", r'class="sp-rule"'):
+    for pattern in (r"border-left:(\d+)px", r"border-bottom:(\d+)px", r'class="sm-rule"'):
         assert re.findall(pattern, at_100) == re.findall(pattern, at_200)
-    assert ".sp-rule { position: absolute; height: 1px;" in at_200
+    assert ".sm-rule { position: absolute; height: 1px;" in at_200
     assert "border-left: 1px solid var(--sheetmosaic-grid)" in at_200
 
 
@@ -144,13 +144,13 @@ def _frozen(tmp_path, x=1, y=2, top_left="B3", view_top_left="", state="frozen",
 
 def _panes(page):
     """Each pane copy's markup by its class."""
-    pattern = r'<div class="sp-pane sp-pane-(\w+)"[^>]*>(.*?)</div>\n</div>'
+    pattern = r'<div class="sm-pane sm-pane-(\w+)"[^>]*>(.*?)</div>\n</div>'
     return dict(re.findall(pattern, page, re.S))
 
 
 def test_a_frozen_pane_holds_its_rows_and_columns_on_a_page(tmp_path):
     page = _html(_frozen(tmp_path))
-    assert page.count('<div class="sp-panes">') == 1
+    assert page.count('<div class="sm-panes">') == 1
     panes = _panes(page)
     assert set(panes) == {"left", "top", "corner"}
     # The copies hold only the frozen rows (with the headings' row) or the frozen columns.
@@ -162,14 +162,14 @@ def test_a_frozen_pane_holds_its_rows_and_columns_on_a_page(tmp_path):
     assert "r8c2" not in panes["left"]
     assert "r3c1" not in panes["top"]
     # Cell ids stay unique: only the sheet itself carries them.
-    assert page.count('id="sp-A1"') == 1
+    assert page.count('id="sm-A1"') == 1
     assert "position: sticky" in page
     assert "<script" not in page.lower()
 
 
 def test_the_freeze_lines_are_drawn_where_the_split_is(tmp_path):
     page = _html(_frozen(tmp_path), column_headings=False, row_headings=False)
-    pattern = r'class="sp-freeze" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px"'
+    pattern = r'class="sm-freeze" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px"'
     lines = re.findall(pattern, page)
     # Two lines in the sheet and in each of its three copies.
     assert len(lines) == 8
@@ -185,10 +185,10 @@ def test_the_freeze_lines_are_drawn_where_the_split_is(tmp_path):
 def test_a_fragment_draws_only_the_freeze_lines_by_default(tmp_path):
     path = _frozen(tmp_path)
     fragment = _html(path, fragment=True)
-    assert "sp-panes" not in fragment.split("</style>")[1]
-    assert fragment.count('class="sp-freeze"') == 2
-    assert 'class="sp-panes"' in _html(path, fragment=True, freeze="panes")
-    assert 'class="sp-panes"' not in _html(path, freeze="static")
+    assert "sm-panes" not in fragment.split("</style>")[1]
+    assert fragment.count('class="sm-freeze"') == 2
+    assert 'class="sm-panes"' in _html(path, fragment=True, freeze="panes")
+    assert 'class="sm-panes"' not in _html(path, freeze="static")
 
 
 def test_the_saved_scroll_position_is_not_followed(tmp_path):
@@ -197,7 +197,7 @@ def test_the_saved_scroll_position_is_not_followed(tmp_path):
     panes = _panes(page)
     assert set(panes) == {"top"}
     assert panes["top"].count("<tr") == 5  # the headings' row and rows 1 to 4
-    assert "r1c1" in page.split('<div class="sp-pane ')[0]
+    assert "r1c1" in page.split('<div class="sm-pane ')[0]
 
 
 @pytest.mark.parametrize(
@@ -207,11 +207,11 @@ def test_the_saved_scroll_position_is_not_followed(tmp_path):
 )
 def test_nothing_is_frozen_without_a_split_inside_the_range(tmp_path, x, y, top_left, state):
     page = _html(_frozen(tmp_path, x=x, y=y, top_left=top_left, state=state))
-    assert "sp-freeze" not in page
+    assert "sm-freeze" not in page
 
 
 def test_a_frozen_split_pane_is_drawn_as_frozen(tmp_path):
-    assert 'class="sp-panes"' in _html(_frozen(tmp_path, state="frozenSplit"))
+    assert 'class="sm-panes"' in _html(_frozen(tmp_path, state="frozenSplit"))
 
 
 def test_text_reaching_into_the_frozen_columns_is_in_their_copy(tmp_path):
@@ -278,7 +278,7 @@ def test_print_areas_are_blocks_of_one_html_page(tmp_path):
     path = _with_area(tmp_path, "Sheet!$C$4:$D$5,Sheet!$A$1:$B$2")
     page = sheetmosaic.render(path, "html", print_area=True, on_notice="ignore")
     assert page.count("<html") == 1
-    assert page.count('<div class="sp-area">') == 2
+    assert page.count('<div class="sm-area">') == 2
     assert page.index("r4c3") < page.index("r1c1")
 
 
@@ -373,13 +373,13 @@ def _with_breaks(tmp_path, rows=(2,), columns=(1,), hidden_row=None):
 
 
 def _marks(page):
-    pattern = r'class="sp-pagebreak" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px"'
+    pattern = r'class="sm-pagebreak" style="left:(\d+)px;top:(\d+)px;width:(\d+)px;height:(\d+)px"'
     return [tuple(int(v) for v in m) for m in re.findall(pattern, page)]
 
 
 def test_page_breaks_are_marked_only_on_request(tmp_path):
     path = _with_breaks(tmp_path)
-    assert "sp-pagebreak" not in _html(path, column_headings=False, row_headings=False)
+    assert "sm-pagebreak" not in _html(path, column_headings=False, row_headings=False)
     page = _html(path, column_headings=False, row_headings=False, page_breaks=True)
     marks = _marks(page)
     assert len(marks) == 2
@@ -398,7 +398,7 @@ def test_page_breaks_are_marked_only_on_request(tmp_path):
 )
 def test_breaks_at_or_past_the_edge_are_not_marked(tmp_path, rows, columns):
     page = _html(_with_breaks(tmp_path, rows, columns), page_breaks=True)
-    assert "sp-pagebreak" not in page
+    assert "sm-pagebreak" not in page
 
 
 def test_a_break_below_a_hidden_row_is_marked_before_the_next_drawn_row(tmp_path):
@@ -426,7 +426,7 @@ def test_the_cli_marks_page_breaks_in_html_only(tmp_path, capsys):
 
     path = str(_with_breaks(tmp_path))
     assert main(["view", path, "-t", "html", "--page-breaks", "--notices", "none"]) == 0
-    assert "sp-pagebreak" in capsys.readouterr().out
+    assert "sm-pagebreak" in capsys.readouterr().out
     assert main(["view", path, "-t", "csv", "--page-breaks"]) == 2
 
 
@@ -450,10 +450,10 @@ def test_a_copy_holds_only_the_fills_and_borders_that_start_in_it(tmp_path):
         ),
     )
     page = _html(path)
-    body, left = page.split('<div class="sp-pane ')[0], _panes(page)["left"]
+    body, left = page.split('<div class="sm-pane ')[0], _panes(page)["left"]
 
     def boxes(markup, layer):
-        found = re.search(rf'<div class="sp-{layer}">(.*?)</div>', markup)
+        found = re.search(rf'<div class="sm-{layer}">(.*?)</div>', markup)
         return found.group(1).count("<i ") if found else 0
 
     assert (boxes(body, "borders"), boxes(body, "fills")) == (2, 2)

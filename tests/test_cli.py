@@ -55,7 +55,7 @@ def test_view_options(book):
     assert run(book, "-t", "csv", "-r", "A1:A2")[1] == "a long text value\n1234.5\n"
     page = run(book, "-t", "html", "--column-headings")[1]
     assert page.startswith("<!doctype html>")
-    assert '<th class="sp-colhead" scope="col">A</th>' in page
+    assert '<th class="sm-colhead" scope="col">A</th>' in page
     assert run(book, "--list")[1] == "Data\nOther\n"
 
 
@@ -248,8 +248,8 @@ def test_view_passes_notes_through(tmp_path):
     assert (status, out) == (0, "Total          42\n\nB1  Checked\n")
     assert err.startswith("sheetmosaic: comment: notes approximated in text")
     status, out, _ = run(path, "-t", "html", "--notes", "all")
-    assert 'class="sp-note-box"' in out
+    assert 'class="sm-note-box"' in out
     status, out, _ = run(path, "--all-sheets", "--notes", "hover")
-    assert 'class="sp-hover"' in out
+    assert 'class="sm-hover"' in out
     with pytest.raises(SystemExit):
         cli._parser().parse_args(["view", str(path), "--notes", "some"])

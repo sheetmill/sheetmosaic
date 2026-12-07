@@ -33,8 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no `sheetpeek` command. The HTML output's hooks are renamed in step, with no aliases: the
   wrapper's class `sheetpeek` is `sheetmosaic`, the custom properties `--sheetpeek-*` are
   `--sheetmosaic-*`, and the fonts `sheetpeek-calibri` and `sheetpeek-calibri-fallback` are
-  `sheetmosaic-calibri` and `sheetmosaic-calibri-fallback`. The `sp-*` classes keep their
-  names.
+  `sheetmosaic-calibri` and `sheetmosaic-calibri-fallback`; the `sp-*` classes and ids are
+  `sm-*` (`sp-area` is `sm-area`, a cell's anchor `sp-<n>-<cell>` is `sm-<n>-<cell>`).
 - `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
   `--recalc-on-load` take `"excel"`, `"full"` and `"off"`:
   `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values

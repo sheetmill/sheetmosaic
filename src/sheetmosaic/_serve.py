@@ -47,12 +47,12 @@ _LOOPBACK_NAMES = frozenset({"localhost", "127.0.0.1", "[::1]"})
 _HOST = re.compile(r"(\[[^\]]*\]|[^:\[\]]+)(?::\d*)?")
 _PAGE_CSS = """\
 body { margin: 0; font: 13px -apple-system, "Segoe UI", sans-serif; background: #ffffff; }
-.sp-bar { padding: 8px 12px; border-bottom: 1px solid #d4d4d4; background: #f7f7f7; }
-.sp-bar a, .sp-bar span { margin-right: 12px; }
-.sp-bar .sp-current { font-weight: 600; margin-right: 12px; }
-.sp-sheet { padding: 12px; }
-.sp-list { padding: 12px 24px; line-height: 1.8; }
-.sp-error { padding: 12px; color: #a00000; }
+.sm-bar { padding: 8px 12px; border-bottom: 1px solid #d4d4d4; background: #f7f7f7; }
+.sm-bar a, .sm-bar span { margin-right: 12px; }
+.sm-bar .sm-current { font-weight: 600; margin-right: 12px; }
+.sm-sheet { padding: 12px; }
+.sm-list { padding: 12px 24px; line-height: 1.8; }
+.sm-error { padding: 12px; color: #a00000; }
 """
 
 
@@ -164,8 +164,8 @@ class _Handler(BaseHTTPRequestHandler):
             for p in workbooks(self.root)
         )
         title = html.escape(self.root.name or "/")
-        body = f'<div class="sp-bar"><span class="sp-current">{title}</span></div>\n'
-        body += f'<div class="sp-list">{items or "No .xlsx files here."}</div>\n'
+        body = f'<div class="sm-bar"><span class="sm-current">{title}</span></div>\n'
+        body += f'<div class="sm-list">{items or "No .xlsx files here."}</div>\n'
         return _page(f"sheetmosaic: {self.root.name}", body)
 
     def view(self, relative: str, query: dict[str, list[str]]) -> tuple[HTTPStatus, bytes]:
@@ -227,7 +227,7 @@ class _Handler(BaseHTTPRequestHandler):
         # fill, border, outline and freeze classes).
         fragment = out.getvalue().replace(f"<style>\n{CSS}", "<style>\n", 1)
         tabs = "".join(
-            f'<span class="sp-current">{html.escape(i.name)}</span>'
+            f'<span class="sm-current">{html.escape(i.name)}</span>'
             if i.name == sheet.name
             else f'<a href="{_link(name, i.name)}">{html.escape(i.name)}</a>'
             if i.readable
@@ -235,15 +235,15 @@ class _Handler(BaseHTTPRequestHandler):
             for i in infos
         )
         body = (
-            f'<div class="sp-bar"><a href="/">All workbooks</a>'
-            f'<span class="sp-current">{html.escape(name.as_posix())}</span> {tabs}</div>\n'
-            f'<div class="sp-sheet">{fragment}</div>\n'
+            f'<div class="sm-bar"><a href="/">All workbooks</a>'
+            f'<span class="sm-current">{html.escape(name.as_posix())}</span> {tabs}</div>\n'
+            f'<div class="sm-sheet">{fragment}</div>\n'
         )
         return HTTPStatus.OK, _page(f"{sheet.name} - {name.name}", body)
 
     def error(self, message: str) -> bytes:
-        bar = '<div class="sp-bar"><a href="/">All workbooks</a></div>\n'
-        return _page("sheetmosaic", f'{bar}<div class="sp-error">{html.escape(message)}</div>\n')
+        bar = '<div class="sm-bar"><a href="/">All workbooks</a></div>\n'
+        return _page("sheetmosaic", f'{bar}<div class="sm-error">{html.escape(message)}</div>\n')
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - http.server's name
         # http.server's own log_message escapes control characters; a request line is anyone's.

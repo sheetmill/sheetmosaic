@@ -25,13 +25,13 @@ FREEZE_LINE = "9b9b9b"
 
 CSS = f"""\
 .sheetmosaic {{ --sheetmosaic-freeze: #{FREEZE_LINE}; }}
-.sheetmosaic .sp-freeze {{ position: absolute; background: var(--sheetmosaic-freeze); }}
-.sp-panes {{ display: inline-grid; vertical-align: top; }}
-.sp-panes > * {{ grid-area: 1 / 1; align-self: start; justify-self: start; }}
-.sp-panes > .sp-pane {{ position: sticky; overflow: hidden; }}
-.sp-panes > .sp-pane-left {{ left: 0; z-index: 1; }}
-.sp-panes > .sp-pane-top {{ top: 0; z-index: 2; }}
-.sp-panes > .sp-pane-corner {{ top: 0; left: 0; z-index: 3; }}
+.sheetmosaic .sm-freeze {{ position: absolute; background: var(--sheetmosaic-freeze); }}
+.sm-panes {{ display: inline-grid; vertical-align: top; }}
+.sm-panes > * {{ grid-area: 1 / 1; align-self: start; justify-self: start; }}
+.sm-panes > .sm-pane {{ position: sticky; overflow: hidden; }}
+.sm-panes > .sm-pane-left {{ left: 0; z-index: 1; }}
+.sm-panes > .sm-pane-top {{ top: 0; z-index: 2; }}
+.sm-panes > .sm-pane-corner {{ top: 0; left: 0; z-index: 3; }}
 """
 """The stylesheet of a page with a frozen pane."""
 
@@ -68,7 +68,7 @@ BREAK_LINE = "0000d0"
 
 BREAK_CSS = f"""\
 .sheetmosaic {{ --sheetmosaic-page-break: #{BREAK_LINE}; }}
-.sheetmosaic .sp-pagebreak {{ position: absolute; background: var(--sheetmosaic-page-break); }}
+.sheetmosaic .sm-pagebreak {{ position: absolute; background: var(--sheetmosaic-page-break); }}
 """
 """The stylesheet of a page with page-break marks."""
 
@@ -106,12 +106,12 @@ def marks(page: Page) -> str:
     last = sheet.rows[-1]
     bottom = page.y((last.y_pt or 0) + (last.height_pt or 0)) + 1
     found = [
-        f'<i class="sp-pagebreak" style="left:{left}px;top:{page.y(sheet.rows[k].y_pt or 0) - 1}px;'
+        f'<i class="sm-pagebreak" style="left:{left}px;top:{page.y(sheet.rows[k].y_pt or 0) - 1}px;'
         f'width:{page.width - left}px;height:3px"></i>'
         for k in rows
     ]
     found += [
-        f'<i class="sp-pagebreak" style="left:{page.x(sheet.columns[k].x_pt or 0) - 1}px;'
+        f'<i class="sm-pagebreak" style="left:{page.x(sheet.columns[k].x_pt or 0) - 1}px;'
         f'top:{top}px;width:3px;height:{bottom - top}px"></i>'
         for k in columns
     ]
@@ -133,29 +133,29 @@ def write(page: Page, out: TextIO) -> None:
     lines = breaks
     if y is not None:
         left = page.x(0)
-        lines += f'<i class="sp-freeze" style="left:{left}px;top:{y}px;'
+        lines += f'<i class="sm-freeze" style="left:{left}px;top:{y}px;'
         lines += f'width:{page.width - left}px;height:1px"></i>'
     if x is not None:
         top = page.y(0)
-        lines += f'<i class="sp-freeze" style="left:{x}px;top:{top}px;'
+        lines += f'<i class="sm-freeze" style="left:{x}px;top:{top}px;'
         lines += f'width:1px;height:{bottom - top}px"></i>'
     backend = page.backend
     mode = backend.freeze or ("static" if backend.fragment else "panes")
     if mode == "static":
         page.write(out, lines=lines)
         return
-    out.write('<div class="sp-panes">')
+    out.write('<div class="sm-panes">')
     page.write(out, lines=lines)
     if x is not None:
-        out.write(f'<div class="sp-pane sp-pane-left" style="width:{x + 1}px">')
+        out.write(f'<div class="sm-pane sm-pane-left" style="width:{x + 1}px">')
         page.write(out, columns=columns, lines=lines)
         out.write("</div>")
     if y is not None:
-        out.write(f'<div class="sp-pane sp-pane-top" style="height:{y + 1}px">')
+        out.write(f'<div class="sm-pane sm-pane-top" style="height:{y + 1}px">')
         page.write(out, rows=rows, lines=lines)
         out.write("</div>")
     if x is not None and y is not None:
-        out.write(f'<div class="sp-pane sp-pane-corner" style="width:{x + 1}px;height:{y + 1}px">')
+        out.write(f'<div class="sm-pane sm-pane-corner" style="width:{x + 1}px;height:{y + 1}px">')
         page.write(out, rows=rows, columns=columns, lines=lines)
         out.write("</div>")
     out.write("</div>\n")

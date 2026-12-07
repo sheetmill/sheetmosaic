@@ -255,7 +255,7 @@ def test_rich_shows_a_pattern_as_its_blend_and_reports_it(tmp_path):
 
 
 def boxes(page):
-    return re.findall(r'<i class="(sp-f-[a-z]+)" style="([^"]*)"></i>', page)
+    return re.findall(r'<i class="(sm-f-[a-z]+)" style="([^"]*)"></i>', page)
 
 
 def rule(page, name):

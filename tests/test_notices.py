@@ -695,11 +695,11 @@ def test_an_html_page_can_list_what_it_does_not_show(every, tmp_path):
     page = sheetmosaic.render(
         path, sheetmosaic.backends.HTMLBackend(notices=True), sheet="All", on_notice="ignore"
     )
-    assert '<details class="sp-notices"' in page
+    assert '<details class="sm-notices"' in page
     assert "unrecognized sheet extensions not shown" in page
     assert "<script" not in page
     plain = sheetmosaic.render(path, "html", sheet="All", on_notice="ignore")
-    assert "sp-notices" not in plain
+    assert "sm-notices" not in plain
 
 
 # The command line.

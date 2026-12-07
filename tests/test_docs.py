@@ -186,10 +186,13 @@ FORMER = "sheet" + "peek"
 """The package's name up to 0.9.0, a retired name, spelled so that this file does not hold it."""
 FORMER_NOTE = f"The package was published as `{FORMER}` up to 0.9.0."
 """The one line, in README.md and the documentation's landing page, that names it."""
+FORMER_PREFIX = re.compile(r"(?<![A-Za-z0-9_])sp-")
+"""The prefix of the HTML output's classes and ids up to 0.9.0 (now ``sm-``). The output itself is
+checked in ``tests/test_html.py``, since classes and ids are assembled at run time."""
 
 
 def former_name_lines(path: Path, text: str) -> list[int]:
-    """Lines of ``text`` that name the former name outside what keeps it.
+    """Lines of ``text`` that name the former name, or use the former prefix, outside what keeps it.
 
     Kept: the captures and their job manifests (``tests/captures/``, data Excel and the capture
     runs wrote); the changelog's released entries (history) and, in its unreleased section, the
@@ -209,7 +212,11 @@ def former_name_lines(path: Path, text: str) -> list[int]:
         kept |= set(range(start, end))
     if relative in ("README.md", "docs/index.md", "PKG-INFO"):
         kept |= {i for i, line in enumerate(lines) if line == FORMER_NOTE}
-    return [i + 1 for i, line in enumerate(lines) if FORMER in line.lower() and i not in kept]
+    return [
+        i + 1
+        for i, line in enumerate(lines)
+        if (FORMER in line.lower() or FORMER_PREFIX.search(line)) and i not in kept
+    ]
 
 
 def text_files() -> list[Path]:
@@ -258,6 +265,7 @@ def test_the_former_name_scan_finds_it_outside_what_keeps_it():
     assert former_name_lines(readme, f"{FORMER_NOTE}\nimport {FORMER}\n") == [2]
     assert former_name_lines(ROOT / "PKG-INFO", f"Name: x\n{FORMER_NOTE}\n{FORMER}") == [3]
     assert former_name_lines(ROOT / "src" / "x.py", FORMER.upper()) == [1]
+    assert former_name_lines(ROOT / "src" / "x.py", 'f"sp-b-{tag}"\nwsp-x\nsm-b') == [1]
     assert former_name_lines(ROOT / "tests" / "captures" / "x.tsv", FORMER) == []
     changelog = "\n".join(
         [

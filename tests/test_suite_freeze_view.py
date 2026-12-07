@@ -93,7 +93,7 @@ def test_the_expected_lines_are_sheetmosaics(folder):
     )
 
     def thickness(name):
-        found = re.findall(rf'class="sp-{name}" style="[^"]*width:(\d+)px;height:(\d+)px"', page)
+        found = re.findall(rf'class="sm-{name}" style="[^"]*width:(\d+)px;height:(\d+)px"', page)
         return [min(float(w), float(h)) for w, h in found]
 
     freeze, breaks = thickness("freeze"), thickness("pagebreak")
@@ -104,7 +104,7 @@ def test_the_expected_lines_are_sheetmosaics(folder):
     normal = sheetmosaic.render(
         folder / "freeze_view_normal.xlsx", HTMLBackend(), on_notice="ignore"
     )
-    assert "sp-pagebreak" not in normal
+    assert "sm-pagebreak" not in normal
 
 
 def test_the_expected_spills_are_sheetmosaics(folder):

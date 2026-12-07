@@ -303,10 +303,10 @@ def test_html_draws_the_grid_color_one_device_pixel_wide(tmp_path):
     text = sheetmosaic.render(
         sheetmosaic.read(grid_book(tmp_path, palette=custom_palette()), platform="mac"), "html"
     )
-    assert f'<div class="sheetmosaic sp-g-{TEAL}"' in text
-    assert f".sheetmosaic.sp-g-{TEAL} {{ --sheetmosaic-grid: #{TEAL}; }}" in text
+    assert f'<div class="sheetmosaic sm-g-{TEAL}"' in text
+    assert f".sheetmosaic.sm-g-{TEAL} {{ --sheetmosaic-grid: #{TEAL}; }}" in text
     widths = "border-left-width: 0.5px; border-top-width: 0.5px;"
-    assert f".sheetmosaic.sp-g-{TEAL} td {{ {widths} }}" in text
+    assert f".sheetmosaic.sm-g-{TEAL} td {{ {widths} }}" in text
 
 
 def test_a_fill_covers_a_colored_gridline(tmp_path):
@@ -321,8 +321,8 @@ def test_hidden_gridlines_draw_no_grid_color(tmp_path):
     sheet = sheetmosaic.read(grid_book(tmp_path, gridlines=False), platform="mac")
     assert sheet.grid_color == "FF0000"
     text = sheetmosaic.render(sheet, "html")
-    assert "sp-g-" not in text
-    assert "sp-nogrid" in text
+    assert "sm-g-" not in text
+    assert "sm-nogrid" in text
     assert "grid.color" not in sheet.layout("excel").features
 
 

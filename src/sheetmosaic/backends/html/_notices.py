@@ -31,7 +31,7 @@ def write_notices(
     if not notices:
         return
     out.write(
-        '<details class="sp-notices" style="margin-top:8px;font:12px/1.4 system-ui,sans-serif">'
+        '<details class="sm-notices" style="margin-top:8px;font:12px/1.4 system-ui,sans-serif">'
         f"<summary>Not shown in this view ({len(notices)})</summary>"
         "<ul>\n"
     )

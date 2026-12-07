@@ -42,7 +42,7 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
             continue
         size = max(1, round(draw.mark_size * scale))
         mark = (
-            f'<img class="sp-mark" alt="" src="{_mark(draw, size)}" '
+            f'<img class="sm-mark" alt="" src="{_mark(draw, size)}" '
             f'style="left:{x - left}px;top:{y - top}px;width:{size}px;height:{size}px">'
         )
         if draw.box is None:
@@ -57,11 +57,11 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
         width = page.x((column.x_pt or 0.0) + (column.width_pt or 0.0)) - cx
         height = page.y((row.y_pt or 0.0) + (row.height_pt or 0.0)) - cy
         target = (
-            f'<div class="sp-note-cell" style="left:{cx - left}px;top:{cy - top}px;'
+            f'<div class="sm-note-cell" style="left:{cx - left}px;top:{cy - top}px;'
             f'width:{width}px;height:{height}px"></div>'
         )
         marks.append(
-            f'<div class="sp-hover">{target}{mark}<div class="sp-hide">{parts}</div></div>'
+            f'<div class="sm-hover">{target}{mark}<div class="sm-hide">{parts}</div></div>'
         )
     if not marks:
         return
@@ -69,7 +69,7 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
     width = page.x(sheet.width_pt) - left
     height = page.y((last.y_pt or 0.0) + (last.height_pt or 0.0)) - top
     out.write(
-        f'<div class="sp-notes" style="left:{left}px;top:{top}px;'
+        f'<div class="sm-notes" style="left:{left}px;top:{top}px;'
         f'width:{width}px;height:{height}px">{"".join(marks)}</div>'
     )
 
@@ -104,7 +104,7 @@ def _line(page: Page, draw: NoteDraw, scale: float, left: int, top: int) -> str:
         return ""
     turn = math.degrees(math.atan2(dy, dx))
     return (
-        f'<div class="sp-note-line" style="left:{page.x(x0) - left}px;top:{page.y(y0) - top}px;'
+        f'<div class="sm-note-line" style="left:{page.x(x0) - left}px;top:{page.y(y0) - top}px;'
         f'width:{_px(length)}px;background:#{draw.stroke};transform:rotate({_px(turn)}deg)"></div>'
     )
 
@@ -127,4 +127,4 @@ def _box(page: Page, draw: NoteDraw, scale: float, left: int, top: int) -> str:
         font = _text._font(span.font, span.font.size * page.zoom / 100)
         color = f";color:#{span.font.color}" if span.font.color else ""
         runs.append(f'<span style="font:{font}{color}">{html.escape(span.text)}</span>')
-    return f'<div class="sp-note-box" style="{style}">{"".join(runs)}</div>'
+    return f'<div class="sm-note-box" style="{style}">{"".join(runs)}</div>'

@@ -243,10 +243,10 @@ def test_rules_are_one_pixel_at_whole_pixels_in_html(tmp_path):
     # Baseline 12 pt is 16 px; the double underline's top is at the baseline, the strike's top
     # 3 pt (4 px) above it. The underline runs 1 pt (1 px here) past the text, the strike not.
     assert (
-        '<i class="sp-rule sp-double" style="left:4px;top:16px;width:29px;color:#FF0000">' in page
+        '<i class="sm-rule sm-double" style="left:4px;top:16px;width:29px;color:#FF0000">' in page
     )
-    assert '<i class="sp-rule" style="left:4px;top:12px;width:28px;color:#FF0000">' in page
-    assert ".sheetmosaic .sp-rule { position: absolute; height: 1px;" in page
+    assert '<i class="sm-rule" style="left:4px;top:12px;width:28px;color:#FF0000">' in page
+    assert ".sheetmosaic .sm-rule { position: absolute; height: 1px;" in page
 
 
 def test_rules_at_36_points_are_two_points_thick(tmp_path):
@@ -452,7 +452,7 @@ def test_windows_draws_a_rule_past_its_row_on_into_the_row_below(tmp_path):
         rendered = sheetmosaic.read(path, platform=platform).layout("excel")
         (run,) = runs_of(rendered, 1, 1)
         assert max(r.y + r.gap + r.thickness for r in run.rules) > run.clip[3]
-        clips[platform] = html(rendered).count('class="sp-clip"')
+        clips[platform] = html(rendered).count('class="sm-clip"')
     assert clips == {"mac": 1, "windows": 2}
 
 

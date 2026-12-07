@@ -328,9 +328,9 @@ def test_an_anchor_wraps_the_cells_text_and_adds_no_look(tmp_path):
     assert "other" not in page
     # The anchor holds the run whole, clip window and all, which spills over the neighbors.
     assert re.search(
-        r'<a [^>]*>(<span class="sp-clip"[^>]*>)?<span class="sp-run"[^>]*>a long', page
+        r'<a [^>]*>(<span class="sm-clip"[^>]*>)?<span class="sm-run"[^>]*>a long', page
     )
-    assert '</a></td><td class="sp-crossed">' in page
+    assert '</a></td><td class="sm-crossed">' in page
     assert ".sheetmosaic a { color: inherit; text-decoration: inherit; }" in page
 
 
@@ -359,13 +359,13 @@ def test_a_link_to_a_shown_cell_goes_to_its_id(tmp_path):
     sheet = sheetmosaic.read(path)
     found = anchors(sheetmosaic.render(sheet, "html", on_notice="ignore"))
     hrefs = {text: a.get("href") for a, text in found.anchors}
-    assert hrefs == {"to C2": "#sp-C2", "to merged": "#sp-D2", "to hidden": None}
-    assert found.ids == {"sp-C2": "td", "sp-D2": "td"}
+    assert hrefs == {"to C2": "#sm-C2", "to merged": "#sm-D2", "to hidden": None}
+    assert found.ids == {"sm-C2": "td", "sm-D2": "td"}
     # Shown with the hidden column, the link goes to it.
     found = anchors(
         sheetmosaic.render(sheet.layout("excel", show_hidden=True), "html", on_notice="ignore")
     )
-    assert {text: a.get("href") for a, text in found.anchors}["to hidden"] == "#sp-F2"
+    assert {text: a.get("href") for a, text in found.anchors}["to hidden"] == "#sm-F2"
 
 
 def test_a_link_elsewhere_is_shown_but_goes_nowhere(tmp_path):

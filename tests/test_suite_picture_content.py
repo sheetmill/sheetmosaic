@@ -189,10 +189,10 @@ def _quadrants_in_html(page):
 
     found = {}
     pattern = re.compile(
-        r'<div class="sp-pictures" style="([^"]+)">|'
-        r'<img class="sp-picture" alt="" src="[^"]+" style="([^"]+)">|'
-        r'<div class="sp-picture" style="([^"]+)"><div class="sp-frame" style="([^"]+)">'
-        r'<img class="sp-image" alt="" src="[^"]+" style="([^"]+)">'
+        r'<div class="sm-pictures" style="([^"]+)">|'
+        r'<img class="sm-picture" alt="" src="[^"]+" style="([^"]+)">|'
+        r'<div class="sm-picture" style="([^"]+)"><div class="sm-frame" style="([^"]+)">'
+        r'<img class="sm-image" alt="" src="[^"]+" style="([^"]+)">'
     )
     origin = (0.0, 0.0)
     k = 0

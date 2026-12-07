@@ -67,13 +67,13 @@ def write_header(page: Page, out: TextIO, lead: str = "") -> None:
         return
     out.write(f'<tr style="height:{page.y(0) - page.gy}px">{lead}')
     if page.backend.row_headings:
-        out.write('<th class="sp-corner"></th>')
+        out.write('<th class="sm-corner"></th>')
     for c in page.sheet.columns:
-        out.write(f'<th class="sp-colhead" scope="col">{c.letter}</th>')
+        out.write(f'<th class="sm-colhead" scope="col">{c.letter}</th>')
     out.write("</tr>")
 
 
 def write_row(page: Page, row: RenderedRow, out: TextIO) -> None:
     """A row's number."""
     if page.backend.row_headings:
-        out.write(f'<th class="sp-rowhead" scope="row">{row.index}</th>')
+        out.write(f'<th class="sm-rowhead" scope="row">{row.index}</th>')
