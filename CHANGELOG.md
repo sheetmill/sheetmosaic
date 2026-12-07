@@ -46,7 +46,10 @@ Requires `xlrecalc>=0.16,<1`, `xlio==0.8.*` and `xlformat>=0.15,<1`. The package
   An empty cell styled only with wrap, an alignment, a number format or a font no longer
   counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
   and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
-  A range given with `ref` still shows every cell in it.
+  A range given with `ref` still shows every cell in it. On the workbook
+  `bench/large_workbook.py` writes (14.8 million cells, nearly all styled and empty), laying out
+  every sheet takes 12.6 s at 883 MiB peak, where 0.9.0 took 52.7 s at 2,040 MiB (best of three,
+  each with the dependency versions it was published with; `ARCHITECTURE.md` §5.2).
 
 ### Added
 - `ReadLimits.UNTRUSTED`: limits for files from people one does not trust, opt-in, as

@@ -2237,39 +2237,24 @@ grows with the range (`max_cells`, §5.5, bounds it). On the workbook `bench/lar
 writes (33 MiB, 14.8 million cells over six sheets, every sheet read) the reader takes 39.8 s at
 793 MiB peak RSS with `recalc_on_load="off"` (§5.7, which gives the run).
 
-Laying out a workbook of that size is measured on one `bench/large_workbook.py` writes: six
+Laying out a workbook of that size is measured on the one `bench/large_workbook.py` writes: six
 sheets, 264,408 rows and 14.8 million cells, nearly all of them styled and empty (two sheets 99
 columns wide), a sheet of 37,000 values, 76 cell formats and 675 strings; its scale multiplies
-the rows. `bench/layout.py` (every sheet in `excel` mode, read time apart) and `bench/read.py`
-(every sheet read, `recalc_on_load="excel"`), on the workbook at scale 1, best of three, each
-version from its own source with the dependency versions it was published with, the versions
-alternating, in fresh processes on a quiet machine (Python 3.11.18, Apple M4 Pro):
+the rows. Its styled empty cells (wrap and top alignment, a number format, a font, no fill or
+border) draw nothing, so its used ranges (§3.2) hold 2.65 million cells. `bench/layout.py` (every
+sheet in `excel` mode, read time apart) and `bench/read.py` (every sheet read,
+`recalc_on_load="excel"`), on the workbook at scale 1, best of three, each in a fresh process
+(sheetmosaic 0.10.0 with xlio 0.8.0, xlformat 0.15.0 and xlrecalc 0.16.0; Python 3.11.18, macOS,
+Apple M4 Pro):
 
-| | 0.5.0 (xlformat 0.8.0, xlrecalc 0.10.1) | `731fc22` (xlformat 0.9.0, xlrecalc 0.11.0) |
+| | time | peak RSS |
 |---|---|---|
-| layout: time | 54.74 s | 50.70 s |
-| layout: peak RSS | 3,508 MiB | 1,977 MiB |
-| read: time | 37.95 s | 38.38 s |
-| read: peak RSS | 806 MiB | 811 MiB |
+| layout, every sheet in `excel` mode | 12.59 s | 883 MiB |
+| read, every sheet | 39.33 s | 721 MiB |
 
-The layout keeps no entry of its own for a cell that shows nothing but the default (no text,
-left-aligned), so a sheet of styled empty cells no longer holds a second record of each while
-its output is built: traced (`tracemalloc`), that takes the layout's peak on the workbook's
-largest sheet at scale 0.25 from 700 MiB to 422 MiB. The second column stands for 0.6.0: it was
-measured at `731fc22`, nine commits before 0.6.0, under xlformat 0.9.0; the xlformat 0.10 that
-0.6.0 requires moves only where italic text and Windows text are placed and keeps no new layout
-data, so its figures stand for 0.6.0. Time grows with the rows, doubling from scale 0.25 to 0.5 to 1, and so does memory,
-which a `Sheet` and its layout hold whole. Each version's peak repeated within 2 MiB over the
-three runs and its time within about 2 %, though an earlier, noisier comparison of the same file
-had 0.5.0's layout peak at 2,999 MiB, a difference not explained.
-
-Those figures lay out every styled empty cell. The used range now counts only the cells that draw
-something (§3.2), and the workbook's styled empty cells (wrap and top alignment, a number format,
-a font, no fill or border) draw nothing, so its sheets are laid out at the size of their values:
-measured as above on the same workbook, 0.9.0 against `09c8735`, the layout takes 51.89 s at
-2,022 MiB peak against 12.37 s at 885 MiB. Read at 0.9.0's used ranges, so that both build the
-same grid, the reader takes 39.02 s and 39.67 s (`50892b4`), within the runs' spread: finding
-what draws costs the cell stream nothing measurable.
+Each repeated within 1 % in time and 7 MiB in peak over the three runs. Time and memory grow
+with the cells of the range laid out, which a `Sheet` and its layout hold whole: the same
+workbook with a fill on its styled cells would be laid out at its full 14.8 million cells.
 
 ### 5.3 Dates stay serials
 
