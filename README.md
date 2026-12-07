@@ -89,10 +89,10 @@ Markdown. Whatever an output leaves out is reported, never dropped silently.
 From the command line:
 
 ```bash
-sheetmosaic view sales.xlsx                 # rich on a terminal, plain text when piped
+sheetmosaic view sales.xlsx                  # rich on a terminal, plain text when piped
 sheetmosaic view sales.xlsx -t html > sales.html
 sheetmosaic view sales.xlsx --notes shown    # with the notes, listed after the table
-sheetmosaic serve reports/                  # every workbook under reports/ as HTML pages
+sheetmosaic serve reports/                   # every workbook under reports/ as HTML pages
 ```
 
 `Sheet.layout` gives the layout itself, the data every backend draws from: in `excel` mode each
@@ -111,7 +111,8 @@ and en-US regional settings. `platform="mac"` shows a workbook as Excel for Mac 
 Rows at font sizes above 72 points are unverified.
 
 A file from someone you do not trust is checked before anything parses it, and `limits=` sets what
-a read may cost; the documentation's usage page has the details. `sheetmosaic serve` has no
+a read may cost (`ReadLimits.UNTRUSTED` is a preset for such files); the documentation's usage
+page has the details. `sheetmosaic serve` has no
 authentication: with `--host`, anyone who can reach the address can read the folder. It is not for
 production: it is built on Python's `http.server`, which Python's documentation does not recommend
 for production. For a production service, call the Python API from a web framework and pass

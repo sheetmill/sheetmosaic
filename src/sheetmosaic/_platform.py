@@ -16,7 +16,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from functools import lru_cache
-from typing import TYPE_CHECKING, Any, TypeAlias, cast
+from typing import TYPE_CHECKING, TypeAlias
 
 import xlformat
 
@@ -133,26 +133,13 @@ _SNAKE_UNDERLINES = {
 }
 
 
-@lru_cache(maxsize=1)
-def _xlformat_snake_underlines() -> bool:
-    """Whether the installed xlformat's ``Font`` takes the accounting underlines in snake case.
-
-    xlformat 0.15 does, and warns of the file's camelCase spellings; 0.14 takes only those.
-    """
-    try:
-        xlformat.Font("Calibri", 11.0, underline="single_accounting")
-    except ValueError:
-        return False
-    return True
-
-
 def xlformat_underline(underline: str | None) -> str | None:
-    """A model font's underline (the file's spelling, ``singleAccounting``) for xlformat.
+    """A model font's underline (the file's spelling, ``singleAccounting``) in xlformat's spelling.
 
-    In the spelling the installed xlformat's ``Font`` takes.
+    xlformat's ``Font`` takes the accounting underlines in snake case (``single_accounting``).
     """
-    if underline is None or not _xlformat_snake_underlines():
-        return underline
+    if underline is None:
+        return None
     return _SNAKE_UNDERLINES.get(underline, underline)
 
 
@@ -182,13 +169,11 @@ def drawn_face(
     """
     if covers("text_width", name, platform, bold, italic):
         return name
-    fallback = getattr(xlformat, "fallback_font", None)  # xlformat from 0.15
-    if fallback is None or (platform.name == "windows" and charset in UNMEASURED_CHARSETS):
+    if platform.name == "windows" and charset in UNMEASURED_CHARSETS:
         return None
     try:
-        # Font.family comes with fallback_font (xlformat 0.15); typed as Any until it is the floor
-        spec = cast(Any, xlformat.Font)(name, 11.0, bold, italic, family=family)
-        face = fallback(spec, platform=platform)
+        spec = xlformat.Font(name, 11.0, bold, italic, family=family)
+        face = xlformat.fallback_font(spec, platform=platform)
     except LookupError:
         return None
     return face.name if covers("text_width", face.name, platform, bold, italic) else None

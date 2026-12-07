@@ -14,9 +14,6 @@ from openpyxl.styles import Font
 import sheetmosaic
 from sheetmosaic._platform import covers, resolve
 
-FALLBACK = hasattr(xlformat, "fallback_font")
-needs_fallback = pytest.mark.skipif(not FALLBACK, reason="xlformat without fallback_font")
-
 
 def _book(tmp_path, normal=None, **font):
     wb = openpyxl.Workbook()
@@ -70,7 +67,6 @@ def test_a_style_not_measured_is_measured_as_a_face_without_a_table(tmp_path):
     assert placed(courier) == placed(missing)
 
 
-@needs_fallback
 @pytest.mark.parametrize(
     ("family", "drawn"), [(1, "Times New Roman"), (3, "Courier New"), (2, "Arial"), (None, "Arial")]
 )
@@ -84,7 +80,6 @@ def test_windows_draws_a_name_it_lacks_by_its_family(tmp_path, family, drawn):
     ]
 
 
-@needs_fallback
 @pytest.mark.parametrize(("bold", "drawn"), [(False, "Times New Roman"), (True, "Helvetica")])
 def test_the_mac_draws_a_name_it_lacks_by_its_style(tmp_path, bold, drawn):
     path = _book(tmp_path, name="Univers", sz=10, bold=bold, family=2)
@@ -94,7 +89,6 @@ def test_the_mac_draws_a_name_it_lacks_by_its_style(tmp_path, bold, drawn):
     ]
 
 
-@needs_fallback
 @pytest.mark.parametrize(
     ("platform", "font"),
     [
@@ -110,7 +104,6 @@ def test_where_no_fallback_is_measured_the_face_is_measured_as_calibri(tmp_path,
     assert [(n["font"], n["function"]) for n in found] == [("Univers", "text_width")]
 
 
-@needs_fallback
 def test_the_fallback_face_is_measured(tmp_path):
     # A Normal font in no xlformat table takes its fallback's digit: a Times New Roman book's
     # columns.
@@ -126,7 +119,6 @@ def test_the_fallback_face_is_measured(tmp_path):
     assert [c.width_pt for c in univers] == [c.width_pt for c in tnr]
 
 
-@needs_fallback
 def test_a_fallback_alone_issues_no_warning_and_passes_strict(tmp_path):
     import warnings
 

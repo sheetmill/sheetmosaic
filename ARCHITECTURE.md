@@ -95,8 +95,7 @@ takes both). At Calibri 11, units and points on each platform:
 
 Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
 terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
-xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (with
-xlformat 0.15, §6.2), or, where it names none, as Calibri at the same size, with a
+xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (§6.2), or, where it names none, as Calibri at the same size, with a
 `font.no_metrics` notice (§6.2).
 
 ## 3. The render model
@@ -2193,7 +2192,7 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
 
 ## 5. Reading
 
-sheetmosaic reads a workbook through xlio (`xlio==0.7.*`), the sheetmill project's xlsx reader, after a check
+sheetmosaic reads a workbook through xlio (`xlio==0.8.*`), the sheetmill project's xlsx reader, after a check
 of its own (§5.5). openpyxl is not imported at run time; the tests and the documentation's
 examples build workbooks with it.
 
@@ -2513,9 +2512,7 @@ calculation. `recalc_on_load` takes xlrecalc's three values with its meaning: `"
 default, that rule; `"full"`, every formula evaluated, no cached value trusted; `"off"`, none
 but the formulas without a cached value and the volatile ones. The earlier words `"always"` and
 `"never"` are taken for `"full"` and `"off"` with a `DeprecationWarning` (on the command line, a
-line on standard error) and will be removed in 1.0. xlrecalc 0.15 takes only those earlier
-words, and sheetmosaic passes the mode to it in them (`_recalc._loader`); xlrecalc 0.16 takes
-the three. `open`, `read`, `Book`, `make_server` and the command line's
+line on standard error) and will be removed in 1.0; xlrecalc is given the new word. `open`, `read`, `Book`, `make_server` and the command line's
 `--recalc-on-load` take it. The loader computes as the sheet's platform and regional settings
 say (§3.2): on Excel for Windows `CHAR` and `CODE` in Windows-1252 (`CHAR(128)` is "€") and text
 ordered and compared as Excel for Windows orders it, from xlrecalc's captures of Excel for Windows.
@@ -2610,9 +2607,7 @@ above.
   Where no measured face is named, the font goes on as one without a glyph table (below):
   italic and bold italic on the Mac, which `fallback_font` refuses, and on Windows a symbol (2)
   or Shift-JIS (128) character set (`Font.charset`), for which xlformat's documentation names a
-  face it does not measure, whatever the family class. The fallback needs xlformat 0.15, which
-  has `fallback_font`; with xlformat 0.14, which the requirement still admits, every such name is
-  measured as Calibri and reported `font.no_metrics`, as below.
+  face it does not measure, whatever the family class.
 - **A font without a glyph table** (xlformat measures the families `xlformat.measured_fonts`
   lists, 27 on the Mac; others would raise `LookupError`), or **a style it is not measured in**
   (`measured_fonts` lists a family's styles: on Windows MS Sans Serif in its regular style only),
@@ -3054,9 +3049,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 ### 8.3 Dependencies
 
-- `xlio==0.7.*` (§5): the sheetmill project's reader, pinned to a minor.
-- `xlrecalc>=0.15,<1` (§5.7), imported normally: it is required.
-- `xlformat>=0.14,<1` (§6.4), imported normally: it is required.
+- `xlio==0.8.*` (§5): the sheetmill project's reader, pinned to a minor.
+- `xlrecalc>=0.16,<1` (§5.7), imported normally: it is required.
+- `xlformat>=0.15,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
 - Extra `sheetmosaic[rich]`: `rich>=13`.

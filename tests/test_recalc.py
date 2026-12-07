@@ -168,12 +168,7 @@ def test_recalc_on_load_answers_as_the_separate_check_did(tmp_path, case, mode):
     path = book(
         tmp_path, row(1, A1, STALE, *cells), other=other and row(1, other), by_excel=by_excel
     )
-    word = mode
-    try:
-        check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=word)
-    except ValueError:  # an xlrecalc before the new words takes the earlier ones
-        word = {"full": "always", "off": "never"}[mode]
-        check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=word)
+    check = xlrecalc.RecalcCheck(io.BytesIO(path.read_bytes()), recalc_on_load=mode)
     with xlio.open(path) as opened:
         for each in opened:
             for cell in each.cells():
@@ -182,7 +177,7 @@ def test_recalc_on_load_answers_as_the_separate_check_did(tmp_path, case, mode):
                     check.add(cell.formula.text, cached=cell.type != "none", ca=ca)
         expected = check.finish()
     with xlio.open(path) as opened:
-        assert xlrecalc.Loader(opened, recalc_on_load=word, platform="mac").opening == expected
+        assert xlrecalc.Loader(opened, recalc_on_load=mode, platform="mac").opening == expected
     sheet = sheetmosaic.read(path, "S", recalc_on_load=mode, platform="mac")
     assert [c.value for c in sheet.cells[0][1:]] == shown_values[mode]
 
@@ -684,27 +679,3 @@ def test_the_command_line_help_names_the_new_words_only(capsys):
     assert "{excel,full,off}" in out
     assert "always" not in out
     assert "never" not in out
-
-
-def test_an_xlrecalc_before_the_new_words_is_given_the_earlier_ones(tmp_path, monkeypatch):
-    from sheetmosaic import _recalc
-
-    given = []
-    original = xlrecalc.Loader
-
-    def loader(book, *, recalc_on_load, **options):
-        given.append(recalc_on_load)
-        if recalc_on_load not in ("excel", "always", "never"):
-            raise ValueError(
-                f"recalc_on_load must be one of ('excel', 'always', 'never'): {recalc_on_load!r}"
-            )
-        with warnings.catch_warnings():  # a newer xlrecalc warns of the earlier words
-            warnings.simplefilter("ignore", DeprecationWarning)
-            return original(book, recalc_on_load=recalc_on_load, **options)
-
-    monkeypatch.setattr(xlrecalc, "Loader", loader)
-    monkeypatch.setattr(_recalc, "_xlrecalc_words", None)
-    path = book(tmp_path, row(1, A1, STALE))
-    assert sheetmosaic.read(path, recalc_on_load="full", platform="mac").cell(1, 2).value == 6
-    assert sheetmosaic.read(path, recalc_on_load="off", platform="mac").cell(1, 2).value == 99
-    assert given == ["full", "always", "never"]  # found once, then given in the earlier words

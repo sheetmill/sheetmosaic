@@ -340,8 +340,7 @@ The outcome `substituted` is for information. It marks text drawn in a face othe
 the file names, as Excel draws it: for a font Excel does not have, the face Excel measures it as
 (xlformat's substitution captures, [its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). One notice
 has it, `font.fallback`: a font in none of xlformat's tables is drawn in the face
-`xlformat.fallback_font` names for it. This needs xlformat 0.15; with xlformat 0.14 such a font is
-measured as Calibri and reported `font.no_metrics`.
+`xlformat.fallback_font` names for it.
 
 {func}`sheetmosaic.render` issues one {class}`~sheetmosaic.NotShownWarning` per call when there is
 something to report; substituted notices alone issue none. Filter it as any warning (`warnings.simplefilter("error",

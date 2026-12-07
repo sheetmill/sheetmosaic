@@ -34,9 +34,6 @@ RENAMED: dict[str, RecalcOnLoad] = {"always": "full", "never": "off"}
 RecalcOnLoadArg = RecalcOnLoad | Literal["always", "never"]
 """What the public functions accept: the three words, and the earlier two until their removal in
 1.0."""
-_OLD = {new: old for old, new in RENAMED.items()}
-_xlrecalc_words: bool | None = None
-"""Whether the installed xlrecalc takes the new words; ``None`` until a loader is made."""
 Opening = Literal["all", "some", "none"]
 
 _EXACT = 2**53  # whole numbers below this are exact as floats
@@ -84,24 +81,8 @@ def _outside() -> int:
 
 
 def _loader(book: xlio.Workbook, mode: RecalcOnLoad, **options: object) -> xlrecalc.Loader:
-    """The xlrecalc loader for ``mode``, in the words the installed xlrecalc takes.
-
-    An xlrecalc before the new words takes ``"always"`` and ``"never"``: the mode is given in
-    them where it refuses the new ones (found on the first loader, then kept).
-    """
-    global _xlrecalc_words
-    if _xlrecalc_words is False or mode == "excel":
-        word = _OLD.get(mode, mode) if _xlrecalc_words is False else mode
-        return xlrecalc.Loader(book, recalc_on_load=word, **options)  # type: ignore[arg-type]
-    try:
-        loader = xlrecalc.Loader(book, recalc_on_load=mode, **options)  # type: ignore[arg-type]
-    except ValueError as error:
-        if _xlrecalc_words is not None or "recalc_on_load" not in str(error):
-            raise
-        _xlrecalc_words = False
-        return xlrecalc.Loader(book, recalc_on_load=_OLD[mode], **options)  # type: ignore[arg-type]
-    _xlrecalc_words = True
-    return loader
+    """The xlrecalc loader for ``mode``."""
+    return xlrecalc.Loader(book, recalc_on_load=mode, **options)  # type: ignore[arg-type]
 
 
 class Recalc:

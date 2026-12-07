@@ -7,6 +7,47 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-07
+
+Requires `xlrecalc>=0.16,<1`, `xlio==0.8.*` and `xlformat>=0.15,<1`. The package is renamed
+`sheetmosaic`.
+
+### Changed
+- Renamed to `sheetmosaic`. Install it with `pip install sheetmosaic` and import it with
+  `import sheetmosaic`; both were `sheetpeek` up to 0.9.0, and the version line continues. The
+  command line is `sheetmosaic` (`sheetmosaic view`, `sheetmosaic serve`); there is no
+  `sheetpeek` command. The HTML output's hooks are renamed with it, with no aliases: the wrapper's
+  class `sheetpeek` is `sheetmosaic`, the custom properties `--sheetpeek-*` are
+  `--sheetmosaic-*`, the classes and ids `sp-*` are `sm-*` (`sp-area` is `sm-area`, a linked
+  cell's id `sp-<n>-<cell>` is `sm-<n>-<cell>`), and the fonts `sheetpeek-calibri` and
+  `sheetpeek-calibri-fallback` are `sheetmosaic-calibri` and `sheetmosaic-calibri-fallback`.
+  A stylesheet or script written against the old names needs the new ones.
+- `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
+  `--recalc-on-load` take xlrecalc's words `"excel"`, `"full"` and `"off"`: `"full"` evaluates
+  every formula, trusting no cached value; `"off"` keeps the cached values but those of
+  formulas without one and of volatile ones.
+- A font whose name is in none of xlformat's tables is drawn and measured in the face
+  `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
+  on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
+  `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
+  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`.
+- `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
+  some styles only.
+- Underlines and strikethrough are drawn with xlformat's lines for the face in its style and at
+  its size where it has them, else Calibri's in the style, else Calibri's regular ones, and
+  reported `font.no_metrics` (function `rule_metrics`, with the style where the face has lines in
+  other styles). On Windows xlformat measures lines per style, in bold and italic from 12 pixels
+  per em: a style or size without lines is now reported, where Arial bold italic was drawn
+  without a notice, and bold text below about 9 pt with an accounting underline
+  raised `LookupError` with xlformat 0.15.
+- The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
+  draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
+  the file has inside a table or under a conditional format that can fill or border a blank.
+  An empty cell styled only with wrap, an alignment, a number format or a font no longer
+  counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
+  and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
+  A range given with `ref` still shows every cell in it.
+
 ### Added
 - `ReadLimits.UNTRUSTED`: limits for files from people one does not trust, opt-in, as
   `xlio.ReadLimits.UNTRUSTED` is xlio's: 10,000 parts, 256 MiB a part, 1 GiB in all, 1,048,576
@@ -23,46 +64,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `substituted`.
 - A third notice outcome, `substituted`, beside `omitted` and `approximated`: drawn as Excel draws
   it, in a face other than the one the file names (the face Excel measures a name it lacks as,
-  from xlformat's substitution captures: [CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md) section 2 item 97). It is for information: a substituted notice
-  does not count toward `NotShownWarning` or the CLI's `--strict`; `on_notice`,
-  `sheetmosaic.notices` and `--notices` still give it.
-
-### Changed
-- Renamed to `sheetmosaic`: the PyPI distribution is `sheetmosaic` and the import name
-  `sheetmosaic`, where both were `sheetpeek` up to 0.9.0; the command line is `sheetmosaic`, with
-  no `sheetpeek` command. The HTML output's hooks are renamed in step, with no aliases: the
-  wrapper's class `sheetpeek` is `sheetmosaic`, the custom properties `--sheetpeek-*` are
-  `--sheetmosaic-*`, and the fonts `sheetpeek-calibri` and `sheetpeek-calibri-fallback` are
-  `sheetmosaic-calibri` and `sheetmosaic-calibri-fallback`; the `sp-*` classes and ids are
-  `sm-*` (`sp-area` is `sm-area`, a cell's anchor `sp-<n>-<cell>` is `sm-<n>-<cell>`).
-- `recalc_on_load` (on `read`, `open`, `Book` and `make_server`) and the command line's
-  `--recalc-on-load` take `"excel"`, `"full"` and `"off"`:
-  `"full"` evaluates every formula, trusting no cached value; `"off"` keeps the cached values
-  but those of formulas without one and of volatile ones. xlrecalc 0.15, which takes only the earlier
-  words, is given them; xlrecalc 0.16 takes the three.
-- A font whose name is in none of xlformat's tables is drawn and measured in the face
-  `xlformat.fallback_font` names for it (on the Mac Times New Roman regular and Helvetica bold;
-  on Windows Times New Roman, Courier New or Arial by the font's family class), and reported
-  `font.fallback`, where it was measured as Calibri and reported `font.no_metrics`. Italic on
-  the Mac and a symbol or Shift-JIS character set on Windows keep `font.no_metrics`. This needs
-  xlformat 0.15, which has `fallback_font`; with xlformat 0.14, such a font is
-  measured as Calibri and reported `font.no_metrics`, as before.
-- `font.no_metrics` names the style (its context's `style`) for a face xlformat measures in
-  some styles only.
-- Underlines and strikethrough are drawn with xlformat's lines for the face in its style and at
-  its size where it has them, else Calibri's in the style, else Calibri's regular ones, and
-  reported `font.no_metrics` (function `rule_metrics`, with the style where the face has lines in
-  other styles). With an xlformat that measures Windows lines per style and only from ppem 12 in
-  bold and italic (xlformat 0.15), a style or size without lines (Arial bold italic; any bold
-  text below about 9 pt with an accounting underline) is reported instead of raising
-  `LookupError`.
-- The used range (`Sheet.used_range`, the default range shown) is the bounds of the cells that
-  draw something: a value or a formula, a fill, a border side or a diagonal, a merge, or a cell
-  the file has inside a table or under a conditional format that can fill or border a blank.
-  An empty cell styled only with wrap, an alignment, a number format or a font no longer
-  counts, as Excel draws nothing for it on either platform: pages no longer end in blank rows
-  and columns of such cells, and a sheet refused by `max_cells` for such cells may now be read.
-  A range given with `ref` still shows every cell in it.
+  from xlformat's substitution captures:
+  [CAPTURING.md](https://github.com/sheetmill/xlformat/blob/b27bff05682fe973e2306943112bc45d4580ba48/CAPTURING.md)
+  section 2 item 97). It is for information: a substituted notice does not count toward
+  `NotShownWarning` or the CLI's `--strict`; `on_notice`, `sheetmosaic.notices` and `--notices`
+  still give it.
 
 ### Deprecated
 - `recalc_on_load="always"` and `"never"` (and `--recalc-on-load always|never`): use `"full"`
@@ -70,12 +76,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   line, a line on standard error), and will be removed in 1.0.
 
 ### Fixed
-- A cell in a style xlformat does not measure its face in (Courier bold on Windows, and with
-  xlformat 0.15 MS Sans Serif bold and italic) raised `LookupError`; it is measured as
-  Calibri and reported `font.no_metrics`, as a face without a glyph table is.
-- A sheet whose styled empty cells reach a far corner (a few hundred values, styled cells to
-  row 65,514 and column IS) no longer lays out the whole grid: reading it and its notices took
-  more than 4 GiB, and now take what its values need.
+- A cell in a style xlformat does not measure its face in (on Windows Courier bold, and with
+  xlformat 0.15 MS Sans Serif bold or italic) raised `LookupError`; it is measured as Calibri and
+  reported `font.no_metrics`, as a face without a glyph table is.
+- A sheet whose styled empty cells reach a far corner (values in a small block, styled empty
+  cells down to row 65,514 and across it to column IS) no longer lays out the whole grid of 16.6
+  million cells: reading it and its notices took memory for every cell of it, and now take what
+  its values need.
 
 ## [0.9.0] - 2026-11-30
 
@@ -1071,7 +1078,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.6.0...v0.7.0

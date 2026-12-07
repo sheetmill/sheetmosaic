@@ -121,5 +121,3 @@ The layout reports these, in every output.
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
 
-`font.fallback` needs xlformat 0.15, which has `fallback_font`; with xlformat 0.14 a font in none
-of xlformat's tables is reported `font.no_metrics` instead.

@@ -194,9 +194,8 @@ class Font:
     1 dark 1, 2 light 2, 3 dark 2, then the accents and links); ``None`` for any other color."""
     family: int | None = None
     """The font's family class as the file gives it (``<family>``: 1 Roman, 2 Swiss, 3 Modern, 4
-    Script, 5 Decorative), or ``None``. ``xlformat.fallback_font``, where the installed xlformat
-    has it, names the face for a name it has no table for by it on Windows (``ARCHITECTURE.md``
-    §6.2)."""
+    Script, 5 Decorative), or ``None``. On Windows ``xlformat.fallback_font`` names the face for
+    a name it has no table for by it (``ARCHITECTURE.md`` §6.2)."""
     charset: int | None = None
     """The font's character set as the file gives it (``<charset>``: 0 ANSI, 2 symbol, 128
     Shift-JIS, ...), or ``None``."""
