@@ -193,7 +193,8 @@ def former_name_lines(path: Path, text: str) -> list[int]:
 
     Kept: the captures and their job manifests (``tests/captures/``, data Excel and the capture
     runs wrote); the changelog's released entries (history) and, in its unreleased section, the
-    entry for the rename; the note in README.md and ``docs/index.md``.
+    entry for the rename; the note in README.md and ``docs/index.md``, and in an sdist's
+    ``PKG-INFO``, which carries README.md.
     """
     relative = path.relative_to(ROOT).as_posix()
     if relative.startswith("tests/captures/"):
@@ -206,7 +207,7 @@ def former_name_lines(path: Path, text: str) -> list[int]:
         start = next(i for i, line in enumerate(lines) if line.startswith("- Renamed to "))
         end = next(i for i in range(start + 1, len(lines)) if not lines[i].startswith("  "))
         kept |= set(range(start, end))
-    if relative in ("README.md", "docs/index.md"):
+    if relative in ("README.md", "docs/index.md", "PKG-INFO"):
         kept |= {i for i, line in enumerate(lines) if line == FORMER_NOTE}
     return [i + 1 for i, line in enumerate(lines) if FORMER in line.lower() and i not in kept]
 
@@ -255,6 +256,7 @@ def test_the_former_name_scan_finds_it_outside_what_keeps_it():
     # Mutation check: the carve-outs keep only what they name.
     readme = ROOT / "README.md"
     assert former_name_lines(readme, f"{FORMER_NOTE}\nimport {FORMER}\n") == [2]
+    assert former_name_lines(ROOT / "PKG-INFO", f"Name: x\n{FORMER_NOTE}\n{FORMER}") == [3]
     assert former_name_lines(ROOT / "src" / "x.py", FORMER.upper()) == [1]
     assert former_name_lines(ROOT / "tests" / "captures" / "x.tsv", FORMER) == []
     changelog = "\n".join(
