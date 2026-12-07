@@ -3022,7 +3022,8 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   [--column-headings] [--row-headings] [--hidden] [--list] [--all-sheets] [--hidden-sheets]
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
-  [--recalc-on-load excel|full|off] [--platform mac|windows] [--notes off|shown|hover|all]`.
+  [--max-vml-bytes N] [--recalc-on-load excel|full|off] [--platform mac|windows]
+  [--notes off|shown|hover|all]`.
   `--recalc-on-load` and `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=`
   (§3.2), `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23). The default is `rich` on a terminal and `text` when piped
   or when `rich` is not installed. `--all-sheets` writes the workbook page (§4.15), HTML only, with
