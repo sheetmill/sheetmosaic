@@ -348,6 +348,44 @@ def test_the_font_cut_job_rewrites_its_themes_and_reads_font_colors(tmp_path):
     assert rows[("A1", "display.font_size")] == rows[("A1", "display.font_color")] == ""
 
 
+def test_the_turned_blanks_job_reads_into_the_suites_rows(tmp_path):
+    from capture import turned_blanks
+
+    job_folder = job.write("turned_blanks", "sheetmosaic-test-turned", tmp_path / "jobs")
+    count = len(turned_blanks.CASES)
+    fonts = [[{"font.name": c.face, "font.size": float(c.size)}] for c in turned_blanks.CASES]
+    steps = [
+        {"op": "open", "status": "ok"},
+        {
+            "op": "read",
+            "id": "heights",
+            "status": "ok",
+            "result": {"row_height": [[k + 0.75] for k in range(count)]},
+        },
+        {"op": "read_format", "id": "fonts", "status": "ok", "result": {"cells": fonts}},
+    ]
+    name = turned_blanks.WORKBOOK
+    outcome = {
+        "status": "ok",
+        "started": "2026-12-10T00:00:00Z",
+        "header": {
+            "manifest_sha256": _sha(job_folder / "job.json"),
+            "inputs": {name: {"sha256": _sha(job_folder / "files" / name)}},
+            "environment": {"excel": {"build": "16.0.0.0"}},
+        },
+        "workbooks": [{"file": name, "status": "ok", "steps": steps}],
+    }
+    result = tmp_path / "result"
+    result.mkdir()
+    (result / "result.json").write_text(json.dumps(outcome), encoding="utf-8")
+    (path,) = job.read("turned_blanks", job_folder, result, tmp_path / "windows")
+    body = [x for x in path.read_text(encoding="utf-8").splitlines() if not x.startswith("# ")]
+    rows = [line.split("\t") for line in body]
+    assert rows[0] == list(turned_blanks.COLUMNS)
+    assert [r[0] for r in rows[1:]] == [c.name for c in turned_blanks.CASES]
+    assert [float(r[5]) for r in rows[1:]] == [k + 0.75 for k in range(count)]
+
+
 def test_the_merge_rows_job_reads_into_the_macs_rows(tmp_path):
     # A result made from the Mac's merge_rows capture reads back into its rows exactly.
     from capture import merge_rows

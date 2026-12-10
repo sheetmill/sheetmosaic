@@ -567,9 +567,13 @@ character.
 - **No control character is drawn**: ESC, tab and BEL between two letters leave `ab` (rows 198
   to 200). The layout removes them, and the C1 controls, from what a cell shows; `Cell.value` keeps
   them. They must not reach a terminal, where they would be commands.
-- **Known deviation:** a line feed adds a little to the width that decides spill. Rows 180 and 184
-  draw the same 49.79 pt text, and only the one holding a line feed spills; rows 195 and 197 show
-  the addition is under 2 pt. The layout drops the line feed without measuring it.
+- **Known deviation:** a line feed counts in the width that decides spill. Rows 180 and 184 draw
+  the same text, and only the one holding a line feed spills. On the Mac it counts as a space, 2 pt
+  in Calibri 11, as autofit and the `*` fills count it (xlformat's captures): the 50 pt text with
+  one is 52 pt and spills, and the 48 pt digits of rows 195 and 197 with one are 50 pt and do not.
+  On Windows those count a box of the face's own, 6 pt in Calibri 11; what spill counts there has
+  no capture in this repository yet. The layout drops the line feed without measuring it, so a
+  text that ends within that width of a gridline crosses one gridline fewer than in Excel.
 
 **Captured** (`layout` rows 176 to 179): **merged text does not spill**, left, right or centered;
 it is cut at the merge's edge. **A center-across run spills like centered text**, from the run's
@@ -824,7 +828,7 @@ a cached value (as openpyxl writes it) has no `t`. The same file confirms Excel 
 Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1 to §4.7); read from
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
-`wrap_band`, `wrap_steps` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
+`wrap_band`, `wrap_steps`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
@@ -1642,6 +1646,17 @@ boxes match a rigid rotation of the upright box (captured: 45°, 58.5 × 57.5 pt
   (`windows/row_labels`: 8, 9 and 11 pt exactly; 5 to 7 pt, below the 11 ppem where xlformat
   measures Windows widths, and the 45-degree row, whose rule runs in points, are known
   deviations).
+  Which text a turned row counts is captured too (`turned_blanks`, 328 rows a platform): the text
+  the cell shows, the blanks of `?` digits and of `_x` pads as spaces, so not
+  `FormattedCell.autofit_text`, by which a column's autofit counts them as the digits and
+  characters they stand for (it misses more than half of the rows at 90°, by up to 39 pt). Below
+  90° the blanks at the text's end are left out: `0.????` over 5 at 45° fits as `5.`. A tab, a line
+  feed and a carriage return are not drawn but count, each by its width in the face (xlformat's
+  `text_width`: a space on the Mac, a box of the face's own on Windows). At 90° and −90° every row
+  matches on the Mac and all but three on Windows, a pixel short (a long text whose undrawn
+  character takes it past one more step of autofit's bonus); at 45° the rows are within 2 pt on the
+  Mac and 3 pt on Windows. Rich text takes the same rule (unverified, no capture in this repository
+  yet).
 - **Wrapped angled text** (wrap, justify or distributed) wraps along the turned direction: a line
   holds what a fitted row of this height would, `W·|sin θ| + S·|cos θ| + 7 ≤ h`, with a word joining
   a line only if the space after it fits too (§4.7); the lines step one font line (15 pt at Calibri

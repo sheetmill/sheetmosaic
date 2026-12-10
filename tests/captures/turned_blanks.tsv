@@ -1,0 +1,333 @@
+# suite: turned_blanks (capture.turned_blanks); Excel 16.115 (16.115.26110837, Microsoft 365, Current channel) for Mac, en_US
+# openpyxl's default styles (Normal Calibri 11, no customHeight); one case a row in column A, fitted by Excel on opening
+# captured: 2026-12-10; method: row height (AppleScript)
+# name: the case (CASES in capture/turned_blanks.py); rotation: degrees; font: the cell's; applied: the font Excel applied to column A; height: the row's height in points; value: as stored, a tab and a line feed as _x0009_ and _x000A_
+name	row	rotation	font	applied	height	format	value
+90 Calibri 11 accounting 41 0	1	90	Calibri 11	Calibri 11	15	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+90 Calibri 11 accounting 41 1234.5	2	90	Calibri 11	Calibri 11	38	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+90 Calibri 11 accounting 41 -1234.5	3	90	Calibri 11	Calibri 11	42	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+90 Calibri 11 accounting 41 abc	4	90	Calibri 11	Calibri 11	27	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+90 Calibri 11 accounting 42 0	5	90	Calibri 11	Calibri 11	20	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+90 Calibri 11 accounting 42 1234.5	6	90	Calibri 11	Calibri 11	44	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+90 Calibri 11 accounting 42 -1234.5	7	90	Calibri 11	Calibri 11	48	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+90 Calibri 11 accounting 42 abc	8	90	Calibri 11	Calibri 11	27	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+90 Calibri 11 accounting 43 0	9	90	Calibri 11	Calibri 11	18	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+90 Calibri 11 accounting 43 1234.5	10	90	Calibri 11	Calibri 11	53	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+90 Calibri 11 accounting 43 -1234.5	11	90	Calibri 11	Calibri 11	57	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+90 Calibri 11 accounting 43 abc	12	90	Calibri 11	Calibri 11	27	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+90 Calibri 11 accounting 44 0	13	90	Calibri 11	Calibri 11	24	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+90 Calibri 11 accounting 44 1234.5	14	90	Calibri 11	Calibri 11	59	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+90 Calibri 11 accounting 44 -1234.5	15	90	Calibri 11	Calibri 11	63	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+90 Calibri 11 accounting 44 abc	16	90	Calibri 11	Calibri 11	27	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+90 Calibri 11 dash blanks 0	17	90	Calibri 11	Calibri 11	18	0;-0;"-"????	0
+90 Calibri 11 decimals 5	18	90	Calibri 11	Calibri 11	24	0.????	5
+90 Calibri 11 decimals 5.25	19	90	Calibri 11	Calibri 11	32	0.????	5.25
+90 Calibri 11 decimals 5.1234	20	90	Calibri 11	Calibri 11	40	0.????	5.1234
+90 Calibri 11 whole 5	21	90	Calibri 11	Calibri 11	21	????0	5
+90 Calibri 11 whole 12345	22	90	Calibri 11	Calibri 11	37	????0	12345
+90 Calibri 11 thousands 5	23	90	Calibri 11	Calibri 11	29	?,???,??0	5
+90 Calibri 11 thousands 1234567	24	90	Calibri 11	Calibri 11	55	?,???,??0	1234567
+90 Calibri 11 fraction 5	25	90	Calibri 11	Calibri 11	21	# ?/?	5
+90 Calibri 11 fraction 5.5	26	90	Calibri 11	Calibri 11	31	# ?/?	5.5
+90 Calibri 11 fraction two 5	27	90	Calibri 11	Calibri 11	25	# ??/??	5
+90 Calibri 11 fraction two 5.5	28	90	Calibri 11	Calibri 11	35	# ??/??	5.5
+90 Calibri 11 fraction 16 5	29	90	Calibri 11	Calibri 11	25	# ??/16	5
+90 Calibri 11 pad wide 5	30	90	Calibri 11	Calibri 11	17	0_W_W	5
+90 Calibri 11 pad narrow 5	31	90	Calibri 11	Calibri 11	17	0_i_i	5
+90 Calibri 11 plain 5	32	90	Calibri 11	Calibri 11	28	0.00	5
+90 Calibri 11 plain 1234.5	33	90	Calibri 11	Calibri 11	46	0.00	1234.5
+90 Calibri 11 text firstsecond	34	90	Calibri 11	Calibri 11	57	@	firstsecond
+90 Calibri 11 text first_x000A_second	35	90	Calibri 11	Calibri 11	59	@	first_x000A_second
+90 Calibri 11 text first_x0009_second	36	90	Calibri 11	Calibri 11	59	@	first_x0009_second
+90 Calibri 11 text first_x000D_second	37	90	Calibri 11	Calibri 11	57	@	first_x000D_second
+90 Calibri 11 text a_x000A__x000A__x000A__x000A_b	38	90	Calibri 11	Calibri 11	26	@	a_x000A__x000A__x000A__x000A_b
+90 Calibri 11 text a_x0009__x0009__x0009__x0009_b	39	90	Calibri 11	Calibri 11	26	@	a_x0009__x0009__x0009__x0009_b
+90 Calibri 11 text a_x000D__x000D__x000D__x000D_b	40	90	Calibri 11	Calibri 11	18	@	a_x000D__x000D__x000D__x000D_b
+90 Calibri 11 text ab	41	90	Calibri 11	Calibri 11	18	@	ab
+90 Calibri 20 accounting 41 0	42	90	Calibri 20	Calibri 20	25	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+90 Calibri 20 accounting 41 1234.5	43	90	Calibri 20	Calibri 20	64	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+90 Calibri 20 accounting 41 -1234.5	44	90	Calibri 20	Calibri 20	71	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+90 Calibri 20 accounting 41 abc	45	90	Calibri 20	Calibri 20	48	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+90 Calibri 20 accounting 42 0	46	90	Calibri 20	Calibri 20	35	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+90 Calibri 20 accounting 42 1234.5	47	90	Calibri 20	Calibri 20	74	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+90 Calibri 20 accounting 42 -1234.5	48	90	Calibri 20	Calibri 20	81	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+90 Calibri 20 accounting 42 abc	49	90	Calibri 20	Calibri 20	48	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+90 Calibri 20 accounting 43 0	50	90	Calibri 20	Calibri 20	35	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+90 Calibri 20 accounting 43 1234.5	51	90	Calibri 20	Calibri 20	89	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+90 Calibri 20 accounting 43 -1234.5	52	90	Calibri 20	Calibri 20	96	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+90 Calibri 20 accounting 43 abc	53	90	Calibri 20	Calibri 20	48	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+90 Calibri 20 accounting 44 0	54	90	Calibri 20	Calibri 20	45	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+90 Calibri 20 accounting 44 1234.5	55	90	Calibri 20	Calibri 20	100	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+90 Calibri 20 accounting 44 -1234.5	56	90	Calibri 20	Calibri 20	107	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+90 Calibri 20 accounting 44 abc	57	90	Calibri 20	Calibri 20	48	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+90 Calibri 20 dash blanks 0	58	90	Calibri 20	Calibri 20	35	0;-0;"-"????	0
+90 Calibri 20 decimals 5	59	90	Calibri 20	Calibri 20	44	0.????	5
+90 Calibri 20 decimals 5.25	60	90	Calibri 20	Calibri 20	54	0.????	5.25
+90 Calibri 20 decimals 5.1234	61	90	Calibri 20	Calibri 20	64	0.????	5.1234
+90 Calibri 20 whole 5	62	90	Calibri 20	Calibri 20	39	????0	5
+90 Calibri 20 whole 12345	63	90	Calibri 20	Calibri 20	59	????0	12345
+90 Calibri 20 thousands 5	64	90	Calibri 20	Calibri 20	59	?,???,??0	5
+90 Calibri 20 thousands 1234567	65	90	Calibri 20	Calibri 20	89	?,???,??0	1234567
+90 Calibri 20 fraction 5	66	90	Calibri 20	Calibri 20	39	# ?/?	5
+90 Calibri 20 fraction 5.5	67	90	Calibri 20	Calibri 20	52	# ?/?	5.5
+90 Calibri 20 fraction two 5	68	90	Calibri 20	Calibri 20	49	# ??/??	5
+90 Calibri 20 fraction two 5.5	69	90	Calibri 20	Calibri 20	62	# ??/??	5.5
+90 Calibri 20 fraction 16 5	70	90	Calibri 20	Calibri 20	49	# ??/16	5
+90 Calibri 20 pad wide 5	71	90	Calibri 20	Calibri 20	29	0_W_W	5
+90 Calibri 20 pad narrow 5	72	90	Calibri 20	Calibri 20	29	0_i_i	5
+90 Calibri 20 plain 5	73	90	Calibri 20	Calibri 20	44	0.00	5
+90 Calibri 20 plain 1234.5	74	90	Calibri 20	Calibri 20	74	0.00	1234.5
+90 Calibri 20 text firstsecond	75	90	Calibri 20	Calibri 20	102	@	firstsecond
+90 Calibri 20 text first_x000A_second	76	90	Calibri 20	Calibri 20	107	@	first_x000A_second
+90 Calibri 20 text first_x0009_second	77	90	Calibri 20	Calibri 20	107	@	first_x0009_second
+90 Calibri 20 text first_x000D_second	78	90	Calibri 20	Calibri 20	102	@	first_x000D_second
+90 Calibri 20 text a_x000A__x000A__x000A__x000A_b	79	90	Calibri 20	Calibri 20	50	@	a_x000A__x000A__x000A__x000A_b
+90 Calibri 20 text a_x0009__x0009__x0009__x0009_b	80	90	Calibri 20	Calibri 20	50	@	a_x0009__x0009__x0009__x0009_b
+90 Calibri 20 text a_x000D__x000D__x000D__x000D_b	81	90	Calibri 20	Calibri 20	30	@	a_x000D__x000D__x000D__x000D_b
+90 Calibri 20 text ab	82	90	Calibri 20	Calibri 20	30	@	ab
+90 Arial 11 accounting 41 0	83	90	Arial 11	Arial 11	17	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+90 Arial 11 accounting 41 1234.5	84	90	Arial 11	Arial 11	40	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+90 Arial 11 accounting 41 -1234.5	85	90	Arial 11	Arial 11	45	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+90 Arial 11 accounting 41 abc	86	90	Arial 11	Arial 11	31	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+90 Arial 11 accounting 42 0	87	90	Arial 11	Arial 11	23	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+90 Arial 11 accounting 42 1234.5	88	90	Arial 11	Arial 11	46	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+90 Arial 11 accounting 42 -1234.5	89	90	Arial 11	Arial 11	51	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+90 Arial 11 accounting 42 abc	90	90	Arial 11	Arial 11	31	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+90 Arial 11 accounting 43 0	91	90	Arial 11	Arial 11	23	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+90 Arial 11 accounting 43 1234.5	92	90	Arial 11	Arial 11	55	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+90 Arial 11 accounting 43 -1234.5	93	90	Arial 11	Arial 11	60	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+90 Arial 11 accounting 43 abc	94	90	Arial 11	Arial 11	31	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+90 Arial 11 accounting 44 0	95	90	Arial 11	Arial 11	29	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+90 Arial 11 accounting 44 1234.5	96	90	Arial 11	Arial 11	61	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+90 Arial 11 accounting 44 -1234.5	97	90	Arial 11	Arial 11	66	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+90 Arial 11 accounting 44 abc	98	90	Arial 11	Arial 11	31	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+90 Arial 11 dash blanks 0	99	90	Arial 11	Arial 11	23	0;-0;"-"????	0
+90 Arial 11 decimals 5	100	90	Arial 11	Arial 11	28	0.????	5
+90 Arial 11 decimals 5.25	101	90	Arial 11	Arial 11	34	0.????	5.25
+90 Arial 11 decimals 5.1234	102	90	Arial 11	Arial 11	40	0.????	5.1234
+90 Arial 11 whole 5	103	90	Arial 11	Arial 11	25	????0	5
+90 Arial 11 whole 12345	104	90	Arial 11	Arial 11	37	????0	12345
+90 Arial 11 thousands 5	105	90	Arial 11	Arial 11	37	?,???,??0	5
+90 Arial 11 thousands 1234567	106	90	Arial 11	Arial 11	55	?,???,??0	1234567
+90 Arial 11 fraction 5	107	90	Arial 11	Arial 11	25	# ?/?	5
+90 Arial 11 fraction 5.5	108	90	Arial 11	Arial 11	31	# ?/?	5.5
+90 Arial 11 fraction two 5	109	90	Arial 11	Arial 11	31	# ??/??	5
+90 Arial 11 fraction two 5.5	110	90	Arial 11	Arial 11	37	# ??/??	5.5
+90 Arial 11 fraction 16 5	111	90	Arial 11	Arial 11	31	# ??/16	5
+90 Arial 11 pad wide 5	112	90	Arial 11	Arial 11	19	0_W_W	5
+90 Arial 11 pad narrow 5	113	90	Arial 11	Arial 11	19	0_i_i	5
+90 Arial 11 plain 5	114	90	Arial 11	Arial 11	28	0.00	5
+90 Arial 11 plain 1234.5	115	90	Arial 11	Arial 11	46	0.00	1234.5
+90 Arial 11 text firstsecond	116	90	Arial 11	Arial 11	61	@	firstsecond
+90 Arial 11 text first_x000A_second	117	90	Arial 11	Arial 11	64	@	first_x000A_second
+90 Arial 11 text first_x0009_second	118	90	Arial 11	Arial 11	64	@	first_x0009_second
+90 Arial 11 text first_x000D_second	119	90	Arial 11	Arial 11	64	@	first_x000D_second
+90 Arial 11 text a_x000A__x000A__x000A__x000A_b	120	90	Arial 11	Arial 11	31	@	a_x000A__x000A__x000A__x000A_b
+90 Arial 11 text a_x0009__x0009__x0009__x0009_b	121	90	Arial 11	Arial 11	31	@	a_x0009__x0009__x0009__x0009_b
+90 Arial 11 text a_x000D__x000D__x000D__x000D_b	122	90	Arial 11	Arial 11	31	@	a_x000D__x000D__x000D__x000D_b
+90 Arial 11 text ab	123	90	Arial 11	Arial 11	19	@	ab
+90 Verdana 11 accounting 41 0	124	90	Verdana 11	Verdana 11	20	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+90 Verdana 11 accounting 41 1234.5	125	90	Verdana 11	Verdana 11	47	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+90 Verdana 11 accounting 41 -1234.5	126	90	Verdana 11	Verdana 11	53	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+90 Verdana 11 accounting 41 abc	127	90	Verdana 11	Verdana 11	35	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+90 Verdana 11 accounting 42 0	128	90	Verdana 11	Verdana 11	27	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+90 Verdana 11 accounting 42 1234.5	129	90	Verdana 11	Verdana 11	54	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+90 Verdana 11 accounting 42 -1234.5	130	90	Verdana 11	Verdana 11	60	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+90 Verdana 11 accounting 42 abc	131	90	Verdana 11	Verdana 11	35	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+90 Verdana 11 accounting 43 0	132	90	Verdana 11	Verdana 11	28	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+90 Verdana 11 accounting 43 1234.5	133	90	Verdana 11	Verdana 11	65	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+90 Verdana 11 accounting 43 -1234.5	134	90	Verdana 11	Verdana 11	71	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+90 Verdana 11 accounting 43 abc	135	90	Verdana 11	Verdana 11	35	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+90 Verdana 11 accounting 44 0	136	90	Verdana 11	Verdana 11	35	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+90 Verdana 11 accounting 44 1234.5	137	90	Verdana 11	Verdana 11	72	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+90 Verdana 11 accounting 44 -1234.5	138	90	Verdana 11	Verdana 11	78	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+90 Verdana 11 accounting 44 abc	139	90	Verdana 11	Verdana 11	35	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+90 Verdana 11 dash blanks 0	140	90	Verdana 11	Verdana 11	28	0;-0;"-"????	0
+90 Verdana 11 decimals 5	141	90	Verdana 11	Verdana 11	34	0.????	5
+90 Verdana 11 decimals 5.25	142	90	Verdana 11	Verdana 11	40	0.????	5.25
+90 Verdana 11 decimals 5.1234	143	90	Verdana 11	Verdana 11	46	0.????	5.1234
+90 Verdana 11 whole 5	144	90	Verdana 11	Verdana 11	30	????0	5
+90 Verdana 11 whole 12345	145	90	Verdana 11	Verdana 11	42	????0	12345
+90 Verdana 11 thousands 5	146	90	Verdana 11	Verdana 11	46	?,???,??0	5
+90 Verdana 11 thousands 1234567	147	90	Verdana 11	Verdana 11	64	?,???,??0	1234567
+90 Verdana 11 fraction 5	148	90	Verdana 11	Verdana 11	30	# ?/?	5
+90 Verdana 11 fraction 5.5	149	90	Verdana 11	Verdana 11	37	# ?/?	5.5
+90 Verdana 11 fraction two 5	150	90	Verdana 11	Verdana 11	38	# ??/??	5
+90 Verdana 11 fraction two 5.5	151	90	Verdana 11	Verdana 11	45	# ??/??	5.5
+90 Verdana 11 fraction 16 5	152	90	Verdana 11	Verdana 11	38	# ??/16	5
+90 Verdana 11 pad wide 5	153	90	Verdana 11	Verdana 11	22	0_W_W	5
+90 Verdana 11 pad narrow 5	154	90	Verdana 11	Verdana 11	22	0_i_i	5
+90 Verdana 11 plain 5	155	90	Verdana 11	Verdana 11	32	0.00	5
+90 Verdana 11 plain 1234.5	156	90	Verdana 11	Verdana 11	53	0.00	1234.5
+90 Verdana 11 text firstsecond	157	90	Verdana 11	Verdana 11	69	@	firstsecond
+90 Verdana 11 text first_x000A_second	158	90	Verdana 11	Verdana 11	73	@	first_x000A_second
+90 Verdana 11 text first_x0009_second	159	90	Verdana 11	Verdana 11	73	@	first_x0009_second
+90 Verdana 11 text first_x000D_second	160	90	Verdana 11	Verdana 11	73	@	first_x000D_second
+90 Verdana 11 text a_x000A__x000A__x000A__x000A_b	161	90	Verdana 11	Verdana 11	37	@	a_x000A__x000A__x000A__x000A_b
+90 Verdana 11 text a_x0009__x0009__x0009__x0009_b	162	90	Verdana 11	Verdana 11	37	@	a_x0009__x0009__x0009__x0009_b
+90 Verdana 11 text a_x000D__x000D__x000D__x000D_b	163	90	Verdana 11	Verdana 11	37	@	a_x000D__x000D__x000D__x000D_b
+90 Verdana 11 text ab	164	90	Verdana 11	Verdana 11	21	@	ab
+90 Courier New 11 accounting 41 0	165	90	Courier New 11	Courier New 11	28	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+90 Courier New 11 accounting 41 1234.5	166	90	Courier New 11	Courier New 11	56	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+90 Courier New 11 accounting 41 -1234.5	167	90	Courier New 11	Courier New 11	63	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+90 Courier New 11 accounting 41 abc	168	90	Courier New 11	Courier New 11	42	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+90 Courier New 11 accounting 42 0	169	90	Courier New 11	Courier New 11	35	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+90 Courier New 11 accounting 42 1234.5	170	90	Courier New 11	Courier New 11	63	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+90 Courier New 11 accounting 42 -1234.5	171	90	Courier New 11	Courier New 11	70	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+90 Courier New 11 accounting 42 abc	172	90	Courier New 11	Courier New 11	42	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+90 Courier New 11 accounting 43 0	173	90	Courier New 11	Courier New 11	42	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+90 Courier New 11 accounting 43 1234.5	174	90	Courier New 11	Courier New 11	77	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+90 Courier New 11 accounting 43 -1234.5	175	90	Courier New 11	Courier New 11	84	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+90 Courier New 11 accounting 43 abc	176	90	Courier New 11	Courier New 11	42	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+90 Courier New 11 accounting 44 0	177	90	Courier New 11	Courier New 11	49	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+90 Courier New 11 accounting 44 1234.5	178	90	Courier New 11	Courier New 11	84	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+90 Courier New 11 accounting 44 -1234.5	179	90	Courier New 11	Courier New 11	91	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+90 Courier New 11 accounting 44 abc	180	90	Courier New 11	Courier New 11	42	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+90 Courier New 11 dash blanks 0	181	90	Courier New 11	Courier New 11	42	0;-0;"-"????	0
+90 Courier New 11 decimals 5	182	90	Courier New 11	Courier New 11	49	0.????	5
+90 Courier New 11 decimals 5.25	183	90	Courier New 11	Courier New 11	49	0.????	5.25
+90 Courier New 11 decimals 5.1234	184	90	Courier New 11	Courier New 11	49	0.????	5.1234
+90 Courier New 11 whole 5	185	90	Courier New 11	Courier New 11	42	????0	5
+90 Courier New 11 whole 12345	186	90	Courier New 11	Courier New 11	42	????0	12345
+90 Courier New 11 thousands 5	187	90	Courier New 11	Courier New 11	70	?,???,??0	5
+90 Courier New 11 thousands 1234567	188	90	Courier New 11	Courier New 11	70	?,???,??0	1234567
+90 Courier New 11 fraction 5	189	90	Courier New 11	Courier New 11	42	# ?/?	5
+90 Courier New 11 fraction 5.5	190	90	Courier New 11	Courier New 11	42	# ?/?	5.5
+90 Courier New 11 fraction two 5	191	90	Courier New 11	Courier New 11	56	# ??/??	5
+90 Courier New 11 fraction two 5.5	192	90	Courier New 11	Courier New 11	56	# ??/??	5.5
+90 Courier New 11 fraction 16 5	193	90	Courier New 11	Courier New 11	56	# ??/16	5
+90 Courier New 11 pad wide 5	194	90	Courier New 11	Courier New 11	28	0_W_W	5
+90 Courier New 11 pad narrow 5	195	90	Courier New 11	Courier New 11	28	0_i_i	5
+90 Courier New 11 plain 5	196	90	Courier New 11	Courier New 11	35	0.00	5
+90 Courier New 11 plain 1234.5	197	90	Courier New 11	Courier New 11	56	0.00	1234.5
+90 Courier New 11 text firstsecond	198	90	Courier New 11	Courier New 11	84	@	firstsecond
+90 Courier New 11 text first_x000A_second	199	90	Courier New 11	Courier New 11	91	@	first_x000A_second
+90 Courier New 11 text first_x0009_second	200	90	Courier New 11	Courier New 11	91	@	first_x0009_second
+90 Courier New 11 text first_x000D_second	201	90	Courier New 11	Courier New 11	91	@	first_x000D_second
+90 Courier New 11 text a_x000A__x000A__x000A__x000A_b	202	90	Courier New 11	Courier New 11	49	@	a_x000A__x000A__x000A__x000A_b
+90 Courier New 11 text a_x0009__x0009__x0009__x0009_b	203	90	Courier New 11	Courier New 11	49	@	a_x0009__x0009__x0009__x0009_b
+90 Courier New 11 text a_x000D__x000D__x000D__x000D_b	204	90	Courier New 11	Courier New 11	49	@	a_x000D__x000D__x000D__x000D_b
+90 Courier New 11 text ab	205	90	Courier New 11	Courier New 11	21	@	ab
+-90 Calibri 11 accounting 41 0	206	-90	Calibri 11	Calibri 11	15	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+-90 Calibri 11 accounting 41 1234.5	207	-90	Calibri 11	Calibri 11	38	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+-90 Calibri 11 accounting 41 -1234.5	208	-90	Calibri 11	Calibri 11	42	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+-90 Calibri 11 accounting 41 abc	209	-90	Calibri 11	Calibri 11	27	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+-90 Calibri 11 accounting 42 0	210	-90	Calibri 11	Calibri 11	20	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+-90 Calibri 11 accounting 42 1234.5	211	-90	Calibri 11	Calibri 11	44	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+-90 Calibri 11 accounting 42 -1234.5	212	-90	Calibri 11	Calibri 11	48	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+-90 Calibri 11 accounting 42 abc	213	-90	Calibri 11	Calibri 11	27	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+-90 Calibri 11 accounting 43 0	214	-90	Calibri 11	Calibri 11	18	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+-90 Calibri 11 accounting 43 1234.5	215	-90	Calibri 11	Calibri 11	53	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+-90 Calibri 11 accounting 43 -1234.5	216	-90	Calibri 11	Calibri 11	57	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+-90 Calibri 11 accounting 43 abc	217	-90	Calibri 11	Calibri 11	27	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+-90 Calibri 11 accounting 44 0	218	-90	Calibri 11	Calibri 11	24	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+-90 Calibri 11 accounting 44 1234.5	219	-90	Calibri 11	Calibri 11	59	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+-90 Calibri 11 accounting 44 -1234.5	220	-90	Calibri 11	Calibri 11	63	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+-90 Calibri 11 accounting 44 abc	221	-90	Calibri 11	Calibri 11	27	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+-90 Calibri 11 dash blanks 0	222	-90	Calibri 11	Calibri 11	18	0;-0;"-"????	0
+-90 Calibri 11 decimals 5	223	-90	Calibri 11	Calibri 11	24	0.????	5
+-90 Calibri 11 decimals 5.25	224	-90	Calibri 11	Calibri 11	32	0.????	5.25
+-90 Calibri 11 decimals 5.1234	225	-90	Calibri 11	Calibri 11	40	0.????	5.1234
+-90 Calibri 11 whole 5	226	-90	Calibri 11	Calibri 11	21	????0	5
+-90 Calibri 11 whole 12345	227	-90	Calibri 11	Calibri 11	37	????0	12345
+-90 Calibri 11 thousands 5	228	-90	Calibri 11	Calibri 11	29	?,???,??0	5
+-90 Calibri 11 thousands 1234567	229	-90	Calibri 11	Calibri 11	55	?,???,??0	1234567
+-90 Calibri 11 fraction 5	230	-90	Calibri 11	Calibri 11	21	# ?/?	5
+-90 Calibri 11 fraction 5.5	231	-90	Calibri 11	Calibri 11	31	# ?/?	5.5
+-90 Calibri 11 fraction two 5	232	-90	Calibri 11	Calibri 11	25	# ??/??	5
+-90 Calibri 11 fraction two 5.5	233	-90	Calibri 11	Calibri 11	35	# ??/??	5.5
+-90 Calibri 11 fraction 16 5	234	-90	Calibri 11	Calibri 11	25	# ??/16	5
+-90 Calibri 11 pad wide 5	235	-90	Calibri 11	Calibri 11	17	0_W_W	5
+-90 Calibri 11 pad narrow 5	236	-90	Calibri 11	Calibri 11	17	0_i_i	5
+-90 Calibri 11 plain 5	237	-90	Calibri 11	Calibri 11	28	0.00	5
+-90 Calibri 11 plain 1234.5	238	-90	Calibri 11	Calibri 11	46	0.00	1234.5
+-90 Calibri 11 text firstsecond	239	-90	Calibri 11	Calibri 11	57	@	firstsecond
+-90 Calibri 11 text first_x000A_second	240	-90	Calibri 11	Calibri 11	59	@	first_x000A_second
+-90 Calibri 11 text first_x0009_second	241	-90	Calibri 11	Calibri 11	59	@	first_x0009_second
+-90 Calibri 11 text first_x000D_second	242	-90	Calibri 11	Calibri 11	57	@	first_x000D_second
+-90 Calibri 11 text a_x000A__x000A__x000A__x000A_b	243	-90	Calibri 11	Calibri 11	26	@	a_x000A__x000A__x000A__x000A_b
+-90 Calibri 11 text a_x0009__x0009__x0009__x0009_b	244	-90	Calibri 11	Calibri 11	26	@	a_x0009__x0009__x0009__x0009_b
+-90 Calibri 11 text a_x000D__x000D__x000D__x000D_b	245	-90	Calibri 11	Calibri 11	18	@	a_x000D__x000D__x000D__x000D_b
+-90 Calibri 11 text ab	246	-90	Calibri 11	Calibri 11	18	@	ab
+45 Calibri 11 accounting 41 0	247	45	Calibri 11	Calibri 11	17	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+45 Calibri 11 accounting 41 1234.5	248	45	Calibri 11	Calibri 11	36	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+45 Calibri 11 accounting 41 -1234.5	249	45	Calibri 11	Calibri 11	40	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+45 Calibri 11 accounting 41 abc	250	45	Calibri 11	Calibri 11	26	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+45 Calibri 11 accounting 42 0	251	45	Calibri 11	Calibri 11	21	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+45 Calibri 11 accounting 42 1234.5	252	45	Calibri 11	Calibri 11	40	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+45 Calibri 11 accounting 42 -1234.5	253	45	Calibri 11	Calibri 11	45	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+45 Calibri 11 accounting 42 abc	254	45	Calibri 11	Calibri 11	26	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+45 Calibri 11 accounting 43 0	255	45	Calibri 11	Calibri 11	19	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+45 Calibri 11 accounting 43 1234.5	256	45	Calibri 11	Calibri 11	47	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+45 Calibri 11 accounting 43 -1234.5	257	45	Calibri 11	Calibri 11	51	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+45 Calibri 11 accounting 43 abc	258	45	Calibri 11	Calibri 11	26	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+45 Calibri 11 accounting 44 0	259	45	Calibri 11	Calibri 11	23	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+45 Calibri 11 accounting 44 1234.5	260	45	Calibri 11	Calibri 11	51	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+45 Calibri 11 accounting 44 -1234.5	261	45	Calibri 11	Calibri 11	55	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+45 Calibri 11 accounting 44 abc	262	45	Calibri 11	Calibri 11	26	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+45 Calibri 11 dash blanks 0	263	45	Calibri 11	Calibri 11	18	0;-0;"-"????	0
+45 Calibri 11 decimals 5	264	45	Calibri 11	Calibri 11	22	0.????	5
+45 Calibri 11 decimals 5.25	265	45	Calibri 11	Calibri 11	30	0.????	5.25
+45 Calibri 11 decimals 5.1234	266	45	Calibri 11	Calibri 11	39	0.????	5.1234
+45 Calibri 11 whole 5	267	45	Calibri 11	Calibri 11	26	????0	5
+45 Calibri 11 whole 12345	268	45	Calibri 11	Calibri 11	37	????0	12345
+45 Calibri 11 thousands 5	269	45	Calibri 11	Calibri 11	31	?,???,??0	5
+45 Calibri 11 thousands 1234567	270	45	Calibri 11	Calibri 11	50	?,???,??0	1234567
+45 Calibri 11 fraction 5	271	45	Calibri 11	Calibri 11	20	# ?/?	5
+45 Calibri 11 fraction 5.5	272	45	Calibri 11	Calibri 11	33	# ?/?	5.5
+45 Calibri 11 fraction two 5	273	45	Calibri 11	Calibri 11	20	# ??/??	5
+45 Calibri 11 fraction two 5.5	274	45	Calibri 11	Calibri 11	34	# ??/??	5.5
+45 Calibri 11 fraction 16 5	275	45	Calibri 11	Calibri 11	20	# ??/16	5
+45 Calibri 11 pad wide 5	276	45	Calibri 11	Calibri 11	20	0_W_W	5
+45 Calibri 11 pad narrow 5	277	45	Calibri 11	Calibri 11	20	0_i_i	5
+45 Calibri 11 plain 5	278	45	Calibri 11	Calibri 11	30	0.00	5
+45 Calibri 11 plain 1234.5	279	45	Calibri 11	Calibri 11	43	0.00	1234.5
+45 Calibri 11 text firstsecond	280	45	Calibri 11	Calibri 11	49	@	firstsecond
+45 Calibri 11 text first_x000A_second	281	45	Calibri 11	Calibri 11	50	@	first_x000A_second
+45 Calibri 11 text first_x0009_second	282	45	Calibri 11	Calibri 11	50	@	first_x0009_second
+45 Calibri 11 text first_x000D_second	283	45	Calibri 11	Calibri 11	49	@	first_x000D_second
+45 Calibri 11 text a_x000A__x000A__x000A__x000A_b	284	45	Calibri 11	Calibri 11	27	@	a_x000A__x000A__x000A__x000A_b
+45 Calibri 11 text a_x0009__x0009__x0009__x0009_b	285	45	Calibri 11	Calibri 11	27	@	a_x0009__x0009__x0009__x0009_b
+45 Calibri 11 text a_x000D__x000D__x000D__x000D_b	286	45	Calibri 11	Calibri 11	21	@	a_x000D__x000D__x000D__x000D_b
+45 Calibri 11 text ab	287	45	Calibri 11	Calibri 11	21	@	ab
+45 Arial 11 accounting 41 0	288	45	Arial 11	Arial 11	18	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	0
+45 Arial 11 accounting 41 1234.5	289	45	Arial 11	Arial 11	36	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	1234.5
+45 Arial 11 accounting 41 -1234.5	290	45	Arial 11	Arial 11	42	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	-1234.5
+45 Arial 11 accounting 41 abc	291	45	Arial 11	Arial 11	28	_(* #,##0_);_(* \(#,##0\);_(* "-"_);_(@_)	abc
+45 Arial 11 accounting 42 0	292	45	Arial 11	Arial 11	22	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	0
+45 Arial 11 accounting 42 1234.5	293	45	Arial 11	Arial 11	40	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	1234.5
+45 Arial 11 accounting 42 -1234.5	294	45	Arial 11	Arial 11	46	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	-1234.5
+45 Arial 11 accounting 42 abc	295	45	Arial 11	Arial 11	28	_($* #,##0_);_($* \(#,##0\);_($* "-"_);_(@_)	abc
+45 Arial 11 accounting 43 0	296	45	Arial 11	Arial 11	20	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	0
+45 Arial 11 accounting 43 1234.5	297	45	Arial 11	Arial 11	47	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	1234.5
+45 Arial 11 accounting 43 -1234.5	298	45	Arial 11	Arial 11	52	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	-1234.5
+45 Arial 11 accounting 43 abc	299	45	Arial 11	Arial 11	28	_(* #,##0.00_);_(* \(#,##0.00\);_(* "-"??_);_(@_)	abc
+45 Arial 11 accounting 44 0	300	45	Arial 11	Arial 11	24	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	0
+45 Arial 11 accounting 44 1234.5	301	45	Arial 11	Arial 11	51	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	1234.5
+45 Arial 11 accounting 44 -1234.5	302	45	Arial 11	Arial 11	57	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	-1234.5
+45 Arial 11 accounting 44 abc	303	45	Arial 11	Arial 11	28	_($* #,##0.00_);_($* \(#,##0.00\);_($* "-"??_);_(@_)	abc
+45 Arial 11 dash blanks 0	304	45	Arial 11	Arial 11	18	0;-0;"-"????	0
+45 Arial 11 decimals 5	305	45	Arial 11	Arial 11	21	0.????	5
+45 Arial 11 decimals 5.25	306	45	Arial 11	Arial 11	30	0.????	5.25
+45 Arial 11 decimals 5.1234	307	45	Arial 11	Arial 11	38	0.????	5.1234
+45 Arial 11 whole 5	308	45	Arial 11	Arial 11	28	????0	5
+45 Arial 11 whole 12345	309	45	Arial 11	Arial 11	36	????0	12345
+45 Arial 11 thousands 5	310	45	Arial 11	Arial 11	36	?,???,??0	5
+45 Arial 11 thousands 1234567	311	45	Arial 11	Arial 11	49	?,???,??0	1234567
+45 Arial 11 fraction 5	312	45	Arial 11	Arial 11	19	# ?/?	5
+45 Arial 11 fraction 5.5	313	45	Arial 11	Arial 11	32	# ?/?	5.5
+45 Arial 11 fraction two 5	314	45	Arial 11	Arial 11	19	# ??/??	5
+45 Arial 11 fraction two 5.5	315	45	Arial 11	Arial 11	34	# ??/??	5.5
+45 Arial 11 fraction 16 5	316	45	Arial 11	Arial 11	19	# ??/16	5
+45 Arial 11 pad wide 5	317	45	Arial 11	Arial 11	19	0_W_W	5
+45 Arial 11 pad narrow 5	318	45	Arial 11	Arial 11	19	0_i_i	5
+45 Arial 11 plain 5	319	45	Arial 11	Arial 11	30	0.00	5
+45 Arial 11 plain 1234.5	320	45	Arial 11	Arial 11	42	0.00	1234.5
+45 Arial 11 text firstsecond	321	45	Arial 11	Arial 11	51	@	firstsecond
+45 Arial 11 text first_x000A_second	322	45	Arial 11	Arial 11	53	@	first_x000A_second
+45 Arial 11 text first_x0009_second	323	45	Arial 11	Arial 11	53	@	first_x0009_second
+45 Arial 11 text first_x000D_second	324	45	Arial 11	Arial 11	53	@	first_x000D_second
+45 Arial 11 text a_x000A__x000A__x000A__x000A_b	325	45	Arial 11	Arial 11	30	@	a_x000A__x000A__x000A__x000A_b
+45 Arial 11 text a_x0009__x0009__x0009__x0009_b	326	45	Arial 11	Arial 11	30	@	a_x0009__x0009__x0009__x0009_b
+45 Arial 11 text a_x000D__x000D__x000D__x000D_b	327	45	Arial 11	Arial 11	30	@	a_x000D__x000D__x000D__x000D_b
+45 Arial 11 text ab	328	45	Arial 11	Arial 11	21	@	ab

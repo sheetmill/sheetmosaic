@@ -1,0 +1,38 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261210-100024-turned-blanks",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group turned_blanks: the heights Excel fits to rows of turned numbers whose formats pad them (accounting zeros, ? digits, fractions) and of turned texts holding a tab, a line feed or a carriage return, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "turned_blanks.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A328",
+     "props": [
+      "row_height"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A328",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  }
+ ]
+}

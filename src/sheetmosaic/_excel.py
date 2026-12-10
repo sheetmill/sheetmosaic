@@ -412,6 +412,10 @@ def _platform_row_model(
         return 0.0
 
 
+_COUNTED = re.compile("[\t\n\r]")
+"""The control characters a turned row counts, though none is drawn."""
+
+
 def _turned_height(
     grid: _Grid, cell: Any, p: int, fonts: _Fonts, normal: xlformat.Font | None = None
 ) -> float:
@@ -423,11 +427,16 @@ def _turned_height(
     autofit's width of the text, xlformat's ``autofit_width`` under the Normal font (captured:
     ``row_height_fitted`` group ``turned`` on the Mac, 527 of 527 rows; ``windows/row_labels``,
     in whole pixels at 8, 9 and 11 pt); rich text by :func:`_upright_height` (unverified).
+    The text is the one the cell shows, a number format's blanks and pads as spaces (not
+    ``autofit_text``, which a column's autofit counts them by); below 90 degrees the blanks at
+    its end are left out; a tab, a line feed and a carriage return, which are not drawn, count
+    by their widths (captured, ``turned_blanks`` on both platforms).
     Wrapped, justified or distributed angled text leaves the row as it is. Stacked: a font line
     a character and ``STACKED_EXTRA``.
     """
     shown = grid.show(cell, [p])
-    content = _UNDRAWN.sub("", (shown.full_text or shown.text).replace("\n", ""))
+    content = _UNDRAWN.sub("", shown.full_text or shown.text)
+    content = content.replace("\r", "").replace("\n", "")
     spans = drawn_spans(cell, content) if cell.runs else None
     own = [span.font for span in spans] if spans else [cell.font]
     line = max(map(font_row_height, own))
@@ -436,23 +445,29 @@ def _turned_height(
     style = cell.style
     if style.wrap or style.h_align in _SPREAD or style.v_align in _SPREAD:
         return line  # wrapped angled text does not grow its row (captured, rotation turned)
+    upright = _upright(style)
+    end = len(content if upright else content.rstrip(" "))
     if spans:
-        width = Text.of_spans(spans, fonts.get, breaks=False).width(0, len(content))
+        width = Text.of_spans(spans, fonts.get, breaks=False).width(0, end)
     else:
-        width = _platform.text_width(content, font=fonts.get(cell.font))
+        width = _platform.text_width(content[:end], font=fonts.get(cell.font))
+    undrawn = 0.0
+    if cell.kind == "text" and content:
+        controls = "".join(_COUNTED.findall(str(cell.value)))
+        undrawn = _platform.text_width(controls, font=fonts.get(cell.font)) if controls else 0.0
     size = max(font.size for font in own)
-    if _upright(style):  # the Normal font's row bounds it (the caller)
+    if upright:  # the Normal font's row bounds it (the caller)
         if spans or normal is None:
-            return _upright_height(width, size)
+            return _upright_height(width + undrawn, size)
         found = xlformat.autofit_width(
-            content.replace("\t", " "),
+            content,
             fonts.get(cell.font),
             normal_font=normal,
             platform=_platform.current(),
         )
-        return min(TALLEST_ROW, found)
+        return min(TALLEST_ROW, found + undrawn)
     angle = math.radians(cell.style.rotation)
-    turned = width * abs(math.sin(angle)) + size * abs(math.cos(angle)) + ROTATED_EXTRA
+    turned = (width + undrawn) * abs(math.sin(angle)) + size * abs(math.cos(angle)) + ROTATED_EXTRA
     return max(line, float(round(turned)))
 
 

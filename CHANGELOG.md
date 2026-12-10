@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A sheet with a cell turned 90 degrees whose text holds a carriage return (`_x000D_` in the file)
+  could not be laid out: it raised `ValueError`. The row is now fitted as Excel fits it.
+- The row of a cell turned less than 90 degrees no longer counts the blanks at the end of its text,
+  as Excel's does not: `0.????` over 5 turned 45 degrees fits the row of `5.`, 22 pt on the Mac,
+  where it took 27. A tab, a line feed and a carriage return in a turned cell count in its row,
+  though none is drawn: four line feeds between two letters at 90 degrees take 8 pt on the Mac
+  (captured on both platforms, the suite `turned_blanks`).
+
 ## [0.10.0] - 2026-12-07
 
 Requires `xlrecalc>=0.16,<1`, `xlio==0.8.*` and `xlformat>=0.15,<1`. The package is renamed
