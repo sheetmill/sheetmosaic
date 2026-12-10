@@ -62,6 +62,9 @@ Groups:
   ``height`` and ``top`` read, into ``tests/captures/windows/stored_rows.tsv``.
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
+- ``turned_blanks``: the suite ``turned_blanks``, opened, and every case row's height and column
+  A's font read (as ``fitted_rows``), into ``tests/captures/windows/turned_blanks.tsv`` (the
+  suite's columns).
 - ``cf_bars``: the screen suite ``cf_bars``'s window, captured at zoom 100 as ``borders_fills``'
   windows are, measured with the suite's own code; the gray is measured on C2.
 - ``cf_bars_ext``: the screen suite ``cf_bars_ext``'s window, as ``cf_bars``', its extension
@@ -132,6 +135,7 @@ from capture import (
     stored_rows,
     text_steps,
     text_style,
+    turned_blanks,
     wrap_band,
     wrap_rows,
     wrap_steps,
@@ -159,6 +163,7 @@ GROUPS = {
     "fitted_rows": ("row_height_fitted", "wrap_rows"),
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
+    "turned_blanks": ("turned_blanks",),
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
@@ -205,6 +210,9 @@ PURPOSES = {
     "wrapped two-word texts whose width steps by one unit across the column's last pixels or "
     "points, at several column widths, with each column's width and the applied font, read "
     "from Excel.",
+    "turned_blanks": "sheetmosaic capture group turned_blanks: the heights Excel fits to rows of "
+    "turned numbers whose formats pad them (accounting zeros, ? digits, fractions) and of turned "
+    "texts holding a tab, a line feed or a carriage return, read from Excel.",
     "wrap_steps": "sheetmosaic capture group wrap_steps: the heights Excel fits to rows of "
     "wrapped two-word texts across a column's last pixels or points, at columns placing "
     "autofit's later long-text steps and under a Courier 10 Normal font, with each column's "
@@ -889,6 +897,12 @@ def _wrap_steps_workbooks(files: Path) -> list[dict[str, Any]]:
     return books
 
 
+def _turned_blanks_workbook(files: Path) -> dict[str, Any]:
+    with tempfile.TemporaryDirectory() as tmp:
+        fixed_copy(turned_blanks.build(Path(tmp)), files / turned_blanks.WORKBOOK)
+    return _rows_workbook(turned_blanks.WORKBOOK, len(turned_blanks.CASES))
+
+
 def _width_answer(workbook: dict[str, Any], name: str, count: int) -> list[str]:
     """``name``'s rows 1 to ``count`` as the suites' AppleScript answers them, widths included."""
     results = _results(workbook)
@@ -1031,6 +1045,19 @@ def _read_wrap_steps(
     _, lines = _job_lines("wrap_steps", outcome, manifest_doc, "read row_height (capture job)")
     path = folder / "wrap_steps.tsv"
     wrap_steps.write_records([*lines, "# suite: wrap_steps"], found, path)
+    return [path]
+
+
+def _read_turned_blanks(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``turned_blanks.tsv`` in the Mac suite's columns."""
+    (workbook,) = outcome["workbooks"]
+    answer = _answer_lines(workbook, turned_blanks.WORKBOOK, len(turned_blanks.CASES))
+    _, found = turned_blanks.records("\n".join(answer))
+    _, lines = _job_lines("turned_blanks", outcome, manifest_doc, "read row_height (capture job)")
+    path = folder / "turned_blanks.tsv"
+    turned_blanks.write_records([*lines, "# suite: turned_blanks"], found, path)
     return [path]
 
 
@@ -1188,6 +1215,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _wrap_band_workbooks(files)
     elif group == "wrap_steps":
         books = _wrap_steps_workbooks(files)
+    elif group == "turned_blanks":
+        books = [_turned_blanks_workbook(files)]
     elif group == "stored_rows":
         books = _stored_rows_workbooks(files)
     elif group == "refit_rows":
@@ -1383,6 +1412,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "fitted_rows",
         "wrap_band",
         "wrap_steps",
+        "turned_blanks",
         "stored_rows",
         "refit_rows",
         "saved_rows",
@@ -1398,6 +1428,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_wrap_band(outcome, manifest_doc, folder)
         elif group == "wrap_steps":
             written = _read_wrap_steps(outcome, manifest_doc, folder)
+        elif group == "turned_blanks":
+            written = _read_turned_blanks(outcome, manifest_doc, folder)
         elif group == "stored_rows":
             written = _read_stored_rows(outcome, manifest_doc, folder)
         elif group == "refit_rows":
