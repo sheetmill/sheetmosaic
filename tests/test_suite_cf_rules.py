@@ -97,9 +97,9 @@ def test_sheetmosaic_marks_the_cells_excel_marks(built, platform, monkeypatch):
     }
     assert set(wrong) == {cell for (p, cell) in KNOWN if p == platform}, wrong
     computed = sum(m is not None for m in marks.values())
-    # cellIs 128, expression 137 (INFO's row not), base 15, text 64, blanks 28, period 143,
-    # rank 88, unique 26: every cell
-    assert computed == 629
+    # cellIs 128, expression 147, base 15, text 64, blanks 28, period 143, rank 88, unique 26:
+    # every cell
+    assert computed == 639
 
 
 @pytest.mark.excel

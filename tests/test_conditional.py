@@ -154,7 +154,8 @@ def test_properties_combine_by_priority_and_stop_if_true_stops(tmp_path):
 def test_a_rule_not_computed_holds_back_what_its_format_sets(tmp_path):
     def build(ws):
         ws["A1"] = 1
-        uncomputed = FormulaRule(formula=['INFO("osversion")="x"'], fill=RED)
+        # the machine's folder, which xlrecalc reports instead of computing
+        uncomputed = FormulaRule(formula=['INFO("directory")="x"'], fill=RED)
         ws.conditional_formatting.add("A1", uncomputed)
         ws.conditional_formatting.add(
             "A1",
