@@ -512,3 +512,20 @@ def test_control_characters_reach_no_output(tmp_path, to):
     assert "[31m" in output
     assert not re.search("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]", output)
     output.encode("utf-8")
+
+
+@pytest.mark.parametrize("flag", ["b", "i", "strike"])
+def test_a_fonts_flags_are_true_or_false_whatever_the_file_says(tmp_path, flag):
+    # xlio reads a flag the file turns off (<b val="0"/>) apart from one it does not give (None);
+    # the model's Font, which reaches xlformat's, holds True or False either way.
+    wb = openpyxl.Workbook()
+    for row, size in enumerate((11, 12, 13), 1):
+        wb.active.cell(row, 1, "x").font = Font(sz=size)
+    path = save(wb, tmp_path / "flags.xlsx")
+    rewrite(path, "xl/styles.xml", replace_once('<sz val="12"', f'<{flag}/><sz val="12"'))
+    rewrite(path, "xl/styles.xml", replace_once('<sz val="13"', f'<{flag} val="0"/><sz val="13"'))
+    sheet = sheetmosaic.read(path)
+    name = {"b": "bold", "i": "italic", "strike": "strike"}[flag]
+    found = [getattr(sheet.cell(row, 1).font, name) for row in (1, 2, 3)]
+    assert found == [False, True, False]
+    assert all(type(value) is bool for value in found)
