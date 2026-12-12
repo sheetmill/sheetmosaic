@@ -2248,9 +2248,9 @@ It is 18.8 MB on disk. Best of three, each in a fresh process (Python 3.11, Appl
 | openpyxl's normal mode, for comparison | 7.46 s | 928 MB |
 
 The stream holds one row at a time; a `Sheet` holds every cell of the range read, so its memory
-grows with the range (`max_cells`, §5.5, bounds it). On the workbook `bench/large_workbook.py`
-writes (33 MiB, 14.8 million cells over six sheets, every sheet read) the reader takes 39.8 s at
-793 MiB peak RSS with `recalc_on_load="off"` (§5.7, which gives the run).
+grows with the range (`max_cells`, §5.5, bounds it). The table below gives the reader's time and
+memory on the workbook `bench/large_workbook.py` writes, and §5.7 compares the recalculation modes
+on it.
 
 Laying out a workbook of that size is measured on the one `bench/large_workbook.py` writes: six
 sheets, 264,408 rows and 14.8 million cells, nearly all of them styled and empty (two sheets 99
@@ -2268,8 +2268,8 @@ Apple M4 Pro):
 | read, every sheet | 39.33 s | 721 MiB |
 
 Each repeated within 1 % in time and 7 MiB in peak over the three runs. Time and memory grow
-with the cells of the range laid out, which a `Sheet` and its layout hold whole: the same
-workbook with a fill on its styled cells would be laid out at its full 14.8 million cells.
+with the cells of the range read and laid out, which a `Sheet` and its layout hold whole; a styled
+empty cell counts in that range when it draws something, a fill or a border (§3.2).
 
 ### 5.3 Dates stay serials
 
@@ -2313,9 +2313,10 @@ sheet's relationships, everything else as `Sheet.unparsed`. A test reads files w
 `<dimension>` is missing, too small and too large, and checks the used range and that no cell is
 dropped.
 
-Measured: the workbook of §5.2 as in §5.7, `bench/read.py --trace`. On its largest sheet
-(6.5 million cells, 65,523 rows of 99), Python's live allocations peak at 611 MiB; the rest of
-the RSS is the allocator's, the kept cells allocated between the stream's short-lived objects.
+Measured: the workbook of §5.2 in §5.2's environment, `bench/read.py --trace`, two runs alike.
+Python's live allocations peak at 618 MiB while its sheet `Grid B` is read: 65,523 rows of 99
+cells streamed and built, of which the 655,230 in its used range are kept. The peak is the cells
+built before the rows past the used range are let go.
 
 ### 5.5 Untrusted files
 
@@ -2556,7 +2557,8 @@ the book's order by `bench/read.py`, best of three, each in a fresh process, the
 average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"full"`,
 39.8 s and 793 MiB under `"off"`. The modes differ by less than the runs vary (about 5 %): nine
 formulas over sheets the reader reads anyway cost nothing measurable, and no sheet is read twice.
-This is the measurement §5.2 and §5.4 cite. Formulas that are computed cost time: against the same
+The run compares the modes; §5.2 gives the reader's current time and memory, §5.4 its traced
+peak. Formulas that are computed cost time: against the same
 reader without recalculation (`fc1e731`), measured together on a quiet machine, the highest peak
 of three, the tree at `ddf2532`, a workbook openpyxl wrote, 100,000 rows of 4 formulas with no
 values, took 2.7 s and 178 MiB without, 7.7 s and 314 MiB with, nearly all of it computing

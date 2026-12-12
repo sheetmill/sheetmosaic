@@ -34,8 +34,7 @@ one, never into the repository.
 `python bench/layout.py DIR/large-SCALE.xlsx LABEL`, in a fresh process under
 `tests/watchdog.py`, best of three. Releases are compared on it: each version from its own clone
 (`PYTHONPATH=<clone>/src`, printing `sheetmosaic.__file__`), with the dependency versions it was
-published with, alternating. Scales 0.25 and 0.5 show how time and memory grow with the rows
-(`ARCHITECTURE.md` §5.2).
+published with, alternating. Scales 0.25 and 0.5 show how time and memory grow with the rows.
 
 ## HTML output
 
@@ -45,5 +44,6 @@ page's size and the time and peak memory of reading, layout and rendering. Times
 5 % between runs and from one day to the next, and peak RSS by about 5 MB, so two versions
 compare only when measured together, each from its own clone, alternating.
 
-The sizes it gives are in `ARCHITECTURE.md` §7.3. The measurement of record for reading is the
-one in `ARCHITECTURE.md` §5.7, with its commit and environment.
+The sizes it gives are in `ARCHITECTURE.md` §7.3. `ARCHITECTURE.md` §5.2 gives the current time
+and memory of reading and laying out the large workbook, with their environment, and §5.7 compares
+the recalculation modes on it.
