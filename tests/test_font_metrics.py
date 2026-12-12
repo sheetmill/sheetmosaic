@@ -101,6 +101,13 @@ def rules(rendered: sheetmosaic.RenderedSheet) -> list[tuple[float, float]]:
     return [(u.y - t.y, u.thickness) for r in rendered.rows for t in r.runs for u in t.rules]
 
 
+def kinds(rendered: sheetmosaic.RenderedSheet) -> list[tuple[str, tuple[float, float]]]:
+    """Each line's kind with its offset and thickness, as :func:`rules` gives them."""
+    return [
+        (u.kind, (u.y - t.y, u.thickness)) for r in rendered.rows for t in r.runs for u in t.rules
+    ]
+
+
 def no_metrics(rendered: sheetmosaic.RenderedSheet) -> list[dict[str, Any]]:
     return [dict(n.context) for n in rendered.notices if n.code == "font.no_metrics"]
 
@@ -159,11 +166,19 @@ def test_a_face_measured_for_rows_and_not_lines_on_the_mac():
 
 @pytest.mark.usefixtures("clear_caches")
 def test_a_face_the_mac_lacks_is_measured_in_its_substitute():
-    # On the Mac, xlformat measures MS Sans Serif as Times New Roman, as Excel does.
-    rendered = lay_out("MS Sans Serif", "mac")
+    # On the Mac, xlformat measures MS Sans Serif as Times New Roman, as Excel does, and gives
+    # it Times New Roman's underlines; its strikethrough is its own, half a point thinner
+    # (xlformat's CAPTURING item 141), so its middle lies a quarter point lower.
+    rendered, substitute = lay_out("MS Sans Serif", "mac"), lay_out("Times New Roman", "mac")
     assert no_metrics(rendered) == []
-    assert runs(rendered) == runs(lay_out("Times New Roman", "mac"))
-    assert rules(rendered) == rules(lay_out("Times New Roman", "mac"))
+    assert runs(rendered) == runs(substitute)
+    lines, theirs = kinds(rendered), kinds(substitute)
+    assert [k for k, _ in lines] == [k for k, _ in theirs]
+    for (kind, (y, thickness)), (_, (their_y, their_thickness)) in zip(lines, theirs, strict=True):
+        if kind == "strike":
+            assert (thickness, y) == (their_thickness - 0.5, their_y + 0.5)
+        else:
+            assert (y, thickness) == (their_y, their_thickness)
 
 
 @pytest.mark.usefixtures("clear_caches")
