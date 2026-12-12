@@ -2248,14 +2248,12 @@ It is 18.8 MB on disk. Best of three, each in a fresh process (Python 3.11, Appl
 | openpyxl's normal mode, for comparison | 7.46 s | 928 MB |
 
 The stream holds one row at a time; a `Sheet` holds every cell of the range read, so its memory
-grows with the range (`max_cells`, §5.5, bounds it). The table below gives the reader's time and
-memory on the workbook `bench/large_workbook.py` writes, and §5.7 compares the recalculation modes
-on it.
+grows with the range (`max_cells`, §5.5, bounds it).
 
-Laying out a workbook of that size is measured on the one `bench/large_workbook.py` writes: six
-sheets, 264,408 rows and 14.8 million cells, nearly all of them styled and empty (two sheets 99
-columns wide), a sheet of 37,000 values, 76 cell formats and 675 strings; its scale multiplies
-the rows. Its styled empty cells (wrap and top alignment, a number format, a font, no fill or
+Reading and laying out a large workbook are measured on the one `bench/large_workbook.py` writes
+(§5.7 compares the recalculation modes on it): six sheets, 264,408 rows and 14.8 million cells,
+nearly all of them styled and empty (two sheets 99 columns wide), a sheet of 37,000 values, 76
+cell formats and 675 strings; its scale multiplies the rows. Its styled empty cells (wrap and top alignment, a number format, a font, no fill or
 border) draw nothing, so its used ranges (§3.2) hold 2.65 million cells. `bench/layout.py` (every
 sheet in `excel` mode, read time apart) and `bench/read.py` (every sheet read,
 `recalc_on_load="excel"`), on the workbook at scale 1, best of three, each in a fresh process
