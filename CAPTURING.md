@@ -306,7 +306,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `note_boxes` | 42 | route C, the screen, zoom 100: a shown note in Excel's look, a custom look, a style size far from its anchor's, no anchor, an anchor across a hidden row, and a thread whose placeholder says `x:Visible`: per color in each region, its pixels' bounding box, centroid and count, and the ink with its median color |
 
 **Captures from Excel for Windows** (`tests/captures/windows/`), each read from a capture job in
-[sheetmill's job format](https://github.com/sheetmill/sheetmill/blob/3adb865500f4d2223e5c1a758b466e081d3fdc79/docs/capture-jobs.md) by `capture/job.py` (`python -m capture.job write GROUP JOB_ID OUT`
+[sheetmill's job format](https://github.com/sheetmill/sheetmill/blob/6fd4ff02cfcef659d9aad7e5c33f8a6fc57f355a/docs/capture-jobs.md) by `capture/job.py` (`python -m capture.job write GROUP JOB_ID OUT`
 makes the job; `read GROUP JOB_DIR RESULT_DIR` writes the suite files from its result). Each file
 has its Mac suite's schema, under a header of sheetmosaic's own lines (`suite`, `platform`,
 `excel_build`, `job`, `job_id`, `captured`, and `zooms` and `gridline` where the suite has them)
