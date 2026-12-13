@@ -395,20 +395,28 @@ ODD_FIELDS = {
 
 
 @pytest.mark.parametrize("field", ODD_FIELDS)
-@pytest.mark.parametrize("value", ODD_NUMBERS)
 @bounded
-def test_no_mode_allocates_or_fails_by_an_odd_number(book, field, value):
+def test_no_mode_allocates_or_fails_by_an_odd_number(book, field):
     # What Excel does with each is compared in test_captures.py; here, none costs anything.
+    # One bounded child for each field, trying every odd number, as for the style numbers below.
     old, new = ODD_FIELDS[field]
-    rewrite(book, SHEET1, lambda text: text.replace(old, new.format(value), 1))
-    try:
-        sheet = sheetmosaic.read(book)
-    except PackageError:
-        return
-    for mode in ("excel", "characters", "none"):
-        sheetmosaic.render(
-            sheet.layout(mode), {"excel": "html", "characters": "text"}.get(mode, "csv")
-        )
+    original = book.read_bytes()
+    for value in ODD_NUMBERS:
+        book.write_bytes(original)
+        odd = new.format(value)
+        try:
+            rewrite(book, SHEET1, lambda text, odd=odd: text.replace(old, odd, 1))
+            try:
+                sheet = sheetmosaic.read(book)
+            except PackageError:
+                continue
+            for mode in ("excel", "characters", "none"):
+                sheetmosaic.render(
+                    sheet.layout(mode), {"excel": "html", "characters": "text"}.get(mode, "csv")
+                )
+        except Exception as error:
+            error.add_note(f"field {field!r}, value {value!r}")
+            raise
 
 
 # Numbers of fills and borders, in the stylesheet: a gradient's angle, rectangle and stop
