@@ -1172,7 +1172,7 @@ docs = [
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
     { name = "xlformat", specifier = ">=0.16,<1" },
-    { name = "xlio", specifier = "==0.9.*" },
+    { name = "xlio", directory = "../xlio" },
     { name = "xlrecalc", specifier = ">=0.17,<1" },
 ]
 provides-extras = ["rich"]
@@ -1462,11 +1462,24 @@ wheels = [
 
 [[package]]
 name = "xlio"
-version = "0.9.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/73/d3/fc7d6d2d9faa4c7222c72d5e44c5febaef985c9091b4f4c4e0115105ec52/xlio-0.9.0.tar.gz", hash = "sha256:c86aee3f562845ac43b977bb3b7d5e4cfa326e202b9a638bf396df81019e11c3", size = 11529508, upload-time = "2026-12-12T19:02:20.711Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/c3/5e/116a540fc5f5fdadf8e25fb4f466ae7f61458376037da385829ba7aa9565/xlio-0.9.0-py3-none-any.whl", hash = "sha256:7190cc72fe6348b8773a416bb6b520120709d4d83dff61faf62da678e452edd6", size = 527112, upload-time = "2026-12-12T19:02:19.169Z" },
+source = { directory = "../xlio" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.9.0" },
+    { name = "ruff", specifier = ">=0.8" },
+    { name = "xlsxwriter", specifier = ">=3.3.1" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]

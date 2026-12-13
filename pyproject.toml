@@ -135,3 +135,7 @@ filterwarnings = [
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
   "ignore::sheetmosaic.NotShownWarning",
 ]
+
+[tool.uv.sources]
+# xlio's unreleased main, for the drawing readers; main pins PyPI.
+xlio = { path = "../xlio" }
