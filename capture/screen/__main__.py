@@ -29,6 +29,7 @@ SUITES = (
     "drawing_layers",
     "sparklines",
     "sparkline_reach",
+    "shape_core",
     "note_marks",
     "note_boxes",
     "rotation",

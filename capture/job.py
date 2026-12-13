@@ -78,6 +78,7 @@ Groups:
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
+- ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -137,6 +138,7 @@ from capture import (
     row_bottoms,
     row_height_fitted,
     saved_rows,
+    shape_core,
     sparkline_reach,
     sparklines,
     stored_rows,
@@ -186,6 +188,7 @@ GROUPS = {
     "drawing_layers": ("drawing_layers",),
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
+    "shape_core": ("shape_core",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -264,6 +267,9 @@ PURPOSES = {
     "sparkline_reach": "sheetmosaic capture group sparkline_reach: window pictures at zoom 100 "
     "of a sparkline on a sheet of no value and one past the sheet's values (suite "
     "sparkline_reach)",
+    "shape_core": "sheetmosaic capture group shape_core: a window picture at zoom 100 of shapes' "
+    "geometry, fills, outlines, dashes, arrowheads and shadows, each role in a color of its own "
+    "(suite shape_core)",
     "sparklines": "sheetmosaic capture group sparklines: a window picture at zoom 100 of line, "
     "column and win/loss sparklines with their points, axis, scales, empty cells, line weights "
     "and cell sizes varied, each role in a color of its own (suite sparklines)",
@@ -394,6 +400,19 @@ WINDOWS_OF = {
             postprocess=sparkline_reach.postprocess(window),
         )
         for window, case in sparkline_reach.WINDOWS.items()
+    ),
+    "shape_core": (
+        Window(
+            "shape_core",
+            shape_core.fill,
+            (*shape_core.measured(), "D1"),
+            shape_core.MARKERS,
+            shape_core.ZOOMS,
+            shape_core.measure,
+            shape_core.COLUMNS,
+            "D1",  # above D2: no shape reaches row 2
+            postprocess=shape_core.postprocess,
+        ),
     ),
     "sparklines": (
         Window(

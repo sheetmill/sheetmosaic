@@ -155,9 +155,24 @@ class Shape:
     end: tuple[int, int, int, int] = (0, 0, 0, 0)
     ext: tuple[int, int] = (0, 0)
     pos: tuple[int, int] = (0, 0)
-    fill: str = "000000"
-    """``RRGGBB``."""
+    fill: str | None = "000000"
+    """``RRGGBB``, or ``None`` for ``a:noFill``."""
     geometry: str = "rect"
+    adjust: tuple[tuple[str, int], ...] = ()
+    """The preset's adjust values (``a:gd``), each a name and its ``val``."""
+    alpha: int | None = None
+    """The fill's opacity in thousandths of a percent (``a:alpha``), or ``None``."""
+    line: tuple[int, str] | None = None
+    """An outline: width in EMU and ``RRGGBB``; ``None`` for ``a:ln`` of ``a:noFill``."""
+    dash: str | None = None
+    """The outline's preset dash (``a:prstDash val``)."""
+    head: tuple[str, str, str] | None = None
+    """The outline's head end: type, width and length (``a:headEnd``)."""
+    tail: tuple[str, str, str] | None = None
+    """The outline's tail end, as ``head``."""
+    shadow: tuple[int, int, int, str, int] | None = None
+    """An outer shadow: blur and distance in EMU, direction in degrees, ``RRGGBB`` and opacity in
+    thousandths of a percent."""
     name: str = "Shape"
     hidden: bool = False
     rotation: int = 0
@@ -213,9 +228,49 @@ def _shape(k: int, shape: Shape) -> str:
         f'<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{k + 2}" '
         f'name="{_attr(shape.name)} {k + 1}"{hidden}/><xdr:cNvSpPr/></xdr:nvSpPr>'
         f"<xdr:spPr>{_xfrm('a:xfrm', shape, shape.frame)}"
-        f'<a:prstGeom prst="{shape.geometry}"><a:avLst/></a:prstGeom>'
-        f'<a:solidFill><a:srgbClr val="{shape.fill}"/></a:solidFill><a:ln><a:noFill/></a:ln>'
-        "</xdr:spPr></xdr:sp>"
+        f'<a:prstGeom prst="{shape.geometry}">{_adjust(shape)}</a:prstGeom>'
+        f"{_fill(shape)}{_line(shape)}{_shadow(shape)}</xdr:spPr></xdr:sp>"
+    )
+
+
+def _adjust(shape: Shape) -> str:
+    guides = "".join(f'<a:gd name="{n}" fmla="val {v}"/>' for n, v in shape.adjust)
+    return f"<a:avLst>{guides}</a:avLst>"
+
+
+def _fill(shape: Shape) -> str:
+    if shape.fill is None:
+        return "<a:noFill/>"
+    alpha = f'<a:alpha val="{shape.alpha}"/>' if shape.alpha is not None else ""
+    if alpha:
+        return f'<a:solidFill><a:srgbClr val="{shape.fill}">{alpha}</a:srgbClr></a:solidFill>'
+    return f'<a:solidFill><a:srgbClr val="{shape.fill}"/></a:solidFill>'
+
+
+def _line(shape: Shape) -> str:
+    if shape.line is None:
+        return "<a:ln><a:noFill/></a:ln>"
+    width, color = shape.line
+    dash = f'<a:prstDash val="{shape.dash}"/>' if shape.dash else ""
+    ends = "".join(
+        f'<a:{tag} type="{e[0]}" w="{e[1]}" len="{e[2]}"/>'
+        for tag, e in (("headEnd", shape.head), ("tailEnd", shape.tail))
+        if e is not None
+    )
+    return (
+        f'<a:ln w="{width}"><a:solidFill><a:srgbClr val="{color}"/></a:solidFill>{dash}{ends}'
+        "</a:ln>"
+    )
+
+
+def _shadow(shape: Shape) -> str:
+    if shape.shadow is None:
+        return ""
+    blur, distance, direction, color, alpha = shape.shadow
+    return (
+        f'<a:effectLst><a:outerShdw blurRad="{blur}" dist="{distance}" dir="{direction * 60000}" '
+        f'algn="tl" rotWithShape="0"><a:srgbClr val="{color}"><a:alpha val="{alpha}"/>'
+        "</a:srgbClr></a:outerShdw></a:effectLst>"
     )
 
 
