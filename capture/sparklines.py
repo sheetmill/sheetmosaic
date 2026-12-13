@@ -20,7 +20,8 @@ points. Groups of cases:
 A group sharing its scale has a second sparkline in the cell right of its case's, not measured.
 
 Measured per case, inside its cell's gridlines: for each role, the bounding box of the pixels
-within 30 of its color, in points from the cell's top-left corner, and their count in square
+that blend the paper with its color at least a third of the way (an anti-aliased line's edge
+counts), in points from the cell's top-left corner, and their count in square
 points (``<role>_box``, ``<role>_area``); and the series' extent in each column of device
 pixels, top and bottom in points (``profile``: ``x:top-bottom`` runs), from which the plotted
 points are read. ``read`` writes ``tests/captures/sparklines.tsv``. The Windows job group
@@ -64,6 +65,8 @@ DATA = {
 URI = "{05C60535-1F16-4fd2-B633-F4F36F0B64E0}"
 X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 XM = "http://schemas.microsoft.com/office/excel/2006/main"
+BLEND = 1 / 3
+"""How far from the paper to a role's color a pixel counts for the role."""
 COLUMNS = ("group", "case", "cell", "width", "height", *(
     f"{role}_{what}" for role in ROLES for what in ("box", "area")), "profile")  # fmt: skip
 
@@ -213,8 +216,18 @@ def run() -> None:
     write()
 
 
-def _close(a: tuple[int, ...], b: tuple[int, ...], limit: int) -> bool:
-    return sum((p - q) ** 2 for p, q in zip(a, b, strict=False)) <= limit**2
+def _role(pixel: tuple[int, ...], colors: dict[str, tuple[int, ...]]) -> str | None:
+    """The role whose color the pixel is a blend of with the paper, at least a third of the way
+    (an anti-aliased line's edge is such a blend), within 16 of the blend; else ``None``."""
+    best, share = None, BLEND
+    for role, color in colors.items():
+        towards = [c - 255 for c in color]
+        length = sum(v * v for v in towards)
+        t = sum((p - 255) * v for p, v in zip(pixel, towards, strict=False)) / length
+        miss = sum((p - (255 + t * v)) ** 2 for p, v in zip(pixel, towards, strict=False))
+        if t >= share and miss <= 16**2:
+            best, share = role, t
+    return best
 
 
 def measure(cap: Any) -> list[dict[str, str]]:
@@ -235,7 +248,7 @@ def measure(cap: Any) -> list[dict[str, str]]:
         for y in range(top + 1, bottom):
             for x in range(left + 1, right):
                 pixel = cap.image.pixel(x, y)
-                role = next((r for r, c in rgb.items() if _close(pixel, c, 30)), None)
+                role = _role(pixel, rgb)
                 if role is not None:
                     found[role].append((x - left, y - top))
         record = {
