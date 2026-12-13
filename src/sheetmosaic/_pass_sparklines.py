@@ -1,13 +1,14 @@
 """Place each sparkline in its cell (§4.24): ``RenderedSheet.sparklines``.
 
-Only the ``excel`` mode draws them, in points, as Excel for Windows draws them (captured,
-``windows/sparklines``); on the Mac the same rules in points are unverified (no capture in this
-repository yet):
+Only the ``excel`` mode draws them, in points, as Excel draws them on Windows (captured,
+``windows/sparklines``) and on the Mac (``sparklines``), the Mac's top margin in its own device
+pixels:
 
 - The plot area is the cell less 3 device pixels left, right and bottom and 5 at the top (2.25
-  and 3.75 points on Windows). Its width is cut into one equal slot a point; a line's point lies
-  at its slot's center, a bar is 0.745 of its slot wide, centered (fitted: 19 to 20 pixels of a
-  27-pixel slot, 29 to 30 of 41, 7 to 8 of 11).
+  and 3.75 points on Windows; on the Mac 2.25 points and 5 of its pixels, 2.5 points). Its
+  width is cut into one equal slot a point; a line's point lies at its slot's center, a bar is
+  0.745 of its slot wide, centered (fitted: 19 to 20 pixels of a 27-pixel slot, 29 to 30 of 41,
+  7 to 8 of 11).
 - The scale runs from the minimum at the area's bottom to the maximum at its top: the points'
   own (``individual``), the group's sparklines' together (``group``), or the file's
   (``custom``). Right to left mirrors the slots.
