@@ -312,7 +312,10 @@ def _fitted(
                 wrapped.append((cell.font, count))
             continue
         cell_fonts += own
-    for column in hidden:
+    # A row the layout added past the sheet's range (a picture's reach) holds no cells: its
+    # hidden columns' empty positions take the row's or column's style, counted below.
+    ref = sheet.ref
+    for column in hidden if ref is not None and ref.min_row <= row.index <= ref.max_row else ():
         cell = sheet.cell(row.index, column)
         if cell.kind != "empty" and (cell.style.rotation or cell.style.stacked):
             continue

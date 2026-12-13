@@ -245,6 +245,22 @@ def test_a_picture_past_the_used_range_extends_it(tmp_path):
     assert 'class="sm-pictures" style="left:0px;top:0px;width:320px;height:80px"' in page
 
 
+def test_a_row_added_for_a_picture_past_a_hidden_column_is_laid_out(tmp_path):
+    # Fitting a row added past the range read its hidden columns' cells, which the sheet does
+    # not hold: an IndexError on 46 sheets of the corpus.
+    path = _book(tmp_path, Pic("twoCell", (0, 0, 1, 0), (2, 0, 6, 0), image=QUAD), cells="A1:C3")
+    hidden = '<cols><col min="2" max="2" hidden="1" width="9" customWidth="1" /></cols>'
+    rewrite(
+        path,
+        "xl/worksheets/sheet1.xml",
+        lambda text: text.replace("<sheetData", hidden + "<sheetData", 1),
+    )
+    rendered = sheetmosaic.read(path).layout("excel")
+    assert [(r.index, r.added) for r in rendered.rows][3:] == [
+        (4, True), (5, True), (6, True)]  # fmt: skip
+    assert [r.height_pt for r in rendered.rows[3:]] == [15.0, 15.0, 15.0]
+
+
 def test_a_given_range_cutting_the_data_cuts_the_picture(tmp_path):
     path = _book(tmp_path, Pic("twoCell", (1, 0, 1, 0), (5, 0, 3, 0), image=QUAD), cells="A1:F8")
     rendered = sheetmosaic.read(path, ref="A1:C3").layout("excel")

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A sheet with a hidden column inside its used range and a picture reaching past that range
+  could not be laid out in `excel` mode: `layout("excel")` raised `IndexError` on the rows
+  added for the picture (46 sheets of the Enron corpus; from 0.9.0).
+
 ## [0.11.0] - 2026-12-12
 
 Requires `xlrecalc>=0.17,<1`, `xlio==0.9.*` and `xlformat>=0.16,<1`.
