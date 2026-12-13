@@ -35,7 +35,7 @@ jobs:
           enable-cache: true
           python-version: ${{ matrix.python-version }}
       - run: uv sync --locked --group dev
-      - run: uv run pytest
+      - run: uv run pytest -n auto --dist loadscope
 
   # Without the optional rich extra: tests that need it are skipped, never failed.
   test-without-extras:
@@ -47,7 +47,7 @@ jobs:
           enable-cache: true
       - run: uv sync --locked --group dev
       - run: uv pip uninstall rich
-      - run: uv run --no-sync pytest
+      - run: uv run --no-sync pytest -n auto --dist loadscope
 
   # openpyxl builds the test workbooks and has no upper bound, so the newest release is tested
   # on every run, not only the locked one.
@@ -61,7 +61,7 @@ jobs:
       - run: uv sync --locked --group dev
       - run: uv pip install --upgrade openpyxl
       - run: uv run --no-sync python -c "import openpyxl; print('openpyxl', openpyxl.__version__)"
-      - run: uv run --no-sync pytest
+      - run: uv run --no-sync pytest -n auto --dist loadscope
 
   # Neither sheetmosaic nor xlio uses these parsers; openpyxl, which builds the test workbooks,
   # switches to them when they are installed. The suite must pass either way.
@@ -75,7 +75,7 @@ jobs:
       - run: uv sync --locked --group dev
       - run: uv pip install lxml defusedxml
       - run: uv run --no-sync python -c "import openpyxl; print(openpyxl.LXML, openpyxl.DEFUSEDXML)"
-      - run: uv run --no-sync pytest
+      - run: uv run --no-sync pytest -n auto --dist loadscope
 
   docs:
     runs-on: ubuntu-latest
