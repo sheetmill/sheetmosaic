@@ -1,0 +1,117 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-13
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: drawing_layers
+window	group	case	object	region	color	left	top	right	bottom	area	ink_left	ink_top	ink_right	ink_bottom
+all	order	shape under picture	shape under picture: lower	B2:I8	E6194B	106	44	212	89	4770				
+all	order	shape under picture	shape under picture: upper	B2:I8	3CB44B	212	29	371	104	11925				
+all	order	picture under shape	picture under shape: lower	J2:Q8	0082C8	530	44.5	636	89.5	4770				
+all	order	picture under shape	picture under shape: upper	J2:Q8	F58230	636	29.5	795	104.5	11925				
+all	order	shape under shape	shape under shape: lower	R2:Y8	911EB4	954	44.5	1060	89.5	4770				
+all	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8	1060	29.5	1219	104.5	11925				
+all	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400	106	164.5	371	194.5	6750				
+all	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080	180	149.5	220	239.5	3600				
+all	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28	540	153.5	656	200.5	5452				
+all	anchors	one-cell	one-cell	Q10:W16	800000	906	152.5	996	192.5	3600				
+all	anchors	absolute	absolute	Z2:AF9	000080	1325	59.5	1360	89.5	1050				
+all	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000	106	284.5	212	314.5	3180				
+all	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+all	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF	1855	269.5	1915	304.5	2100				
+all	hidden	hidden shape	hidden shape	B26:G32	64A000									
+all	hidden	hidden group	hidden group: member	H26:M32	C80064									
+all	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E	742	374.5	795	419.5	2385				
+all	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+all	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00	106	494.5	186	530.5	2874				
+all	groups	shape and picture	shape and picture: picture	B34:H40	00643C	185.5	518.5	265	554.5	2862				
+all	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0	515	492	598	557	2352.5	514.5	491.5	598.5	557.5
+all	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800	967	494.5	1007	554.5	2400				
+all	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C	848	494.5	888	524.5	1200				
+all	groups	turned 90	turned 90: left	W34:AE42	A00028	1219	509.5	1431	532	4770				
+all	groups	turned 90	turned 90: right	W34:AE42	288CDC	1219	532	1431	554.5	4770				
+all	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000	106	615	186	675	4770				
+all	groups	a group in a group	a group in a group: inner member	B42:H48	00C800	185	645	265	675	2400				
+all	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000	477	615	636	645	4770				
+all	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8	848	615	928	645	2400				
+all	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078	1264.5	135	1385.5	231.5	6253.25	1264	135	1386	232
+all	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF	1855	74.5	1908	119.5	2385				
+all	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78	1060	389.5	1219	419.5	4770				
+all	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800	1435	379.5	1533	444.5	1520	1434	379	1534	445
+all	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064	1858.5	544.5	1957.5	609.5	1546.75	1858	544	1958	610
+placeholders	order	shape under picture	shape under picture: lower	B2:I8	E6194B	106	44	212	89	4770				
+placeholders	order	shape under picture	shape under picture: upper	B2:I8	3CB44B	212	29	371	104	11925				
+placeholders	order	picture under shape	picture under shape: lower	J2:Q8	0082C8	530	44.5	636	89.5	4770				
+placeholders	order	picture under shape	picture under shape: upper	J2:Q8	F58230	636	29.5	795	104.5	11925				
+placeholders	order	shape under shape	shape under shape: lower	R2:Y8	911EB4	954	44.5	1060	89.5	4770				
+placeholders	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8	1060	29.5	1219	104.5	11925				
+placeholders	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400	106	164.5	371	194.5	6750				
+placeholders	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080	180	149.5	220	239.5	3600				
+placeholders	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28	540	153.5	656	200.5	5452				
+placeholders	anchors	one-cell	one-cell	Q10:W16	800000	906	152.5	996	192.5	3600				
+placeholders	anchors	absolute	absolute	Z2:AF9	000080	1325	59.5	1360	89.5	1050				
+placeholders	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000	106	284.5	212	314.5	3180				
+placeholders	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+placeholders	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF	1855	269.5	1915	304.5	2100				
+placeholders	hidden	hidden shape	hidden shape	B26:G32	64A000									
+placeholders	hidden	hidden group	hidden group: member	H26:M32	C80064									
+placeholders	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E	742	374.5	795	419.5	2385				
+placeholders	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+placeholders	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00	106	494.5	186	530.5	2874				
+placeholders	groups	shape and picture	shape and picture: picture	B34:H40	00643C	185.5	518.5	265	554.5	2862				
+placeholders	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0	515	492	598	557	2352.5	514.5	491.5	598.5	557.5
+placeholders	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800	967	494.5	1007	554.5	2400				
+placeholders	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C	848	494.5	888	524.5	1200				
+placeholders	groups	turned 90	turned 90: left	W34:AE42	A00028	1219	509.5	1431	532	4770				
+placeholders	groups	turned 90	turned 90: right	W34:AE42	288CDC	1219	532	1431	554.5	4770				
+placeholders	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000	106	615	186	675	4770				
+placeholders	groups	a group in a group	a group in a group: inner member	B42:H48	00C800	185	645	265	675	2400				
+placeholders	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000	477	615	636	645	4770				
+placeholders	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8	848	615	928	645	2400				
+placeholders	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078	1264.5	135	1385.5	231.5	6253.25	1264	135	1386	232
+placeholders	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF	1855	74.5	1908	119.5	2385				
+placeholders	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78	1060	389.5	1219	419.5	4770				
+placeholders	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800	1435	379.5	1533	444.5	1520	1434	379	1534	445
+placeholders	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064	1858.5	544.5	1957.5	609.5	1546.75	1858	544	1958	610
+none	order	shape under picture	shape under picture: lower	B2:I8	E6194B									
+none	order	shape under picture	shape under picture: upper	B2:I8	3CB44B									
+none	order	picture under shape	picture under shape: lower	J2:Q8	0082C8									
+none	order	picture under shape	picture under shape: upper	J2:Q8	F58230									
+none	order	shape under shape	shape under shape: lower	R2:Y8	911EB4									
+none	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8									
+none	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400									
+none	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080									
+none	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28									
+none	anchors	one-cell	one-cell	Q10:W16	800000									
+none	anchors	absolute	absolute	Z2:AF9	000080									
+none	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000									
+none	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+none	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF									
+none	hidden	hidden shape	hidden shape	B26:G32	64A000									
+none	hidden	hidden group	hidden group: member	H26:M32	C80064									
+none	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E									
+none	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+none	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00									
+none	groups	shape and picture	shape and picture: picture	B34:H40	00643C									
+none	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0									
+none	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800									
+none	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C									
+none	groups	turned 90	turned 90: left	W34:AE42	A00028									
+none	groups	turned 90	turned 90: right	W34:AE42	288CDC									
+none	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000									
+none	groups	a group in a group	a group in a group: inner member	B42:H48	00C800									
+none	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000									
+none	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8									
+none	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078									
+none	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF									
+none	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78									
+none	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800									
+none	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064									

@@ -187,6 +187,7 @@ for _code, _name, _level in (
     ("picture.linked", "linked pictures", "sheet"),
     ("picture.format", "pictures in EMF, WMF or TIFF", "sheet"),
     ("picture.unread", "pictures whose image could not be read", "sheet"),
+    ("shape", "shapes", "sheet"),
     ("comment", "notes", "cells"),
     ("comment.threaded", "threaded comments", "cells"),
     ("comment.off", "notes and threaded comments not laid out", "cells"),
@@ -243,6 +244,8 @@ for _code, _name, _level in (
     ("cf.formula", "conditional format rules not computed", "cells"),
     ("picture.outside", "pictures anchored outside the range laid out", "sheet"),
     ("picture.cut", "pictures reaching past the range laid out", "sheet"),
+    ("shape.outside", "shapes anchored outside the range laid out", "sheet"),
+    ("shape.cut", "shapes reaching past the range laid out", "sheet"),
     ("comment.cut", "note boxes reaching past the range laid out", "cells"),
     ("cf.suppressed", "conditional format properties not drawn", "cells"),
 ):

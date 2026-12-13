@@ -78,6 +78,7 @@ from sheetmosaic._rendered import (
     TextRun,
 )
 from sheetmosaic._runs_model import TextSpan
+from sheetmosaic._shape_model import Shape, ShapeDraw
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
 from sheetmosaic._table_model import (
     DifferentialFormat,
@@ -156,6 +157,8 @@ __all__ = [
     "RenderedRow",
     "RenderedSheet",
     "Row",
+    "Shape",
+    "ShapeDraw",
     "Sheet",
     "SheetInfo",
     "SheetState",

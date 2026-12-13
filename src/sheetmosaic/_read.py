@@ -69,7 +69,7 @@ from sheetmosaic._read_links import Found as Links
 from sheetmosaic._read_links import add_formula, cell_links, with_elements, with_formulas
 from sheetmosaic._read_links import report as report_links
 from sheetmosaic._read_outline import read_outline, with_levels
-from sheetmosaic._read_pictures import read_pictures
+from sheetmosaic._read_pictures import read_drawing
 from sheetmosaic._read_tables import read_tables
 from sheetmosaic._read_view import sheet_view
 from sheetmosaic._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
@@ -484,6 +484,9 @@ class Book:
             with self._xlio_errors():
                 # Notes outside the used range, on empty cells, are the sheet's too: only a range
                 # the caller gives leaves them out.
+                # Excel for Mac shows no object under showObjects="none"; Excel for Windows
+                # shows every object under every showObjects (captured, drawing_layers).
+                shown = self._info.show_objects != "none" or self._platform.name != "mac"
                 sheet_notices(
                     notes,
                     self._book.parts,
@@ -492,16 +495,17 @@ class Book:
                     name,
                     ref if given else None,
                     self._limits.max_vml_bytes,
+                    objects=shown,
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
                     source, ref, self._book.styles.table_style, self._context
                 )
                 conditional = read_conditional(source, ref, self._context)
-                pictures = (
-                    read_pictures(source, self._book.parts, lambda: self._handle.closed)
-                    if self._info.show_objects != "none"  # Excel hides every object
-                    else ()
+                pictures, shapes = (
+                    read_drawing(source, self._book.parts, lambda: self._handle.closed)
+                    if shown
+                    else ((), ())
                 )
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
@@ -551,6 +555,7 @@ class Book:
             tables=tables,
             conditional_formats=conditional,
             pictures=pictures,
+            shapes=shapes,
             comments=comments,
             threaded_comments=threads,
             table_styles=table_styles,

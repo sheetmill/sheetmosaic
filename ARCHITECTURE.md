@@ -437,7 +437,9 @@ element states something Excel draws differently from its default:
 - `autoFilter` counts with a `ref`, `conditionalFormatting` with a `cfRule`, `tableParts` with a
   `tablePart`, page breaks only manual ones, outline symbols only while the file shows them, a pane
   only when split (a frozen pane is drawn, §4.18), a tab color other than automatic; drawings,
-  embedded objects and controls are not reported under `workbookPr showObjects="none"`;
+  embedded objects and controls are not reported under `workbookPr showObjects="none"` on the
+  Mac, where Excel shows none of them, and are on Windows, where Excel shows every object under
+  every `showObjects` (captured, `drawing_layers` and `windows/drawing_layers`);
 - a linked picture (`r:link` without `r:embed`) is reported as `unsafe`: Excel fetches the linked
   file on open, and sheetmosaic never fetches;
 - conditional formatting's sheet extension URI is compared as Excel compares it, exactly
@@ -832,7 +834,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content` and `picture_zoom` (§4.22), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom` and `drawing_layers` (§4.22), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -871,7 +873,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures and notes, the same as on the Mac but for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2058,15 +2060,19 @@ explained yet).
 
 `Sheet.pictures` holds the sheet's pictures (`xdr:pic` objects of its drawing) in z-order, each a
 `Picture` whose fields take xlio's names (`xlio.DrawingObject`, `xlio.Picture`), its anchor
-xlio's own `Anchor` in EMU as written (`_read_pictures`). Charts, shapes and the drawing's other
-objects are reported, not read. A picture's image (`Image`: the part's content type and bytes,
+xlio's own `Anchor` in EMU as written (`_read_pictures`), and `Sheet.shapes` its shapes and
+connectors (`xdr:sp`, `xdr:cxnSp`), each a `Shape` with xlio's names; a group's members are
+read in its place, each carrying the group's anchor. Charts and the drawing's other objects are
+reported, not read, and so is a group's member without a frame (no `a:xfrm` of its own, or a
+group of no child extent: `drawing.picture`, `drawing.shape`). A picture's image (`Image`: the part's content type and bytes,
 and an SVG version's bytes where there is one) is read on demand from the open book
 (`Book.image`), since only an output that draws pictures needs it; `sheetmosaic.read`, which closes
 the book before it returns, reads the images of the sheet it returns first. The bytes are bounded
 by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
-limit of their own. A linked picture's target is given, never followed. A workbook that hides
-its objects (`showObjects="none"`) has no pictures, as the reader treats its other objects there
-(§3.7).
+limit of their own. A linked picture's target is given, never followed. Under
+`showObjects="none"` Excel for Mac shows no object and Excel for Windows every object, as under
+`all`; under `placeholders` both draw every object as under `all` (captured, `drawing_layers`
+and its Windows twin): read for the Mac, a workbook that hides its objects has none (§3.7).
 
 The `excel` layout places the pictures the range shows (`_pass_pictures`, `RenderedSheet.pictures`
 of `PictureDraw`: the picture and its box in points from the range's corner), as Excel places them
@@ -2126,7 +2132,23 @@ WMF or TIFF image (`picture.format`), an image part missing or a book closed bef
 (`picture.unread`). These are census features (§3.7), told without reading an image (the book's
 loader knows whether the book is closed and whether there is an SVG version), so that the census
 reads no image; the other outputs draw no pictures and report each sheet's count as `picture`.
-Pictures inside a group are not read yet: the reader reports them (`drawing.picture`).
+Shapes are placed as pictures are, in one z-order with them: the file's order, across pictures
+and shapes and across anchor kinds, each object over the ones before (`RenderedSheet.objects`,
+of `PictureDraw` and `ShapeDraw`; `RenderedSheet.shapes` the shapes alone). A turned shape's
+frame is swapped as a picture's is (60 and 90 degrees swapped, 30 and 150 not). A hidden
+shape, a hidden group and a group's hidden member draw nothing. A group's member lies at its
+frame's fractions of its group's frame (xlio's `DrawingObject.frame`): the outermost group's
+frame is its anchor's box, swapped as a turned picture's is, so that a group turned 90 degrees
+fills its box; a member's center is flipped and turned about its group's center as the group
+is, and its own turn and flips compose with the group's (a single flip mirrors a turn inside
+it); the group's own offset and size count for nothing, and a child extent twice its size halves
+its members (`_pass_pictures._member`; captured on both platforms, `drawing_layers`, each
+object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
+a member's its groups' too. So far the layout draws a shape only if it can draw it exactly: a
+rectangle of one solid `srgbClr` fill or none, with an outline of `noFill` and no text, effects
+or theme style (`_read_pictures.plain`); any other shape is reported (`drawing.shape`) and not
+placed. HTML draws a shape as a box of its fill in its frame, in the order of `objects`; the
+other outputs draw no shapes and report each sheet's count as `shape`.
 
 ### 4.23 Notes and threaded comments
 

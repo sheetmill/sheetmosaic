@@ -1,12 +1,14 @@
-"""Pictures over the cells (§4.22): each an absolutely placed ``<img>`` with a ``data:`` URI.
+"""Pictures and shapes over the cells (§4.22), in z-order.
 
-The layout has placed each picture's box (``RenderedSheet.pictures``); here it is snapped to the
+A picture is an absolutely placed ``<img>`` with a ``data:`` URI, a shape a box of its fill. The
+layout has placed each object's box (``RenderedSheet.objects``); here it is snapped to the
 page's pixels and drawn in z-order (document order), inside a box over the cells that cuts what
 lies past the range. A picture's SVG version is drawn where it has one, as Excel draws it; an
 SVG in ``<img>`` runs no script. A cropped, rotated or flipped picture's image is drawn in its
 frame (``_pass_pictures.frame``) by a CSS transform; a picture's outline is not drawn yet (the
 census reports it). A picture with nothing a browser can draw (linked, never fetched;
-EMF, WMF or TIFF; an image that cannot be read) is a placeholder box of its size.
+EMF, WMF or TIFF; an image that cannot be read) is a placeholder box of its size. A shape is
+drawn in its frame as a picture's image is; a shape without a fill draws nothing.
 """
 
 from __future__ import annotations
@@ -17,6 +19,7 @@ from typing import TYPE_CHECKING, TextIO
 
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetmosaic._picture_model import Image, PictureDraw
+from sheetmosaic._shape_model import ShapeDraw
 
 if TYPE_CHECKING:
     from sheetmosaic.backends.html._table import Page
@@ -36,11 +39,12 @@ _DECLARED = {t: "image/jpeg" if t == "image/jpg" else t for t in DRAWN_TYPES}
 def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) -> None:
     """Write the pictures over the cells; ``window`` as for ``Page.write``."""
     sheet = page.sheet
-    if not sheet.pictures:
+    objects = sheet.objects or sheet.pictures
+    if not objects:
         return
     left, top = page.x(0), page.y(0)
     marks = []
-    for draw in sheet.pictures:
+    for draw in objects:
         x, y = page.x(draw.left), page.y(draw.top)
         if window is not None and not (x < window[0] and y < window[1]):
             continue
@@ -49,7 +53,14 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
         if width <= 0 or height <= 0:
             continue
         box = f"left:{x - left}px;top:{y - top}px;width:{width}px;height:{height}px"
-        marks.append(_picture(draw, box, 4 / 3 * page.zoom / 100))
+        scale = 4 / 3 * page.zoom / 100
+        mark = (
+            _picture(draw, box, scale)
+            if isinstance(draw, PictureDraw)
+            else _shape(draw, box, scale)
+        )
+        if mark:
+            marks.append(mark)
     if not marks:
         return
     last = sheet.rows[-1]
@@ -68,7 +79,7 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
     source = _source(draw) if kind(picture) == "image" else None
     if source is None:
         return f'<div class="sm-picture sm-placeholder" title="{alt}" style="{box}"></div>'
-    if not transformed(picture):
+    if not transformed(picture) and not _turned(draw):
         return f'<img class="sm-picture" alt="{alt}" src="{source}" style="{box}">'
     # The frame, flipped and then turned about its center (CSS applies the last first), cuts the
     # image, which the crop moves and stretches (layout's ``frame``).
@@ -90,6 +101,31 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
         f'<img class="sm-image" alt="{alt}" src="{source}" style="left:{_px(-left * image_w)}px;'
         f'top:{_px(-top * image_h)}px;width:{_px(image_w)}px;height:{_px(image_h)}px">'
         "</div></div>"
+    )
+
+
+def _turned(draw: PictureDraw | ShapeDraw) -> bool:
+    """Whether the object is drawn turned or flipped (its own, or its groups')."""
+    return draw.rotation % 360 != 0 or draw.flip_h or draw.flip_v
+
+
+def _shape(draw: ShapeDraw, box: str, scale: float) -> str:
+    """One shape's markup: its fill over its frame; nothing for a shape without a fill."""
+    fill = draw.shape._fill
+    if fill is None:
+        return ""
+    color = f"background:#{fill}"
+    if not _turned(draw):
+        return f'<div class="sm-shape" style="{box};{color}"></div>'
+    found = frame(draw)
+    turn = [f"rotate({found.rotation:g}deg)"] if found.rotation else []
+    if found.flip_h or found.flip_v:
+        turn.append(f"scale({-1 if found.flip_h else 1},{-1 if found.flip_v else 1})")
+    return (
+        f'<div class="sm-shape" style="{box}">'
+        f'<div class="sm-fill" style="left:{_px((found.left - draw.left) * scale)}px;'
+        f"top:{_px((found.top - draw.top) * scale)}px;width:{_px(found.width * scale)}px;"
+        f'height:{_px(found.height * scale)}px;transform:{" ".join(turn)};{color}"></div></div>'
     )
 
 

@@ -57,6 +57,8 @@ ELSEWHERE = {
     "comment.threaded": "only under Sheet.layout(notes=...); tests/test_comments.py",
     "picture.cut": "only with a picture reaching past the range; tests/test_pictures.py",
     "picture.unread": "only from a closed book or a missing part; tests/test_pictures.py",
+    "shape.outside": "only with a shape past the range; tests/test_shapes.py",
+    "shape.cut": "only with a shape reaching past the range; tests/test_shapes.py",
 }
 
 TO = "<xdr:to><xdr:col>1</xdr:col><xdr:row>1</xdr:row></xdr:to>"
@@ -85,6 +87,10 @@ DRAWING = (
     '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"/>'
     "</a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>"
     "<xdr:absoluteAnchor><xdr:pos/><xdr:ext/><xdr:sp/><xdr:clientData/></xdr:absoluteAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="9" name="Plain"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+    '<xdr:spPr><a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="4472C4"/></a:solidFill>'
+    "<a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
     "</xdr:wsDr>"
 )
 THREADED = (

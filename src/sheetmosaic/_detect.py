@@ -22,6 +22,7 @@ import xlio
 from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
+from sheetmosaic._read_pictures import plain
 from sheetmosaic._style import Code
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -233,7 +234,8 @@ class SheetContext:
     parts: xlio.Parts
     rels: dict[str, tuple[str, str, bool]]
     objects: bool
-    """Whether the workbook shows objects (``showObjects`` is not ``none``)."""
+    """Whether the sheet shows its objects: Excel for Mac shows none under ``showObjects="none"``,
+    Excel for Windows shows them under every ``showObjects`` (captured, ``drawing_layers``)."""
 
 
 Rule = Callable[[SheetContext, ET.Element], None]
@@ -316,6 +318,7 @@ def sheet_notices(
     name: str,
     ref: CellRange | None,
     max_vml_bytes: int,
+    objects: bool = True,
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
@@ -330,7 +333,7 @@ def sheet_notices(
         collector,
         parts,
         {rid: (kind, target, external) for rid, kind, target, external in _related(parts, part)},
-        info.show_objects != "none",
+        objects,
     )
     steps: list[tuple[int, Callable[[], None]]] = []
 
@@ -515,17 +518,22 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
     counts: dict[str, int] = {}
     for anchor in root:
         for item in _children(list(anchor)):
-            _drawn(item, counts, grouped=False)
+            _drawn(item, counts)
     for code, count in counts.items():
         _report(collector, code, count=count)
 
 
-def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
-    """Count a drawn object's code; a picture outside a group is read (``Sheet.pictures``)."""
+def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> None:
+    """Count a drawn object's code, if the reader does not read and place it.
+
+    A picture, and a shape drawn so far, are read and placed (``Sheet.pictures``,
+    ``Sheet.shapes``), in a group too; but not a group's member without a frame (``placed``
+    false: no ``a:xfrm`` of its own, or a group of no child extent), which is reported.
+    """
     local = _local(item)[0]
     code = None
     if local == "pic":
-        code = "drawing.picture" if grouped else None
+        code = None if placed else "drawing.picture"
     elif local == "graphicFrame":
         data = item.find(f".//{{{_DRAWING}}}graphicData")
         uri = data.get("uri", "") if data is not None else ""
@@ -536,14 +544,34 @@ def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
         else:
             code = "drawing.other"
     elif local in ("sp", "cxnSp"):
-        code = "drawing.shape"
+        code = None if placed and local == "sp" and plain(item) else "drawing.shape"
     elif local == "grpSp":
+        extent = _xfrm(item, "chExt", "cx", "cy")
+        spread = extent is not None and extent[0] > 0 and extent[1] > 0
         for child in _children(list(item)):
-            _drawn(child, counts, grouped=True)
+            framed = _xfrm(child, "ext", "cx", "cy") is not None
+            _drawn(child, counts, placed and spread and framed)
     elif local in ("contentPart",):
         code = "drawing.other"
     if code:
         counts[code] = counts.get(code, 0) + 1
+
+
+def _xfrm(item: ET.Element, name: str, x: str, y: str) -> tuple[float, float] | None:
+    """The ``name`` child (``ext``, ``chExt``) of an object's own ``a:xfrm``, else ``None``."""
+    for properties in item:
+        if _local(properties)[0] not in ("spPr", "grpSpPr"):
+            continue
+        for xfrm in properties:
+            if _local(xfrm)[0] != "xfrm":
+                continue
+            for child in xfrm:
+                if _local(child)[0] == name:
+                    try:
+                        return float(child.get(x, "")), float(child.get(y, ""))
+                    except ValueError:
+                        return None
+    return None
 
 
 def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:

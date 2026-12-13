@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from sheetmosaic._picture_model import Picture
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
+    from sheetmosaic._shape_model import Shape
     from sheetmosaic._table_model import Table, TableStyle
 
 CellKind: TypeAlias = Literal["empty", "number", "text", "bool", "error"]
@@ -410,6 +411,8 @@ class Sheet:
     """The sheet's pictures in z-order (§4.22). :func:`~sheetmosaic.read` reads their images with
     the sheet; a sheet from an open :class:`~sheetmosaic.Book` leaves them to
     :meth:`~sheetmosaic.Book.image`, which an output that draws pictures calls."""
+    shapes: tuple[Shape, ...] = ()
+    """The sheet's shapes and connectors in z-order, a group's members in its place (§4.22)."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""

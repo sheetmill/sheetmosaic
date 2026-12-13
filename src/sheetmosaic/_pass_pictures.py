@@ -22,6 +22,7 @@ from sheetmosaic._page import MAX_COLUMN, MAX_ROW
 from sheetmosaic._picture_model import Picture, PictureDraw
 from sheetmosaic._read_pictures import Loader
 from sheetmosaic._rows import row_height
+from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw
 
 if TYPE_CHECKING:
     from sheetmosaic._layout import Draft
@@ -67,9 +68,20 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
     none, only the count of the pictures the sheet draws.
     """
     if rendered.mode != "excel":
-        return {"picture": sum(1 for p in rendered.sheet.pictures if not p.hidden)}
+        sheet = rendered.sheet
+        return {
+            "picture": sum(1 for p in sheet.pictures if not p.hidden and not p._group_hidden),
+            "shape": sum(
+                1 for s in sheet.shapes if s._drawn and not s.hidden and not s._group_hidden
+            ),
+        }
     pictures = [draw.picture for draw in rendered.pictures]
-    counts = {"picture": len(pictures), "picture.transform": 0, "picture.line": 0}
+    counts = {
+        "picture": len(pictures),
+        "picture.transform": 0,
+        "picture.line": 0,
+        "shape": len(rendered.shapes),
+    }
     for picture in pictures:
         found = kind(picture)
         if found != "image":
@@ -82,44 +94,121 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
 
 
 def pictures_pass(draft: Draft) -> None:
-    """Each picture of the sheet the rendered range shows, placed, in z-order.
+    """Each picture and shape of the sheet the rendered range shows, placed, in z-order.
 
-    The layout has added columns and rows past the used range as far as the pictures reach
-    (``reach``, ``range_edge``). Where it did not (a given range cutting through the data, or too
-    many cells), a corner past the range lies on the columns and rows beyond it at their default
-    sizes, and the picture is drawn as far as the range's edge and reported.
+    The file's order, across pictures and shapes and across anchor kinds, as Excel draws it on
+    Windows (captured, ``windows/drawing_layers``). A group's member is placed in its group's
+    box, as the groups it lies in turn and flip it (``_member``); a shape not drawn so far
+    (``Shape._drawn``) is reported by the reader and not placed. The layout has added columns
+    and rows past the used range as far as the objects reach (``reach``, ``range_edge``). Where
+    it did not (a given range cutting through the data, or too many cells), a corner past the
+    range lies on the columns and rows beyond it at their default sizes, and the object is drawn
+    as far as the range's edge and reported.
     """
     sheet = draft.sheet
-    if draft.mode != "excel" or not sheet.pictures or not draft.rows or not draft.columns:
+    objects: list[Picture | Shape] = sorted(
+        [*sheet.pictures, *(s for s in sheet.shapes if s._drawn)], key=lambda o: o._order
+    )
+    if draft.mode != "excel" or not objects or not draft.rows or not draft.columns:
         return
     columns = _Axis([(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0)
                      for c in draft.columns], _default_width(draft))  # fmt: skip
     rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
-    placed = []
-    for picture in sheet.pictures:
-        if picture.hidden:
+    placed: list[PictureDraw | ShapeDraw] = []
+    for item in objects:
+        if item.hidden or item._group_hidden:
             continue
-        box = _box(picture.anchor, columns, rows, corner == (1, 1))
+        kind = "picture" if isinstance(item, Picture) else "shape"
+        box = _box(item.anchor, columns, rows, corner == (1, 1))
         if box is not None:
-            left, top, width, height = box
-            if width <= 0 or height <= 0:
+            if box[2] <= 0 or box[3] <= 0:
                 continue  # Excel draws nothing
+            left, top, width, height = box
             right, bottom = left + width, top + height
             if left >= columns.end or top >= rows.end or right <= 0 or bottom <= 0:
                 box = None  # wholly past the range
             elif left < 0 or top < 0 or right > columns.end or bottom > rows.end:
                 draft.notes.add(
-                    "picture.cut", "approximated", "not_implemented", detail=picture.name or ""
+                    f"{kind}.cut", "approximated", "not_implemented", detail=item.name or ""
                 )
         if box is None:
-            draft.notes.add(
-                "picture.outside", "omitted", "not_implemented", detail=picture.name or ""
-            )
+            draft.notes.add(f"{kind}.outside", "omitted", "not_implemented", detail=item.name or "")
             continue
-        placed.append(PictureDraw(picture, *box))
-    draft.extra["pictures"] = tuple(placed)
+        place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
+        if isinstance(item, Picture):
+            placed.append(PictureDraw(item, *place))
+        else:
+            placed.append(ShapeDraw(item, *place))
+    draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))
+    draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
+    draft.extra["objects"] = tuple(placed)
+
+
+Orientation: TypeAlias = tuple[float, bool, bool]
+"""Clockwise degrees and the two flips: flipped first, then turned, about the frame's center."""
+
+
+def _swapped(rotation: float) -> bool:
+    """Whether a frame turned this far is its box with width and height swapped (``frame``)."""
+    rotation %= 360
+    return 45 <= rotation < 135 or 225 <= rotation < 315
+
+
+def _compose(outer: Orientation, inner: Orientation) -> Orientation:
+    """An object turned and flipped by ``inner`` inside a frame turned and flipped by ``outer``.
+
+    A single flip mirrors a turn inside it, so the inner turn counts against the outer one.
+    """
+    rotation, flip_h, flip_v = outer
+    sign = -1.0 if flip_h != flip_v else 1.0
+    return (rotation + sign * inner[0]) % 360, flip_h != inner[1], flip_v != inner[2]
+
+
+def _member(
+    box: tuple[float, float, float, float],
+    groups: tuple[GroupLevel, ...],
+    rotation: float,
+    flip_h: bool,
+    flip_v: bool,
+) -> tuple[float, float, float, float, float, bool, bool]:
+    """Where an object is drawn: its box, rotation and flips, as ``PictureDraw`` gives them.
+
+    An object outside groups is drawn in its anchor's box. A group's member lies at its frame's
+    fractions of its group's frame (the anchor's box, swapped as a turned picture's is, for the
+    outermost group; the member's own frame for a group inside it), and its center is flipped and
+    turned about the group's center as the group is; its turn and flips compose with the
+    group's. As captured on Windows (``windows/drawing_layers``: a group turned 90 degrees fills
+    its anchor's box, a flip mirrors the members' places). The box returned is the one whose
+    frame (``frame``) is the member's.
+    """
+    left, top, width, height = box
+    own: Orientation = (rotation % 360, flip_h, flip_v)
+    if not groups:
+        return left, top, width, height, *own
+    cx, cy = left + width / 2, top + height / 2
+    outer: Orientation = (groups[0][1] % 360, groups[0][2], groups[0][3])
+    w, h = (height, width) if _swapped(outer[0]) else (width, height)
+    for k, (fraction, *_) in enumerate(groups):
+        fx, fy, fw, fh = fraction
+        # the child's center in the group's frame, unturned, from the frame's center
+        dx, dy = (fx + fw / 2 - 0.5) * w, (fy + fh / 2 - 0.5) * h
+        if outer[1]:
+            dx = -dx
+        if outer[2]:
+            dy = -dy
+        turn = math.radians(outer[0])
+        cx, cy = (
+            cx + dx * math.cos(turn) - dy * math.sin(turn),
+            cy + dx * math.sin(turn) + dy * math.cos(turn),
+        )
+        w, h = fw * w, fh * h
+        inner = groups[k + 1] if k + 1 < len(groups) else None
+        outer = _compose(outer, (inner[1], inner[2], inner[3]) if inner else own)
+    if _swapped(outer[0]):
+        w, h = h, w
+    return cx - w / 2, cy - h / 2, w, h, *outer
 
 
 def _default_width(draft: Draft) -> float:
@@ -219,17 +308,19 @@ class Frame:
     """Left, top, right and bottom, as fractions of the image (negative: a margin)."""
 
 
-def frame(draw: PictureDraw) -> Frame:
-    """The frame the picture's image is drawn in, in points as ``draw``'s box is."""
-    picture = draw.picture
-    rotation = picture.rotation % 360
-    swapped = 45 <= rotation < 135 or 225 <= rotation < 315
+def frame(draw: PictureDraw | ShapeDraw) -> Frame:
+    """The frame a picture's image or a shape is drawn in, in points as ``draw``'s box is.
+
+    A turned shape's frame is swapped as a picture's (captured on Windows, ``drawing_layers``:
+    at 60 and 90 degrees, not at 30 or 150).
+    """
+    rotation = draw.rotation % 360
+    swapped = _swapped(rotation)
     width, height = (draw.height, draw.width) if swapped else (draw.width, draw.height)
     cx, cy = draw.left + draw.width / 2, draw.top + draw.height / 2
-    crop = picture.crop or (0.0, 0.0, 0.0, 0.0)
+    crop = (draw.picture.crop if isinstance(draw, PictureDraw) else None) or (0.0, 0.0, 0.0, 0.0)
     return Frame(
-        cx - width / 2, cy - height / 2, width, height, rotation, picture.flip_h, picture.flip_v,
-        crop,
+        cx - width / 2, cy - height / 2, width, height, rotation, draw.flip_h, draw.flip_v, crop,
     )  # fmt: skip
 
 
@@ -266,9 +357,10 @@ def reach(
     the sheet's grid, so that no number in the file can ask for more of it.
     """
     found = None
-    for picture in sheet.pictures:
-        anchor = picture.anchor
-        if picture.hidden:
+    shown: tuple[Picture | Shape, ...] = (*sheet.pictures, *(s for s in sheet.shapes if s._drawn))
+    for item in shown:
+        anchor = item.anchor
+        if item.hidden or item._group_hidden:
             continue
         if anchor.kind == "absolute":
             if anchor.pos is None or anchor.ext is None or not from_a1:

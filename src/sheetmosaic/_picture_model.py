@@ -7,6 +7,9 @@ from dataclasses import dataclass, field
 
 import xlio
 
+_GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool]
+"""As ``_shape_model.GroupLevel`` (a model module imports no other)."""
+
 
 @dataclass(frozen=True, slots=True)
 class Image:
@@ -68,6 +71,12 @@ class Picture:
     """Reads the image from the open book (``Book.image``)."""
     _lined: bool = field(default=False, compare=False, repr=False)
     """Whether the picture has an outline (``a:ln`` or a style's ``lnRef``), not drawn yet."""
+    _order: int = field(default=0, compare=False, repr=False)
+    """Its place in the drawing's z-order, among pictures and shapes."""
+    _groups: tuple[_GroupLevel, ...] = field(default=(), compare=False, repr=False)
+    """The groups it lies in, from the outermost (``_shape_model.GroupLevel``)."""
+    _group_hidden: bool = field(default=False, compare=False, repr=False)
+    """It lies in a hidden group."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +94,10 @@ class PictureDraw:
         top: The box's top edge.
         width: The box's width; a rotated picture turns about the box's center.
         height: The box's height.
+        rotation: The clockwise rotation drawn, in degrees: the picture's own, and for a member
+            of a group, its groups' too.
+        flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
+        flip_v: Mirrored vertically as drawn.
     """
 
     picture: Picture
@@ -92,3 +105,6 @@ class PictureDraw:
     top: float
     width: float
     height: float
+    rotation: float = 0.0
+    flip_h: bool = False
+    flip_v: bool = False

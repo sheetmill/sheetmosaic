@@ -313,13 +313,18 @@ def test_the_uri_states_a_type_of_sheetmosaic_s_never_the_file_s():
         assert (found and found.split(";")[0].removeprefix("data:")) == expected
 
 
-def test_a_workbook_that_hides_objects_shows_no_pictures(tmp_path):
+def test_a_workbook_that_hides_objects_shows_none_on_the_mac_only(tmp_path):
+    # Under showObjects="none" Excel for Mac draws no object, Excel for Windows every object, as
+    # under "all" (captures drawing_layers and windows/drawing_layers).
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
     hide = '<workbookPr showObjects="none"'
     rewrite(path, "xl/workbook.xml", lambda t: re.sub(r"<workbookPr\b", hide, t, count=1))
-    sheet = sheetmosaic.read(path)
-    assert sheet.pictures == ()
-    assert not any(c.startswith("picture") for c in _codes(sheet, "text"))
+    mac = sheetmosaic.read(path, platform="mac")
+    assert mac.pictures == ()
+    assert not any(c.startswith("picture") for c in _codes(mac, "text"))
+    windows = sheetmosaic.read(path, platform="windows")
+    assert len(windows.pictures) == 1
+    assert len(windows.layout("excel").pictures) == 1
 
 
 def test_html_draws_a_picture_at_its_zoom(tmp_path):

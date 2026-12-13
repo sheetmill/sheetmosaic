@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from sheetmosaic._model import Sheet
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import PictureDraw
+    from sheetmosaic._shape_model import ShapeDraw
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
 RangeEdge: TypeAlias = Literal["extend"]
@@ -236,6 +237,11 @@ class RenderedSheet:
     laid-out cell has one. Every output reads these, never two cells' own sides."""
     pictures: tuple[PictureDraw, ...] = ()
     """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
+    shapes: tuple[ShapeDraw, ...] = ()
+    """In ``excel`` mode, the shapes the range shows, placed, in z-order (§4.22)."""
+    objects: tuple[PictureDraw | ShapeDraw, ...] = ()
+    """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
+    (§4.22): an output draws them in this order, each over the ones before."""
     notes: tuple[NoteDraw, ...] = ()
     """Under ``Sheet.layout``'s ``notes``, the notes and threads of the cells laid out, in file
     order, notes first (§4.23); placed in ``excel`` mode, with no places (zeros, no box) in the

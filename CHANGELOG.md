@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Shapes on the drawing layer: `Sheet.shapes` (`Shape`), placed by the `excel` layout in one
+  z-order with the pictures (`RenderedSheet.objects`, `RenderedSheet.shapes`, `ShapeDraw`) and
+  drawn in HTML. So far a shape is drawn when it is a rectangle of one solid color or none, with
+  no outline, text, effects or theme style; any other shape is reported as before
+  (`drawing.shape`). The census counts drawn shapes as `shape`; a shape past the range laid out is
+  reported as `shape.cut` or `shape.outside`.
+- Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
+  place them (`PictureDraw` and `ShapeDraw` carry the `rotation`, `flip_h` and `flip_v` drawn).
+  A group's member without a frame of its own is reported (`drawing.picture`, `drawing.shape`).
+
 ### Fixed
+- On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its
+  objects: Excel for Windows draws every object under every `showObjects`. Excel for Mac shows
+  none under `none`, which stays so on the Mac (captured on both platforms).
 - A sheet with a hidden column inside its used range and a picture reaching past that range
   could not be laid out in `excel` mode: `layout("excel")` raised `IndexError` on the rows
   added for the picture (46 sheets of the Enron corpus; from 0.9.0).
