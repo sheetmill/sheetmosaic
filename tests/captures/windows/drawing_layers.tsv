@@ -1,0 +1,112 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: drawing_layers.job.json
+# job_id: sheetmosaic-20261213-121252-drawing-layers
+# captured: 2026-12-13; method: capture_window (capture job)
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"drawing_layers_all.xlsx": {"bytes": 8766, "sha256": "ffb537345b670288f29523002eada9ef724416bec2633ec5dc884298cd2fc313"}, "drawing_layers_none.xlsx": {"bytes": 8777, "sha256": "c7533f09dd5939a1d13bc7d330f1ce683bad94c8b64fba1b7dc08eb19c70c18f"}, "drawing_layers_placeholders.xlsx": {"bytes": 8783, "sha256": "589ce8537a20a49ba6a9edf810cb5d50c24a2bfd15062d3d9bc001efb8226fb6"}}, "job_id": "sheetmosaic-20261213-121252-drawing-layers", "manifest_sha256": "e5a7b38ebbde87d070dfc83fc64e122cc5972726eaa3327a2eb7ae5caabfcbd0", "runner_version": "0.1.108"}
+# zooms: 100
+# gridline: E0E0E0 (measured: D1's bottom edge)
+# suite: drawing_layers
+window	group	case	object	region	color	left	top	right	bottom	area	ink_left	ink_top	ink_right	ink_bottom
+all	order	shape under picture	shape under picture: lower	B2:I8	E6194B	96	44.25	192	89.25	4320				
+all	order	shape under picture	shape under picture: upper	B2:I8	3CB44B	192	29.25	336	104.25	10800				
+all	order	picture under shape	picture under shape: lower	J2:Q8	0082C8	480	45	576	90	4320				
+all	order	picture under shape	picture under shape: upper	J2:Q8	F58230	576	30	720	105	10800				
+all	order	shape under shape	shape under shape: lower	R2:Y8	911EB4	864	45	960	90	4320				
+all	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8	960	30	1104	105	10800				
+all	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400	96	165	336	195	6007.5				
+all	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080	180	150	219.75	240	3577.5				
+all	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28	489.75	153.75	596.25	201	5032.12				
+all	anchors	one-cell	one-cell	Q10:W16	800000	821.25	153	911.25	192.75	3577.5				
+all	anchors	absolute	absolute	Z2:AF9	000080	1299.75	60	1359.75	90	1800				
+all	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000	96	285	192	315	2880				
+all	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+all	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF	1680	270	1740	305.25	2115				
+all	hidden	hidden shape	hidden shape	B26:G32	64A000									
+all	hidden	hidden group	hidden group: member	H26:M32	C80064									
+all	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E	672	375	720	420	2160				
+all	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+all	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00	96	495	168	531	2592				
+all	groups	shape and picture	shape and picture: picture	B34:H40	00643C	168	519	240	555	2592				
+all	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0	465.75	494.25	542.25	555.75	2099.25	465	493.5	543	555.75
+all	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800	876	495	912	555	2160				
+all	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C	768	495	804	525	1080				
+all	groups	turned 90	turned 90: left	W34:AE42	A00028	1104	510	1296	532.5	4320				
+all	groups	turned 90	turned 90: right	W34:AE42	288CDC	1104	532.5	1296	555	4320				
+all	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000	96	615	168	675	4320				
+all	groups	a group in a group	a group in a group: inner member	B42:H48	00C800	168	645	240	675	2160				
+all	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000	432	615	576	645	4320				
+all	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8	768	615	840	645	2160				
+all	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078	1143.75	135	1256.25	229.5	5673.38	1143	135	1257	230.25
+all	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF	1680	75	1728	120	2160				
+all	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78	960	390	1104	420	4320				
+all	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800	1299	382.5	1389	442.5	1360.12	1299	381.75	1389	443.25
+all	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064	1683	547.5	1773	607.5	1377	1683	546.75	1773	608.25
+placeholders	order	shape under picture	shape under picture: lower	B2:I8	E6194B	96	44.25	192	89.25	4320				
+placeholders	order	shape under picture	shape under picture: upper	B2:I8	3CB44B	192	29.25	336	104.25	10800				
+placeholders	order	picture under shape	picture under shape: lower	J2:Q8	0082C8	480	45	576	90	4320				
+placeholders	order	picture under shape	picture under shape: upper	J2:Q8	F58230	576	30	720	105	10800				
+placeholders	order	shape under shape	shape under shape: lower	R2:Y8	911EB4	864	45	960	90	4320				
+placeholders	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8	960	30	1104	105	10800				
+placeholders	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400	96	165	336	195	6007.5				
+placeholders	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080	180	150	219.75	240	3577.5				
+placeholders	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28	489.75	153.75	596.25	201	5032.12				
+placeholders	anchors	one-cell	one-cell	Q10:W16	800000	821.25	153	911.25	192.75	3577.5				
+placeholders	anchors	absolute	absolute	Z2:AF9	000080	1299.75	60	1359.75	90	1800				
+placeholders	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000	96	285	192	315	2880				
+placeholders	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+placeholders	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF	1680	270	1740	305.25	2115				
+placeholders	hidden	hidden shape	hidden shape	B26:G32	64A000									
+placeholders	hidden	hidden group	hidden group: member	H26:M32	C80064									
+placeholders	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E	672	375	720	420	2160				
+placeholders	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+placeholders	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00	96	495	168	531	2592				
+placeholders	groups	shape and picture	shape and picture: picture	B34:H40	00643C	168	519	240	555	2592				
+placeholders	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0	465.75	494.25	542.25	555.75	2099.25	465	493.5	543	555.75
+placeholders	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800	876	495	912	555	2160				
+placeholders	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C	768	495	804	525	1080				
+placeholders	groups	turned 90	turned 90: left	W34:AE42	A00028	1104	510	1296	532.5	4320				
+placeholders	groups	turned 90	turned 90: right	W34:AE42	288CDC	1104	532.5	1296	555	4320				
+placeholders	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000	96	615	168	675	4320				
+placeholders	groups	a group in a group	a group in a group: inner member	B42:H48	00C800	168	645	240	675	2160				
+placeholders	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000	432	615	576	645	4320				
+placeholders	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8	768	615	840	645	2160				
+placeholders	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078	1143.75	135	1256.25	229.5	5673.38	1143	135	1257	230.25
+placeholders	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF	1680	75	1728	120	2160				
+placeholders	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78	960	390	1104	420	4320				
+placeholders	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800	1299	382.5	1389	442.5	1360.12	1299	381.75	1389	443.25
+placeholders	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064	1683	547.5	1773	607.5	1377	1683	546.75	1773	608.25
+none	order	shape under picture	shape under picture: lower	B2:I8	E6194B	96	44.25	192	89.25	4320				
+none	order	shape under picture	shape under picture: upper	B2:I8	3CB44B	192	29.25	336	104.25	10800				
+none	order	picture under shape	picture under shape: lower	J2:Q8	0082C8	480	45	576	90	4320				
+none	order	picture under shape	picture under shape: upper	J2:Q8	F58230	576	30	720	105	10800				
+none	order	shape under shape	shape under shape: lower	R2:Y8	911EB4	864	45	960	90	4320				
+none	order	shape under shape	shape under shape: upper	R2:Y8	46C8C8	960	30	1104	105	10800				
+none	order	absolute over two-cell	absolute over two-cell: lower	B10:I16	D2B400	96	165	336	195	6007.5				
+none	order	absolute over two-cell	absolute over two-cell: upper	B10:I16	008080	180	150	219.75	240	3577.5				
+none	anchors	two-cell with offsets	two-cell with offsets	J10:P16	AA6E28	489.75	153.75	596.25	201	5032.12				
+none	anchors	one-cell	one-cell	Q10:W16	800000	821.25	153	911.25	192.75	3577.5				
+none	anchors	absolute	absolute	Z2:AF9	000080	1299.75	60	1359.75	90	1800				
+none	anchors	two-cell over the hidden row	two-cell over the hidden row	B18:G24	808000	96	285	192	315	2880				
+none	anchors	two-cell wholly in the hidden row	two-cell wholly in the hidden row	H18:M24	FF5A00									
+none	anchors	one-cell in the hidden column	one-cell in the hidden column	AH18:AN24	005AFF	1680	270	1740	305.25	2115				
+none	hidden	hidden shape	hidden shape	B26:G32	64A000									
+none	hidden	hidden group	hidden group: member	H26:M32	C80064									
+none	hidden	group with a hidden member	group with a hidden member: shown	N26:S32	00AA6E	672	375	720	420	2160				
+none	hidden	group with a hidden member	group with a hidden member: hidden	N26:S32	783CC8									
+none	groups	shape and picture	shape and picture: shape	B34:H40	DC3C00	96	495	168	531	2592				
+none	groups	shape and picture	shape and picture: picture	B34:H40	00643C	168	519	240	555	2592				
+none	groups	a member turned 30	a member turned 30: member	I34:O40	5A00A0	465.75	494.25	542.25	555.75	2099.25	465	493.5	543	555.75
+none	groups	flipped horizontally	flipped horizontally: left	P34:V40	B47800	876	495	912	555	2160				
+none	groups	flipped horizontally	flipped horizontally: top right	P34:V40	003C8C	768	495	804	525	1080				
+none	groups	turned 90	turned 90: left	W34:AE42	A00028	1104	510	1296	532.5	4320				
+none	groups	turned 90	turned 90: right	W34:AE42	288CDC	1104	532.5	1296	555	4320				
+none	groups	a group in a group	a group in a group: outer member	B42:H48	6E5000	96	615	168	675	4320				
+none	groups	a group in a group	a group in a group: inner member	B42:H48	00C800	168	645	240	675	2160				
+none	groups	own frame not its anchor's	own frame not its anchor's: member	I42:O48	C80000	432	615	576	645	4320				
+none	groups	child extent twice its size	child extent twice its size: member	P42:V48	0000C8	768	615	840	645	2160				
+none	rotation	shape turned 30	shape turned 30	W10:AD16	FFA078	1143.75	135	1256.25	229.5	5673.38	1143	135	1257	230.25
+none	rotation	shape turned 90	shape turned 90	AH2:AN16	78C8FF	1680	75	1728	120	2160				
+none	rotation	wide shape turned 90	wide shape turned 90	T26:Z32	A0FF78	960	390	1104	420	4320				
+none	rotation	narrow shape turned 60	narrow shape turned 60	AA26:AG32	642800	1299	382.5	1389	442.5	1360.12	1299	381.75	1389	443.25
+none	rotation	narrow shape turned 150	narrow shape turned 150	AF34:AN48	005064	1683	547.5	1773	607.5	1377	1683	546.75	1773	608.25

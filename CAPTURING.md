@@ -354,3 +354,4 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/note_marks` | 72 | as the Mac's `note_marks`, by the job of the same name |
 | `windows/note_boxes` | 42 | as the Mac's `note_boxes`, by the job of the same name |
 | `windows/empty_styles` | 40 | as the Mac's `empty_styles`, by the job of the same name; the gray measured on C4 |
+| `windows/drawing_layers` | 102 | route C, the screen, zoom 100, Excel for Windows (no Mac capture yet): rectangles of one solid fill, one-color pictures and groups of both, each object in a color of its own, in three workbooks, one for each `showObjects`: overlaps in z-order across kinds and anchor kinds, each anchor kind over a hidden row and column, hidden shapes, groups and members, groups turned, flipped, nested and scaled, and shapes turned 30 to 150 degrees; each object's box and drawn area in points, and each case's other ink |
