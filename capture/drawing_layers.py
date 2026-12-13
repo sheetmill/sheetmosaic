@@ -19,7 +19,7 @@ each ``showObjects`` (``all``, ``placeholders``, ``none``: the windows). Groups 
 - ``groups``: a group of a shape and a picture; with a member turned 30 degrees; flipped
   horizontally; turned 90 degrees; a group in a group; a group whose own offset and size are not
   its anchor's; a group whose child extent is twice its size.
-- ``rotation``: a shape turned 30 and 90 degrees.
+- ``rotation``: a shape turned 30 and 90 degrees; shapes of unequal sides turned 90, 60 and 150.
 
 Measured per object, in its case's scan region (``region``): the bounding box of the pixels within
 40 of its color, in points from A1's top-left corner (``left``, ``top``, ``right``, ``bottom``),
@@ -325,6 +325,26 @@ CASES: tuple[Case, ...] = (
         "shape turned 90",
         ("AH2", "AN16"),
         (_s("shape turned 90", rotation=90, **_two("AJ6", "AL9")),),
+    ),
+    # Asymmetric boxes, which tell whether a turned shape's frame is swapped as a picture's is:
+    # the "shape turned 90" above is near square.
+    Case(
+        "rotation",
+        "wide shape turned 90",
+        ("T26", "Z32"),
+        (_s("wide shape turned 90", rotation=90, **_two("U28", "X30")),),
+    ),
+    Case(
+        "rotation",
+        "narrow shape turned 60",
+        ("AA26", "AG32"),
+        (_s("narrow shape turned 60", rotation=60, **_two("AB29", "AD30")),),
+    ),
+    Case(
+        "rotation",
+        "narrow shape turned 150",
+        ("AF34", "AN48"),
+        (_s("narrow shape turned 150", rotation=150, **_two("AK40", "AM41")),),
     ),
 )
 
