@@ -31,7 +31,8 @@ def _no_pictures() -> dict[str, Support]:
     """Pictures and shapes in an output that draws none: each of their codes left out."""
     none = _omit("not_implemented", "pictures are drawn only in HTML so far")
     shapes = _omit("not_implemented", "shapes are drawn only in HTML so far")
-    return dict.fromkeys(_PICTURE_CODES, none) | {"shape": shapes}
+    lines = _omit("not_implemented", "sparklines are drawn only in HTML so far")
+    return dict.fromkeys(_PICTURE_CODES, none) | {"shape": shapes, "sparkline": lines}
 
 
 _PICTURE_CODES = (
@@ -157,6 +158,7 @@ def html(
         "picture": SHOWN,
         "picture.transform": SHOWN,
         "shape": SHOWN,
+        "sparkline": SHOWN,
         "picture.line": _approx("drawn without its outline", "not_implemented"),
         "picture.linked": _omit(
             "unsafe", "sheetmosaic never fetches the linked file; an empty box takes its place"

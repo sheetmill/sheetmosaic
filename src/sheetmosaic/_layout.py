@@ -28,6 +28,7 @@ from sheetmosaic._pass_conditional import bars_pass, conditional_pass
 from sheetmosaic._pass_notes import notes_pass
 from sheetmosaic._pass_outline import outline_pass
 from sheetmosaic._pass_pictures import pictures_pass
+from sheetmosaic._pass_sparklines import sparklines_pass
 from sheetmosaic._pass_tables import tables_pass
 from sheetmosaic._platform import covers, current, font_face, lines_measured, measuring
 from sheetmosaic._rendered import (
@@ -143,6 +144,7 @@ def _laid_out(
         pictures=draft.extra.get("pictures", ()),
         shapes=draft.extra.get("shapes", ()),
         objects=draft.extra.get("objects", ()),
+        sparklines=draft.extra.get("sparklines", ()),
         notes=draft.extra.get("notes", ()),
         extra={k: v for k, v in draft.extra.items() if k not in _TYPED},
     )
@@ -231,7 +233,7 @@ def _cells(draft: Draft) -> None:
     )
 
 
-_TYPED = frozenset({"outline", "borders", "pictures", "shapes", "objects", "notes"})
+_TYPED = frozenset({"outline", "borders", "pictures", "shapes", "objects", "sparklines", "notes"})
 """Pass results that have a typed field of their own on ``RenderedSheet``."""
 
 PASSES: list[Pass] = [
@@ -243,6 +245,7 @@ PASSES: list[Pass] = [
     buttons_pass,
     bars_pass,
     pictures_pass,
+    sparklines_pass,
     notes_pass,
 ]
 """The layout's passes, in order. A feature adds its own here: borders after the cells (they

@@ -834,7 +834,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom` and `drawing_layers` (§4.22), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom` and `drawing_layers` (§4.22), `sparklines` (§4.24), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -873,7 +873,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/sparklines`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2226,6 +2226,35 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
   shrinks the box by the row. Excel's look is a `FFFFE1` fill inside a black line with a shadow
   to the right and below; a custom fill, line and run colors draw as written, and no shadow when
   it is off. A line runs from the cell to the box.
+
+
+### 4.24 Sparklines
+
+`Sheet.sparkline_groups` holds the sheet's sparkline groups (Excel 2010's `x14:sparklineGroups`)
+in file order, each a `SparklineGroup` with xlio's field names, its colors `RRGGBB` resolved as a
+font's are; each sparkline's data range is read while the book is open, from its own sheet or
+another worksheet of the book (`_read_sparklines`), a cell that holds no number an empty point;
+a range in another workbook, a name, a missing sheet, more than one row or column or more than
+16,384 cells is not read, and is reported (`sparkline.data`).
+
+The `excel` layout places each sparkline whose cell the range shows (`_pass_sparklines`,
+`RenderedSheet.sparklines` of `SparklineDraw`: the plot area, a line's polylines, a column's or
+win/loss sparkline's bars, the markers and the axis, resolved, so that an output draws and never
+derives). As captured on Windows (`windows/sparklines`, each role in a color of its own): the
+plot area is the cell less 3 device pixels left, right and bottom and 5 at the top; its width is
+cut into one slot a point, a line's point at its slot's center, a bar 0.745 of its slot wide; the
+scale runs from the minimum at the bottom to the maximum at the top (the points' own, the
+group's, or the file's custom values); a column grows from 0 where the scale spans 0, else from
+the extreme nearest 0, which still shows a bar of a device pixel; a win/loss bar fills the upper
+or the lower half; `gap` breaks a line, `zero` takes 0, `span` joins the points; markers are
+squares of 4 device pixels, the highlighted points in their colors; the axis is a line at 0. On
+the Mac (`sparklines`) the same rules hold in points but for the top margin, 5 of its device
+pixels (2.5 points). Each role's box lies within 1.61 points of Excel's on Windows (median
+0.66) and 1.71 on the Mac (median 0.74); the largest are the axis, which Excel runs a device
+pixel past the plot area, and a wide line's last point on the Mac, which Excel draws 1.7 points
+further right (no rule yet). HTML draws the sparklines in one SVG under the drawn objects; the
+other outputs draw none and report each sheet's count as `sparkline`. A sparkline in a cell
+past the range laid out is not drawn.
 
 ## 5. Reading
 

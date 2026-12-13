@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, TextIO
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetmosaic._picture_model import Image, PictureDraw
 from sheetmosaic._shape_model import ShapeDraw
+from sheetmosaic._sparkline_model import SparklineDraw
 
 if TYPE_CHECKING:
     from sheetmosaic.backends.html._table import Page
@@ -40,10 +41,14 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
     """Write the pictures over the cells; ``window`` as for ``Page.write``."""
     sheet = page.sheet
     objects = sheet.objects or sheet.pictures
-    if not objects:
+    if not objects and not sheet.sparklines:
         return
     left, top = page.x(0), page.y(0)
     marks = []
+    if sheet.sparklines:  # in the cells' layer, under every drawn object
+        marks.append(
+            _sparklines(sheet.sparklines, 4 / 3 * page.zoom / 100, window, left, top, page)
+        )
     for draw in objects:
         x, y = page.x(draw.left), page.y(draw.top)
         if window is not None and not (x < window[0] and y < window[1]):
@@ -102,6 +107,49 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
         f'top:{_px(-top * image_h)}px;width:{_px(image_w)}px;height:{_px(image_h)}px">'
         "</div></div>"
     )
+
+
+def _sparklines(
+    draws: tuple[SparklineDraw, ...],
+    scale: float,
+    window: tuple[float, float] | None,
+    left: float,
+    top: float,
+    page: Page,
+) -> str:
+    """Every sparkline in one SVG over the range, as the layout resolved it (§4.24)."""
+    parts = []
+    for draw in draws:
+        if window is not None and not (
+            page.x(draw.left) < window[0] and page.y(draw.top) < window[1]
+        ):
+            continue
+        if draw.axis is not None:
+            level, color = draw.axis
+            parts.append(
+                f'<line x1="{_px(draw.left * scale)}" y1="{_px(level * scale)}" '
+                f'x2="{_px((draw.left + draw.width) * scale)}" y2="{_px(level * scale)}" '
+                f'stroke="#{color}" stroke-width="{_px(scale * 0.75)}"/>'
+            )
+        parts.extend(
+            f'<rect x="{_px(bar.left * scale)}" y="{_px(bar.top * scale)}" '
+            f'width="{_px(bar.width * scale)}" height="{_px(bar.height * scale)}" '
+            f'fill="#{bar.color}"/>'
+            for bar in draw.bars
+        )
+        for line in draw.lines:
+            points = " ".join(f"{_px(x * scale)},{_px(y * scale)}" for x, y in line)
+            parts.append(
+                f'<polyline points="{points}" fill="none" stroke="#{draw.color}" '
+                f'stroke-width="{_px(draw.line_width * scale)}" stroke-linejoin="round"/>'
+            )
+        parts.extend(
+            f'<rect x="{_px((mark.x - mark.size / 2) * scale)}" '
+            f'y="{_px((mark.y - mark.size / 2) * scale)}" width="{_px(mark.size * scale)}" '
+            f'height="{_px(mark.size * scale)}" fill="#{mark.color}"/>'
+            for mark in draw.markers
+        )
+    return f'<svg class="sm-sparklines" overflow="visible">{"".join(parts)}</svg>'
 
 
 def _turned(draw: PictureDraw | ShapeDraw) -> bool:

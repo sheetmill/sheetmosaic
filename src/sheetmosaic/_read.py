@@ -70,6 +70,7 @@ from sheetmosaic._read_links import add_formula, cell_links, with_elements, with
 from sheetmosaic._read_links import report as report_links
 from sheetmosaic._read_outline import read_outline, with_levels
 from sheetmosaic._read_pictures import read_drawing
+from sheetmosaic._read_sparklines import read_sparklines
 from sheetmosaic._read_tables import read_tables
 from sheetmosaic._read_view import sheet_view
 from sheetmosaic._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
@@ -502,6 +503,18 @@ class Book:
                     source, ref, self._book.styles.table_style, self._context
                 )
                 conditional = read_conditional(source, ref, self._context)
+                sparklines, unread = read_sparklines(
+                    source, lambda other: self._data_sheet(source, other), self._xlio_color
+                )
+                if unread:
+                    notes.add(
+                        "sparkline.data",
+                        "omitted",
+                        "not_implemented",
+                        count=unread,
+                        detail="sparklines whose data could not be read: another workbook, a "
+                        "name, a missing sheet or a range of more than one row or column",
+                    )
                 pictures, shapes = (
                     read_drawing(source, self._book.parts, lambda: self._handle.closed)
                     if shown
@@ -556,6 +569,7 @@ class Book:
             conditional_formats=conditional,
             pictures=pictures,
             shapes=shapes,
+            sparkline_groups=sparklines,
             comments=comments,
             threaded_comments=threads,
             table_styles=table_styles,
@@ -1160,6 +1174,29 @@ class Book:
         if stated is not None and stated.type == "indexed" and stated.indexed == SYSTEM_BACKGROUND:
             return "FFFFFF"
         return self._color(stated)
+
+    def _xlio_color(self, color: Any) -> str | None:
+        """An ``xlio.Color`` as ``RRGGBB`` or ``None``, resolved as a font's color is."""
+        if color is None or getattr(color, "auto", False):
+            return None
+        if color.rgb is not None:
+            kind, value = "rgb", color.rgb
+        elif color.theme is not None:
+            kind, value = "theme", color.theme
+        elif color.indexed is not None:
+            kind, value = "indexed", color.indexed
+        else:
+            return None
+        return resolve(kind, value, color.tint or 0.0, self._theme, self._palette)
+
+    def _data_sheet(self, source: Any, name: str | None) -> Any:
+        """The xlio worksheet a sparkline's data range names (``None``: ``source``), or ``None``."""
+        if name is None:
+            return source
+        if self._info.kinds.get(name, "worksheet") != "worksheet" or name not in self.sheet_names:
+            return None
+        book = self._book
+        return book.sheet(name) if book is not None else None
 
     def _color(self, color: Any) -> str | None:
         """A :class:`StatedColor` (or an object of its shape) as ``RRGGBB`` or ``None``."""

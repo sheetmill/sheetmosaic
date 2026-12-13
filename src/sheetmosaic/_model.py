@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
     from sheetmosaic._shape_model import Shape
+    from sheetmosaic._sparkline_model import SparklineGroup
     from sheetmosaic._table_model import Table, TableStyle
 
 CellKind: TypeAlias = Literal["empty", "number", "text", "bool", "error"]
@@ -413,6 +414,8 @@ class Sheet:
     :meth:`~sheetmosaic.Book.image`, which an output that draws pictures calls."""
     shapes: tuple[Shape, ...] = ()
     """The sheet's shapes and connectors in z-order, a group's members in its place (§4.22)."""
+    sparkline_groups: tuple[SparklineGroup, ...] = ()
+    """The sheet's sparkline groups in file order, their data read (§4.24)."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""

@@ -17,6 +17,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
   place them (`PictureDraw` and `ShapeDraw` carry the `rotation`, `flip_h` and `flip_v` drawn).
   A group's member without a frame of its own is reported (`drawing.picture`, `drawing.shape`).
+- Sparklines: `Sheet.sparkline_groups` (`SparklineGroup`), their data read from their own sheet or
+  another worksheet of the book, laid out in their cells by the `excel` layout
+  (`RenderedSheet.sparklines`, `SparklineDraw`, `SparklineBar`, `SparklineMarker`) and drawn in
+  HTML: line, column and win/loss, markers and highlighted points, the axis, the scales, empty
+  cells and right to left. Data that cannot be read is reported (`sparkline.data`); the census
+  counts sparklines as `sparkline`, which the reader no longer reports.
 
 ### Fixed
 - On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its

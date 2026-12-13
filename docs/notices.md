@@ -59,6 +59,7 @@ one is reported by the outputs that leave it out or approximate it.
 | `picture.format` | pictures in EMF, WMF or TIFF | sheet |
 | `picture.unread` | pictures whose image could not be read | sheet |
 | `shape` | shapes | sheet |
+| `sparkline` | sparklines | sheet |
 | `comment` | notes | cells |
 | `comment.threaded` | threaded comments | cells |
 | `comment.off` | notes and threaded comments not laid out | cells |
@@ -82,7 +83,7 @@ The reader reports these, whatever the output.
 | `view.page_layout` | page layout and page break views | sheet |
 | `view.panes` | split panes | sheet |
 | `cf` | conditional formatting rules of a type Excel does not know | sheet |
-| `sparkline` | sparklines | sheet |
+| `sparkline.data` | sparklines whose data could not be read | sheet |
 | `slicer` | slicers | sheet |
 | `timeline` | timelines | sheet |
 | `drawing.picture` | pictures in groups | sheet |

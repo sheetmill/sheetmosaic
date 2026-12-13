@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import PictureDraw
     from sheetmosaic._shape_model import ShapeDraw
+    from sheetmosaic._sparkline_model import SparklineDraw
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
 RangeEdge: TypeAlias = Literal["extend"]
@@ -242,6 +243,8 @@ class RenderedSheet:
     objects: tuple[PictureDraw | ShapeDraw, ...] = ()
     """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
     (§4.22): an output draws them in this order, each over the ones before."""
+    sparklines: tuple[SparklineDraw, ...] = ()
+    """In ``excel`` mode, the sparklines in the cells laid out, their geometry resolved (§4.24)."""
     notes: tuple[NoteDraw, ...] = ()
     """Under ``Sheet.layout``'s ``notes``, the notes and threads of the cells laid out, in file
     order, notes first (§4.23); placed in ``excel`` mode, with no places (zeros, no box) in the

@@ -48,7 +48,6 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "view.page_layout": ("approximated", "not_implemented", "drawn as the Normal view"),
     "view.panes": ("omitted", "not_implemented", ""),
     "cf": ("omitted", "not_implemented", ""),
-    "sparkline": ("omitted", "not_implemented", ""),
     "slicer": ("omitted", "not_implemented", ""),
     "timeline": ("omitted", "not_implemented", ""),
     "drawing.picture": ("omitted", "not_implemented", ""),
@@ -122,7 +121,7 @@ Normal view draws neither, so a sheet with them is shown as Excel shows it (§4.
 # none of them, as Excel 16.115 read none of its extensions even under their exact URIs.
 _CF_URI = "{78C0D931-6437-407d-A8EE-F0AAD7539E65}"
 _URIS_ANY_CASE: dict[str, str | None] = {
-    "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": "sparkline",
+    "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": None,  # read and drawn (Sheet.sparkline_groups)
     "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": "slicer",
     "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": "slicer",
     "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": "timeline",

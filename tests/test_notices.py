@@ -59,6 +59,8 @@ ELSEWHERE = {
     "picture.unread": "only from a closed book or a missing part; tests/test_pictures.py",
     "shape.outside": "only with a shape past the range; tests/test_shapes.py",
     "shape.cut": "only with a shape reaching past the range; tests/test_shapes.py",
+    "sparkline": "only with a sparkline whose data reads; tests/test_sparklines.py",
+    "sparkline.data": "only with a sparkline whose data cannot be read; tests/test_sparklines.py",
 }
 
 TO = "<xdr:to><xdr:col>1</xdr:col><xdr:row>1</xdr:row></xdr:to>"
@@ -533,8 +535,8 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
     assert sheet_with(CF_URI) == {"cf"}
     # Excel ignores the upper-case form that [MS-XLSX] prints (captured): nothing is drawn.
     assert sheet_with(CF_URI.upper()) == set()
-    # Not yet captured: matched ignoring case, so that nothing is missed.
-    assert sheet_with("{05c60535-1f16-4fd2-b633-f4f36f0b64e0}") == {"sparkline"}
+    # Sparklines are read and drawn (Sheet.sparkline_groups), not reported, under any case.
+    assert sheet_with("{05c60535-1f16-4fd2-b633-f4f36f0b64e0}") == set()
     assert sheet_with("{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}") == set()  # validation
     assert sheet_with("{11111111-2222-3333-4444-555555555555}") == {"sheet.unknown_extension"}
 
@@ -759,7 +761,7 @@ def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
         warnings.simplefilter("ignore", ResourceWarning)
         sheetmosaic.render(path, "html")
     assert [w.category for w in caught] == [sheetmosaic.NotShownWarning]
-    assert {"cf", "sparkline", "slicer", "sheet.unknown_extension"} <= codes(
+    assert {"cf", "slicer", "sheet.unknown_extension"} <= codes(
         sheetmosaic.read(path, platform="mac").notices
     )
 
