@@ -7,14 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-12
+
+Requires `xlrecalc>=0.17,<1`, `xlio==0.9.*` and `xlformat>=0.16,<1`.
+
 ### Fixed
 - A sheet with a cell turned 90 degrees whose text holds a carriage return (`_x000D_` in the file)
-  could not be laid out: it raised `ValueError`. The row is now fitted as Excel fits it.
+  could not be laid out with xlformat 0.15: it raised `ValueError`. The row is now fitted as Excel
+  fits it.
 - The row of a cell turned less than 90 degrees no longer counts the blanks at the end of its text,
-  as Excel's does not: `0.????` over 5 turned 45 degrees fits the row of `5.`, 22 pt on the Mac,
-  where it took 27. A tab, a line feed and a carriage return in a turned cell count in its row,
-  though none is drawn: four line feeds between two letters at 90 degrees take 8 pt on the Mac
-  (captured on both platforms, the suite `turned_blanks`).
+  as Excel's does not: `0.????` over 5 turned 45 degrees fits the row of `5.`, 21 pt on the Mac
+  (Excel's is 22), where it took 27. A tab, a line feed and a carriage return in a turned cell
+  count in its row, though none is drawn: four line feeds between two letters at 90 degrees take
+  8 pt on the Mac (captured on both platforms, the suite `turned_blanks`).
 
 ## [0.10.0] - 2026-12-07
 
@@ -1091,7 +1096,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.7.0...v0.8.0

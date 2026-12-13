@@ -2207,7 +2207,7 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
 
 ## 5. Reading
 
-sheetmosaic reads a workbook through xlio (`xlio==0.8.*`), the sheetmill project's xlsx reader, after a check
+sheetmosaic reads a workbook through xlio (`xlio==0.9.*`), the sheetmill project's xlsx reader, after a check
 of its own (§5.5). openpyxl is not imported at run time; the tests and the documentation's
 examples build workbooks with it.
 
@@ -3052,9 +3052,9 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
 
 ### 8.3 Dependencies
 
-- `xlio==0.8.*` (§5): the sheetmill project's reader, pinned to a minor.
-- `xlrecalc>=0.16,<1` (§5.7), imported normally: it is required.
-- `xlformat>=0.15,<1` (§6.4), imported normally: it is required.
+- `xlio==0.9.*` (§5): the sheetmill project's reader, pinned to a minor.
+- `xlrecalc>=0.17,<1` (§5.7), imported normally: it is required.
+- `xlformat>=0.16,<1` (§6.4), imported normally: it is required.
 - openpyxl is a dev dependency only: the tests and the documentation's examples build workbooks
   with it, and the tests that need it are left out without it.
 - Extra `sheetmosaic[rich]`: `rich>=13`.

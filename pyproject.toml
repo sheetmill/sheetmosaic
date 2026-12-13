@@ -12,9 +12,9 @@ license-files = ["LICENSE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
-  "xlformat>=0.15,<1",
-  "xlio==0.8.*",
-  "xlrecalc>=0.16,<1",
+  "xlformat>=0.16,<1",
+  "xlio==0.9.*",
+  "xlrecalc>=0.17,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [
