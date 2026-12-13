@@ -76,6 +76,8 @@ Groups:
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
+- ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
+  ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
 - ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
 - ``empty_styles``: the screen suite ``empty_styles``'s window, as ``cf_bars``'; the gray is
@@ -119,6 +121,7 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    drawing_layers,
     empty_styles,
     fills,
     font_cut,
@@ -176,6 +179,7 @@ GROUPS = {
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
     "picture_zoom": ("picture_zoom",),
+    "drawing_layers": ("drawing_layers",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -251,6 +255,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "drawing_layers": "sheetmosaic capture group drawing_layers: window pictures at zoom 100 of "
+    "shapes, pictures and groups overlapping in z-order, under each anchor kind, hidden, grouped, "
+    "turned and flipped, in three workbooks, one for each showObjects (suite drawing_layers)",
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
@@ -361,6 +368,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "drawing_layers": tuple(
+        Window(
+            "drawing_layers",
+            drawing_layers.fill,
+            (*drawing_layers.measured(), "D1"),
+            drawing_layers.MARKERS,
+            drawing_layers.ZOOMS,
+            lambda cap, window=window: drawing_layers.measure(cap, window),
+            drawing_layers.COLUMNS,
+            "D1",  # above D2: no object reaches row 2
+            name=f"drawing_layers_{window}",
+            postprocess=drawing_layers.postprocess(window),
+        )
+        for window in drawing_layers.WINDOWS
+    ),
     "cf_package": tuple(
         Window(
             "cf_package",

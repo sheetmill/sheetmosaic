@@ -143,6 +143,91 @@ class Pic:
     """The choice's ``Requires`` prefix: ``a14`` (which Excel knows) or one it does not."""
 
 
+@dataclass(frozen=True)
+class Shape:
+    """A rectangle (or another preset) of one solid fill and no outline, anchored as :class:`Pic`.
+
+    The anchor fields are :class:`Pic`'s; a group's member uses ``frame`` only.
+    """
+
+    anchor: str = "twoCell"
+    start: tuple[int, int, int, int] = (0, 0, 0, 0)
+    end: tuple[int, int, int, int] = (0, 0, 0, 0)
+    ext: tuple[int, int] = (0, 0)
+    pos: tuple[int, int] = (0, 0)
+    fill: str = "000000"
+    """``RRGGBB``."""
+    geometry: str = "rect"
+    name: str = "Shape"
+    hidden: bool = False
+    rotation: int = 0
+    flip_h: bool = False
+    flip_v: bool = False
+    frame: tuple[int, int, int, int] | None = None
+    """``a:xfrm`` offset and size (EMU); a group's member is placed by it."""
+    edit_as: str | None = None
+
+
+@dataclass(frozen=True)
+class Group:
+    """A group shape (``xdr:grpSp``) of members in z-order, anchored as :class:`Pic`.
+
+    ``frame`` is the group's own offset and size, ``child`` its child offset and extent (EMU), the
+    space its members' frames are in.
+    """
+
+    anchor: str = "twoCell"
+    start: tuple[int, int, int, int] = (0, 0, 0, 0)
+    end: tuple[int, int, int, int] = (0, 0, 0, 0)
+    ext: tuple[int, int] = (0, 0)
+    pos: tuple[int, int] = (0, 0)
+    members: tuple[Pic | Shape | Group, ...] = ()
+    frame: tuple[int, int, int, int] = (0, 0, 0, 0)
+    child: tuple[int, int, int, int] = (0, 0, 0, 0)
+    name: str = "Group"
+    hidden: bool = False
+    rotation: int = 0
+    flip_h: bool = False
+    flip_v: bool = False
+    edit_as: str | None = None
+
+
+Drawn = Pic | Shape | Group
+"""An anchored object :func:`add_pictures` writes."""
+
+
+def _xfrm(tag: str, obj: Pic | Shape | Group, frame: tuple[int, int, int, int] | None) -> str:
+    rot = f' rot="{obj.rotation * 60000}"' if obj.rotation else ""
+    flips = (' flipH="1"' if obj.flip_h else "") + (' flipV="1"' if obj.flip_v else "")
+    x, y, cx, cy = frame or (0, 0, 0, 0)
+    inner = f'<a:off x="{x}" y="{y}"/><a:ext cx="{cx}" cy="{cy}"/>'
+    if isinstance(obj, Group):
+        c = obj.child
+        inner += f'<a:chOff x="{c[0]}" y="{c[1]}"/><a:chExt cx="{c[2]}" cy="{c[3]}"/>'
+    return f"<{tag}{rot}{flips}>{inner}</{tag}>"
+
+
+def _shape(k: int, shape: Shape) -> str:
+    hidden = ' hidden="1"' if shape.hidden else ""
+    return (
+        f'<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{k + 2}" '
+        f'name="{_attr(shape.name)} {k + 1}"{hidden}/><xdr:cNvSpPr/></xdr:nvSpPr>'
+        f"<xdr:spPr>{_xfrm('a:xfrm', shape, shape.frame)}"
+        f'<a:prstGeom prst="{shape.geometry}"><a:avLst/></a:prstGeom>'
+        f'<a:solidFill><a:srgbClr val="{shape.fill}"/></a:solidFill><a:ln><a:noFill/></a:ln>'
+        "</xdr:spPr></xdr:sp>"
+    )
+
+
+def _group(k: int, group: Group, members: str) -> str:
+    hidden = ' hidden="1"' if group.hidden else ""
+    return (
+        f'<xdr:grpSp><xdr:nvGrpSpPr><xdr:cNvPr id="{k + 2}" name="{_attr(group.name)} {k + 1}"'
+        f"{hidden}/><xdr:cNvGrpSpPr/></xdr:nvGrpSpPr>"
+        f"<xdr:grpSpPr>{_xfrm('a:xfrm', group, group.frame)}</xdr:grpSpPr>{members}</xdr:grpSp>"
+    )
+
+
 _EXTENSIONS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "image/bmp": "bmp",
                "image/svg+xml": "svg"}  # fmt: skip
 
@@ -199,7 +284,11 @@ def _pic(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | No
 
 
 def _anchor(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str | None) -> str:
-    body = _pic(k, pic, embed, link, svg_id) + "<xdr:clientData/>"
+    return _anchored(pic, _pic(k, pic, embed, link, svg_id))
+
+
+def _anchored(pic: Pic | Shape | Group, element: str) -> str:
+    body = element + "<xdr:clientData/>"
     if pic.anchor == "twoCell":
         edit = f' editAs="{pic.edit_as}"' if pic.edit_as else ""
         return (
@@ -213,8 +302,12 @@ def _anchor(k: int, pic: Pic, embed: str | None, link: str | None, svg_id: str |
     return f"<xdr:absoluteAnchor>{pos}{ext}{body}</xdr:absoluteAnchor>"
 
 
-def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int = 1) -> None:
-    """Add a drawing holding ``pictures`` (in z-order) to sheet ``sheet`` of the saved workbook."""
+def add_pictures(path: Path, pictures: list[Drawn] | tuple[Drawn, ...], sheet: int = 1) -> None:
+    """Add a drawing holding ``pictures`` (in z-order) to sheet ``sheet`` of the saved workbook.
+
+    Shapes and groups (:class:`Shape`, :class:`Group`) take their places among the pictures; a
+    group's members get ids after every top-level object's.
+    """
     with zipfile.ZipFile(path) as archive:
         items = [(info, archive.read(info.filename)) for info in archive.infolist()]
     names = {info.filename for info, _ in items}
@@ -224,7 +317,25 @@ def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int =
     rels: list[str] = []
     media: dict[str, bytes] = {}
 
-    def written(k: int, pic: Pic, tag: str = "") -> str:
+    ids = [len(pictures)]
+
+    def member(obj: Drawn) -> str:
+        k = ids[0]
+        ids[0] += 1
+        if isinstance(obj, Shape):
+            return _shape(k, obj)
+        if isinstance(obj, Group):
+            return _group(k, obj, "".join(member(m) for m in obj.members))
+        return element(k, obj, f"m{k}")
+
+    def written(k: int, pic: Drawn, tag: str = "") -> str:
+        if isinstance(pic, Shape):
+            return _anchored(pic, _shape(k, pic))
+        if isinstance(pic, Group):
+            return _anchored(pic, _group(k, pic, "".join(member(m) for m in pic.members)))
+        return _anchored(pic, element(k, pic, tag))
+
+    def element(k: int, pic: Pic, tag: str = "") -> str:
         embed = link = svg_id = None
         if pic.image is not None:
             name = f"image{sheet}_{k + 1}{tag}.{_EXTENSIONS[pic.content_type]}"
@@ -244,12 +355,12 @@ def add_pictures(path: Path, pictures: list[Pic] | tuple[Pic, ...], sheet: int =
                 f'<Relationship Id="{link}" Type="{REL_IMAGE}" Target="{pic.link}" '
                 'TargetMode="External"/>'
             )
-        return _anchor(k, pic, embed, link, svg_id)
+        return _pic(k, pic, embed, link, svg_id)
 
     anchors = []
     for k, pic in enumerate(pictures):
         markup = written(k, pic)
-        if pic.fallback is not None:
+        if isinstance(pic, Pic) and pic.fallback is not None:
             markup = (
                 f'<mc:AlternateContent xmlns:mc="{MC}"><mc:Choice Requires="{pic.requires}" '
                 f'xmlns:{pic.requires}="{_REQUIRED.get(pic.requires, UNKNOWN)}">{markup}'
