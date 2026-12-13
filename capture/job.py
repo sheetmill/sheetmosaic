@@ -76,6 +76,7 @@ Groups:
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
+- ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -135,6 +136,7 @@ from capture import (
     row_bottoms,
     row_height_fitted,
     saved_rows,
+    sparklines,
     stored_rows,
     text_steps,
     text_style,
@@ -180,6 +182,7 @@ GROUPS = {
     "picture_content": ("picture_content",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
+    "sparklines": ("sparklines",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -255,6 +258,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "sparklines": "sheetmosaic capture group sparklines: a window picture at zoom 100 of line, "
+    "column and win/loss sparklines with their points, axis, scales, empty cells, line weights "
+    "and cell sizes varied, each role in a color of its own (suite sparklines)",
     "drawing_layers": "sheetmosaic capture group drawing_layers: window pictures at zoom 100 of "
     "shapes, pictures and groups overlapping in z-order, under each anchor kind, hidden, grouped, "
     "turned and flipped, in three workbooks, one for each showObjects (suite drawing_layers)",
@@ -368,6 +374,19 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "sparklines": (
+        Window(
+            "sparklines",
+            sparklines.fill,
+            (*(case.cell for case in sparklines.CASES), "K1"),
+            sparklines.MARKERS,
+            sparklines.ZOOMS,
+            sparklines.measure,
+            sparklines.COLUMNS,
+            "K1",  # above K2: no case lies in column K
+            postprocess=sparklines.postprocess,
+        ),
+    ),
     "drawing_layers": tuple(
         Window(
             "drawing_layers",
