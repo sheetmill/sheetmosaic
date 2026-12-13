@@ -8,7 +8,7 @@ rendered cells. Number formats are applied by
 [xlformat](https://github.com/sheetmill/xlformat), whose output is tested against text captured
 from Excel for Mac and Excel for Windows.
 
-The package was published as `sheetpeek` up to 0.9.0.
+The package was published as `sheetpeek` up to 0.9.0; the archived repository [sheetmill/sheetpeek](https://github.com/sheetmill/sheetpeek) keeps the Release pages of 0.1.0 to 0.9.1.
 
 Documentation: <https://sheetmosaic.readthedocs.io>.
 

@@ -184,7 +184,11 @@ def test_the_notices_page_lists_every_code():
 
 FORMER = "sheet" + "peek"
 """The package's name up to 0.9.0, a retired name, spelled so that this file does not hold it."""
-FORMER_NOTE = f"The package was published as `{FORMER}` up to 0.9.0."
+FORMER_NOTE = (
+    f"The package was published as `{FORMER}` up to 0.9.0; the archived repository "
+    f"[sheetmill/{FORMER}](https://github.com/sheetmill/{FORMER}) keeps the Release pages of "
+    "0.1.0 to 0.9.1."
+)
 """The one line, in README.md and the documentation's landing page, that names it."""
 FORMER_PREFIX = re.compile(r"(?<![A-Za-z0-9_])sp-")
 """The prefix of the HTML output's classes and ids up to 0.9.0 (now ``sm-``). The output itself is
