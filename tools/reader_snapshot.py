@@ -28,7 +28,11 @@ limit by default); a new chunk starts as one ends, and the output joins them in 
 Set N so that N times a worker's peak (its largest workbook's) stays well under the machine's
 memory. Each read is bounded by ``max_cells`` (2,000,000)
 besides. ``snap LIST OUT [START STOP]`` snapshots lines START to STOP of LIST; ``diff A B
-[EXAMPLES]`` prints how many records differ in each field, with a few examples of each.
+[EXAMPLES] [--known FILE]`` prints how many records differ in each field, with a few examples of
+each, then every record of B that raises, by error type (``raises``), and exits 1 if a crash, an
+error other than a documented refusal, is not listed in FILE. Each worksheet is also laid out and
+rendered as a user calls it (the ``excel`` layout to HTML, ``characters`` to text): ``layout`` and
+``pages`` digest the results, ``layout_error`` names the stage that raised.
 
 A snapshot depends on this tool's records as well as on the reader, so two snapshots compare
 only when taken with the same version of the tool.
@@ -81,8 +85,48 @@ def _value(value: Any) -> Any:
     return repr(value)
 
 
+REFUSALS = ("PackageError", "LimitError", "NotAWorksheetError")
+"""sheetmosaic's documented refusals: a record that raises one is a result, not a crash."""
+
+
+def _rendered(sheet: Any) -> dict[str, Any]:
+    """What a user's call makes of the sheet, as digests.
+
+    The ``excel`` layout and its HTML page, and the ``characters`` layout and its text; the stage
+    that raised and its error, if one did (``layout_error``).
+    """
+    import sheetmosaic
+
+    stage = "layout excel"
+    try:
+        excel = sheet.layout("excel")
+        found = {
+            "layout": _digest(
+                [
+                    *((c.index, c.width_pt, c.added) for c in excel.columns),
+                    *((r.index, r.height_pt, r.added) for r in excel.rows),
+                    *((d.left, d.top, d.width, d.height) for d in excel.pictures),
+                    *sorted(f"{n.code}:{n.count}" for n in excel.notices),
+                ]
+            )
+        }
+        stage = "render html"
+        html = sheetmosaic.render(excel, "html", on_notice="ignore")
+        stage = "layout characters"
+        characters = sheet.layout("characters")
+        stage = "render text"
+        text = sheetmosaic.render(characters, "text", on_notice="ignore")
+    except Exception as error:  # a crash is a result to count (diff)
+        return {"layout_error": f"{stage}: {type(error).__name__}: {str(error)[:120]}"}
+    return found | {"pages": _digest([html, text])}
+
+
 def _sheet(book: Any, name: str) -> dict[str, Any]:
     sheet = book.sheet(name)
+    return _read(sheet) | _rendered(sheet)
+
+
+def _read(sheet: Any) -> dict[str, Any]:
     cells = [cell for row in sheet.cells for cell in row]
     return {
         "ref": str(sheet.ref),
@@ -168,7 +212,7 @@ def _hold_still() -> None:
     class _Fixed(dt.datetime):
         @classmethod
         def now(cls, tz: Any = None) -> Any:
-            return dt.datetime(*FIXED_NOW, tzinfo=tz)
+            return cls(*FIXED_NOW, tzinfo=tz)  # the class the engine checks a clock against
 
     class _Day(dt.date):
         @classmethod
@@ -181,7 +225,14 @@ def _hold_still() -> None:
     from xlrecalc import _engine, _numtext
     from xlrecalc._functions import _datetime
 
-    for module in (_engine, _numtext, _datetime):
+    modules = [_engine, _numtext, _datetime]
+    try:  # conditional formats' formulas read the clock here (the layout), from xlrecalc 0.16
+        from xlrecalc import _conditional
+
+        modules.append(_conditional)
+    except ImportError:
+        pass
+    for module in modules:
         if getattr(module, "dt", None) is not dt:
             raise RuntimeError(f"{module.__name__} no longer imports datetime as dt")
         module.dt = shim  # type: ignore[attr-defined]
@@ -305,15 +356,58 @@ def _load(path: str) -> dict[tuple[str, str | None, bool], dict[str, Any]]:
     return found
 
 
+def raises(after: str, known: str | None = None) -> int:
+    """Print the records of ``after`` that raise, by error type; the number of crashes.
+
+    A refusal (``REFUSALS``) is a result. Any other error is a crash unless ``known`` lists it:
+    a line ``FILE<TAB>SHEET<TAB>ERROR`` (the file's name, the sheet as recorded, the error's text up
+    to its first colon), ``#`` for a comment.
+    """
+    listed = set()
+    if known:
+        for line in Path(known).read_text(encoding="utf-8").splitlines():
+            if line.strip() and not line.startswith("#"):
+                name, sheet, kind = [*line.split("\t"), "", ""][:3]
+                listed.add((name, sheet, kind))
+    kinds: collections.Counter[str] = collections.Counter()
+    crashes: list[tuple[str, str, str]] = []
+    for line in Path(after).read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        for field in ("error", "layout_error"):
+            if field not in record:
+                continue
+            text = record[field]
+            kind = text.split(": ")[1] if field == "layout_error" else text.split(":")[0]
+            kinds[f"{field} {kind}"] += 1
+            if kind in REFUSALS:
+                continue
+            name, sheet = record["file"].rsplit("/", 1)[-1], record.get("sheet") or ""
+            if (name, sheet, kind) not in listed:
+                crashes.append((name, sheet, text))
+    print("raised: " + (", ".join(f"{k} {n}" for k, n in kinds.most_common()) or "none"))
+    print(f"crashes not listed as known: {len(crashes)}")
+    for name, sheet, text in crashes[:20]:
+        print(f"  {name} [{sheet}] {text}")
+    return len(crashes)
+
+
 def diff(before: str, after: str, examples: int = 3) -> None:
-    """Print how many records differ in each field, with ``examples`` of each."""
+    """Print how many records differ in each field, with ``examples`` of each.
+
+    Only fields both records hold are compared: a field one snapshot lacks (an older tool's) is
+    named once, with how many records hold it.
+    """
     a, b = _load(before), _load(after)
     only_a, only_b = a.keys() - b.keys(), b.keys() - a.keys()
     print(f"records: {len(a)} and {len(b)}; only before {len(only_a)}, only after {len(only_b)}")
     fields: collections.Counter[str] = collections.Counter()
     shown: dict[str, list[tuple[str, str | None, Any, Any]]] = collections.defaultdict(list)
+    one_side: collections.Counter[str] = collections.Counter()
     for key in sorted(a.keys() & b.keys(), key=str):
-        for field in sorted(set(a[key]) | set(b[key])):
+        for field in sorted(set(a[key]) ^ set(b[key])):
+            if field not in ("error", "layout_error"):
+                one_side[field] += 1
+        for field in sorted(set(a[key]) & set(b[key])):
             if a[key].get(field) != b[key].get(field):
                 fields[field] += 1
                 if len(shown[field]) < examples:
@@ -330,6 +424,11 @@ def diff(before: str, after: str, examples: int = 3) -> None:
         if a[key].get("values") != b[key].get("values") and b[key].get("volatile")
     )
     print(f"of the values that differ, on sheets with volatile formulas: {on_volatile}")
+    if one_side:
+        print(
+            "fields only one side holds (not compared): "
+            + ", ".join(f"{f} in {n}" for f, n in one_side.most_common())
+        )
     for field, n in fields.most_common():
         print(f"\n{field}: {n}")
         for name, sheet, x, y in shown[field]:
@@ -382,7 +481,15 @@ def main(argv: list[str]) -> None:
             seconds=float(options.get("--seconds", "inf")),
         )
     elif len(argv) >= 3 and argv[0] == "diff":
-        diff(argv[1], argv[2], int(argv[3]) if len(argv) > 3 else 3)
+        rest = argv[3:]
+        known = None
+        if "--known" in rest:
+            at = rest.index("--known")
+            known = rest[at + 1]
+            rest = rest[:at] + rest[at + 2 :]
+        diff(argv[1], argv[2], int(rest[0]) if rest else 3)
+        if raises(argv[2], known):
+            raise SystemExit(1)
     elif len(argv) >= 4 and argv[0] == "sample":
         snapshots, fields, extra, rest = [], [], 300, argv[3:]
         while rest:
