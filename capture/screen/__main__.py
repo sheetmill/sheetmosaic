@@ -32,6 +32,7 @@ SUITES = (
     "shape_core",
     "objects_reach",
     "shape_effects",
+    "shape_text",
     "note_marks",
     "note_boxes",
     "rotation",

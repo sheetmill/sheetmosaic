@@ -173,6 +173,8 @@ class Shape:
     shadow: tuple[int, int, int, str, int] | None = None
     """An outer shadow: blur and distance in EMU, direction in degrees, ``RRGGBB`` and opacity in
     thousandths of a percent."""
+    body: str | None = None
+    """The shape's text as written (``xdr:txBody``), or ``None``."""
     paint: str | None = None
     """The fill, outline and effects as written after ``a:prstGeom``, in place of those the
     fields above write (a gradient, effects)."""
@@ -232,7 +234,8 @@ def _shape(k: int, shape: Shape) -> str:
         f'name="{_attr(shape.name)} {k + 1}"{hidden}/><xdr:cNvSpPr/></xdr:nvSpPr>'
         f"<xdr:spPr>{_xfrm('a:xfrm', shape, shape.frame)}"
         f'<a:prstGeom prst="{shape.geometry}">{_adjust(shape)}</a:prstGeom>'
-        f"{shape.paint or _fill(shape) + _line(shape) + _shadow(shape)}</xdr:spPr></xdr:sp>"
+        f"{shape.paint or _fill(shape) + _line(shape) + _shadow(shape)}</xdr:spPr>"
+        f"{shape.body or ''}</xdr:sp>"
     )
 
 
