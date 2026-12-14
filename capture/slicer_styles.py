@@ -259,7 +259,8 @@ def write() -> None:
     for kind in SUITES:
         module = slicers if kind == "slicers" else timelines
         windows = [w for w in WINDOWS if kind_of(w) == kind]
-        first = header(BUILD_DIR / windows[0])
+        shown = [w for w in windows if not (BUILD_DIR / w / "refused.txt").exists()]
+        first = header(BUILD_DIR / shown[0])
         records = []
         for window in windows:
             stop = BUILD_DIR / window / "refused.txt"
