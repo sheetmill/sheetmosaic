@@ -28,6 +28,7 @@ SUITES = (
     "picture_zoom",
     "drawing_layers",
     "sparklines",
+    "sparkline_reach",
     "note_marks",
     "note_boxes",
     "rotation",

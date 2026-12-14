@@ -150,6 +150,15 @@ def fill(ws: Any) -> list[str]:
     return [case.cell for case in CASES]
 
 
+def sparkline_groups(cases: tuple[Case, ...]) -> str:
+    """The sheet's extension holding ``cases``' sparkline groups."""
+    return (
+        f'<extLst><ext uri="{URI}" xmlns:x14="{X14}"><x14:sparklineGroups xmlns:xm="{XM}">'
+        + "".join(_group(case) for case in cases)
+        + "</x14:sparklineGroups></ext></extLst>"
+    )
+
+
 def _group(case: Case) -> str:
     rows = list(DATA)
     attrs = {"displayEmptyCellsAs": "gap", **case.attrs}
@@ -238,7 +247,7 @@ def _role(pixel: tuple[int, ...], colors: dict[str, tuple[int, ...]]) -> str | N
     return best
 
 
-def measure(cap: Any) -> list[dict[str, str]]:
+def measure(cap: Any, cases: tuple[Case, ...] = CASES) -> list[dict[str, str]]:
     """Every case's record: each role's box and area, and the series' profile, in its cell."""
     from capture.picture_place import _gridline
 
@@ -249,7 +258,7 @@ def measure(cap: Any) -> list[dict[str, str]]:
         return f"{round(value / scale, 3):g}"
 
     records = []
-    for case in CASES:
+    for case in cases:
         left, top = _gridline(cap, case.cell)
         right, bottom = round(cap.edge(case.cell, "right")), round(cap.edge(case.cell, "bottom"))
         found: dict[str, list[tuple[int, int]]] = {role: [] for role in ROLES}

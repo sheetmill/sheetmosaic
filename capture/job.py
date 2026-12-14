@@ -77,6 +77,7 @@ Groups:
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
+- ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -136,6 +137,7 @@ from capture import (
     row_bottoms,
     row_height_fitted,
     saved_rows,
+    sparkline_reach,
     sparklines,
     stored_rows,
     text_steps,
@@ -183,6 +185,7 @@ GROUPS = {
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
     "sparklines": ("sparklines",),
+    "sparkline_reach": ("sparkline_reach",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -258,6 +261,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "sparkline_reach": "sheetmosaic capture group sparkline_reach: window pictures at zoom 100 "
+    "of a sparkline on a sheet of no value and one past the sheet's values (suite "
+    "sparkline_reach)",
     "sparklines": "sheetmosaic capture group sparklines: a window picture at zoom 100 of line, "
     "column and win/loss sparklines with their points, axis, scales, empty cells, line weights "
     "and cell sizes varied, each role in a color of its own (suite sparklines)",
@@ -374,6 +380,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "sparkline_reach": tuple(
+        Window(
+            "sparkline_reach",
+            sparkline_reach.fill(window),
+            (case.cell, "H1"),
+            sparkline_reach.MARKERS,
+            sparkline_reach.ZOOMS,
+            lambda cap, window=window: sparkline_reach.measure(cap, window),
+            sparkline_reach.COLUMNS,
+            "H1",  # above H2: no value or sparkline in column H
+            name=f"sparkline_reach_{window}",
+            postprocess=sparkline_reach.postprocess(window),
+        )
+        for window, case in sparkline_reach.WINDOWS.items()
+    ),
     "sparklines": (
         Window(
             "sparklines",
