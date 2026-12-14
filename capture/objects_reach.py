@@ -9,7 +9,7 @@ its values have sizes of their own:
 
 - ``only``: no value; column D 20 characters wide, row 5 30 points high; a picture from C3 to
   E7, a rectangle from F9 to H11 and an absolutely placed rectangle under them.
-- ``past``: values in A1:B3; column E 25 characters wide, row 8 35 points high, column G
+- ``past``: values in A1:A3; column E 25 characters wide, row 8 35 points high, column G
   hidden; a picture from D6 to F10, a one-cell rectangle at H12 and a rectangle from F13 to I15,
   across the hidden column.
 
@@ -72,7 +72,7 @@ def fill(window: str) -> Callable[[Any], list[str]]:
             ws.column_dimensions["D"].width = 20
             ws.row_dimensions[5].height = 30
         else:
-            for row in ws["A1:B3"]:
+            for row in ws["A1:A3"]:  # outside the region: text's colored fringes are no role
                 for cell in row:
                     cell.value = cell.row * 10 + cell.column
             ws.column_dimensions["E"].width = 25
