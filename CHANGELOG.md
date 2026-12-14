@@ -14,9 +14,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   connectors are drawn with their fill, outline (width in whole device pixels, dashes, caps and
   joins), arrowheads and outer shadow, as Excel draws them on each platform, resolved in the
   draw (`ShapeDraw.path`, `fill`, `line`, `shadow`; `Paint`, `LineDraw`, `LineEndDraw`,
-  `ShadowDraw`, `PathCommand`). A gradient fill is drawn as its middle color, a pattern fill as
-  its two colors mixed, and other effects are left out, each reported (`shape.gradient`,
-  `shape.pattern`, `shape.effect`). Any other shape (another preset, text, a theme style, a
+  `ShadowDraw`, `PathCommand`). Gradient fills (linear, and circle and rectangle paths about the
+  center) are drawn as Excel blends them, and so are glow, inner shadows and reflections
+  (`GradientDraw`, `GradientStopDraw`, `GlowDraw`, `ReflectionDraw`; `ShapeDraw.glow`,
+  `inner_shadow`, `reflection`). An off-center path gradient, a pattern fill, a glow wider
+  than 10 pt, soft edges and other effects are approximated or left out, each reported
+  (`shape.gradient`, `shape.pattern`, `shape.effect`). Any other shape (another preset, text, a theme style, a
   color of the theme) is reported as before (`drawing.shape`). The census counts drawn shapes as
   `shape`; a shape past the range laid out is reported as `shape.cut` or `shape.outside`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips

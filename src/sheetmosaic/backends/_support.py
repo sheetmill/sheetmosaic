@@ -168,12 +168,18 @@ def html(
         "sparkline": SHOWN,
         "picture.line": _approx("drawn without its outline", "not_implemented"),
         "shape.gradient": _approx(
-            "filled with the gradient's color at its middle", "not_implemented"
+            "an off-center path gradient drawn about the center; a gradient outline in its "
+            "middle color",
+            "not_implemented",
         ),
         "shape.pattern": _approx(
             "filled with the pattern's two colors half and half", "not_implemented"
         ),
-        "shape.effect": _approx("drawn without the effect", "not_implemented"),
+        "shape.effect": _approx(
+            "a glow past 10 pt drawn by the narrower glows' rule; soft edges and other effects "
+            "left out",
+            "not_implemented",
+        ),
         "picture.linked": _omit(
             "unsafe", "sheetmosaic never fetches the linked file; an empty box takes its place"
         ),

@@ -16,10 +16,14 @@ from typing import Any, Literal
 import xlio
 
 from sheetmosaic._shape_model import (
+    GlowDraw,
+    GradientDraw,
+    GradientStopDraw,
     LineDraw,
     LineEndDraw,
     Paint,
     PathCommand,
+    ReflectionDraw,
     ShadowDraw,
     Shape,
 )
@@ -257,23 +261,80 @@ def paint(fill: xlio.DrawingFill) -> Paint | None:
 
 
 def codes(shape: Shape) -> Iterator[str]:
-    """The census codes of what the layout approximates in a drawn shape."""
-    kinds = []
-    if shape._fill is not None:
-        kinds.append(shape._fill.kind)
-    if shape._outline is not None and shape._outline.fill is not None:
-        kinds.append(shape._outline.fill)
-    if "gradFill" in kinds:
+    """The census codes of what the layout approximates in a drawn shape.
+
+    ``shape.gradient``: a path gradient whose focus is off the center, or of the ``shape`` kind,
+    or a gradient or pattern outline (drawn in one color); ``shape.pattern``: a pattern fill or
+    outline; ``shape.effect``: a soft edge or any effect not drawn, a glow wider than 10 pt, an
+    outer shadow's scale or skew, a reflection other than Excel's own (straight down, from the
+    shape's bottom edge), and 3-D.
+    """
+    fill = shape._fill
+    line = shape._outline.fill if shape._outline is not None else None
+    if (fill is not None and fill.kind == "gradFill" and not _even(fill)) or line == "gradFill":
         yield "shape.gradient"
-    if "pattFill" in kinds:
+    if "pattFill" in ((fill.kind if fill is not None else None), line):
         yield "shape.pattern"
     shadow = shape._shadow
     warped = shadow is not None and (
         any(s not in (None, 1.0) for s in shadow.scale)
         or any(k not in (None, 0.0) for k in shadow.skew)
     )
-    if warped or any(e != "outerShdw" for e in shape._effects):
+    drawn = {name: dict(attrs) for name, attrs, _ in shape._effect_list}
+    wide = _emu(drawn.get("glow", {}).get("rad")) > 10 * 12700
+    odd = "reflection" in drawn and not _plain_reflection(drawn["reflection"])
+    if warped or wide or odd or any(e not in _DRAWN_EFFECTS for e in shape._effects):
         yield "shape.effect"
+
+
+_DRAWN_EFFECTS = frozenset({"outerShdw", "innerShdw", "glow", "reflection"})
+
+
+def _even(fill: xlio.DrawingFill) -> bool:
+    """Whether a gradient is drawn as Excel draws it: linear, or a path about the center."""
+    if fill.path is None:
+        return True
+    if fill.path not in ("circle", "rect"):
+        return False
+    left, top, right, bottom = fill.focus or (0.0, 0.0, 0.0, 0.0)
+    return left == right and top == bottom
+
+
+def _emu(text: str | None) -> int:
+    try:
+        return max(0, int(text or "0"))
+    except ValueError:
+        return 0
+
+
+def _plain_reflection(attrs: dict[str, str]) -> bool:
+    """Whether a reflection is one of Excel's own.
+
+    Straight down (``dir`` 90), flipped (``sy`` -100%), from the bottom left, unskewed, starting
+    at the top.
+    """
+    expected = {"dir": "5400000", "sy": "-100000", "algn": "bl", "stPos": "0"}
+    return (
+        all(attrs.get(k, v) == v for k, v in expected.items())
+        and all(attrs.get(k, "0") == "0" for k in ("kx", "ky"))
+        and attrs.get("sx", "100000") == "100000"
+    )
+
+
+def effect_list(
+    properties: Any,
+) -> tuple[tuple[str, tuple[tuple[str, str], ...], xlio.DrawingColor | None], ...]:
+    """Each effect of ``spPr``'s ``a:effectLst``: its name, attributes and color as written."""
+    if properties is None:
+        return ()
+    listed = next((c for c in properties if _local(c) == "effectLst"), None)
+    if listed is None:
+        return ()
+    found = []
+    for effect in listed:
+        color = _raw_color(effect) if len(effect) else None
+        found.append((_local(effect), tuple(sorted(effect.attrib.items())), color))
+    return tuple(found)
 
 
 def width(found: float, platform: str) -> float:
@@ -286,15 +347,32 @@ def width(found: float, platform: str) -> float:
     return max(1, math.floor(found / pixel + 0.5)) * pixel
 
 
-def resolve(
-    shape: Shape, width_pt: float, height_pt: float, platform: str
-) -> tuple[tuple[PathCommand, ...], Paint | None, LineDraw | None, ShadowDraw | None]:
-    """A drawn shape's path, fill, outline and shadow, in a frame of this size (§4.22)."""
+class Resolved:
+    """What :func:`resolve` gives: a drawn shape's path, paints and effects."""
+
+    __slots__ = ("fill", "glow", "inner_shadow", "line", "path", "reflection", "shadow")
+
+    def __init__(self) -> None:
+        self.path: tuple[PathCommand, ...] = ()
+        self.fill: Paint | GradientDraw | None = None
+        self.line: LineDraw | None = None
+        self.shadow: ShadowDraw | None = None
+        self.glow: GlowDraw | None = None
+        self.inner_shadow: ShadowDraw | None = None
+        self.reflection: ReflectionDraw | None = None
+
+
+def resolve(shape: Shape, width_pt: float, height_pt: float, platform: str) -> Resolved:
+    """A drawn shape's path, fill, outline, shadow and effects, in a frame of this size (§4.22)."""
+    out = Resolved()
     geometry = shape.geometry or "rect"
     path = _path(geometry, width_pt, height_pt, shape._adjustments)
-    fill = None
+    fill: Paint | GradientDraw | None = None
     if shape._fill is not None and geometry not in _OPEN:
-        fill = paint(shape._fill)
+        if shape._fill.kind == "gradFill":
+            fill = gradient(shape._fill, width_pt, height_pt)
+        else:
+            fill = paint(shape._fill)
     line = _line(shape._outline, platform, geometry in _OPEN)
     shadow = None
     found = shape._shadow
@@ -305,7 +383,122 @@ def resolve(
         shadow = ShadowDraw(
             distance * math.cos(turn), distance * math.sin(turn), blur, shadow_paint
         )
-    return path, fill, line, shadow
+    out.path, out.fill, out.line, out.shadow = path, fill, line, shadow
+    _effects(shape, out)
+    return out
+
+
+def _effects(shape: Shape, out: Resolved) -> None:
+    """The glow, inner shadow and reflection, as captured on both platforms (``shape_effects``)."""
+    for name, attributes, found in shape._effect_list:
+        attrs = dict(attributes)
+        if name == "glow" and (glow_paint := color(found)) is not None:
+            radius = _emu(attrs.get("rad")) / 12700
+            if radius > 0:
+                out.glow = GlowDraw(GLOW_BLUR * radius, glow_paint, GLOW_GAIN)
+        elif name == "innerShdw" and (shade := color(found)) is not None:
+            distance = _emu(attrs.get("dist")) / 12700
+            turn = math.radians(_degrees(attrs.get("dir")))
+            blur = _emu(attrs.get("blurRad")) / 12700 / 2
+            out.inner_shadow = ShadowDraw(
+                distance * math.cos(turn), distance * math.sin(turn), blur, shade
+            )
+        elif name == "reflection":
+            out.reflection = ReflectionDraw(
+                gap=_emu(attrs.get("dist")) / 12700,
+                blur=_emu(attrs.get("blurRad")) / 12700 / 2,
+                start_alpha=_share(attrs.get("stA"), 1.0),
+                end_alpha=_share(attrs.get("endA"), 0.0),
+                end=_share(attrs.get("endPos"), 1.0),
+            )
+
+
+GLOW_BLUR = 0.4
+"""A glow's Gaussian standard deviation per point of its radius."""
+GLOW_GAIN = 4.0
+"""What a glow's blurred coverage is multiplied by before it is capped at 1."""
+GAMMA = 1.86
+"""The exponent of Excel's curve between a two-color gradient's colors."""
+CURVE_STOPS = 33
+"""The stops a two-color gradient is drawn with, along the curve."""
+
+
+def _degrees(text: str | None) -> float:
+    try:
+        value = int(text or "0") / 60000
+    except ValueError:
+        return 0.0
+    return value if math.isfinite(value) else 0.0
+
+
+def _share(text: str | None, default: float) -> float:
+    if text is None:
+        return default
+    try:
+        return max(0.0, min(int(text) / 100000, 1.0))
+    except ValueError:
+        return default
+
+
+def gradient(fill: xlio.DrawingFill, w: float, h: float) -> GradientDraw | None:
+    """A gradient fill in a frame ``w`` by ``h``, with its stops as Excel blends them.
+
+    Linear at ``a:lin``'s angle (clockwise from the right), from the box's corner furthest back
+    along it to the one furthest on; with ``scaled`` the angle is the box's square's, stretched
+    with the box. A path gradient about the focus (``a:fillToRect``; the center when its insets
+    are even): a circle to the farthest corner, a rectangle to the box. Captured on both
+    platforms (``shape_effects``): two colors move along Excel's curve (each channel as
+    ``1 - u^1.86`` from its higher end), three or more blend evenly.
+    """
+    stops = _gradient_stops(fill)
+    if not stops:
+        return None
+    if fill.path is None:
+        turn = math.radians(fill.angle or 0.0)
+        dx, dy = math.cos(turn), math.sin(turn)
+        if fill.scaled and w > 0 and h > 0:
+            dx, dy = dx / w, dy / h
+            size = math.hypot(dx, dy)
+            dx, dy = dx / size, dy / size
+        reach = abs(dx) * w / 2 + abs(dy) * h / 2
+        return GradientDraw("linear", stops, -dx * reach, -dy * reach, dx * reach, dy * reach)
+    left, top, right, bottom = (v or 0.0 for v in (fill.focus or (0.5, 0.5, 0.5, 0.5)))
+    fx = (left + (1 - right)) / 2 * w - w / 2
+    fy = (top + (1 - bottom)) / 2 * h - h / 2
+    if fill.path == "circle":
+        radius = max(
+            math.hypot(cx - fx, cy - fy) for cx in (-w / 2, w / 2) for cy in (-h / 2, h / 2)
+        )
+        return GradientDraw("circle", stops, fx, fy, fx + radius, fy)
+    return GradientDraw("rect", stops, fx, fy, w / 2, h / 2)
+
+
+def _gradient_stops(fill: xlio.DrawingFill) -> tuple[GradientStopDraw, ...]:
+    found = sorted(
+        ((s.position if s.position is not None else 0.0, color(s.color)) for s in fill.stops),
+        key=lambda s: s[0],
+    )
+    stops = [(max(0.0, min(p, 1.0)), c) for p, c in found if c is not None]
+    if len(stops) != 2:
+        return tuple(GradientStopDraw(p, c) for p, c in stops)
+    (p0, c0), (p1, c1) = stops
+    a = [int(c0.color[k : k + 2], 16) for k in (0, 2, 4)]
+    b = [int(c1.color[k : k + 2], 16) for k in (0, 2, 4)]
+    out = []
+    for j in range(CURVE_STOPS):
+        u = j / (CURVE_STOPS - 1)
+        rgb = []
+        for x, y in zip(a, b, strict=True):  # each channel nearer its higher end
+            if y < x:
+                rgb.append(y + (x - y) * (1 - u**GAMMA))
+            elif y > x:
+                rgb.append(x + (y - x) * (1 - (1 - u) ** GAMMA))
+            else:
+                rgb.append(x)
+        hexed = "".join(f"{round(v):02X}" for v in rgb)
+        alpha = c0.alpha + (c1.alpha - c0.alpha) * u
+        out.append(GradientStopDraw(p0 + (p1 - p0) * u, Paint(hexed, alpha)))
+    return tuple(out)
 
 
 def _line(found: xlio.DrawingLine | None, platform: str, open_path: bool) -> LineDraw | None:

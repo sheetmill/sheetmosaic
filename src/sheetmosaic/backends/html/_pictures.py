@@ -16,12 +16,15 @@ from __future__ import annotations
 
 import base64
 import html
+import itertools
+import math
+from collections.abc import Callable
 from typing import TYPE_CHECKING, TextIO
 
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetmosaic._picture_model import Image, PictureDraw
 from sheetmosaic._shape_draw import ends
-from sheetmosaic._shape_model import Paint, PathCommand, ShapeDraw
+from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, ShapeDraw
 from sheetmosaic._sparkline_model import SparklineDraw
 
 if TYPE_CHECKING:
@@ -64,7 +67,7 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
         mark = (
             _picture(draw, box, scale)
             if isinstance(draw, PictureDraw)
-            else _shape(draw, box, scale)
+            else _shape(draw, box, scale, _ids(page))
         )
         if mark:
             marks.append(mark)
@@ -159,14 +162,28 @@ def _turned(draw: PictureDraw | ShapeDraw) -> bool:
     return draw.rotation % 360 != 0 or draw.flip_h or draw.flip_v
 
 
-def _shape(draw: ShapeDraw, box: str, scale: float) -> str:
-    """One shape's markup: an SVG of its path, fill, outline and ends, its shadow under it.
+def _ids(page: Page) -> Callable[[], str]:
+    """The page's next id for a shape's gradient, filter, mask or clip.
 
-    The path is flipped and turned about the box's center; the shadow is another SVG, moved and
-    blurred. The layout resolved every color and size (``ShapeDraw``); the arrowheads' outlines
-    come from the layout's ``ends``. A shape with nothing to draw writes nothing.
+    Unique on the page, its copies for frozen panes and the workbook page's other sheets included.
     """
-    if draw.fill is None and draw.line is None and draw.shadow is None:
+    counter = page.__dict__.setdefault("shape_ids", itertools.count())
+    prefix = f"sm-{page.tag}s"
+    return lambda: f"{prefix}{next(counter)}"
+
+
+def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> str:
+    """One shape's markup: SVGs of its shadow, glow and reflection, then of itself.
+
+    The path is flipped and turned about the box's center. The shadow is the shape's silhouette
+    moved and blurred by a CSS filter; the glow its silhouette under an SVG filter (blurred, the
+    coverage multiplied by its gain); the reflection its fill mirrored about the frame's bottom,
+    blurred and faded by a mask; the inner shadow the shape's outside moved, blurred and kept
+    inside by a filter, over the fill. The layout resolved every color, size and gradient
+    (``ShapeDraw``); the arrowheads' outlines come from the layout's ``ends``. A shape with
+    nothing to draw writes nothing.
+    """
+    if draw.fill is None and draw.line is None and draw.shadow is None and draw.glow is None:
         return ""
     cx, cy = draw.width / 2 * scale, draw.height / 2 * scale
     turn = f"translate({_px(cx)} {_px(cy)})"
@@ -174,29 +191,210 @@ def _shape(draw: ShapeDraw, box: str, scale: float) -> str:
         turn += f" rotate({draw.rotation % 360:g})"
     if draw.flip_h or draw.flip_v:
         turn += f" scale({-1 if draw.flip_h else 1} {-1 if draw.flip_v else 1})"
+    reach = _reach(draw, scale)
     marks = []
     shadow = draw.shadow
     if shadow is not None:
-        found = _marks(draw, scale, Paint(shadow.paint.color))
+        found = _marks(draw, scale, ids, Paint(shadow.paint.color))
         blur = f"filter:blur({_px(shadow.blur * scale)}px);" if shadow.blur > 0 else ""
         marks.append(
             f'<svg class="sm-shade" style="left:{_px(shadow.dx * scale)}px;'
             f'top:{_px(shadow.dy * scale)}px;{blur}opacity:{shadow.paint.alpha:g}" '
             f'overflow="visible"><g transform="{turn}">{found}</g></svg>'
         )
+    glow = draw.glow
+    if glow is not None:
+        key = ids()
+        gain = f'<feFuncA type="linear" slope="{glow.gain:g}"/>'
+        marks.append(
+            f'<svg class="sm-glow" style="opacity:{glow.paint.alpha:g}" overflow="visible">'
+            f'<defs><filter id="{key}" {reach} color-interpolation-filters="sRGB">'
+            f'<feGaussianBlur stdDeviation="{_px(glow.blur * scale)}"/>'
+            f"<feComponentTransfer>{gain}</feComponentTransfer></filter></defs>"
+            f'<g transform="{turn}"><g filter="url(#{key})">'
+            f"{_marks(draw, scale, ids, Paint(glow.paint.color))}</g></g></svg>"
+        )
+    if draw.reflection is not None and draw.fill is not None:
+        marks.append(_reflection(draw, scale, ids, turn, reach))
     marks.append(
         f'<svg class="sm-draw" overflow="visible"><g transform="{turn}">'
-        f"{_marks(draw, scale)}</g></svg>"
+        f"{_marks(draw, scale, ids, inner=reach)}</g></svg>"
     )
     return f'<div class="sm-shape" style="{box}">{"".join(marks)}</div>'
 
 
-def _marks(draw: ShapeDraw, scale: float, over: Paint | None = None) -> str:
-    """The shape's fill, outline and ends, each in its paint or all in ``over`` (a shadow)."""
-    parts = []
+def _frame(draw: ShapeDraw) -> tuple[float, float]:
+    """The width and height of the shape's frame, before it is turned (``ShapeDraw.path``)."""
+    xs = [v for _, values in draw.path for v in values[0::2]]
+    ys = [v for _, values in draw.path for v in values[1::2]]
+    return (max(xs) - min(xs), max(ys) - min(ys)) if xs and ys else (0.0, 0.0)
+
+
+def _reach(draw: ShapeDraw, scale: float) -> str:
+    """A filter region in the frame's pixels wide enough for every blur and move of the shape."""
+    width, height = _frame(draw)
+    spread = max(
+        (e.blur * 4 + math.hypot(getattr(e, "dx", 0.0), getattr(e, "dy", 0.0))
+         for e in (draw.glow, draw.inner_shadow) if e is not None),
+        default=0.0,
+    ) + (draw.line.width if draw.line is not None else 0.0) + 2  # fmt: skip
+    half_w, half_h = (width / 2 + spread) * scale, (height / 2 + spread) * scale
+    return (
+        f'filterUnits="userSpaceOnUse" x="{_px(-half_w)}" y="{_px(-half_h)}" '
+        f'width="{_px(2 * half_w)}" height="{_px(2 * half_h)}"'
+    )
+
+
+def _reflection(
+    draw: ShapeDraw, scale: float, ids: Callable[[], str], turn: str, reach: str
+) -> str:
+    """The shape's fill mirrored about its frame's bottom, ``gap`` below, blurred and faded."""
+    found = draw.reflection
+    assert found is not None
+    width, height = _frame(draw)
+    top = (height / 2 + found.gap) * scale
+    fade, mask, blur = ids(), ids(), ids()
+    stops = (
+        f'<stop offset="0" stop-color="#fff" stop-opacity="{found.start_alpha:g}"/>'
+        f'<stop offset="{found.end:g}" stop-color="#fff" stop-opacity="{found.end_alpha:g}"/>'
+        f'<stop offset="{found.end:g}" stop-color="#fff" stop-opacity="0"/>'
+    )
+    span = height * scale
+    room = (width / 2 + 4 * found.blur + 2) * scale
+    mirror = f"matrix(1 0 0 -1 0 {_px(height * scale + found.gap * scale)})"
+    blur_attr = ""
+    defs = (
+        f'<linearGradient id="{fade}" gradientUnits="userSpaceOnUse" x1="0" y1="{_px(top)}" '
+        f'x2="0" y2="{_px(top + span)}">{stops}</linearGradient>'
+        f'<mask id="{mask}" maskUnits="userSpaceOnUse" x="{_px(-room)}" '
+        f'y="{_px(top - 4 * found.blur * scale)}" width="{_px(2 * room)}" '
+        f'height="{_px(span + 8 * found.blur * scale)}">'
+        f'<rect x="{_px(-room)}" y="{_px(top)}" width="{_px(2 * room)}" height="{_px(span)}" '
+        f'fill="url(#{fade})"/></mask>'
+    )
+    if found.blur > 0:
+        defs += (
+            f'<filter id="{blur}" filterUnits="userSpaceOnUse" x="{_px(-room)}" '
+            f'y="{_px(top - 4 * found.blur * scale)}" width="{_px(2 * room)}" '
+            f'height="{_px(span + 8 * found.blur * scale)}">'
+            f'<feGaussianBlur stdDeviation="{_px(found.blur * scale)}"/></filter>'
+        )
+        blur_attr = f' filter="url(#{blur})"'
+    fill = _fill(draw, scale, ids, None)
+    return (
+        f'<svg class="sm-reflection" overflow="visible"><defs>{defs}{fill[0]}</defs>'
+        f'<g transform="{turn}"><g mask="url(#{mask})"><g{blur_attr}><g transform="{mirror}">'
+        f"{fill[1]}</g></g></g></g></svg>"
+    )
+
+
+def _fill(
+    draw: ShapeDraw, scale: float, ids: Callable[[], str], over: Paint | None
+) -> tuple[str, str]:
+    """The fill's definitions and its marks: a path in its paint, or in its gradient."""
     path = _d(draw.path, scale)
-    if draw.fill is not None:
-        parts.append(f'<path d="{path}" {_paint("fill", over or draw.fill)} stroke="none"/>')
+    found = draw.fill
+    if found is None:
+        return "", ""
+    if over is not None or isinstance(found, Paint):
+        return "", f'<path d="{path}" {_paint("fill", over or found)} stroke="none"/>'  # type: ignore[arg-type]
+    return _gradient(found, path, scale, ids)
+
+
+def _gradient(
+    found: GradientDraw, path: str, scale: float, ids: Callable[[], str]
+) -> tuple[str, str]:
+    stops = "".join(
+        f'<stop offset="{s.offset:.4g}" stop-color="#{s.paint.color}"'
+        + (f' stop-opacity="{s.paint.alpha:g}"' if s.paint.alpha < 1 else "")
+        + "/>"
+        for s in found.stops
+    )
+    x1, y1, x2, y2 = (_px(v * scale) for v in (found.x1, found.y1, found.x2, found.y2))
+    if found.kind == "linear":
+        key = ids()
+        return (
+            f'<linearGradient id="{key}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" '
+            f'x2="{x2}" y2="{y2}">{stops}</linearGradient>',
+            f'<path d="{path}" fill="url(#{key})" stroke="none"/>',
+        )
+    if found.kind == "circle":
+        key = ids()
+        radius = _px(math.hypot(found.x2 - found.x1, found.y2 - found.y1) * scale)
+        return (
+            f'<radialGradient id="{key}" gradientUnits="userSpaceOnUse" cx="{x1}" cy="{y1}" '
+            f'r="{radius}">{stops}</radialGradient>',
+            f'<path d="{path}" fill="url(#{key})" stroke="none"/>',
+        )
+    # A rectangle's contours: four triangles from the focus to the box's sides, each a linear
+    # gradient from the focus straight across to its side, inside the path.
+    fx, fy = found.x1 * scale, found.y1 * scale
+    hx, hy = found.x2 * scale, found.y2 * scale
+    clip = ids()
+    defs = [f'<clipPath id="{clip}"><path d="{path}"/></clipPath>']
+    marks = []
+    corners = [(-hx, -hy), (hx, -hy), (hx, hy), (-hx, hy)]
+    ends = [(fx, -hy), (hx, fy), (fx, hy), (-hx, fy)]
+    for k in range(4):
+        key = ids()
+        (ax, ay), (bx, by), (ex, ey) = corners[k], corners[(k + 1) % 4], ends[k]
+        defs.append(
+            f'<linearGradient id="{key}" gradientUnits="userSpaceOnUse" x1="{_px(fx)}" '
+            f'y1="{_px(fy)}" x2="{_px(ex)}" y2="{_px(ey)}">{stops}</linearGradient>'
+        )
+        marks.append(
+            f'<polygon points="{_px(fx)},{_px(fy)} {_px(ax)},{_px(ay)} {_px(bx)},{_px(by)}" '
+            f'fill="url(#{key})"/>'
+        )
+    return "".join(defs), f'<g clip-path="url(#{clip})">{"".join(marks)}</g>'
+
+
+def _inner(draw: ShapeDraw, scale: float, ids: Callable[[], str], reach: str) -> str:
+    """The inner shadow: the outside moved by (-dx, -dy), blurred, kept inside the path.
+
+    The outside is drawn as a rectangle well past the shape with the path cut out of it
+    (``evenodd``), so that the blur has the outside to work on.
+    """
+    found = draw.inner_shadow
+    if found is None:
+        return ""
+    clip, blur = ids(), ids()
+    width, height = _frame(draw)
+    room = (max(width, height) / 2 + 4 * found.blur + math.hypot(found.dx, found.dy) + 4) * scale
+    path = _d(draw.path, scale)
+    outside = f"M{_px(-room)} {_px(-room)} H{_px(room)} V{_px(room)} H{_px(-room)} Z {path}"
+    filtered = ""
+    defs = f'<clipPath id="{clip}"><path d="{path}"/></clipPath>'
+    if found.blur > 0:
+        defs += (
+            f'<filter id="{blur}" {reach}><feGaussianBlur '
+            f'stdDeviation="{_px(found.blur * scale)}"/></filter>'
+        )
+        filtered = f' filter="url(#{blur})"'
+    return (
+        f'<defs>{defs}</defs><g clip-path="url(#{clip})"><g{filtered} '
+        f'opacity="{found.paint.alpha:g}"><path d="{outside}" fill-rule="evenodd" '
+        f'fill="#{found.paint.color}" transform="translate({_px(-found.dx * scale)} '
+        f'{_px(-found.dy * scale)})"/></g></g>'
+    )
+
+
+def _marks(
+    draw: ShapeDraw,
+    scale: float,
+    ids: Callable[[], str],
+    over: Paint | None = None,
+    inner: str | None = None,
+) -> str:
+    """The shape's fill, inner shadow, outline and ends.
+
+    Each in its paint, or all in ``over`` (a shadow's or a glow's silhouette); the inner shadow
+    only with ``inner``, its filter region.
+    """
+    defs, filled = _fill(draw, scale, ids, over)
+    parts = [f"<defs>{defs}</defs>" if defs else "", filled]
+    if inner is not None and over is None:
+        parts.append(_inner(draw, scale, ids, inner))
     line = draw.line
     if line is None:
         return "".join(parts)
@@ -209,11 +407,11 @@ def _marks(draw: ShapeDraw, scale: float, over: Paint | None = None) -> str:
     if line.dash:
         style += f' stroke-dasharray="{" ".join(_px(d * scale) for d in line.dash)}"'
     parts.append(f'<path d="{_d(stroked, scale)}" fill="none" {lined} {style}/>')
-    filled = _paint("fill", over or line.paint)
+    filled_end = _paint("fill", over or line.paint)
     for outline, values in shapes:
         points = " ".join(_px(v * scale) for v in values)
         if outline == "polygon":
-            parts.append(f'<polygon points="{points}" {filled}/>')
+            parts.append(f'<polygon points="{points}" {filled_end}/>')
         elif outline == "polyline":
             parts.append(
                 f'<polyline points="{points}" fill="none" {lined} '
@@ -224,7 +422,7 @@ def _marks(draw: ShapeDraw, scale: float, over: Paint | None = None) -> str:
             parts.append(
                 f'<ellipse cx="{_px(x * scale)}" cy="{_px(y * scale)}" rx="{_px(rx * scale)}" '
                 f'ry="{_px(ry * scale)}" transform="rotate({angle:.4g} {_px(x * scale)} '
-                f'{_px(y * scale)})" {filled}/>'
+                f'{_px(y * scale)})" {filled_end}/>'
             )
     return "".join(parts)
 

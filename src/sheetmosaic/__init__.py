@@ -79,10 +79,14 @@ from sheetmosaic._rendered import (
 )
 from sheetmosaic._runs_model import TextSpan
 from sheetmosaic._shape_model import (
+    GlowDraw,
+    GradientDraw,
+    GradientStopDraw,
     LineDraw,
     LineEndDraw,
     Paint,
     PathCommand,
+    ReflectionDraw,
     ShadowDraw,
     Shape,
     ShapeDraw,
@@ -132,7 +136,10 @@ __all__ = [
     "FilterColumn",
     "Font",
     "Gap",
+    "GlowDraw",
     "Gradient",
+    "GradientDraw",
+    "GradientStopDraw",
     "HorizontalAlignment",
     "Hyperlink",
     "IconDraw",
@@ -162,6 +169,7 @@ __all__ = [
     "RangeEdge",
     "ReadLimits",
     "Reason",
+    "ReflectionDraw",
     "RenderedBorders",
     "RenderedCell",
     "RenderedColumn",

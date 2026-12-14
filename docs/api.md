@@ -108,6 +108,14 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.ShadowDraw
    :members:
+.. autoclass:: sheetmosaic.GradientDraw
+   :members:
+.. autoclass:: sheetmosaic.GradientStopDraw
+   :members:
+.. autoclass:: sheetmosaic.GlowDraw
+   :members:
+.. autoclass:: sheetmosaic.ReflectionDraw
+   :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
 .. autoclass:: sheetmosaic.ThreadedComment

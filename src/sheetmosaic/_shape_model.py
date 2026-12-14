@@ -53,6 +53,10 @@ class Shape:
     """The first outer shadow, as xlio reads it, or ``None``."""
     _effects: tuple[str, ...] = field(default=(), compare=False, repr=False)
     """Its effects by element name (xlio's), and ``scene3d`` and ``sp3d`` where it has them."""
+    _effect_list: tuple[tuple[str, tuple[tuple[str, str], ...], xlio.DrawingColor | None], ...] = (
+        field(default=(), compare=False, repr=False)
+    )
+    """Each effect's element name, attributes and color as written (``a:effectLst``)."""
     _adjustments: tuple[tuple[str, str | None], ...] = field(default=(), compare=False, repr=False)
     """The preset's adjustment guides as written (xlio's)."""
     _drawn: bool = field(default=False, compare=False, repr=False)
@@ -149,6 +153,89 @@ class ShadowDraw:
 
 
 @dataclass(frozen=True, slots=True)
+class GradientStopDraw:
+    """A gradient's stop, as drawn.
+
+    Attributes:
+        offset: Where it lies along the gradient, from 0 (``GradientDraw``'s first point) to 1.
+        paint: Its color; between two stops an output blends them evenly.
+    """
+
+    offset: float
+    paint: Paint
+
+
+@dataclass(frozen=True, slots=True)
+class GradientDraw:
+    """A gradient fill, as drawn (§4.22), in the frame of ``ShapeDraw.path``.
+
+    Its stops are as Excel blends them: a two-color gradient comes out as stops along Excel's
+    curve (each channel moving as ``1 - u^1.86`` from its higher end), so that an output only
+    blends neighboring stops evenly; a gradient of three colors or more blends them evenly as
+    the file gives them. The same on every platform.
+
+    Attributes:
+        kind: ``linear``: from (``x1``, ``y1``) to (``x2``, ``y2``), constant across;
+            ``circle``: circles about (``x1``, ``y1``), offset 1 at (``x2``, ``y2``)'s
+            distance; ``rect``: rectangles about (``x1``, ``y1``), offset 1 at the rectangle
+            whose corner is (``x2``, ``y2``).
+        stops: The stops, by offset.
+        x1: The first point's x, in points from the box's center.
+        y1: The first point's y.
+        x2: The second point's x.
+        y2: The second point's y.
+    """
+
+    kind: Literal["linear", "circle", "rect"]
+    stops: tuple[GradientStopDraw, ...]
+    x1: float
+    y1: float
+    x2: float
+    y2: float
+
+
+@dataclass(frozen=True, slots=True)
+class GlowDraw:
+    """A shape's glow, as drawn (§4.22).
+
+    Its silhouette blurred, the blurred coverage multiplied by ``gain`` and capped at 1, in
+    ``paint``, under the shape. The same on every platform.
+
+    Attributes:
+        blur: The standard deviation of the Gaussian blur, in points (0.4 of the glow's radius).
+        paint: Its color.
+        gain: What the blurred coverage is multiplied by before it is capped at 1.
+    """
+
+    blur: float
+    paint: Paint
+    gain: float
+
+
+@dataclass(frozen=True, slots=True)
+class ReflectionDraw:
+    """A shape's reflection, as drawn (§4.22).
+
+    The shape mirrored about its frame's bottom edge, ``gap`` below it, blurred, its opacity
+    running from ``start_alpha`` at its top to ``end_alpha`` at ``end`` of its height and 0 past
+    it. The same on every platform.
+
+    Attributes:
+        gap: The distance between the shape's bottom edge and the reflection's top, in points.
+        blur: The standard deviation of the Gaussian blur, in points (half the file's radius).
+        start_alpha: The opacity at the reflection's top.
+        end_alpha: The opacity at ``end``.
+        end: Where the reflection ends, as a share of its height.
+    """
+
+    gap: float
+    blur: float
+    start_alpha: float
+    end_alpha: float
+    end: float
+
+
+@dataclass(frozen=True, slots=True)
 class ShapeDraw:
     """A shape placed on the page, for an output to draw (§4.22).
 
@@ -169,9 +256,14 @@ class ShapeDraw:
         path: Its outline, in points with the origin at the box's center, in its frame before
             it is flipped and turned: an output flips it, then turns it about the center, as
             ``flip_h``, ``flip_v`` and ``rotation`` say. The same on every platform.
-        fill: The paint inside the path, or ``None``.
+        fill: The paint inside the path, a color or a gradient, or ``None``.
         line: The outline drawn along the path, or ``None``.
         shadow: Its outer shadow, or ``None``.
+        glow: Its glow, or ``None``.
+        inner_shadow: Its inner shadow, or ``None``: the shape's outside moved by (``-dx``,
+            ``-dy``), blurred and kept inside the path, so that it darkens the side (``dx``,
+            ``dy``) points to; over the fill.
+        reflection: Its reflection, or ``None``.
     """
 
     shape: Shape
@@ -183,6 +275,9 @@ class ShapeDraw:
     flip_h: bool = False
     flip_v: bool = False
     path: tuple[PathCommand, ...] = ()
-    fill: Paint | None = None
+    fill: Paint | GradientDraw | None = None
     line: LineDraw | None = None
     shadow: ShadowDraw | None = None
+    glow: GlowDraw | None = None
+    inner_shadow: ShadowDraw | None = None
+    reflection: ReflectionDraw | None = None

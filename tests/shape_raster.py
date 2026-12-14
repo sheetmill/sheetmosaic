@@ -16,7 +16,7 @@ from collections.abc import Iterable
 from itertools import pairwise
 
 from sheetmosaic._shape_draw import ends
-from sheetmosaic._shape_model import LineDraw, ShapeDraw
+from sheetmosaic._shape_model import GradientDraw, LineDraw, Paint, ShapeDraw
 
 ROWS = 5
 """Sub-rows a pixel row is sampled in."""
@@ -47,24 +47,37 @@ class Canvas:
                 old = self.pixels[y][x]
                 self.pixels[y][x] = tuple(o + (c - o) * a for o, c in zip(old, rgb, strict=True))
 
-    def grid(self, xs: Iterable[float], ys: Iterable[float], color: str, pixels: int) -> None:
+    def grid(
+        self, xs: Iterable[float], ys: Iterable[float], color: str, pixels: int, before: int = 0
+    ) -> None:
         """Gridlines ``pixels`` wide from each edge at ``xs`` and ``ys`` (points).
 
-        They lie under what is drawn after.
+        They lie under what is drawn after, ``before`` of their pixels before the edge.
         """
         rgb = tuple(float(int(color[k : k + 2], 16)) for k in (0, 2, 4))
         for x in xs:
-            for i in range(round(x * self.scale), round(x * self.scale) + pixels):
+            for i in range(round(x * self.scale) - before, round(x * self.scale) - before + pixels):
                 for j in range(self.height):
                     if 0 <= i - self.left < self.width:
                         self.pixels[j][i - self.left] = rgb
         for y in ys:
-            for j in range(round(y * self.scale), round(y * self.scale) + pixels):
+            for j in range(round(y * self.scale) - before, round(y * self.scale) - before + pixels):
                 if 0 <= j - self.top < self.height:
                     self.pixels[j - self.top] = [rgb] * self.width
 
+    def paint_each(self, coverage: dict[tuple[int, int], float], colored) -> None:
+        """Paint ``coverage`` with each pixel's own color and opacity, ``colored(x, y)``."""
+        for (x, y), share in coverage.items():
+            if share <= 0:
+                continue
+            found = colored(x + 0.5, y + 0.5)
+            if found is None:
+                continue
+            paint, extra = found
+            self.paint({(x, y): share * extra}, paint.color, paint.alpha)
+
     def draw(self, draw: ShapeDraw) -> None:
-        """One shape: its shadow, then its fill, then its outline and ends."""
+        """One shape: shadow, glow, reflection, fill, inner shadow, then outline and ends."""
         fill, line = self._layers(draw)
         if draw.shadow is not None:
             shadow = draw.shadow
@@ -76,10 +89,65 @@ class Canvas:
             if shadow.blur > 0:
                 covered = blur(covered, shadow.blur * self.scale)
             self.paint(covered, shadow.paint.color, shadow.paint.alpha)
-        if draw.fill is not None:
-            self.paint(cover(fill), draw.fill.color, draw.fill.alpha)
+        if draw.glow is not None:
+            glow = draw.glow
+            covered = blur(cover(fill + line), glow.blur * self.scale)
+            boosted = {k: min(1.0, v * glow.gain) for k, v in covered.items()}
+            self.paint(boosted, glow.paint.color, glow.paint.alpha)
+        if draw.reflection is not None and draw.fill is not None:
+            self._reflection(draw)
+        covered_fill = cover(fill)
+        if isinstance(draw.fill, Paint):
+            self.paint(covered_fill, draw.fill.color, draw.fill.alpha)
+        elif isinstance(draw.fill, GradientDraw):
+            back = _unplacer(draw, self.scale)
+            found = draw.fill
+            self.paint_each(covered_fill, lambda x, y: (shade(found, *back(x, y)), 1.0))
+        if draw.inner_shadow is not None and fill:
+            self._inner(draw, fill, covered_fill)
         if draw.line is not None:
             self.paint(cover(line), draw.line.paint.color, draw.line.paint.alpha)
+
+    def _reflection(self, draw: ShapeDraw) -> None:
+        found = draw.reflection
+        frame_h = _frame_size(draw)[1]
+        place = _placer(draw, self.scale)
+        top = frame_h / 2 + found.gap
+        mirrored = [
+            [place((x, frame_h + found.gap - y)) for x, y in run] for run in _runs(draw.path)
+        ]
+        covered = blur(cover(mirrored), found.blur * self.scale) if found.blur else cover(mirrored)
+        back = _unplacer(draw, self.scale)
+
+        def colored(x: float, y: float):
+            fx, fy = back(x, y)
+            share = (fy - top) / frame_h if frame_h else 1.0
+            if share < 0 or share > found.end:
+                return None
+            ramp = found.start_alpha + (found.end_alpha - found.start_alpha) * share / found.end
+            source = draw.fill
+            if isinstance(source, GradientDraw):
+                source = shade(source, fx, frame_h + found.gap - fy)
+            return source, ramp
+
+        self.paint_each(covered, colored)
+
+    def _inner(self, draw: ShapeDraw, fill: list[Polygon], covered_fill) -> None:
+        shadow = draw.inner_shadow
+        dx, dy = -shadow.dx * self.scale, -shadow.dy * self.scale
+        moved = cover([[(x + dx, y + dy) for x, y in polygon] for polygon in fill])
+        pad = math.ceil(3 * shadow.blur * self.scale + abs(dx) + abs(dy)) + 2
+        xs = [x for x, _ in covered_fill]
+        ys = [y for _, y in covered_fill]
+        outside = {
+            (x, y): 1.0 - min(1.0, moved.get((x, y), 0.0))
+            for y in range(min(ys) - pad, max(ys) + pad + 1)
+            for x in range(min(xs) - pad, max(xs) + pad + 1)
+        }
+        if shadow.blur > 0:
+            outside = blur(outside, shadow.blur * self.scale)
+        kept = {k: v * min(1.0, outside.get(k, 0.0)) for k, v in covered_fill.items()}
+        self.paint(kept, shadow.paint.color, shadow.paint.alpha)
 
     def _layers(self, draw: ShapeDraw) -> tuple[list[Polygon], list[Polygon]]:
         """The fill's and the outline's polygons in device pixels."""
@@ -145,6 +213,54 @@ def _placer(draw: ShapeDraw, scale: float):
         return (cx + x * cos - y * sin) * scale, (cy + x * sin + y * cos) * scale
 
     return place
+
+
+def _frame_size(draw: ShapeDraw) -> tuple[float, float]:
+    rotation = draw.rotation % 360
+    swapped = 45 <= rotation < 135 or 225 <= rotation < 315
+    return (draw.height, draw.width) if swapped else (draw.width, draw.height)
+
+
+def _unplacer(draw: ShapeDraw, scale: float):
+    """Device pixels back to the path's frame (``_placer`` undone)."""
+    cx, cy = draw.left + draw.width / 2, draw.top + draw.height / 2
+    turn = math.radians(draw.rotation)
+    cos, sin = math.cos(turn), math.sin(turn)
+
+    def back(px: float, py: float) -> Point:
+        x, y = px / scale - cx, py / scale - cy
+        x, y = x * cos + y * sin, -x * sin + y * cos
+        return (-x if draw.flip_h else x), (-y if draw.flip_v else y)
+
+    return back
+
+
+def shade(found: GradientDraw, x: float, y: float) -> Paint:
+    """A gradient's color at (``x``, ``y``) in the path's frame."""
+    if found.kind == "linear":
+        vx, vy = found.x2 - found.x1, found.y2 - found.y1
+        size = vx * vx + vy * vy
+        at = ((x - found.x1) * vx + (y - found.y1) * vy) / size if size else 0.0
+    elif found.kind == "circle":
+        radius = math.hypot(found.x2 - found.x1, found.y2 - found.y1)
+        at = math.hypot(x - found.x1, y - found.y1) / radius if radius else 0.0
+    else:
+        hx, hy = abs(found.x2 - found.x1), abs(found.y2 - found.y1)
+        at = max(abs(x - found.x1) / hx if hx else 0.0, abs(y - found.y1) / hy if hy else 0.0)
+    stops = found.stops
+    if at <= stops[0].offset:
+        return stops[0].paint
+    for before, after in pairwise(stops):
+        if at <= after.offset:
+            span = after.offset - before.offset
+            share = (at - before.offset) / span if span else 1.0
+            a = [int(before.paint.color[k : k + 2], 16) for k in (0, 2, 4)]
+            b = [int(after.paint.color[k : k + 2], 16) for k in (0, 2, 4)]
+            mixed = "".join(f"{round(p + (q - p) * share):02X}" for p, q in zip(a, b, strict=True))
+            return Paint(
+                mixed, before.paint.alpha + (after.paint.alpha - before.paint.alpha) * share
+            )
+    return stops[-1].paint
 
 
 def _runs(path) -> list[list[Point]]:

@@ -96,9 +96,10 @@ DRAWING = (
     f"<xdr:twoCellAnchor><xdr:from/>{TO}"
     '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="10" name="Shaded"/><xdr:cNvSpPr/></xdr:nvSpPr>'
     '<xdr:spPr><a:prstGeom prst="ellipse"/><a:gradFill><a:gsLst><a:gs pos="0">'
-    '<a:srgbClr val="4472C4"/></a:gs></a:gsLst></a:gradFill><a:ln w="12700"><a:pattFill>'
+    '<a:srgbClr val="4472C4"/></a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="0" t="0" '
+    'r="100000" b="100000"/></a:path></a:gradFill><a:ln w="12700"><a:pattFill>'
     '<a:fgClr><a:srgbClr val="000000"/></a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr>'
-    '</a:pattFill></a:ln><a:effectLst><a:glow rad="1"><a:srgbClr val="FF0000"/></a:glow>'
+    '</a:pattFill></a:ln><a:effectLst><a:softEdge rad="12700"/>'
     "</a:effectLst></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
     "</xdr:wsDr>"
 )

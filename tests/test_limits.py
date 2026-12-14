@@ -1088,7 +1088,24 @@ ODD_SHAPE_FIELDS = {
     "shadow direction": ('dir="2700000"', 'dir="{}"'),
     "adjust": ('fmla="val 30000"', 'fmla="val {}"'),
     "alpha": ('<a:alpha val="50000"', '<a:alpha val="{}"'),
+    "gradient stop": ('<a:gs pos="100000"', '<a:gs pos="{}"'),
+    "gradient angle": ('<a:lin ang="2700000"', '<a:lin ang="{}"'),
+    "glow radius": ('<a:glow rad="63500"', '<a:glow rad="{}"'),
+    "inner shadow blur": ('blurRad="63501"', 'blurRad="{}"'),
+    "inner shadow distance": ('dist="50801"', 'dist="{}"'),
+    "inner shadow direction": ('dir="5400001"', 'dir="{}"'),
+    "reflection end": ('endPos="55000"', 'endPos="{}"'),
+    "reflection start alpha": ('stA="50000"', 'stA="{}"'),
+    "reflection distance": ('dist="50802"', 'dist="{}"'),
 }
+_ODD_PAINT = (
+    '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs><a:gs pos="100000">'
+    '<a:srgbClr val="FFFFFF"/></a:gs></a:gsLst><a:lin ang="2700000" scaled="1"/></a:gradFill>'
+    '<a:ln><a:noFill/></a:ln><a:effectLst><a:glow rad="63500"><a:srgbClr val="FF0000"/></a:glow>'
+    '<a:innerShdw blurRad="63501" dist="50801" dir="5400001"><a:srgbClr val="000000"/>'
+    '</a:innerShdw><a:reflection blurRad="6350" stA="50000" endA="300" endPos="55000" '
+    'dist="50802" dir="5400000" sy="-100000" algn="bl" rotWithShape="0"/></a:effectLst>'
+)
 
 
 @pytest.mark.parametrize("field", ODD_SHAPE_FIELDS)
@@ -1107,6 +1124,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
               alpha=50000, adjust=(("adj", 30000),)),
         Shape("twoCell", (4, 0, 1, 0), (6, 0, 3, 0), geometry="line", fill=None,
               line=(2 * EMU, "D62728"), tail=("triangle", "med", "med")),
+        Shape("twoCell", (4, 0, 4, 0), (6, 0, 6, 0), paint=_ODD_PAINT),
     ])  # fmt: skip
     plain = path.read_bytes()
     old, new = ODD_SHAPE_FIELDS[field]

@@ -2,6 +2,7 @@
 HTML; what is not drawn so far is reported."""
 
 import pytest
+import xlio
 
 import sheetmosaic
 from tests.workbooks import rewrite
@@ -203,41 +204,112 @@ def test_an_end_lies_on_the_path_and_shortens_the_stroke_under_a_head():
     assert (kind, values) == ("polygon", (-3.0, 0.0, 0.0, -2.0, 3.0, 0.0, 0.0, 2.0))
 
 
-_GRADIENT = (
-    '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs>'
-    '<a:gs pos="100000"><a:srgbClr val="FFFFFF"/></a:gs></a:gsLst></a:gradFill>'
+def _grad(inner):
+    return f"<a:gradFill><a:gsLst>{_STOPS}</a:gsLst>{inner}</a:gradFill>"
+
+
+_STOPS = (
+    '<a:gs pos="0"><a:srgbClr val="000000"/></a:gs>'
+    '<a:gs pos="100000"><a:srgbClr val="FFFFFF"/></a:gs>'
 )
-_PATTERN = ('<a:pattFill prst="pct50"><a:fgClr><a:srgbClr val="FF0000"/></a:fgClr>'
-            '<a:bgClr><a:srgbClr val="0000FF"/></a:bgClr></a:pattFill>')  # fmt: skip
+_SOLID = '<a:solidFill><a:srgbClr val="00FF00" /></a:solidFill>'
+_PATTERN = (
+    '<a:pattFill prst="pct50"><a:fgClr><a:srgbClr val="FF0000"/></a:fgClr>'
+    '<a:bgClr><a:srgbClr val="0000FF"/></a:bgClr></a:pattFill>'
+)
+_OFF_CENTER = '<a:path path="circle"><a:fillToRect l="0" t="0" r="100000" b="100000"/></a:path>'
 
 
 @pytest.mark.parametrize(
-    ("old", "new", "code", "fill"),
+    ("old", "new", "code"),
     [
-        ('<a:solidFill><a:srgbClr val="00FF00" /></a:solidFill>', _GRADIENT, "shape.gradient",
-         sheetmosaic.Paint("808080")),
-        ('<a:solidFill><a:srgbClr val="00FF00" /></a:solidFill>', _PATTERN, "shape.pattern",
-         sheetmosaic.Paint("800080")),
-        ("</xdr:spPr>", '<a:effectLst><a:glow rad="1"><a:srgbClr val="FF0000"/></a:glow>'
-         "</a:effectLst></xdr:spPr>", "shape.effect", sheetmosaic.Paint("00FF00")),
-        ("</xdr:spPr>", "<a:scene3d/></xdr:spPr>", "shape.effect", sheetmosaic.Paint("00FF00")),
+        (_SOLID, _grad(_OFF_CENTER), "shape.gradient"),
+        (_SOLID, _PATTERN, "shape.pattern"),
+        ("</xdr:spPr>", '<a:effectLst><a:softEdge rad="63500"/></a:effectLst></xdr:spPr>',
+         "shape.effect"),
+        ("</xdr:spPr>", '<a:effectLst><a:glow rad="190500"><a:srgbClr val="FF0000"/></a:glow>'
+         "</a:effectLst></xdr:spPr>", "shape.effect"),
+        ("</xdr:spPr>", "<a:scene3d/></xdr:spPr>", "shape.effect"),
     ],
-    ids=["gradient", "pattern", "glow", "3-D"],
+    ids=["off-center path", "pattern", "soft edge", "glow past 10 pt", "3-D"],
 )  # fmt: skip
-def test_what_a_shape_draws_approximately_is_reported(tmp_path, old, new, code, fill):
+def test_what_a_shape_draws_approximately_is_reported(tmp_path, old, new, code):
     shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")
-    draw, rendered = _drawn(tmp_path, shape, edit=lambda t: t.replace(old, new, 1))
-    assert draw.fill == fill
+    _, rendered = _drawn(tmp_path, shape, edit=lambda t: t.replace(old, new, 1))
     found = {n.code: n for n in sheetmosaic.notices(rendered, "html")}
     assert found[code].outcome == "approximated"
     assert "drawing.shape" not in {n.code for n in rendered.sheet.notices}
-    assert (
-        code
-        in _codes(
-            sheetmosaic.read(rendered.sheet and _book(tmp_path, shape)).layout("characters"), "text"
-        )
-        or True
+
+
+@pytest.mark.parametrize(
+    "new",
+    [
+        _grad('<a:lin ang="0" scaled="0"/>'),
+        _grad(
+            '<a:path path="rect"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>'
+        ),
+        '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst>'
+        '<a:glow rad="63500"><a:srgbClr val="FF0000"/></a:glow><a:innerShdw blurRad="63500" '
+        'dist="50800" dir="0"><a:srgbClr val="000000"/></a:innerShdw><a:reflection/></a:effectLst>',
+    ],
+    ids=["linear", "centered rect path", "glow, inner shadow, reflection"],
+)
+def test_what_excel_draws_as_captured_is_not_reported(tmp_path, new):
+    shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")
+    old = _SOLID + "<a:ln><a:noFill /></a:ln>" if "effectLst" in new else _SOLID
+    _, rendered = _drawn(tmp_path, shape, edit=lambda t: t.replace(old, new, 1))
+    codes = {n.code for n in sheetmosaic.notices(rendered, "html")}
+    assert not codes & {"shape.gradient", "shape.effect", "drawing.shape"}
+
+
+def test_a_two_color_gradient_follows_excels_curve(tmp_path):
+    shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")
+    draw, _ = _drawn(
+        tmp_path, shape, edit=lambda t: t.replace(_SOLID, _grad('<a:lin ang="0" scaled="0"/>'), 1)
     )
+    found = draw.fill
+    assert isinstance(found, sheetmosaic.GradientDraw)
+    # left to right across the 96 by 30 pt box, from its center
+    assert (found.kind, found.x1, found.y1, found.x2, found.y2) == ("linear", -48.0, 0.0, 48.0, 0.0)
+    assert len(found.stops) == 33
+    # black to white is B9B9B9 at its middle, Excel's BABABA within a level (captured,
+    # shape_effects), not an even 808080
+    assert found.stops[16] == sheetmosaic.GradientStopDraw(0.5, sheetmosaic.Paint("B9B9B9"))
+
+
+def test_a_scaled_angle_stretches_with_the_box():
+    from sheetmosaic._shape_draw import gradient
+
+    stop = xlio.DrawingGradientStop(0.0, xlio.DrawingColor("srgbClr", "000000"))
+    end = xlio.DrawingGradientStop(1.0, xlio.DrawingColor("srgbClr", "FFFFFF"))
+    plain = gradient(xlio.DrawingFill("gradFill", stops=(stop, end), angle=45.0), 200, 50)
+    scaled = gradient(
+        xlio.DrawingFill("gradFill", stops=(stop, end), angle=45.0, scaled=True), 200, 50
+    )
+    # unscaled: along 45 degrees; scaled: along the box's diagonal's normal, steeper
+    assert plain.x2 == pytest.approx(plain.y2)
+    assert scaled.y2 / scaled.x2 == pytest.approx(4.0)
+
+
+def test_glow_inner_shadow_and_reflection_are_resolved(tmp_path):
+    shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")
+    effects = (
+        '<a:effectLst><a:glow rad="63500"><a:srgbClr val="FF0000"><a:alpha val="60000"/>'
+        '</a:srgbClr></a:glow><a:innerShdw blurRad="63500" dist="50800" dir="5400000">'
+        '<a:srgbClr val="000000"><a:alpha val="50000"/></a:srgbClr></a:innerShdw>'
+        '<a:reflection blurRad="6350" stA="50000" endA="300" endPos="55000" dist="50800" '
+        'dir="5400000" sy="-100000" algn="bl" rotWithShape="0"/></a:effectLst></xdr:spPr>'
+    )
+    draw, rendered = _drawn(tmp_path, shape, edit=lambda t: t.replace("</xdr:spPr>", effects, 1))
+    assert draw.glow == sheetmosaic.GlowDraw(2.0, sheetmosaic.Paint("FF0000", 0.6), 4.0)
+    inner = draw.inner_shadow
+    assert (round(inner.dx, 9), inner.dy, inner.blur) == (0.0, 4.0, 2.5)
+    assert inner.paint == sheetmosaic.Paint("000000", 0.5)
+    assert draw.reflection == sheetmosaic.ReflectionDraw(4.0, 0.25, 0.5, 0.003, 0.55)
+    page = sheetmosaic.render(rendered, "html")
+    assert 'class="sm-glow"' in page
+    assert 'class="sm-reflection"' in page
+    assert 'fill-rule="evenodd"' in page  # the inner shadow's outside
 
 
 def test_html_draws_a_shape_as_its_svg_and_its_shadow_blurred(tmp_path):

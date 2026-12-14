@@ -2178,12 +2178,33 @@ head short of a triangle's or stealth arrow's tip); a closed shape draws no ends
 shadow is the shape's fill and outline in its color, moved its distance along its direction
 (clockwise from the right, not turned with the shape) and blurred by a Gaussian whose standard
 deviation is 0.30 of the blur radius on the Mac and 0.42 on Windows, under the shape. A
-half-opaque fill blends with what lies under it. Approximated and reported: a gradient fill is
-its color at its middle (`shape.gradient`), a pattern fill its two colors half and half
-(`shape.pattern`), and an effect other than the outer shadow, a shadow's scale or skew, and 3-D
-are not drawn (`shape.effect`). What the shadow does under a turned shape, a gradient's and a
-pattern's own look, and the head size on a line under a device pixel are unverified (no capture
-in this repository yet).
+half-opaque fill blends with what lies under it.
+
+Gradients and effects, as captured on both platforms (`shape_effects`: colors along three lines
+through each case, 24 cases each within a mean error of 0.54 levels of 255 and no sample off by
+more than 32, `tests/test_suite_shape_effects.py`): a gradient fill (`GradientDraw`) is linear at
+`a:lin`'s angle, from the box's corner furthest back along it to the one furthest on, the angle
+stretched with the box under `scaled`, or a circle or rectangle about the center
+(`a:path` with even `a:fillToRect` insets), the circle reaching the farthest corner; a gradient
+of two colors moves each channel along Excel's curve, `1 - u^1.86` from its higher end (black to
+white is BABABA at its middle on both platforms, not 808080), so the layout gives it as 33 stops
+along the curve, and one of three colors or more blends them evenly (`_shape_draw.gradient`). A
+glow (`GlowDraw`) is the shape's silhouette blurred by a Gaussian of 0.4 of its radius, the
+coverage multiplied by 4 and capped, in its color, under the shape; an inner shadow (the second
+`ShadowDraw`) darkens the side its direction points to: the shape's outside moved against it,
+blurred by half the radius, kept inside the shape, over the fill; a reflection (`ReflectionDraw`)
+is the shape mirrored about its frame's bottom, its gap below, blurred by half the radius, faded
+from its start opacity to its end opacity at its end share of the height. The same on both
+platforms. Approximated and reported: a path gradient whose focus is off the center (drawn about
+it as about the center) or of the `shape` kind, and a gradient outline (its middle color)
+(`shape.gradient`); a pattern fill, its two colors half and half (`shape.pattern`); a glow wider
+than 10 pt, drawn by the same rule, though the capture finds it within the metric up to 30 pt; a
+soft edge and any other effect, a reflection other than Excel's own, a shadow's scale or skew,
+and 3-D, not drawn (`shape.effect`). What the shadow and the effects do under a turned shape, and
+the head size on a line under a device pixel, are unverified (no capture in this repository
+yet). HTML draws a gradient as an SVG gradient (a rectangle's as four triangles from the focus),
+a glow, an inner shadow and a reflection with SVG filters, a mask and a clip, each id unique on
+the page.
 
 Measured as the capture measures Excel's window (`tests/shape_raster.py` draws each region in
 device pixels, gridlines included, since a light shadow over a gridline reads as shadow), each

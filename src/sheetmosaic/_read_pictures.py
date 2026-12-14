@@ -8,7 +8,7 @@ from typing import Any
 import xlio
 
 from sheetmosaic._picture_model import Image, Picture
-from sheetmosaic._shape_draw import drawable
+from sheetmosaic._shape_draw import drawable, effect_list
 from sheetmosaic._shape_model import GroupLevel, Shape
 
 
@@ -100,8 +100,10 @@ def _shape(
     found = item.shape
     element = item.element
     solid: tuple[str, ...] = ()
+    listed: tuple[Any, ...] = ()
     if element is not None:
         properties = next((c for c in element if _local(c) == "spPr"), None)
+        listed = effect_list(properties)
         solid = tuple(
             _local(c) for c in (properties if properties is not None else ())
             if _local(c) in ("scene3d", "sp3d")
@@ -121,6 +123,7 @@ def _shape(
         _outline=found.outline if found is not None else None,
         _shadow=found.shadow if found is not None else None,
         _effects=(*(found.effects if found is not None else ()), *solid),
+        _effect_list=listed,
         _adjustments=found.adjustments if found is not None else (),
         _drawn=drawable(item),
         _order=order,

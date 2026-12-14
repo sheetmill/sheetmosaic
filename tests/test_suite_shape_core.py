@@ -28,9 +28,10 @@ CAPTURES = {
 }
 SCALE = {"mac": 2.0, "windows": 4 / 3}
 """Device pixels a point at zoom 100: the Mac's display is 2x, Windows' 96 dpi."""
-GRID = {"mac": ("D4D4D4", 2), "windows": ("E0E0E0", 1)}
-"""The gridlines' color and width in device pixels, as the captures' pictures show them: a light
-shadow over a gridline reads as shadow, so they are drawn under the objects."""
+GRID = {"mac": ("D4D4D4", 2, 1), "windows": ("E0E0E0", 1, 0)}
+"""The gridlines' color, width in device pixels and pixels before the edge, as the captures'
+pictures show them (the Mac's two straddle it): a light shadow over a gridline reads as shadow,
+so they are drawn under the objects."""
 EDGE = {"mac": 0.97, "windows": 0.84}
 """The largest distance of a role's box edge from Excel's, in points. On the Mac the median is
 0.46 and 90% are within 0.49: Excel for Mac draws objects a device pixel up and left of the

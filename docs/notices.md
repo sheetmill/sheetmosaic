@@ -59,9 +59,9 @@ one is reported by the outputs that leave it out or approximate it.
 | `picture.format` | pictures in EMF, WMF or TIFF | sheet |
 | `picture.unread` | pictures whose image could not be read | sheet |
 | `shape` | shapes | sheet |
-| `shape.gradient` | shapes' gradient fills | sheet |
+| `shape.gradient` | shapes' off-center path gradients and gradient outlines | sheet |
 | `shape.pattern` | shapes' pattern fills | sheet |
-| `shape.effect` | shapes' effects other than an outer shadow | sheet |
+| `shape.effect` | shapes' effects not drawn as Excel draws them | sheet |
 | `sparkline` | sparklines | sheet |
 | `comment` | notes | cells |
 | `comment.threaded` | threaded comments | cells |
