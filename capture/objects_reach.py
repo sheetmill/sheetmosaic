@@ -4,8 +4,8 @@
     uv run --group capture python -m capture.screen read objects_reach  # the saved captures again
     uv run --group capture python -m capture.objects_reach build PATH   # the workbooks only
 
-ARCHITECTURE.md §4.22. Two workbooks (the windows), each one sheet ``Objects`` whose columns and
-rows past its values have sizes of their own:
+ARCHITECTURE.md §4.22. Two workbooks (the windows), each one sheet whose columns and rows past
+its values have sizes of their own:
 
 - ``only``: no value; column D 20 characters wide, row 5 30 points high; a picture from C3 to
   E7, a rectangle from F9 to H11 and an absolutely placed rectangle under them.
@@ -68,7 +68,6 @@ WINDOWS = ("only", "past")
 
 def fill(window: str) -> Callable[[Any], list[str]]:
     def write(ws: Any) -> list[str]:
-        ws.title = "Objects"
         if window == "only":
             ws.column_dimensions["D"].width = 20
             ws.row_dimensions[5].height = 30
