@@ -29,6 +29,7 @@ SUITES = (
     "pivot_formats",
     "pivot_styles",
     "preset_shapes",
+    "slicers",
     "picture_zoom",
     "drawing_layers",
     "sparklines",

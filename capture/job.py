@@ -77,6 +77,7 @@ Groups:
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``preset_shapes``: the screen suite ``preset_shapes``' six windows (every preset shape filled
   and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
+- ``slicers``: the screen suite ``slicers``' two windows, as ``preset_shapes``'.
 - ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
@@ -160,6 +161,7 @@ from capture import (
     shape_effects,
     shape_text,
     shape_theme,
+    slicers,
     sparkline_reach,
     sparklines,
     stored_rows,
@@ -208,6 +210,7 @@ GROUPS = {
     "picture_metafile": ("picture_metafile",),
     "pivot_styles": ("pivot_styles",),
     "pivot_formats": ("pivot_formats",),
+    "slicers": ("slicers",),
     "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
@@ -327,6 +330,9 @@ PURPOSES = {
     "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
     "every preset shape, filled and outlined, at other adjust values, and the shaded ones in "
     "colors, gridlines shown (suite preset_shapes)",
+    "slicers": "sheetmosaic capture group slicers: window pictures at zoom 100 of slicers in "
+    "Excel's built-in slicer styles and in one to three columns, an item in each state (suite "
+    "slicers)",
     "pivot_formats": "sheetmosaic capture group pivot_formats: a window picture at zoom 100 of a "
     "pivot table whose own format and its cells' styles disagree, not refreshed on opening, with "
     "each cell's displayed format (suite pivot_formats)",
@@ -643,6 +649,21 @@ WINDOWS_OF = {
             postprocess=preset_shapes.postprocess(window),
         )
         for window in preset_shapes.WINDOWS
+    ),
+    "slicers": tuple(
+        Window(
+            "slicers",
+            slicers.fill(window),
+            ("A1", *preset_shapes.measured()),
+            slicers.MARKERS,
+            slicers.ZOOMS,
+            lambda cap, window=window: slicers.measure(cap, window),
+            slicers.COLUMNS,
+            "A1",  # above and left of every slicer
+            name=f"slicers_{window}",
+            postprocess=slicers.postprocess(window),
+        )
+        for window in slicers.WINDOWS
     ),
     "pivot_formats": (
         Window(
