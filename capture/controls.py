@@ -16,7 +16,10 @@ columns by 10 rows, the control from the region's second column and row:
   linked cell disagrees with their stored state, and controls over a hidden row;
 - ``props``: controls with a ``ctrlProps`` part and an entry in the sheet's ``<controls>`` as
   Excel 2010 and later write them, whose properties disagree with their VML copy, and one whose
-  entry's anchor disagrees with the VML anchor.
+  entry's anchor disagrees with the VML anchor;
+- ``lists``: list boxes from the form the suite writes to the one Excel saves (``x:LCT``, the
+  values ``Val`` to ``Dx``, a properties part and an entry in the drawing part, as in a list box
+  Excel saved), and a button and a check box between two rectangles in the drawing part's order.
 
 Each region is kept whole: every row of device pixels, run-length encoded (``FFFFFF*12``), so
 that what a control looks like can be read from the capture again without Excel. ``read``
@@ -45,7 +48,7 @@ OUTPUT = ROOT / "tests" / "captures" / "controls.tsv.gz"
 ZOOMS = (100,)
 MARKERS = ("A1", "AJ48")
 COLUMNS = ("window", "case", "region", "start", "row", "colors")
-WINDOWS = ("kinds", "values", "props")
+WINDOWS = ("kinds", "values", "props", "lists")
 LINKS = "AN"
 """The column of the linked cells, past the measured area."""
 ITEMS = ("one", "two", "three", "four", "five")
@@ -98,6 +101,8 @@ class Case:
         props: The ``ctrlProps`` part's attributes, or ``None`` for VML only.
         moved: Where the ``<controls>`` entry's anchor lies from the VML one: columns and rows.
         text: The text box's markup, or ``""`` for the kind's caption.
+        drawn: It has an entry in the drawing part, as Excel saves a control.
+        between: It lies between two rectangles in the drawing part's order (``BETWEEN``).
     """
 
     window: str
@@ -109,6 +114,8 @@ class Case:
     props: dict[str, str] | None = None
     moved: tuple[int, int] = (0, 0)
     text: str = ""
+    drawn: bool = False
+    between: bool = False
 
 
 def _sel(item: int) -> str:
@@ -284,10 +291,54 @@ def _cases() -> list[Case]:
         "<x:Checked>1</x:Checked>",
         props={"objectType": "CheckBox", "checked": "Checked", "lockText": "1"},
     )
+
+    q = "lists"
+    saved = (_RANGE + _sel(2) + "<x:SelType>Single</x:SelType>", "<x:LCT>Normal</x:LCT>",
+             "<x:Val>0</x:Val><x:Min>0</x:Min><x:Max>5</x:Max><x:Inc>0</x:Inc><x:Page>0</x:Page>"
+             "<x:Dx>15</x:Dx>")  # fmt: skip
+    listed = {"objectType": "List", "dx": "15", "fmlaRange": "$AO$1:$AO$5", "sel": "2", "val": "0"}
+    add(q, "list as the suite writes it", "List", saved[0])
+    add(q, "list with LCT", "List", saved[0] + saved[1])
+    add(q, "list with values", "List", saved[2] + saved[0])
+    add(q, "list as Excel saves it", "List", saved[2] + saved[0] + saved[1])
+    add(
+        q,
+        "list as Excel saves it, with properties",
+        "List",
+        saved[2] + saved[0] + saved[1],
+        props=listed,
+        drawn=True,
+    )
+    add(
+        q,
+        "list of several as Excel saves it, with properties",
+        "List",
+        saved[2] + _RANGE + "<x:SelType>Multi</x:SelType><x:MultiSel>1,3</x:MultiSel>" + saved[1],
+        props={**listed, "sel": "0", "seltype": "multi", "multiSel": "1,3"},
+        drawn=True,
+    )
+    add(
+        q,
+        "button between two rectangles",
+        "Button",
+        _CENTERED,
+        size=(2, 0, 3, 0),
+        props={"objectType": "Button", "lockText": "1"},
+        drawn=True,
+        between=True,
+    )
+    add(q, "check between two rectangles", "Checkbox", "<x:Checked>1</x:Checked>",
+        size=(2, 0, 3, 0), props={"objectType": "CheckBox", "checked": "Checked",
+                                  "lockText": "1"}, drawn=True, between=True)  # fmt: skip
     return found
 
 
 CASES = tuple(_cases())
+
+BETWEEN = ("C00000", "2E75B6")
+"""The rectangles around a control in the drawing part's order: the one before it, then the one
+after; each 3 columns by 3 rows, the first a column and a row up and left of the control, the
+second a column and a row down and right."""
 
 
 def _of(window: str) -> list[Case]:
@@ -423,9 +474,70 @@ def measured(window: str) -> list[str]:
 
 def postprocess(window: str) -> Callable[[Path], None]:
     def edit(path: Path) -> None:
+        if any(c.drawn for c in _of(window)):
+            _add_drawing(path, window)
         add_controls(path, window)
 
     return edit
+
+
+def _drawn_entry(k: int, case: Case) -> str:
+    """A control's entry in the drawing part, as Excel saves one: a hidden rectangle linked to the
+    VML shape (``a14:compatExt``) at the control's anchor."""
+    c0, dx0, r0, dy0, c1, dx1, r1, dy1 = anchor(k, case)
+    return (
+        f'<mc:AlternateContent xmlns:mc="{_MC}"><mc:Choice xmlns:a14="http://schemas.microsoft'
+        '.com/office/drawing/2010/main" Requires="a14"><xdr:twoCellAnchor>'
+        f"{_marker('xdr:from', c0, dx0, r0, dy0)}{_marker('xdr:to', c1, dx1, r1, dy1)}"
+        f'<xdr:sp macro="" textlink=""><xdr:nvSpPr><xdr:cNvPr id="{1025 + k}" '
+        f'name="{_NAMES[case.kind]} {k + 1}" hidden="1"><a:extLst><a:ext uri="{{63B3BB69-23CF-'
+        f'44E3-9099-C40C66FF867C}}"><a14:compatExt spid="_x0000_s{1025 + k}"/></a:ext>'
+        '</a:extLst></xdr:cNvPr><xdr:cNvSpPr/></xdr:nvSpPr><xdr:spPr bwMode="auto"><a:xfrm>'
+        '<a:off x="0" y="0"/><a:ext cx="0" cy="0"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/>'
+        "</a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp><xdr:clientData/>"
+        "</xdr:twoCellAnchor></mc:Choice><mc:Fallback/></mc:AlternateContent>"
+    )
+
+
+def _add_drawing(path: Path, window: str) -> None:
+    """The drawing part: each drawn control's entry, in case order, a control between two
+    rectangles (``BETWEEN``) after the first and before the second."""
+    from capture.drawing import Shape, add_pictures
+
+    shapes = []
+    for k, case in enumerate(_of(window)):
+        if case.between:
+            c0, _, r0, *_ = anchor(k, case)
+            for n, (dc, dr) in enumerate(((-1, -1), (1, 1))):
+                start = (c0 + dc, 0, r0 + dr, 0)
+                shapes.append(Shape("twoCell", start, (c0 + dc + 3, 0, r0 + dr + 3, 0),
+                                    fill=BETWEEN[n], name=f"{case.name} {n}"))  # fmt: skip
+    if not shapes:
+        raise ValueError(f"{window}: a drawing part needs a rectangle")
+    add_pictures(path, shapes)
+    with zipfile.ZipFile(path) as archive:
+        items = [(info, archive.read(info.filename)) for info in archive.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in items:
+            if info.filename == "xl/drawings/drawing1.xml":
+                data = _interleaved(data.decode("utf-8"), window).encode("utf-8")
+            archive.writestr(info, data)
+
+
+def _interleaved(text: str, window: str) -> str:
+    """The drawing part's rectangles, with each drawn control's entry in its place."""
+    start = text.index("<xdr:twoCellAnchor")
+    end = text.rindex("</xdr:twoCellAnchor>") + len("</xdr:twoCellAnchor>")
+    rectangles = re.findall(r"<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>", text[start:end], re.S)
+    placed: list[str] = []
+    for k, case in enumerate(_of(window)):
+        if case.between:
+            placed += [rectangles.pop(0), _drawn_entry(k, case), rectangles.pop(0)]
+        elif case.drawn:
+            placed.append(_drawn_entry(k, case))
+    if rectangles:
+        raise ValueError(f"{window}: {len(rectangles)} rectangles left over")
+    return text[:start] + "".join(placed) + text[end:]
 
 
 def add_controls(path: Path, window: str) -> None:
