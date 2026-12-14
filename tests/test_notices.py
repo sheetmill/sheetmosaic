@@ -502,9 +502,8 @@ def test_a_plain_xlsxwriter_workbook_gives_no_notice(tmp_path, name):
     assert sheetmosaic.notices(path, name) == ()
 
 
-EXPECTED_IN_FILES = {"excel_controls.xlsx": {"drawing.other"}}
-"""Reader notices an Excel-saved fixture is meant to give: Excel for Mac wrote the drop-down it
-added by script as a VML v:rect, which xlio does not read, so it is reported."""
+EXPECTED_IN_FILES: dict[str, set[str]] = {}
+"""Reader notices an Excel-saved fixture is meant to give: none."""
 
 
 @pytest.mark.parametrize("name", backend_names())

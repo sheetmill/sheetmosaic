@@ -46,8 +46,8 @@ OUTLIERS: dict[tuple[str, str, str], str] = {
     },
     ("windows", "values", "radio flat"): "Excel draws the ring without antialiasing",
     **{
-        (platform, "made", "list box and drop-down Excel made"): "Excel saved the drop-down it "
-        "added as a v:rect, which xlio does not read: the layout draws the list box alone"
+        (platform, "made", "list box and drop-down Excel made"): "Excel draws the drop-down it "
+        "added flat (noThreeD), which the layout's drop-down does not follow yet"
         for platform in ("mac", "windows")
     },
     **{

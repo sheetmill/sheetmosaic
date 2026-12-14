@@ -88,8 +88,8 @@ def test_a_control_past_a_given_range_is_cut_or_left_out(tmp_path):
     assert len(rendered.controls) == 1
 
 
-def test_a_control_xlio_does_not_read_is_reported(sheets):
-    # Excel for Mac wrote the drop-down it added by script as a v:rect, which xlio does not read
+def test_a_control_excel_wrote_as_a_rectangle_is_read(sheets):
+    # Excel for Mac wrote the drop-down it added by script as a v:rect, not a v:shape
     sheet = sheets["made"]
-    assert [c.kind for c in sheet.controls] == ["list_box"]
-    assert {n.code: n.count for n in sheet.notices}["drawing.other"] == 1
+    assert [c.kind for c in sheet.controls] == ["list_box", "drop_down"]
+    assert "drawing.other" not in {n.code for n in sheet.notices}
