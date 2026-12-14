@@ -17,12 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `ShadowDraw`, `PathCommand`). Gradient fills (linear, and circle and rectangle paths about the
   center) are drawn as Excel blends them, and so are glow, inner shadows and reflections
   (`GradientDraw`, `GradientStopDraw`, `GlowDraw`, `ReflectionDraw`; `ShapeDraw.glow`,
-  `inner_shadow`, `reflection`); glow at every size, as captured from 5 to 30 pt (`shape_effects`). An off-center
-  path gradient, a pattern fill, soft edges and other effects are approximated or left out, each
-  reported
-  (`shape.gradient`, `shape.pattern`, `shape.effect`). Any other shape (another preset, text, a theme style, a
-  color of the theme) is reported as before (`drawing.shape`). The census counts drawn shapes as
-  `shape`; a shape past the range laid out is reported as `shape.cut` or `shape.outside`.
+  `inner_shadow`, `reflection`); glow at every size, as captured from 5 to 30 pt
+  (`shape_effects`). An off-center path gradient, a pattern fill, soft edges and other effects
+  are approximated or left out, each reported (`shape.gradient`, `shape.pattern`,
+  `shape.effect`). Any other shape (another preset, text, a theme style, a color of the theme)
+  is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
+  (`Shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
+  is reported as `shape.cut` or `shape.outside`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
   place them (`PictureDraw` and `ShapeDraw` carry the `rotation`, `flip_h` and `flip_v` drawn).
   A group's member without a frame of its own is reported (`drawing.picture`, `drawing.shape`).
