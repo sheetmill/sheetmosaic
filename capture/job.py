@@ -75,6 +75,8 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
+- ``preset_shapes``: the screen suite ``preset_shapes``' five windows (every preset shape filled
+  and outlined, and at other adjust values), as ``controls``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
 - ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
@@ -147,6 +149,7 @@ from capture import (
     picture_place,
     picture_zoom,
     pivot_styles,
+    preset_shapes,
     refit_rows,
     row_bottoms,
     row_height_fitted,
@@ -202,6 +205,7 @@ GROUPS = {
     "picture_content": ("picture_content",),
     "picture_metafile": ("picture_metafile",),
     "pivot_styles": ("pivot_styles",),
+    "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
     "sparklines": ("sparklines",),
@@ -317,6 +321,8 @@ PURPOSES = {
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
+    "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
+    "every preset shape, filled and outlined, and at other adjust values (suite preset_shapes)",
     "pivot_styles": "sheetmosaic capture group pivot_styles: window pictures at zoom 100 of pivot "
     "tables in built-in styles, in compact, outline and tabular form and with each style option, "
     "with each cell's displayed format (suite pivot_styles)",
@@ -615,6 +621,21 @@ WINDOWS_OF = {
             "H1",
             postprocess=picture_content.postprocess,
         ),
+    ),
+    "preset_shapes": tuple(
+        Window(
+            "preset_shapes",
+            preset_shapes.fill(window),
+            ("A1", "AO1"),
+            preset_shapes.MARKERS,
+            preset_shapes.ZOOMS,
+            lambda cap, window=window: preset_shapes.measure(cap, window),
+            preset_shapes.COLUMNS,
+            "A1",  # above and left of every shape; gridlines are hidden
+            name=f"preset_shapes_{window}",
+            postprocess=preset_shapes.postprocess(window),
+        )
+        for window in preset_shapes.WINDOWS
     ),
     "pivot_styles": tuple(
         Window(
