@@ -4,7 +4,7 @@
     uv run --group capture python -m capture.slicer_styles read      # the saved captures again
     uv run --group capture python -m capture.slicer_styles build PATH  # the workbooks only
 
-Two windows, built as ``slicers`` and ``timelines`` build theirs, each slicer or timeline in a
+Windows built as ``slicers`` and ``timelines`` build theirs, each slicer or timeline in a
 custom style of the workbook's own, written as Excel saves one (``style_xml``): the whole and
 the header as a table style of neither tables nor pivot tables (``tableStyles``, its formats in
 ``dxfs``), the rest as the extension's slicer or timeline style of the same name (its formats in
@@ -13,7 +13,9 @@ the extension's ``x14:dxfs``). Windows:
 - ``slicers``: ``SLICER_STYLES``, a style setting every element Excel offers but the hovered
   ones, one setting a single element, one setting none, one only its header, one only its whole,
   one its buttons' borders alone;
-- ``timelines``: ``TIMELINE_STYLES``, likewise;
+- ``timelines``: ``TIMELINE_STYLES`` that set only the whole, only the header, or nothing;
+- ``timelines_items``: those that set the timeline's own elements (its labels and blocks), all
+  or one. Written as [MS-XLSX] describes them, Excel refuses the workbook on both platforms;
 - ``slicers_missing``, ``timelines_missing``: one slicer or timeline naming a style the workbook
   does not hold, in a workbook of no custom styles.
 
@@ -48,7 +50,7 @@ SUITES = {"slicers": "slicer_styles", "timelines": "timeline_styles"}
 """Each kind's suite: the file its windows' records go to."""
 ZOOMS = (100,)
 MARKERS = preset_shapes.MARKERS
-WINDOWS = ("slicers", "timelines", "slicers_missing", "timelines_missing")
+WINDOWS = ("slicers", "timelines", "timelines_items", "slicers_missing", "timelines_missing")
 
 
 def _dxf(fill: str = "", font: str = "", bold: bool = False, italic: bool = False,
@@ -110,7 +112,8 @@ MISSING = "NoSuchStyle"
 """A style name the workbook does not hold."""
 ITEMS = {
     "slicers": tuple((name, 1) for name in SLICER_STYLES),
-    "timelines": tuple((name, 2) for name in TIMELINE_STYLES),
+    "timelines": (("Header", 2), ("Whole", 2), ("Nothing", 2)),
+    "timelines_items": (("Every", 2), ("Chosen", 2)),
     "slicers_missing": ((MISSING, 1),),
     "timelines_missing": ((MISSING, 2),),
 }
@@ -183,9 +186,12 @@ def postprocess(window: str) -> Any:
     module = slicers if kind == "slicers" else timelines
     build = module.postprocess(kind, ITEMS[window])
 
+    own = SLICER_STYLES if kind == "slicers" else TIMELINE_STYLES
+    styles = {name: own[name] for name, _ in ITEMS[window] if name in own}
+
     def edit(path: Path) -> None:
         build(path)
-        if window.endswith("_missing"):
+        if not styles:
             return
         source = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
         out = io.BytesIO()
@@ -193,7 +199,7 @@ def postprocess(window: str) -> Any:
             for info in source.infolist():
                 part = source.read(info.filename)
                 if info.filename == "xl/styles.xml":
-                    part = style_xml(part.decode(), kind).encode()
+                    part = style_xml(part.decode(), kind, styles).encode()
                 target.writestr(info, part)
         path.write_bytes(out.getvalue())
 
