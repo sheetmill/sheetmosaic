@@ -2148,10 +2148,12 @@ by the frames of cropped pictures. As captured on both platforms (`picture_metaf
 same bitmap as a PNG): every bitmap form draws alike; the frame, not the header's bounds, is
 what fills the box; the bitmap's place in it, its mirroring, the clip rectangle and region and
 the source rectangle hold; what lies past the frame is cut; each color within 2 pt of where the
-layout puts it (Excel blends an EMF's bitmap over more pixels than a PNG's). Excel for Mac draws
-the mapping most such files use (an anisotropic window of 1440 a device inch, its viewport
-scaled) at half its size, where Windows draws it whole: the Mac leaves part of the mapping out,
-which record is not isolated, and the layout follows Windows (a named outlier). Each image part
+layout puts it (Excel blends an EMF's bitmap over more pixels than a PNG's). Each mapping record
+taken alone (the groups `mapping` and `mapping more`) draws as the layout follows it on Windows;
+Excel for Mac leaves out the records that scale the window's and the viewport's extents
+(`EMR_SCALEWINDOWEXTEX`, `EMR_SCALEVIEWPORTEXTEX`), so that the mapping many such files use, a
+viewport scaled to its size, draws there at another size, and the layout leaves them out under
+`platform="mac"`. Each image part
 is unwrapped once a book. A picture still not drawn is given to the caller's converter where there
 is one (`picture_converter=` on `read`, `open` and `render`; `ConvertiblePicture` in, an `Image`
 or `None` out), once an image part a book (`_picture_model.Conversions`, which the book's sheets

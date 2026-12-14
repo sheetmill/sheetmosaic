@@ -101,3 +101,63 @@ clip	mapped as most files	V16:Y22	00A000	1183.5	254.5	1201	263	1192.25	258.75	59
 clip	mapped as most files	V16:Y22	0000FF	1166	263	1183.5	271.5	1174.75	267.25	595	
 clip	mapped as most files	V16:Y22	FFC000	1183.5	263	1201	271.5	1192.25	267.25	595	
 clip	mapped as most files	V16:Y22	ink	1166	254.5	1201.5	272	1183.64	263.271	2469	FFA000
+mapping	anisotropic	B23:E29	FF0000	106	359.5	141	376.5	123.5	368	2380	
+mapping	anisotropic	B23:E29	00A000	141	359.5	176	376.5	158.5	368	2380	
+mapping	anisotropic	B23:E29	0000FF	106	376.5	141	393.5	123.5	385	2380	
+mapping	anisotropic	B23:E29	FFC000	141	376.5	176	393.5	158.5	385	2380	
+mapping	anisotropic	B23:E29	ink	106	359.5	176.5	394	141.25	376.75	9729	EAA000
+mapping	viewport scaled	F23:I29	FF0000	318	359.5	335.5	368	326.75	363.75	595	
+mapping	viewport scaled	F23:I29	00A000	335.5	359.5	353	368	344.25	363.75	595	
+mapping	viewport scaled	F23:I29	0000FF	318	368	335.5	376.5	326.75	372.25	595	
+mapping	viewport scaled	F23:I29	FFC000	335.5	368	353	376.5	344.25	372.25	595	
+mapping	viewport scaled	F23:I29	ink	318	359.5	353.5	377	335.637	368.271	2469	FFA000
+mapping	window scaled	J23:M29	FF0000	530	359.5	547.5	368	538.75	363.75	595	
+mapping	window scaled	J23:M29	00A000	547.5	359.5	565	368	556.25	363.75	595	
+mapping	window scaled	J23:M29	0000FF	530	368	547.5	376.5	538.75	372.25	595	
+mapping	window scaled	J23:M29	FFC000	547.5	368	565	376.5	556.25	372.25	595	
+mapping	window scaled	J23:M29	ink	530	359.5	565.5	377	547.637	368.271	2469	FFA000
+mapping	isotropic	N23:Q29	FF0000	742	359.5	777	376.5	759.5	368	2380	
+mapping	isotropic	N23:Q29	00A000	777	359.5	812	376.5	794.5	368	2380	
+mapping	isotropic	N23:Q29	0000FF	742	376.5	777	393.5	759.5	385	2380	
+mapping	isotropic	N23:Q29	FFC000	777	376.5	812	393.5	794.5	385	2380	
+mapping	isotropic	N23:Q29	ink	742	359.5	812.5	394	777.25	376.75	9729	EAA000
+mapping	high metric	R23:U29	FF0000	954	359.5	989	376.5	971.5	368	2380	
+mapping	high metric	R23:U29	00A000	989	359.5	1024	376.5	1006.5	368	2380	
+mapping	high metric	R23:U29	0000FF	954	376.5	989	393.5	971.5	385	2380	
+mapping	high metric	R23:U29	FFC000	989	376.5	1024	393.5	1006.5	385	2380	
+mapping	high metric	R23:U29	ink	954	359.5	1024.5	394	989.25	376.75	9729	EAA000
+mapping	world scaled	V23:Y29	FF0000	1166	359.5	1201	376.5	1183.5	368	2380	
+mapping	world scaled	V23:Y29	00A000	1201	359.5	1236	376.5	1218.5	368	2380	
+mapping	world scaled	V23:Y29	0000FF	1166	376.5	1201	393.5	1183.5	385	2380	
+mapping	world scaled	V23:Y29	FFC000	1201	376.5	1236	393.5	1218.5	385	2380	
+mapping	world scaled	V23:Y29	ink	1166	359.5	1236.5	394	1201.25	376.75	9729	EAA000
+mapping more	window origin	B30:E36	FF0000	106	464.5	141	481.5	123.5	473	2380	
+mapping more	window origin	B30:E36	00A000	141	464.5	176	481.5	158.5	473	2380	
+mapping more	window origin	B30:E36	0000FF	106	481.5	141	498.5	123.5	490	2380	
+mapping more	window origin	B30:E36	FFC000	141	481.5	176	498.5	158.5	490	2380	
+mapping more	window origin	B30:E36	ink	106	464.5	176.5	499	141.25	481.75	9729	EAA000
+mapping more	viewport origin	F30:I36	FF0000	318	464.5	353	481.5	335.5	473	2380	
+mapping more	viewport origin	F30:I36	00A000	353	464.5	388	481.5	370.5	473	2380	
+mapping more	viewport origin	F30:I36	0000FF	318	481.5	353	498.5	335.5	490	2380	
+mapping more	viewport origin	F30:I36	FFC000	353	481.5	388	498.5	370.5	490	2380	
+mapping more	viewport origin	F30:I36	ink	318	464.5	388.5	499	353.25	481.75	9729	EAA000
+mapping more	saved state	J30:M36	FF0000	530	464.5	565	481.5	547.5	473	2380	
+mapping more	saved state	J30:M36	00A000	565	464.5	600	481.5	582.5	473	2380	
+mapping more	saved state	J30:M36	0000FF	530	481.5	565	498.5	547.5	490	2380	
+mapping more	saved state	J30:M36	FFC000	565	481.5	600	498.5	582.5	490	2380	
+mapping more	saved state	J30:M36	ink	530	464.5	600.5	499	565.25	481.75	9729	EAA000
+mapping more	comment	N30:Q36	FF0000	742	464.5	777	481.5	759.5	473	2380	
+mapping more	comment	N30:Q36	00A000	777	464.5	812	481.5	794.5	473	2380	
+mapping more	comment	N30:Q36	0000FF	742	481.5	777	498.5	759.5	490	2380	
+mapping more	comment	N30:Q36	FFC000	777	481.5	812	498.5	794.5	490	2380	
+mapping more	comment	N30:Q36	ink	742	464.5	812.5	499	777.25	481.75	9729	EAA000
+mapping more	viewport scaled in a saved state	R30:U36	FF0000	954	464.5	971.5	473	962.75	468.75	595	
+mapping more	viewport scaled in a saved state	R30:U36	00A000	971.5	464.5	989	473	980.25	468.75	595	
+mapping more	viewport scaled in a saved state	R30:U36	0000FF	954	473	971.5	481.5	962.75	477.25	595	
+mapping more	viewport scaled in a saved state	R30:U36	FFC000	971.5	473	989	481.5	980.25	477.25	595	
+mapping more	viewport scaled in a saved state	R30:U36	ink	954	464.5	989.5	482	971.637	473.271	2469	FFA000
+mapping more	viewport halved	V30:Y36	FF0000	1166	464.5	1236	499	1201	481.75	9660	
+mapping more	viewport halved	V30:Y36	00A000	1236	464.5	1238	499	1237	481.75	276	
+mapping more	viewport halved	V30:Y36	0000FF	1166	499	1236	500.5	1201	499.75	420	
+mapping more	viewport halved	V30:Y36	FFC000	1236	499	1238	500.5	1237	499.75	12	
+mapping more	viewport halved	V30:Y36	ink	1166	464.5	1238	500.5	1202	482.5	10368	FF0000

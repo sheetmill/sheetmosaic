@@ -24,11 +24,7 @@ color; most on a bitmap stretched to 3.6 pt a pixel (``20 by 10 stretched``, 1.8
 SLIVER = 0.05
 """A color the unwrapped bitmap does not hold, at most this share of the case's largest color:
 blended at a clip's edge, as the Mac draws one (half a point of the color clipped away)."""
-OUTLIERS: dict[tuple[str, str], str] = {
-    ("mac", "mapped as most files"): "Excel for Mac draws it at half its size, in the frame's "
-    "top-left quarter, where Windows draws it whole: the Mac leaves out part of its mapping "
-    "(likely the viewport's scaling, SCALEVIEWPORTEXTEX); which record is not isolated yet",
-}
+OUTLIERS: dict[tuple[str, str], str] = {}
 """Cases past the tolerance, each with its reason: measured and listed, not held to it."""
 
 
@@ -65,7 +61,7 @@ def errors(built, platform):
     """Each quadrant's (case, color) distance from where the layout puts it, in points."""
     from sheetmosaic._pass_pictures import frame, point
 
-    sheet = sheetmosaic.read(built, ref="A1:AA30", platform=platform)
+    sheet = sheetmosaic.read(built, ref="A1:AA44", platform=platform)
     draws = {d.picture.name.rsplit(" ", 1)[0]: d for d in sheet.layout("excel").pictures}
     found = {}
     rows = captured(platform)

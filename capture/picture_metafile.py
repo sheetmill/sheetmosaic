@@ -20,7 +20,11 @@ hundredths of a millimeter. Groups:
   (``EMR_EXTSELECTCLIPRGN``) leaving its top half; a source rectangle of the bitmap's right
   half; a bitmap of 80 by 40 drawn into the frame (shrunk); one of 20 by 10 (stretched); and the
   mapping of most such files (``MM_ANISOTROPIC``, a window of 1440 a device inch, a scaled
-  viewport, saved and restored states, a comment of the metafile's WMF copy).
+  viewport, saved and restored states, a comment of the metafile's WMF copy);
+- ``mapping`` and ``mapping more``: the plain EMF with one mapping step each (``STEPS``): the
+  anisotropic and isotropic modes, the viewport's and the window's extents scaled, a fixed
+  metric mode, a world transform, the window's and the viewport's origins, a saved state, a
+  comment, and the viewport scaled inside a saved state and halved.
 
 Measured as ``picture_content`` measures (each color's bounding box, centroid and pixels within
 40 of it, and the ``ink`` that is neither paper nor gridline). ``read`` writes
@@ -47,7 +51,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "picture_metafile"
 OUTPUT = ROOT / "tests" / "captures" / "picture_metafile.tsv"
 ZOOMS = (100,)
-MARKERS = ("B1", "AA30")
+MARKERS = ("B1", "AA44")
 COLUMN_PT, ROW_PT = 48.0, 15.0
 MIDDLE_PT = (48.0 + 53.0) / 2
 DEVICE = (1000, 1000)
@@ -77,6 +81,8 @@ class Metafile:
             ``None`` for the whole bitmap.
         mapped: Written in ``MM_ANISOTROPIC`` with a window of 1440 logical units a device inch
             (and a viewport scaled to match, saved states and a comment), as most such files are.
+        step: One mapping record (or two) of ``STEPS`` written before the bitmap, its
+            destination in the logical units they set; ``None`` for none.
         colors: The bitmap's colors (four quadrants, or two halves at 1 bit).
     """
 
@@ -90,6 +96,7 @@ class Metafile:
     region: tuple[int, int, int, int] | None = None
     source: tuple[int, int, int, int] | None = None
     mapped: bool = False
+    step: str | None = None
     colors: tuple[tuple[int, int, int], ...] = QUADRANTS
 
 
@@ -149,6 +156,36 @@ def _record(kind: int, body: bytes) -> bytes:
     return struct.pack("<II", kind, 8 + len(body)) + body
 
 
+def _mode(mode: int, window: int, viewport: int) -> list[bytes]:
+    return [_record(17, struct.pack("<I", mode)), _record(9, struct.pack("<ii", window, window)),
+            _record(11, struct.pack("<ii", viewport, viewport))]  # fmt: skip
+
+
+_SCALED = (0, 0, 576, 288)
+"""The plain destination in logical units of 1440 a device inch (100 device pixels)."""
+STEPS: dict[str, tuple[list[bytes], tuple[int, int, int, int], list[bytes]]] = {
+    "anisotropic": (_mode(8, 1440, 100), _SCALED, []),
+    "viewport scaled": ([*_mode(8, 1440, 50), _record(31, struct.pack("<4i", 2, 1, 2, 1))],
+                        _SCALED, []),
+    "window scaled": ([*_mode(8, 2880, 100), _record(32, struct.pack("<4i", 1, 2, 1, 2))],
+                      _SCALED, []),
+    "isotropic": (_mode(7, 1440, 100), _SCALED, []),
+    "high metric": ([_record(17, struct.pack("<I", 3))], (0, 0, 1016, -508), []),
+    "world scaled": ([_record(35, struct.pack("<6f", 0.5, 0, 0, 0.5, 0, 0))], (0, 0, 80, 40), []),
+    "window origin": ([_record(10, struct.pack("<ii", 10, 5))], (10, 5, 40, 20), []),
+    "viewport origin": ([_record(12, struct.pack("<ii", -10, -5))], (10, 5, 40, 20), []),
+    "saved state": ([_record(33, b"")], (0, 0, 40, 20), [_record(34, struct.pack("<i", -1))]),
+    "comment": ([_record(70, struct.pack("<I", 12) + b"GDIC" + struct.pack("<I", 0x80000001))],
+                (0, 0, 40, 20), []),
+    "viewport scaled in a saved state": (
+        [_record(33, b""), *_mode(8, 1440, 50), _record(31, struct.pack("<4i", 2, 1, 2, 1))],
+        _SCALED, [_record(34, struct.pack("<i", -1))]),
+    "viewport halved": ([*_mode(8, 1440, 200), _record(31, struct.pack("<4i", 1, 2, 1, 2))],
+                                   _SCALED, []),
+}  # fmt: skip
+"""Each mapping step: its records, the plain destination in its units, the records after."""
+
+
 def emf(m: Metafile) -> bytes:
     """The EMF ``m`` describes: a header, state, one ``EMR_STRETCHDIBITS``, the end."""
     info, bits = _dib(m)
@@ -173,13 +210,17 @@ def emf(m: Metafile) -> bytes:
             _record(31, struct.pack("<4i", 2, 1, 2, 1)),  # SCALEVIEWPORTEXTEX
             _record(33, b""),
         ]
+    after: list[bytes] = []
+    if m.step is not None:
+        before, dest, after = STEPS[m.step]
+        records += before
     if m.clip is not None:
         records.append(_record(30, struct.pack("<4i", *logical(m.clip))))
     if m.region is not None:
         rect = struct.pack("<4i", *m.region)
         data = struct.pack("<IIII", 32, 1, 1, 16) + rect + rect
         records.append(_record(75, struct.pack("<II", len(data), 5) + data))
-    x, y, cx, cy = logical(m.dest)
+    x, y, cx, cy = dest if m.step is not None else logical(m.dest)
     sx, sy, scx, scy = m.source or (0, 0, *m.size)
     head = 80
     body = (
@@ -192,6 +233,7 @@ def emf(m: Metafile) -> bytes:
         + bits
     )
     records.append(_record(81, body))
+    records += after
     if m.mapped:
         records += [_record(34, struct.pack("<i", -1)), _record(34, struct.pack("<i", -1))]
     records.append(_record(14, struct.pack("<III", 0, 16, 20)))
@@ -242,6 +284,13 @@ GROUPS: tuple[tuple[str, tuple[_Case, ...]], ...] = (
         _case("clip", "20 by 10 stretched", Metafile(size=(20, 10))),
         _case("clip", "mapped as most files", Metafile(mapped=True)),
     )),
+    *(
+        (group, tuple(_case(group, name, Metafile(step=name)) for name in names))
+        for group, names in (
+            ("mapping", tuple(STEPS)[:6]),
+            ("mapping more", tuple(STEPS)[6:]),
+        )
+    ),
 )  # fmt: skip
 CASES: tuple[_Case, ...] = tuple(case for _, cases in GROUPS for case in cases)
 

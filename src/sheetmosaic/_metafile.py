@@ -82,19 +82,23 @@ class _State:
                       self.viewport_ext, self.world, self.clip)  # fmt: skip
 
 
-def unwrap(data: bytes) -> Unwrapped:
+def unwrap(data: bytes, *, scaled_extents: bool = True) -> Unwrapped:
     """The one bitmap ``data`` (an EMF) draws.
+
+    ``scaled_extents`` follows the records that scale the window's and the viewport's extents
+    (``EMR_SCALEWINDOWEXTEX``, ``EMR_SCALEVIEWPORTEXTEX``), as Excel for Windows does; Excel for
+    Mac leaves them out (captured on both platforms, ``picture_metafile``).
 
     Raises:
         RefusedError: ``data`` is not an EMF of one bitmap copied and nothing else drawn.
     """
     try:
-        return _unwrap(memoryview(data))
+        return _unwrap(memoryview(data), scaled_extents)
     except struct.error as error:
         raise RefusedError(f"a record ends early ({error})") from None
 
 
-def _unwrap(data: memoryview) -> Unwrapped:
+def _unwrap(data: memoryview, scaled_extents: bool = True) -> Unwrapped:
     size = len(data)
     if size < 88 or _u32(data, 0) != _HEADER or bytes(data[40:44]) != b" EMF":
         raise RefusedError("not an EMF")
@@ -129,7 +133,9 @@ def _unwrap(data: memoryview) -> Unwrapped:
         elif kind == _GDICOMMENT:
             if length >= 16 and bytes(record[12:16]) == b"EMF+":
                 raise RefusedError("it holds EMF+ records")
-        elif kind in _STATE:
+        elif kind in _STATE or (
+            not scaled_extents and kind in (_SCALEVIEWPORTEXTEX, _SCALEWINDOWEXTEX)
+        ):
             pass
         elif kind == _SAVEDC:
             if len(saved) >= MAX_SAVED:

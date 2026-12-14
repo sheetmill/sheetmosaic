@@ -52,7 +52,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   extends to a sparkline's cell past the used range, as Excel draws it there.
 - EMF pictures that only wrap a bitmap, as most metafile pictures in older workbooks do, are
   drawn in HTML as that bitmap where the metafile draws it, in place of an empty box: the `excel`
-  layout follows the EMF's mapping and clip to the bitmap's place in its frame and decodes the
+  layout follows the EMF's mapping and clip to the bitmap's place in its frame (on the Mac
+  without the records that scale its extents, which Excel for Mac leaves out) and decodes the
   bitmap (1 to 32 bits a pixel, RLE4 and RLE8). Any other EMF, and WMF and TIFF images, stay
   empty boxes, reported as before (`picture.format`), unless the caller draws them: a
   `picture_converter=` on `read`, `open` and `render` takes a `ConvertiblePicture` and returns an

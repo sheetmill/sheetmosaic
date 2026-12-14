@@ -185,7 +185,7 @@ def pictures_pass(draft: Draft) -> None:
             continue
         place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
-            found_image = _unwrapped(item, conversions)
+            found_image = _unwrapped(item, conversions, platform)
             if found_image is None:
                 placed.append(PictureDraw(item, *place, crop=item.crop))
             else:
@@ -225,7 +225,7 @@ def _bytes(picture: Picture) -> Image | None:
 
 
 def _unwrapped(
-    picture: Picture, conversions: Conversions
+    picture: Picture, conversions: Conversions, platform: str = "windows"
 ) -> tuple[Image, tuple[float, float, float, float]] | None:
     """The bitmap a metafile picture wraps and where it lies in the frame, or ``None``.
 
@@ -235,14 +235,14 @@ def _unwrapped(
     """
     if kind(picture) != "format" or (picture.content_type or "").lower() not in METAFILE_TYPES:
         return None
-    key = ("unwrapped", _key(picture))
+    key = ("unwrapped", platform, _key(picture))
     if key in conversions.unwrapped:
         return conversions.unwrapped[key]
     image = _bytes(picture)
     found = None
     if image is not None:
         try:
-            bitmap = unwrap(image.data)
+            bitmap = unwrap(image.data, scaled_extents=platform != "mac")
         except RefusedError:
             pass
         else:

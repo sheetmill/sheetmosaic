@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261213-215644-picture-metafile",
+ "job_id": "sheetmosaic-20261213-232612-picture-metafile",
  "package": "sheetmosaic",
  "purpose": "sheetmosaic capture group picture_metafile: a window picture at zoom 100 of EMF pictures that wrap one bitmap, beside the same bitmap as a PNG: bitmap formats, the bitmap's place in the frame, clip rectangles and regions, scaling and mapping modes (suite picture_metafile)",
  "limits": {
@@ -26,7 +26,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AA30",
+     "range": "Sheet!A1:AA44",
      "props": [
       "left",
       "top",
@@ -38,7 +38,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AA30",
+     "range": "Sheet!A1:AA44",
      "props": [
       "interior.color",
       "interior.pattern"
