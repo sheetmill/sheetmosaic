@@ -580,6 +580,10 @@ class Book:
             if comments
             else (),
             _lead_rows=_row_runs(structure, ref) if comments else (),
+            _outer_columns=_column_runs(structure, ref, self._normal_digit),
+            _outer_rows=_row_runs(structure, ref, outside=True)
+            if pictures or shapes or sparklines or comments or threads
+            else (),
             _autofit_heights=MappingProxyType(
                 {
                     row: height
@@ -1427,6 +1431,27 @@ def _rows(structure: Structure, ref: CellRange | None) -> tuple[Row, ...]:
     return tuple(result)
 
 
+def _column_runs(
+    structure: Structure, ref: CellRange | None, digit: float
+) -> tuple[tuple[int, int, Column], ...]:
+    """The columns outside ``ref`` the file states (``<cols>``), as runs: first, last, the column.
+
+    Each ``<col>`` span less the part inside ``ref``, in the file's order; the layout gives a
+    column no run names the sheet's default width (``_excel.outer_column``).
+    """
+    runs: list[tuple[int, int, Column]] = []
+    for spec in structure.columns:
+        column = Column(spec.min, width_at_digit(spec, digit), spec.hidden)
+        if ref is None or spec.max < ref.min_col or spec.min > ref.max_col:
+            runs.append((spec.min, spec.max, column))
+            continue
+        if spec.min < ref.min_col:
+            runs.append((spec.min, ref.min_col - 1, column))
+        if spec.max > ref.max_col:
+            runs.append((ref.max_col + 1, spec.max, column))
+    return tuple(runs)
+
+
 def _before_columns(ref: CellRange | None) -> CellRange | None:
     """The columns before ``ref`` (in its first row), or ``None`` when it starts at column A."""
     if ref is None or ref.min_col == 1:
@@ -1434,17 +1459,31 @@ def _before_columns(ref: CellRange | None) -> CellRange | None:
     return CellRange(ref.min_row, 1, ref.min_row, ref.min_col - 1)
 
 
-def _row_runs(structure: Structure, ref: CellRange | None) -> tuple[tuple[int, int, Row], ...]:
+def _row_runs(
+    structure: Structure, ref: CellRange | None, outside: bool = False
+) -> tuple[tuple[int, int, Row], ...]:
     """The rows before ``ref`` the file states, as runs of alike rows: first, last and the row.
 
     A row the file does not state is a default row. Runs keep a long table above the range one
-    entry, so a note's box can be placed from the sheet's corner (§4.23) at little cost.
+    entry, so a note's box can be placed from the sheet's corner (§4.23) at little cost. With
+    ``outside``, the rows after ``ref`` too, and every row the file states when ``ref`` is
+    ``None`` (the columns and rows the layout adds past the range, §4.22).
     """
-    if ref is None or ref.min_row == 1:
+    if outside:
+
+        def wanted(i: int) -> bool:
+            return ref is None or not ref.min_row <= i <= ref.max_row
+
+    elif ref is None or ref.min_row == 1:
         return ()
+    else:
+        first = ref.min_row
+
+        def wanted(i: int) -> bool:
+            return i < first
+
     stated = sorted(
-        {i for i in structure.rows if i < ref.min_row}
-        | {i for i in structure.listed_rows if i < ref.min_row}
+        {i for i in structure.rows if wanted(i)} | {i for i in structure.listed_rows if wanted(i)}
     )
     runs: list[tuple[int, int, Row]] = []
     for index in stated:

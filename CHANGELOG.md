@@ -32,6 +32,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sheet with a hidden column inside its used range and a picture reaching past that range
   could not be laid out in `excel` mode: `layout("excel")` raised `IndexError` on the rows
   added for the picture (46 sheets of the Enron corpus; from 0.9.0).
+- A sheet holding no value laid out nothing in `excel` mode, its pictures included, where Excel
+  draws them: the range laid out is now the cells the sheet's objects reach (pictures, shapes,
+  sparklines, and notes under `notes=`), from A1 when one is placed absolutely. `Sheet.ref`
+  stays `None`; every row and column laid out is `added`.
+- The columns and rows the layout adds past a sheet's values, for spilled text or a picture,
+  took the default width and height where the file gives them sizes of their own, so a picture
+  over them was placed as if they had none, and text spilled into a wide column as into a
+  default one. They now take the file's sizes, and a column or row the file hides is not added.
 
 ## [0.11.0] - 2026-12-12
 

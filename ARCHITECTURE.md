@@ -582,11 +582,12 @@ it is cut at the merge's edge. **A center-across run spills like centered text**
 area to both sides, a blocked side cut.
 
 **Past the edge of the range**, spilled text runs on into empty columns that the layout adds at
-the default width and marks `added` (`range_edge="extend"`, the default; the alternatives are in
+the file's widths (the default width where the file gives none; a column the file hides is not
+added) and marks `added` (`range_edge="extend"`, the default; the alternatives are in
 §9). Columns are added only past the used range, where the sheet is known to be empty; where an
 explicit `ref` cuts through the data, the spill is clipped at the edge, because the cells beyond
 it were not read. A picture reaching past the range extends it the same way, by columns and
-rows (`RenderedRow.added`, at the default height; §4.22).
+rows (`RenderedRow.added`, at the file's heights; §4.22).
 
 Layout computes spill in the mode's units: points with xlformat's glyph measure in `excel` mode
 (§3.6), characters in `characters` mode.
@@ -2087,15 +2088,21 @@ on the Mac, three quarters on Windows); measured against the cells' gridlines on
 top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
 median of each), its sides at the layout's on both; the layout
 keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
-range extends the range, as spilled text does (`range_edge`, §4.1): empty columns at the default
-width and empty rows at the default height (`RenderedRow.added`) are added as far as the picture
-reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's place over
-the range's sizes and the default ones beyond, clamped to the sheet's grid), at most
+range extends the range, as spilled text does (`range_edge`, §4.1): empty columns and rows
+(`RenderedRow.added`) at the file's sizes, the defaults where it states none and none for a
+column or row it hides (`_layout.outer_column`, `_layout.outer_row`), are added as far as the
+picture reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's
+place over the range's sizes and the file's beyond, clamped to the sheet's grid), at most
 `_excel.PICTURE_CELLS` empty cells, so that a picture anchored far from the data costs nothing.
 Where a given range cuts through the data, or past that bound, a corner past the range lies on
-the columns and rows beyond it at their default sizes, the picture is drawn as far as the range's
+the columns and rows beyond it at the file's sizes, the picture is drawn as far as the range's
 edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that does not
-start at A1) is reported `picture.outside`. A picture scales with the sheet's zoom on both
+start at A1) is reported `picture.outside`. On a sheet of no value the range laid out is the
+cells its objects reach (pictures, drawn shapes, sparklines, and notes under `notes=`), from A1
+when one is placed absolutely, every column and row of it added; past the bound its objects are
+reported `picture.outside` or `shape.outside` (Excel draws a sparkline there on both platforms,
+`sparkline_reach`; pictures and shapes there, and over columns and rows of their own sizes past
+the values, are unverified, no capture in this repository yet). A picture scales with the sheet's zoom on both
 platforms (`picture_zoom`): at zoom 200 each edge lies where it does at 100 in sheet points, within
 a device pixel of the layout's box, so an output draws the box at its own zoom (HTML's `zoom`).
 
@@ -2259,8 +2266,8 @@ further right than its slot's center, its first where the rule puts it, while th
 other outputs draw none and report each sheet's count as `sparkline`. Excel draws a sparkline
 wherever its cell is, past the sheet's values too (captured on both platforms,
 `sparkline_reach`): the range laid out extends to a sparkline's cell past the used range, as for
-a picture (§4.22). Known deviation: a sheet holding no value lays out nothing, its sparklines and
-pictures included, where Excel draws them.
+a picture (§4.22); on a sheet holding no value, the range laid out is the cells its objects
+reach, the sparkline's cell here.
 past the range laid out is not drawn.
 
 ## 5. Reading
@@ -3136,7 +3143,7 @@ with one right answer are not listed: Excel's behavior is the only rendering (hi
 crossed whatever they hold, three Normal-font spaces per indent level, a merge's text at the bottom by default).
 
 **Spill at the edge of the range** (`range_edge`; §4.1). Default `"extend"`: empty
-columns at the default width past the used range, marked `added`, and for a picture empty
+columns at the file's widths past the used range, marked `added`, and for a picture empty
 columns and rows (§4.22). One option for text and objects reaching past the edge, hence its
 general name.
 - *Alternatives:* `"margin"` (a borderless overflow margin past the last column, not a column);

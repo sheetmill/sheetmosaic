@@ -363,3 +363,89 @@ def test_rows_added_for_a_picture_draw_with_every_feature_of_the_page(tmp_path):
     for name in ("text", "rich", "markdown", "csv"):
         pytest.importorskip("rich") if name == "rich" else None
         sheetmosaic.render(sheet, name, on_notice="ignore")
+
+
+def _objects_only(tmp_path, *objects, sizes=None):
+    wb = openpyxl.Workbook()
+    if sizes is not None:
+        sizes(wb.active)
+    path = tmp_path / f"objects{len(list(tmp_path.iterdir()))}.xlsx"
+    wb.save(path)
+    add_pictures(path, list(objects))
+    return path
+
+
+def test_a_sheet_of_no_value_lays_out_the_cells_its_objects_reach(tmp_path):
+    from capture.drawing import Shape
+
+    def sizes(ws):
+        ws.column_dimensions["E"].width = 20
+        ws.column_dimensions["F"].hidden = True
+
+    path = _objects_only(
+        tmp_path,
+        Pic("twoCell", (3, 0, 3, 0), (5, 0, 5, 0), image=png(4, 4)),
+        Shape("twoCell", (6, 0, 6, 0), (8, 0, 8, 0), fill="00FF00"),
+        sizes=sizes,
+    )
+    sheet = sheetmosaic.read(path)
+    assert sheet.ref is None  # the read model is unchanged: no value
+    rendered = sheet.layout("excel")
+    # D4 to H9: the file's widths (E 20 characters), the hidden F left out, every row added
+    assert [(c.index, c.width_pt) for c in rendered.columns] == [
+        (4, 48.0), (5, 105.0), (7, 48.0), (8, 48.0),
+    ]  # fmt: skip
+    assert [r.index for r in rendered.rows] == [4, 5, 6, 7, 8]
+    assert all(r.added for r in rendered.rows)
+    picture, shape = rendered.objects
+    assert (picture.left, picture.top, picture.width, picture.height) == (0.0, 0.0, 153.0, 30.0)
+    assert (shape.left, shape.top) == (153.0, 45.0)
+    assert "sm-picture" in sheetmosaic.render(rendered, "html")
+
+
+def test_an_absolute_object_on_a_sheet_of_no_value_starts_the_range_at_a1(tmp_path):
+    path = _objects_only(
+        tmp_path,
+        Pic("absolute", pos=(100 * EMU, 20 * EMU), ext=(40 * EMU, 20 * EMU), image=png(4, 4)),
+    )
+    rendered = sheetmosaic.read(path).layout("excel")
+    assert (rendered.columns[0].index, rendered.rows[0].index) == (1, 1)
+    [draw] = rendered.pictures
+    assert (draw.left, draw.top, draw.width, draw.height) == (100.0, 20.0, 40.0, 20.0)
+
+
+def test_objects_on_a_sheet_of_no_value_past_the_bound_are_reported(tmp_path):
+    path = _objects_only(tmp_path, Pic("twoCell", (0, 0, 0, 0), (300, 0, 900, 0), image=png(4, 4)))
+    rendered = sheetmosaic.read(path).layout("excel")
+    assert rendered.rows == ()
+    assert {n.code: n.count for n in rendered.notices}["picture.outside"] == 1
+
+
+def test_columns_and_rows_added_past_the_values_take_the_files_sizes(tmp_path):
+    def sizes(ws):
+        ws["A1"] = 1
+        ws.column_dimensions["C"].width = 30
+        ws.row_dimensions[3].height = 40
+        ws.column_dimensions["D"].hidden = True
+
+    path = _objects_only(
+        tmp_path, Pic("twoCell", (2, 0, 2, 0), (5, 0, 5, 0), image=png(4, 4)), sizes=sizes
+    )
+    rendered = sheetmosaic.read(path).layout("excel")
+    assert [(c.index, c.width_pt) for c in rendered.columns] == [
+        (1, 48.0), (2, 48.0), (3, 157.5), (5, 48.0),
+    ]  # fmt: skip
+    assert [(r.index, r.height_pt) for r in rendered.rows][2] == (3, 39.75)
+    [draw] = rendered.pictures
+    # C3 to F6's corner: 157.5 + 0 (D hidden) + 48, 39.75 + 15 + 15
+    assert (draw.left, draw.top, draw.width, draw.height) == (96.0, 30.0, 205.5, 69.75)
+
+
+def test_spilled_text_spills_into_columns_of_the_files_widths(tmp_path):
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "a text long enough to spill past its own column"
+    wb.active.column_dimensions["B"].width = 30
+    path = tmp_path / "spill.xlsx"
+    wb.save(path)
+    rendered = sheetmosaic.read(path).layout("excel")
+    assert [(c.index, c.width_pt) for c in rendered.columns][:2] == [(1, 48.0), (2, 157.5)]
