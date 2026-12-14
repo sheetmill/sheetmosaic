@@ -369,5 +369,6 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/shape_effects` | 87 | as the Mac's `shape_effects`, by the job of the same name (gzipped) |
 | `windows/shape_text` | 30 | as the Mac's `shape_text`, by the job of the same name |
 | `windows/shape_theme` | 162 | as the Mac's `shape_theme`, by the job of the same name (gzipped) |
+| `windows/controls` | 9,235 | as the Mac's `controls`, by the job of the same name (gzipped) |
 | `windows/sparklines` | 42 | as the Mac's `sparklines`, by the job of the same name |
 | `windows/drawing_layers` | 102 | as the Mac's `drawing_layers`, by the job of the same name: rectangles of one solid fill, one-color pictures and groups of both, each object in a color of its own, in three workbooks, one for each `showObjects`: overlaps in z-order across kinds and anchor kinds, each anchor kind over a hidden row and column, hidden shapes, groups and members, groups turned, flipped, nested and scaled, and shapes turned 30 to 150 degrees; each object's box and drawn area in points, and each case's other ink |
