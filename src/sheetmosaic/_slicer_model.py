@@ -11,6 +11,7 @@ if TYPE_CHECKING:
 
     from sheetmosaic._rendered import TextRun
     from sheetmosaic._shape_model import PathDraw
+    from sheetmosaic._table_model import DifferentialFormat
 
 TimelineLevel = Literal["years", "quarters", "months", "days"]
 """The periods a timeline shows."""
@@ -65,6 +66,8 @@ class Slicer:
     """Its frame hidden: not drawn."""
     _order: int | None = field(default=None, repr=False, compare=False)
     """Its frame's place among the drawing's objects."""
+    _custom: CustomStyle | None = field(default=None, repr=False, compare=False)
+    """Its style's elements where the workbook defines the style; ``None`` for a built-in one."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -104,6 +107,8 @@ class Timeline:
     """Its frame hidden: not drawn."""
     _order: int | None = field(default=None, repr=False, compare=False)
     """Its frame's place among the drawing's objects."""
+    _custom: CustomStyle | None = field(default=None, repr=False, compare=False)
+    """Its style's elements where the workbook defines the style; ``None`` for a built-in one."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -160,3 +165,9 @@ class TimelineDraw:
     height: float
     parts: tuple[PathDraw, ...] = ()
     text: tuple[TextRun, ...] = ()
+
+
+CustomStyle = tuple[tuple[str, "DifferentialFormat"], ...]
+"""A custom slicer or timeline style's elements as the workbook defines them (private): each
+element's type (``wholeTable``, ``headerRow`` from its table style; ``selectedItemWithData``,
+``selectedTimeBlock``, ... from the extension's style) and its format."""

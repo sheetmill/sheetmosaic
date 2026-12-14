@@ -19,8 +19,8 @@ from sheetmosaic._model import Font
 from sheetmosaic._rendered import TextRun
 from sheetmosaic._shape_draw import curve_stops
 from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, PathDraw
-from sheetmosaic._slicer_draw import color
-from sheetmosaic._slicer_model import Timeline, TimelineLevel
+from sheetmosaic._slicer_draw import border_color, color, solid_fill
+from sheetmosaic._slicer_model import CustomStyle, Timeline, TimelineLevel
 
 STYLES = {f"TimeSlicerStyle{tone}{k}": (tone == "Dark", k) for tone in ("Light", "Dark")
           for k in range(1, 7)}  # fmt: skip
@@ -113,9 +113,14 @@ def resolve(
     platform: str,
     theme: tuple[str, ...],
 ) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
-    """A timeline's parts, its text, and whether its style was drawn in the default's place."""
+    """A timeline's parts, its text, and whether a part of its style is not drawn.
+
+    A style the workbook defines is drawn as :func:`_custom` says.
+    """
+    if timeline._custom is not None:
+        return _custom(timeline, timeline._custom, left, top, width, height, platform, theme)
     found = STYLES.get(timeline.style)
-    fallback = found is None
+    fallback = False
     dark, accent_index = found or STYLES[DEFAULT]
     accent = color(f"accent{accent_index}", theme)
     geometry = GEOMETRY.get(platform, GEOMETRY["windows"])
@@ -183,6 +188,66 @@ def resolve(
         text.append(_run(LEVEL_NAMES[level], left + width - 75.0, top + 40.0, Font(FONT[0], 9.0),
                          "808080", (left + width / 2, top, width / 2, height)))  # fmt: skip
     return tuple(parts), tuple(text), fallback
+
+
+def _custom(
+    timeline: Timeline,
+    found: CustomStyle,
+    left: float,
+    top: float,
+    width: float,
+    height: float,
+    platform: str,
+    theme: tuple[str, ...],
+) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
+    """A timeline in a style the workbook defines, and whether a part of it is not drawn.
+
+    As captured on both platforms (``slicer_styles``): the whole's fill is the background (where
+    it has none the timeline is clear, the sheet's gridlines showing through it, unlike a
+    slicer) and its border the frame (blended toward white as a built-in style's) and, unblended,
+    the header's line; the header's font gives
+    the caption's color and styles (regular where it says nothing); what is unset draws nothing
+    of its own, the period blocks and the selection included, and the labels are in text 1.
+    Excel refuses a workbook whose custom timeline style sets the timeline's own elements as
+    [MS-XLSX] describes them (``slicer_styles``' window ``timelines_items``): such elements, and
+    underlines, strikethrough, sizes and fills other than solid, are not drawn and reported.
+    """
+    elements = dict(found)
+    left_out = any(t not in ("wholeTable", "headerRow") for t in elements) or any(
+        d.underline or d.strike or d.size is not None
+        or (d.fill is not None and getattr(d.fill, "kind", "solid") != "solid")
+        for d in elements.values()
+    )  # fmt: skip
+    whole, header = elements.get("wholeTable"), elements.get("headerRow")
+    geometry = GEOMETRY.get(platform, GEOMETRY["windows"])
+    line = geometry.line
+    background = solid_fill(whole)
+    parts = [PathDraw(_rect(0, 0, width, height), Paint(background), None)] if background else []
+    edge = border_color(whole)
+    if edge is not None:
+        frame = _mix(edge[0], geometry.frame_mix)
+        for x, y, w, h in ((0, 0, width, line), (0, height - line, width, line),
+                           (0, 0, line, height), (width - line, 0, line, height)):  # fmt: skip
+            parts.append(PathDraw(_rect(x, y, w, h), Paint(frame), None))
+        if timeline.show_header:
+            parts.append(PathDraw(_rect(0, geometry.header_line, width, line), Paint(edge[0]),
+                                  None))  # fmt: skip
+    text: list[TextRun] = []
+    ink = color("dk1", theme)
+    if timeline.show_header:
+        caption = Font(FONT[0], FONT[1], bold=bool(header is not None and header.bold),
+                       italic=bool(header is not None and header.italic))  # fmt: skip
+        band = (left, top, width - 30.0, geometry.header_line)
+        tint = header.color if header is not None and header.color else ink
+        text.append(_run(timeline.caption, left + 4.0, top + 15.0, caption, tint, band))
+    if timeline.show_selection_label and timeline.selection is not None:
+        text.append(_run(_label(timeline.selection, timeline.level), left + 4.0, top + 40.0,
+                         Font(FONT[0], FONT[1]), ink, (left, top, width / 2, height)))  # fmt: skip
+    if timeline.show_time_level:
+        half = (left + width / 2, top, width / 2, height)
+        text.append(_run(LEVEL_NAMES[timeline.level], left + width - 75.0, top + 40.0,
+                         Font(FONT[0], 9.0), ink, half))  # fmt: skip
+    return tuple(parts), tuple(text), left_out
 
 
 def _label(selection: tuple[dt.date, dt.date], level: TimelineLevel) -> str:

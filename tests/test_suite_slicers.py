@@ -43,6 +43,8 @@ def regions(path, key):
     with gzip.open(path, "rt", encoding="utf-8", newline="") as lines:
         body = (line for line in lines if not line.startswith("# "))
         for row in csv.DictReader(body, delimiter="\t", quoting=csv.QUOTE_NONE):
+            if not row.get("rgb"):  # a window Excel refused: one row and no picture
+                continue
             name = (row["window"], row[key])
             pixels = []
             for run in row["rgb"].split(","):

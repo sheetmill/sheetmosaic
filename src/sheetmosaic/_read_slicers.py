@@ -13,7 +13,7 @@ import datetime as dt
 from typing import Any
 
 from sheetmosaic._notices import Collector
-from sheetmosaic._slicer_model import Slicer, SlicerItem, Timeline, TimelineLevel
+from sheetmosaic._slicer_model import CustomStyle, Slicer, SlicerItem, Timeline, TimelineLevel
 
 LEVELS: tuple[TimelineLevel, ...] = ("years", "quarters", "months", "days")
 """A timeline's ``level`` as the file numbers it, 0 to 3."""
@@ -23,9 +23,13 @@ TIMELINE_STYLE = "TimeSlicerStyleLight1"
 
 
 def read_slicers(
-    book: Any, source: Any, notes: Collector
+    book: Any, source: Any, notes: Collector, context: Any = None
 ) -> tuple[tuple[Slicer, ...], tuple[Timeline, ...]]:
-    """The sheet's slicers and timelines that can be drawn, in file order."""
+    """The sheet's slicers and timelines that can be drawn, in file order.
+
+    A style the workbook defines comes with its elements (``custom``), their colors resolved
+    through ``context`` (the book's ``styles.Context``).
+    """
     slicers_found = tuple(getattr(source, "slicers", ()) or ())
     timelines_found = tuple(getattr(source, "timelines", ()) or ())
     if not slicers_found and not timelines_found:
@@ -60,6 +64,7 @@ def read_slicers(
             view.style or default_slicer, max(1, view.column_count),
             view.row_height if view.row_height and view.row_height > 0 else 19.0,
             view.show_header, item.anchor, items, _hidden=bool(item.hidden), _order=order,
+            _custom=custom(book, view.style or default_slicer, "slicer", context),
         ))  # fmt: skip
     if unread:
         notes.add("slicer.unread", "omitted", "not_implemented", count=unread)
@@ -83,10 +88,38 @@ def read_slicers(
             _dates(cache.bounds), view.show_header, view.show_selection_label,
             view.show_time_level, view.show_scrollbar, item.anchor,
             _hidden=bool(item.hidden), _order=order,
+            _custom=custom(book, view.style or default_timeline, "timeline", context),
         ))  # fmt: skip
     if unread:
         notes.add("timeline.unread", "omitted", "not_implemented", count=unread)
     return tuple(slicers), tuple(timelines)
+
+
+def custom(book: Any, name: str, kind: str, context: Any) -> CustomStyle | None:
+    """The elements of the workbook's own slicer or timeline style ``name``, or ``None``.
+
+    Excel saves such a style in two parts of one name (``slicer_styles`` captures what Excel
+    draws of each): a table style of neither tables nor pivot tables holding the whole and the
+    header (``wholeTable``, ``headerRow``), and the extension's slicer or timeline style holding
+    the rest. ``None`` where the workbook defines neither, as for a built-in style or a name no
+    style holds, which Excel draws in its default style.
+    """
+    from sheetmosaic._read_tables import differential
+
+    if context is None:
+        return None
+    styles = book.styles
+    listed = styles.slicer_styles if kind == "slicer" else styles.timeline_styles
+    own = next((s for s in getattr(listed, "styles", ()) or () if s.name == name), None)
+    table = next((s for s in styles.table_styles.styles if s.name == name), None)
+    if own is None and table is None:
+        return None
+    return tuple(
+        (str(element.type), differential(element.dxf, context))
+        for part in (table, own)
+        for element in getattr(part, "elements", ()) or ()
+        if element.dxf is not None
+    )
 
 
 def _texts(book: Any, cache: Any) -> tuple[Any, ...] | None:

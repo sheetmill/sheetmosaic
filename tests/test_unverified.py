@@ -20,9 +20,6 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
-    "src/sheetmosaic/_slicer_draw.py": (
-        '"""Points the buttons move up when the header is hidden (unverified: no capture in this',
-    ),
     "docs/usage.md": (
         "Excel draws the glyphs in that face is unverified, with no capture in this repository "
         "yet). One",

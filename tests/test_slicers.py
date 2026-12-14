@@ -62,15 +62,28 @@ def test_a_timeline_s_placeholder_box_is_neither_a_shape_nor_reported(books):
     assert sheet.layout("excel").shapes == ()
 
 
-def test_a_custom_style_is_drawn_in_excel_s_default_and_reported(books, tmp_path):
+def test_a_custom_style_s_part_not_drawn_is_reported(books, tmp_path):
+    from capture.slicer_styles import _dxf, style_xml
+
     slicers, timelines = (tmp_path / "s.xlsx", tmp_path / "t.xlsx")
     slicers.write_bytes(books[0].read_bytes())
     timelines.write_bytes(books[1].read_bytes())
+    hovered = {"Mine": {"hoveredSelectedItemWithData": _dxf(fill="FF0000")}}
+    blocks = {"Mine": {"selectedTimeBlock": _dxf(fill="FF0000")}}
+    rewrite(slicers, "xl/styles.xml", lambda t: style_xml(t, "slicers", hovered))
+    rewrite(timelines, "xl/styles.xml", lambda t: style_xml(t, "timelines", blocks))
     rewrite(slicers, "xl/slicers/slicer1.xml", lambda t: t.replace("SlicerStyleLight1", "Mine", 1))
     rewrite(timelines, "xl/timelines/timeline1.xml",
             lambda t: t.replace("TimeSlicerStyleLight1", "Mine", 1))  # fmt: skip
     assert "slicer.style" in _codes(sheetmosaic.read(slicers, sheet="Sheet").layout("excel"))
     assert "timeline.style" in _codes(sheetmosaic.read(timelines, sheet="Sheet").layout("excel"))
+
+
+def test_a_style_no_one_defines_is_drawn_as_excel_draws_it_unreported(books, tmp_path):
+    slicers = tmp_path / "s.xlsx"
+    slicers.write_bytes(books[0].read_bytes())
+    rewrite(slicers, "xl/slicers/slicer1.xml", lambda t: t.replace("SlicerStyleLight1", "Mine", 1))
+    assert "slicer.style" not in _codes(sheetmosaic.read(slicers, sheet="Sheet").layout("excel"))
 
 
 def test_a_view_without_its_frame_is_reported_and_not_drawn(books, tmp_path):
@@ -99,3 +112,50 @@ def test_a_range_cuts_one_and_leaves_the_others_out(books):
     for path, kind in zip(books, ("slicer", "timeline"), strict=True):
         rendered = sheetmosaic.read(path, sheet="Sheet", ref="A1:C9").layout("excel")
         assert {f"{kind}.cut", f"{kind}.outside"} <= _codes(rendered)
+
+
+@pytest.fixture(scope="module")
+def styled(tmp_path_factory):
+    from capture import slicer_styles
+
+    folder = tmp_path_factory.mktemp("slicer_styles")
+    paths = dict(zip(slicer_styles.WINDOWS, slicer_styles.build(folder), strict=True))
+    out = {}
+    for window, path in paths.items():
+        laid = sheetmosaic.read(path, sheet="Sheet", platform="windows").layout("excel")
+        for draw in (*laid.slicers, *laid.timelines):
+            item = getattr(draw, "slicer", None) or draw.timeline
+            out[(window, item.style)] = draw
+    return out
+
+
+def _colors(draw):
+    return [p.fill.color for p in draw.parts if p.fill is not None and hasattr(p.fill, "color")]
+
+
+def test_a_custom_slicer_style_draws_what_its_elements_set(styled):
+    # captured on both platforms (slicer_styles): the whole's border is the frame, the header's
+    # line and every button's border where the button's element gives none; unset draws nothing
+    every = styled[("slicers", "Every")]
+    assert _colors(every)[0] == "F2F2F2"  # the whole's fill under everything
+    assert _colors(every).count("7030A0") == 1 + 1 + 4 + 4  # band, header line, frame, buttons
+    assert [r.font.bold for r in every.text[:1]] == [True]
+    nothing = styled[("slicers", "Nothing")]
+    assert _colors(nothing) == ["FFFFFF"]  # white, and nothing of its own
+    assert not nothing.text[0].font.bold  # the caption bold only where the header says so
+    assert styled[("slicers", "Header")].text[0].font.italic
+    borders = styled[("slicers", "Borders")]
+    assert "C00000" in _colors(borders)
+    assert "00B0F0" in _colors(borders)
+
+
+def test_a_style_no_one_defines_draws_excels_look_for_it(styled):
+    missing = styled[("slicers_missing", "NoSuchStyle")]
+    assert set(_colors(missing)) == {"FFFFFF", "4F81BD"}  # accent 1 of the suite's theme
+
+
+def test_a_custom_timeline_style_draws_its_whole_and_header_only(styled):
+    whole = styled[("timelines", "Whole")]
+    assert _colors(whole)[0] == "FCE4D6"
+    assert _colors(whole).count("C65911") == 4 + 1  # the frame and the header's line (Windows)
+    assert _colors(styled[("timelines", "Nothing")]) == []  # clear: no blocks, no selection

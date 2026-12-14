@@ -243,9 +243,13 @@ def measure(cap: Any, window: str) -> list[dict[str, str]]:
 
 
 def refused(window: str, reason: str) -> dict[str, str]:
-    """A window whose workbook Excel refused: its one row."""
+    """A window whose workbook Excel refused: its one row, Excel's own message.
+
+    The Mac's message comes through AppleScript, after the script's path and place.
+    """
     key = "slicer" if kind_of(window) == "slicers" else "timeline"
-    return {"window": window, key: f"refused: {reason}"}
+    message = reason.rpartition("execution error: ")[2].strip()
+    return {"window": window, key: f"refused: {message}"}
 
 
 def build(folder: Path) -> list[Path]:
@@ -316,7 +320,7 @@ def main(argv: list[str]) -> int:
         print(f"{len(paths)} workbooks in {args.folder}")
         return 0
     if args.action == "run":
-        run(args.groups)
+        run(tuple(args.groups))
     else:
         write()
     return 0

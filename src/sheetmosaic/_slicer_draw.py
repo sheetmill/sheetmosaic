@@ -12,11 +12,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from sheetmosaic._colors import apply_tint
+from sheetmosaic._fill_border_model import Side
 from sheetmosaic._model import Font
 from sheetmosaic._rendered import TextRun
 from sheetmosaic._shape_draw import curve_stops
 from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, PathDraw
-from sheetmosaic._slicer_model import Slicer
+from sheetmosaic._slicer_model import CustomStyle, Slicer
+from sheetmosaic._table_model import DifferentialFormat
 
 THEME = {"lt1": 0, "dk1": 1, "lt2": 2, "dk2": 3,
          **{f"accent{k}": 3 + k for k in range(1, 7)}}  # fmt: skip
@@ -25,23 +27,121 @@ THEME = {"lt1": 0, "dk1": 1, "lt2": 2, "dk2": 3,
 
 @dataclass(frozen=True)
 class Look:
-    """A button's look: its fill (two colors top to bottom for a gradient), border and text."""
+    """A button's look: its fill, border and text.
+
+    Its fill is two colors top to bottom for a gradient, none when empty; its border ``width``
+    times the platform's.
+    """
 
     fill: tuple[str, ...]
     border: str | None
     text: str
+    width: float = 1.0
+    bold: bool = False
+    italic: bool = False
 
 
 @dataclass(frozen=True)
 class Style:
-    """A built-in slicer style: its frame, its header's line and each state's button."""
+    """A slicer style: its frame, its header's line and each state's button.
 
-    frame: str
-    header_line: str
+    Also its background, and its header's band and caption: a built-in style's on white, its
+    caption bold in text 1.
+    """
+
+    frame: str | None
+    header_line: str | None
     selected: Look
     selected_no_data: Look
     unselected: Look
     unselected_no_data: Look
+    background: str | None = "lt1"
+    header_fill: str | None = None
+    caption: Look = Look((), None, "dk1", bold=True)
+
+
+_WIDTHS = {"thin": 1.0, "hair": 1.0, "dotted": 1.0, "dashed": 1.0, "medium": 2.0,
+           "mediumDashed": 2.0, "thick": 3.0, "double": 3.0}  # fmt: skip
+"""A border's width in the platform's widths of a thin one: a medium border draws two
+(captured, ``slicer_styles``); the others by the cells' rule."""
+_STATES = {
+    (True, True): "selectedItemWithData",
+    (True, False): "selectedItemWithNoData",
+    (False, True): "unselectedItemWithData",
+    (False, False): "unselectedItemWithNoData",
+}
+_DRAWN = frozenset({"wholeTable", "headerRow", *_STATES.values()})
+
+
+def custom_style(found: CustomStyle) -> tuple[Style, bool]:
+    """A slicer style the workbook defines, as drawn, and whether a part of it is not drawn.
+
+    As captured on both platforms (``slicer_styles``): what an element leaves unset draws
+    nothing of its own, neither a frame nor a fill nor a border, on white, and text is in text 1.
+    The whole's fill is the slicer's background and its border the frame, the header's line and
+    each button's border where the button's own element gives none; the header's fill is a band
+    across the top, under its caption in the header's font color and styles (bold only where it
+    says so); a button's element gives its fill, border and text. Not drawn and reported: a
+    hovered button's element (never shown on opening), underlines, strikethrough, sizes and
+    fills other than solid.
+    """
+    elements = dict(found)
+    left_out = any(t not in _DRAWN for t in elements) or any(
+        d.underline or d.strike or d.size is not None
+        or (d.fill is not None and getattr(d.fill, "kind", "solid") != "solid")
+        for d in elements.values()
+    )  # fmt: skip
+    whole = elements.get("wholeTable")
+    edge = border_color(whole)
+
+    def look(kind: str) -> Look:
+        own = elements.get(kind)
+        border = border_color(own) or edge
+        side = _side(own) or _side(whole)
+        width = _WIDTHS.get(side.style, 1.0) if side is not None else 1.0
+        solid = solid_fill(own)
+        return Look(
+            (solid,) if solid is not None else (),
+            border[0] if border else None,
+            (own.color if own is not None and own.color else "dk1"),
+            width if border else 1.0,
+            bool(own is not None and own.bold),
+            bool(own is not None and own.italic),
+        )  # fmt: skip
+
+    header = elements.get("headerRow")
+    style = Style(
+        edge[0] if edge else None,
+        edge[0] if edge else None,
+        look(_STATES[(True, True)]),
+        look(_STATES[(True, False)]),
+        look(_STATES[(False, True)]),
+        look(_STATES[(False, False)]),
+        solid_fill(whole) or "lt1",
+        solid_fill(header),
+        Look((), None, header.color if header is not None and header.color else "dk1",
+             bold=bool(header is not None and header.bold),
+             italic=bool(header is not None and header.italic)),
+    )  # fmt: skip
+    return style, left_out
+
+
+def solid_fill(found: DifferentialFormat | None) -> str | None:
+    fill = found.fill if found is not None else None
+    return getattr(fill, "fg", None) if getattr(fill, "kind", None) == "solid" else None
+
+
+def _side(found: DifferentialFormat | None) -> Side | None:
+    """A format's first side with a border, or ``None``."""
+    if found is None:
+        return None
+    return next((s for s in (found.top, found.left, found.bottom, found.right) if s), None)
+
+
+def border_color(found: DifferentialFormat | None) -> tuple[str] | None:
+    """A format's border color, where it has a border: its first side's."""
+    side = _side(found)
+    return (side.drawn_color,) if side is not None else None
 
 
 def _light(accent: str) -> Style:
@@ -84,6 +184,10 @@ STYLES: dict[str, Style] = {
 }  # fmt: skip
 """Excel's built-in slicer styles, as captured (``slicers``, both platforms)."""
 DEFAULT = "SlicerStyleLight1"
+MISSING = Style("accent1", "accent1", *(Look(("lt1",), "accent1", "dk1"),) * 4)
+"""What Excel draws for a style name neither the workbook nor Excel defines: a frame, a header
+line and every button's border in accent 1, every button white with its text in text 1,
+whatever its state (captured, ``slicer_styles``)."""
 
 
 @dataclass(frozen=True)
@@ -106,18 +210,18 @@ class Geometry:
     """A button's height less the button height the file gives."""
     gap: float
     """Points between columns."""
+    no_header: float
+    """Points the buttons move up when the header is hidden."""
 
 
 GEOMETRY = {
-    "mac": Geometry(0.5, 19.5, 1.0, 7.0, 7.0, 23.0, 0.0, 2.0),
-    "windows": Geometry(0.75, 19.75, 0.75, 6.5, 7.25, 24.25, -0.25, 2.3),
+    "mac": Geometry(0.5, 19.5, 1.0, 7.0, 7.0, 23.0, 0.0, 2.0, 17.0),
+    "windows": Geometry(0.75, 19.75, 0.75, 6.5, 7.25, 24.25, -0.25, 2.3, 18.0),
 }
-"""Each platform's layout, as captured (``slicers``: one to three columns at 19 pt)."""
+"""Each platform's layout, as captured (``slicers``: one to three columns at 19 pt;
+``slicer_styles``' window ``slicers_headless``: without a header)."""
 PITCH = 2.0
 """Points between a row of buttons and the next, past the button height."""
-NO_HEADER = 20.0
-"""Points the buttons move up when the header is hidden (unverified: no capture in this
-repository yet)."""
 RADIUS = 2.0
 """A button's corners' radius (approximated from the captures)."""
 FONT = ("Calibri", 11.0)
@@ -160,32 +264,43 @@ def resolve(
     platform: str,
     theme: tuple[str, ...],
 ) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
-    """A slicer's parts, its text, and whether its style was drawn in the default's place."""
-    style = STYLES.get(slicer.style)
-    fallback = style is None
-    style = style or STYLES[DEFAULT]
+    """A slicer's parts, its text, and whether a part of its style is not drawn.
+
+    A style the workbook defines is drawn as :func:`custom_style` says; a name neither the
+    workbook nor Excel defines as ``MISSING`` says.
+    """
+    if slicer._custom is not None:
+        style, fallback = custom_style(slicer._custom)
+    else:
+        style, fallback = STYLES.get(slicer.style) or MISSING, False
     geometry = GEOMETRY.get(platform, GEOMETRY["windows"])
     line = geometry.line
 
     def paint(ref: str) -> Paint:
         return Paint(color(ref, theme))
 
-    parts = [PathDraw(_rect(0, 0, width, height), paint("lt1"), None)]
+    parts = []
+    if style.background is not None:
+        parts.append(PathDraw(_rect(0, 0, width, height), paint(style.background), None))
+    if style.header_fill is not None and slicer.show_header:
+        parts.append(PathDraw(_rect(0, 0, width, geometry.header_line), paint(style.header_fill),
+                              None))  # fmt: skip
     for x, y, w, h in ((0, 0, width, line), (0, height - line, width, line),
                        (0, 0, line, height), (width - line, 0, line, height)):  # fmt: skip
-        parts.append(PathDraw(_rect(x, y, w, h), paint(style.frame), None))
-    font = Font(FONT[0], FONT[1])
+        if style.frame is not None:
+            parts.append(PathDraw(_rect(x, y, w, h), paint(style.frame), None))
     text: list[TextRun] = []
     shift = 0.0
     if slicer.show_header:
-        parts.append(PathDraw(_rect(0, geometry.header_line, width, line),
-                              paint(style.header_line), None))  # fmt: skip
-        caption = Font(FONT[0], FONT[1], bold=True)
+        if style.header_line is not None:
+            parts.append(PathDraw(_rect(0, geometry.header_line, width, line),
+                                  paint(style.header_line), None))  # fmt: skip
+        caption = Font(FONT[0], FONT[1], bold=style.caption.bold, italic=style.caption.italic)
         band = (left, top, width - 40.0, geometry.header_line)
-        text.append(_run(slicer.caption, left + 4.0, top + 14.0, caption, color("dk1", theme),
-                         band))  # fmt: skip
+        text.append(_run(slicer.caption, left + 4.0, top + 14.0, caption,
+                         color(style.caption.text, theme), band))  # fmt: skip
     else:
-        shift = NO_HEADER
+        shift = geometry.no_header
     columns = max(1, slicer.columns)
     x0, margin, first, extra, gap = (geometry.left, geometry.margin, geometry.first,
                                      geometry.extra, geometry.gap)  # fmt: skip
@@ -204,11 +319,14 @@ def resolve(
         outer = _rounded(x, y, span, button, RADIUS)
         if look.border is not None:
             parts.append(PathDraw(outer, paint(look.border), None))
-            inner = _rounded(x + border, y + border, span - 2 * border, button - 2 * border,
-                             RADIUS - border)  # fmt: skip
+            edge = border * look.width
+            inner = _rounded(x + edge, y + edge, span - 2 * edge, button - 2 * edge,
+                             RADIUS - edge)  # fmt: skip
+            if not look.fill:  # an unfilled button shows the background inside its border
+                parts.append(PathDraw(inner, paint(style.background or "lt1"), None))
         else:
             inner = outer
-        fill: Paint | GradientDraw = paint(look.fill[0])
+        fill: Paint | GradientDraw | None = paint(look.fill[0]) if look.fill else None
         if len(look.fill) > 1:
             cx, cy = x + span / 2, y + button / 2
             fill = GradientDraw(
@@ -217,9 +335,11 @@ def resolve(
                 cx, y, cx, y + button,
             )  # fmt: skip
             del cy
-        parts.append(PathDraw(inner, fill, None))
+        if fill is not None:
+            parts.append(PathDraw(inner, fill, None))
         clip = (left + x, top + y, span, button)
-        text.append(_run(item.text, left + x + 6.0, top + y + button / 2 + 4.0, font,
+        drawn = Font(FONT[0], FONT[1], bold=look.bold, italic=look.italic)
+        text.append(_run(item.text, left + x + 6.0, top + y + button / 2 + 4.0, drawn,
                          color(look.text, theme), clip))  # fmt: skip
     return tuple(parts), tuple(text), fallback
 

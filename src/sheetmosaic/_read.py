@@ -537,7 +537,9 @@ class Book:
                     if shown
                     else ()
                 )
-                slicers, timelines = read_slicers(self._book, source, notes) if shown else ((), ())
+                slicers, timelines = (
+                    read_slicers(self._book, source, notes, self._context) if shown else ((), ())
+                )
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()

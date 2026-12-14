@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers` and `timelines` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -2539,9 +2539,32 @@ captures on both platforms, every sampled point of a slicer's lines and buttons 
 timeline's frame, line and strip is Excel's color within a device pixel. Approximated and
 reported: a slicer's header buttons (`slicer.header`); a timeline's scroll position (Excel's
 rule is not known: as captured at Excel's own width), its period labels, its level menu and
-clear-filter button (`timeline.parts`); what a custom style sets that is not drawn
-(`slicer.style`, `timeline.style`: custom styles are drawn in Excel's default so far); fonts and text places are approximated and not measured.
-Where the buttons go without a header is unverified (no capture in this repository yet).
+clear-filter button (`timeline.parts`); fonts and text places are approximated and not measured.
+Without a header the buttons move up 18 points on Windows and 17 on the Mac (captured,
+`slicer_styles`' window `slicers_headless`).
+
+A style the workbook defines is saved by Excel in two parts of one name: a table style of
+neither tables nor pivot tables holding its whole and its header (`wholeTable`, `headerRow`),
+and the extension's slicer or timeline style holding the rest, its formats in the extension's
+list (`_read_slicers.custom`). As captured on both platforms (`slicer_styles`: slicers in styles
+setting every element, one, none, only the header, only the whole, only the buttons' borders,
+and timelines likewise, `tests/test_suite_slicer_styles.py`): what an element leaves unset draws
+nothing of its own, neither a frame, a fill, a border nor a timeline's period blocks and
+selection, its text in text 1, a slicer on white and a timeline clear, the sheet's gridlines
+showing through it; the whole's fill is the background and its border the frame (a timeline's
+blended toward white on the Mac, as its built-in styles' are), the header's line and each
+button's border where the button's own element gives none (a medium border two widths of a
+thin one); the header's fill is a band across the top under the
+caption, which takes the header's font color and styles and is bold only where they say so; a
+button's element gives its fill, border and text (`_slicer_draw.custom_style`,
+`_timeline_draw._custom`). A style name neither the workbook nor Excel defines draws a slicer
+with its frame, header line and every button's border in accent 1, every button white with its
+text in text 1 whatever its state (`_slicer_draw.MISSING`), and a timeline in Excel's default
+style. Excel refuses to open a workbook whose custom style holds a list of elements that is
+present and empty, and one whose custom timeline style sets the timeline's own elements (its
+labels and blocks) as [MS-XLSX] describes them, on both platforms; what such a style sets is
+not drawn and reported (`timeline.style`), as are a slicer style's hovered buttons (never shown
+on opening), underlines, strikethrough, sizes and fills other than solid (`slicer.style`).
 
 ## 5. Reading
 
