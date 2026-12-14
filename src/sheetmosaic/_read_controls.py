@@ -106,11 +106,14 @@ def _control(
         checked = _CHECKED.get(fields.get("Checked", ""), "unchecked")
         sel = _integer(fields.get("Sel"))
         value, low, high = (_integer(fields.get(k)) for k in ("Val", "Min", "Max"))
-        flat, horizontal = "NoThreeD" in fields, "Horiz" in fields
-        linked = _cell(link)
-        if linked is not None:  # a control of VML only shows its linked cell's value
-            found = values(CellRange(linked[0], linked[1], linked[0], linked[1])).get(linked)
-            checked, sel, value = _linked(kind, found, checked, sel, value)
+        flat = "NoThreeD" in fields or "NoThreeD2" in fields
+        horizontal = "Horiz" in fields
+    linked = _cell(link)
+    if linked is not None and (props is None or kind == "list_box"):
+        # a control of VML only shows its linked cell's value, and so does a list box with a
+        # properties part (captured on Windows, controls' window items_more)
+        found = values(CellRange(linked[0], linked[1], linked[0], linked[1])).get(linked)
+        checked, sel, value = _linked(kind, found, checked, sel, value)
     selected = tuple(n for n in _numbers(multi) if n > 0) or ((sel,) if sel else ())
     runs = tuple((r.text, r.face, r.size, _rgb(r.color), r.bold, r.italic) for r in shape.text)
     text = "".join(r[0] for r in runs) or None
@@ -134,6 +137,8 @@ def _control(
         _flat=flat,
         _horizontal=horizontal,
         _runs=runs,
+        _page=_integer(fields.get("Page")) if kind == "list_box" else None,
+        _top=max(value or 0, 0) if kind == "list_box" else 0,
         _dx=props.dx if props is not None else None,
         _order=order,
     )  # fmt: skip

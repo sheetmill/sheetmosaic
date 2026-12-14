@@ -42,10 +42,15 @@ ARROWS = 16
 """A drop-down's arrow button and a list box's or scroll bar's track, in control pixels across."""
 LIST_TRACK = {"mac": 16, "windows": 22}
 """A list box's scroll track, in control pixels across: on Windows 22 for a list of VML only
-(whatever its VML ``Dx``), its properties part's ``dx`` and a pixel where it has one. Its
-items are not drawn: the suite's list boxes show none on either platform, while one Excel added
-by script shows its items in a flat frame (captured, ``controls``' window ``made``); which of its
-fields makes the difference is not captured yet."""
+(whatever its VML ``Dx``), its properties part's ``dx`` and a pixel where it has one."""
+LIST_LINES = {"mac": ("Helvetica", 13.0, 13.5, "AAD0B9", 2), "windows": ("Tahoma", 8.0, 8.5,
+                                                                          "0078D4", 4)}  # fmt: skip
+"""A list box's lines: font, size, the baseline's depth below a line's top in points, the
+selected line's color, and where the text starts, in control pixels from the box's left edge
+(a pixel further in a 3-D frame). The lines share the box's height less a control pixel
+equally, one a ``Page`` (captured, ``controls``' windows ``items`` and ``items_more``)."""
+HIGHLIGHT_TEXT = {"mac": None, "windows": WHITE}
+"""A selected line's text color (``None``: black)."""
 ITEM_FONT = {"mac": ("Helvetica", 12.0), "windows": ("Tahoma", 8.0)}
 """The font a drop-down shows its item in (approximated: the captures show a small sans serif on
 Windows and a larger one on the Mac)."""
@@ -165,15 +170,33 @@ def resolve(
             text.append(_run(chosen, left + 6 * u, top, h, Font(name, size), None,
                              (left, top, left + bx, top + h)))  # fmt: skip
     elif kind == "list_box":
-        pen.box(0, 0, w, u, SHADE)
-        pen.box(0, 0, u, h, SHADE)
-        pen.box(u, u, w - u, u, DARK)
-        pen.box(u, u, u, h - u, DARK)
+        pen.box(0, 0, w, h, WHITE)
+        if control._flat:
+            pen.frame(0, 0, w, h, BLACK)
+            edge = u
+        else:
+            pen.box(0, 0, w, u, SHADE)
+            pen.box(0, 0, u, h, SHADE)
+            pen.box(u, u, w - u, u, DARK)
+            pen.box(u, u, u, h - u, DARK)
+            edge = 2 * u
         track = LIST_TRACK[platform if platform in LIST_TRACK else "windows"]
         if not mac and control._dx is not None and 0 < control._dx < 1000:
             track = control._dx + 1  # a properties part's width, and a pixel
         across = track * u
-        _track(pen, w - across, 2 * u, across, h - 2 * u, 0.0, mac, vertical=True)
+        if control._flat and not mac:  # inside the frame, a control pixel narrower
+            across -= u
+            fits = control._page is not None and len(control.items) <= control._page
+            if fits and not mac:  # nothing to scroll: the track set in a pixel each side
+                _track(pen, w - across, u, across - 2 * u, h - 2 * u, 0.0, mac, vertical=True)
+            else:
+                _track(pen, w - u - across, u, across, h - 2 * u, 0.0, mac, vertical=True)
+            right = w - u - across - u
+        else:  # on the Mac under a flat frame, from the frame's inner edge
+            y = u if control._flat else 2 * u
+            _track(pen, w - across, y, across, h - y, 0.0, mac, vertical=True)
+            right = w - across - u
+        text += _lines(pen, control, left, top, edge, right, platform)
     elif kind == "spinner":
         half = h / 2
         pen.raised(0, 0, w, half, dark=BLACK)
@@ -193,6 +216,36 @@ def resolve(
     elif kind == "label":
         text += _caption(control, left + 3 * u, top, w - 3 * u, 0.0, "left", u)
     return tuple(p for p in pen.parts if not _empty(p)), tuple(text)
+
+
+def _lines(
+    pen: _Pen, control: Control, left: float, top: float, edge: float, right: float,
+    platform: str,
+) -> list[TextRun]:  # fmt: skip
+    """A list box's lines from its first shown, the selected ones highlighted.
+
+    None where its ``Page`` is none or 0 (captured on both platforms, ``controls``).
+    """
+    page = control._page
+    if not page or page <= 0 or not control.items:
+        return []
+    u, h = pen.u, pen.h
+    name, size, depth, color, inset = LIST_LINES.get(platform, LIST_LINES["windows"])
+    pitch = (h - u) / page
+    found = []
+    for k, item in enumerate(control.items[control._top : control._top + page]):
+        y = u + k * pitch
+        if y >= h:
+            break
+        chosen = control._top + k + 1 in control.selected
+        if chosen:
+            y0, y1 = _snap(y, u), min(_snap(y + pitch, u), h - edge)
+            pen.box(edge, y0, right - edge, y1 - y0, color)
+        x = left + (inset + (edge > u)) * u
+        found.append(_run(item, x, top + y + depth, 0.0, Font(name, size),
+                          HIGHLIGHT_TEXT.get(platform) if chosen else None,
+                          (left + edge, top + edge, left + right, top + h - edge)))  # fmt: skip
+    return found
 
 
 def _empty(part: ControlPart) -> bool:

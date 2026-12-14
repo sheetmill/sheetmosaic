@@ -46,10 +46,25 @@ OUTLIERS: dict[tuple[str, str, str], str] = {
     },
     ("windows", "values", "radio flat"): "Excel draws the ring without antialiasing",
     **{
-        (platform, "made", "list box and drop-down Excel made"): "Excel draws the list box it "
-        "added itself with its items in a flat frame, which the layout does not yet (which of its "
-        "fields shows the items is not captured), and its drop-down, a v:rect xlio does not read"
+        (platform, "made", "list box and drop-down Excel made"): "Excel saved the drop-down it "
+        "added as a v:rect, which xlio does not read: the layout draws the list box alone"
         for platform in ("mac", "windows")
+    },
+    **{
+        ("mac", window, name): "the Mac draws a list's track without its face where nothing "
+        "scrolls, and its thumb and dotted track to another length on a tall or short list: "
+        "not fitted (the track's place holds)"
+        for window, name in (
+            ("items", "Page 0"),
+            ("items", "VML only, Page 0"),
+            ("items", "Page 2, Max 3"),
+            ("items", "6 rows high"),
+            ("items", "2 rows high"),
+            ("items_more", "suite's form, flat"),
+            ("items_more", "6 rows high, Page 6, Max 0"),
+            ("items_more", "6 rows high, Page 8, Max 0"),
+            ("items_more", "VML Page 0, properties Page 4 and Max 1"),
+        )
     },
     **{
         ("mac", "values", name): "the Mac's short scroll bar: its arrows and thumb lie up to 2 pt "
@@ -58,6 +73,13 @@ OUTLIERS: dict[tuple[str, str, str], str] = {
     },
 }
 """Cases past the metric, each with its reason: measured and listed, not held to it."""
+HIGHLIGHT = {"mac": "AAD0B9", "windows": "0078D4"}
+"""A list box's selected line, as each platform draws it (the Mac's from the capture's system)."""
+LINE_SHARE, LINE_EDGE = 0.17, 4
+"""Set from the selected lines' errors on both platforms: their pixels' count within 13% on
+Windows and 16% on the Mac (the largest a list of 8 lines in 6 rows, and one of 4 lines in 2
+rows whose glyphs cover much of each line), their box within 2 device pixels on Windows and 4
+on the Mac (2 pt: its lines are whole points)."""
 
 
 @pytest.fixture(scope="module")
@@ -98,15 +120,19 @@ def _points(path):
     return found
 
 
-def _box(grid):
-    found = [(x, y) for y, row in enumerate(grid) for x, c in enumerate(row) if c in COLORS]
+def _box(grid, colors=COLORS):
+    # a pixel of these colors beside another one: not a lone pixel of a glyph's antialiasing,
+    # which on the Mac can be face-colored
+    found = [(x, y) for y, row in enumerate(grid) for x, c in enumerate(row)
+             if c in colors and ((x > 0 and row[x - 1] in colors) or (x + 1 < len(row)
+                                 and row[x + 1] in colors))]  # fmt: skip
     if len(found) < FEW:
         return None
     xs, ys = [p[0] for p in found], [p[1] for p in found]
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def compared(built, platform):
+def compared(built, platform, colors=COLORS):
     """Each case's (count error, colors' pixels, box's largest edge error or ``None``)."""
     scale = SCALE[platform]
     regions = captured(platform)
@@ -140,10 +166,12 @@ def compared(built, platform):
             mine = [["".join(f"{round(v):02X}" for v in p) for p in row] for row in canvas.pixels]
             counted = collections.Counter(c for row in mine for c in row)
             seen = collections.Counter(c for row in theirs for c in row)
-            error = sum(abs(counted[c] - seen[c]) for c in COLORS)
-            a, b = _box(mine), _box(theirs)
+            error = sum(abs(counted[c] - seen[c]) for c in colors)
+            a, b = _box(mine, colors), _box(theirs, colors)
             edge = max(abs(p - q) for p, q in zip(a, b, strict=True)) if a and b else None
-            found[(window, case.name)] = (error, sum(seen[c] for c in COLORS), edge)
+            if (a is None) != (b is None):
+                edge = -1  # drawn by one of them only
+            found[(window, case.name)] = (error, sum(seen[c] for c in colors), edge)
     return found
 
 
@@ -155,7 +183,7 @@ def test_each_control_draws_as_excel_draws_it(built, platform):
     held = {k: v for k, v in found.items() if (platform, *k) not in OUTLIERS}
     for (window, case), (error, total, edge) in held.items():
         assert error <= max(SLACK, SHARE * total), (platform, window, case, error, total)
-        assert edge is None or edge <= EDGE, (platform, window, case, edge)
+        assert edge is None or 0 <= edge <= EDGE, (platform, window, case, edge)
     shares = sorted(e / t for e, t, _ in held.values() if t >= 200)
     REPORT[f"controls ({platform})"] = (
         f"controls, Excel for {'Mac' if platform == 'mac' else 'Windows'}: {len(held)} cases "
@@ -163,3 +191,14 @@ def test_each_control_draws_as_excel_draws_it(built, platform):
         f"{shares[len(shares) // 2]:.0%}), boxes within {EDGE} device pixels; "
         f"{sum(k[0] == platform for k in OUTLIERS)} named outliers"
     )
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_a_list_box_draws_its_selected_lines_where_excel_draws_them(built, platform):
+    lists = {k: v for k, v in compared(built, platform, (HIGHLIGHT[platform],)).items()
+             if k[0] in ("items", "items_more", "made")}  # fmt: skip
+    assert sum(total > 0 for _, total, _ in lists.values()) == 24  # the cases with a selection
+    for (window, case), (error, total, edge) in lists.items():
+        assert error <= max(SLACK, LINE_SHARE * total), (platform, window, case, error, total)
+        assert edge is None or 0 <= edge <= LINE_EDGE, (platform, window, case, edge)

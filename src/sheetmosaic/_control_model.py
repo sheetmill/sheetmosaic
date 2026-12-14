@@ -75,6 +75,11 @@ class Control:
         default=(), repr=False, compare=False
     )
     """The caption's runs: text, face, size in points, ``RRGGBB``, bold, italic."""
+    _page: int | None = field(default=None, repr=False, compare=False)
+    """A list box's lines shown, its VML ``Page`` (which its properties part's ``page`` does not
+    change); ``None`` where it has none. A list of none draws no items."""
+    _top: int = field(default=0, repr=False, compare=False)
+    """A list box's first line shown: the count of items scrolled past (``val``)."""
     _dx: int | None = field(default=None, repr=False, compare=False)
     """Its properties part's ``dx``: a list box's scroll track, in control pixels, less one."""
     _order: int | None = field(default=None, repr=False, compare=False)

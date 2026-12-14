@@ -22,7 +22,11 @@ columns by 10 rows, the control from the region's second column and row:
   Excel saved), and a button and a check box between two rectangles in the drawing part's order;
 - ``made``: the list box and drop-down Excel itself added by script
   (``capture/excel_made_controls.py``, ``tests/files/excel_controls.xlsx``), their parts as
-  Excel saved them moved into the window's workbook: one region holds both.
+  Excel saved them moved into the window's workbook: one region holds both;
+- ``items`` and ``items_more``: list boxes written as Excel wrote the one it added (``made``),
+  each with one thing changed (``Max``, ``Page``, the flat look in the VML and in the
+  properties part, the fill and line, the properties part, the selection, the scrolled value,
+  the height), and the suite's own form with Excel's ``Page``, ``Max`` or flat look added.
 
 Each region is kept whole: every row of device pixels, run-length encoded (``FFFFFF*12``), so
 that what a control looks like can be read from the capture again without Excel. ``read``
@@ -51,7 +55,7 @@ OUTPUT = ROOT / "tests" / "captures" / "controls.tsv.gz"
 ZOOMS = (100,)
 MARKERS = ("A1", "AJ48")
 COLUMNS = ("window", "case", "region", "start", "row", "colors")
-WINDOWS = ("kinds", "values", "props", "lists", "made")
+WINDOWS = ("kinds", "values", "props", "lists", "made", "items", "items_more")
 LINKS = "AN"
 """The column of the linked cells, past the measured area."""
 ITEMS = ("one", "two", "three", "four", "five")
@@ -106,6 +110,10 @@ class Case:
         text: The text box's markup, or ``""`` for the kind's caption.
         drawn: It has an entry in the drawing part, as Excel saves a control.
         between: It lies between two rectangles in the drawing part's order (``BETWEEN``).
+        look: The VML shape's fill and line attributes, or ``None`` for none
+            (``filled="f" stroked="f"``, the suite's own form).
+        autos: The client data says ``AutoFill`` and ``AutoLine`` are off, as the suite writes
+            them (Excel's own list box says neither).
     """
 
     window: str
@@ -119,6 +127,8 @@ class Case:
     text: str = ""
     drawn: bool = False
     between: bool = False
+    look: str | None = None
+    autos: bool = True
 
 
 def _sel(item: int) -> str:
@@ -334,9 +344,76 @@ def _cases() -> list[Case]:
         size=(2, 0, 3, 0), props={"objectType": "CheckBox", "checked": "Checked",
                                   "lockText": "1"}, drawn=True, between=True)  # fmt: skip
     add("made", "list box and drop-down Excel made", "List")
+
+    def excel(name: str, window: str = "items", vml_flat: bool = True, flat: bool = True,
+              props: bool | dict[str, str] = True, size: Size = (2, 0, 4, 0),
+              look: str | None = EXCEL_LOOK,
+              autos: bool = False, **values: Any) -> None:  # fmt: skip
+        """A list box as Excel wrote the one it added, with ``values`` changed (VML and
+        properties alike unless ``props`` is a dictionary of its own)."""
+        v = {"val": 0, "max": 1, "page": 4, "sel": 2, "multi": None, "link": None, **values}
+        client = (
+            "<x:SizeWithCells/>"
+            f"<x:Val>{v['val']}</x:Val><x:Min>0</x:Min><x:Max>{v['max']}</x:Max><x:Inc>1</x:Inc>"
+            f"<x:Page>{v['page']}</x:Page><x:Dx>15</x:Dx>{_RANGE}{_sel(v['sel'])}"
+            + ("<x:NoThreeD2/>" if vml_flat else "")
+            + ("<x:SelType>Multi</x:SelType>" if v["multi"] else "<x:SelType>Single</x:SelType>")
+            + (f"<x:MultiSel>{v['multi']}</x:MultiSel>" if v["multi"] else "")
+            + "<x:LCT>Normal</x:LCT>"
+        )
+        part = {"objectType": "List", "dx": "15", "fmlaRange": "$AO$1:$AO$5"}
+        if flat:
+            part["noThreeD"] = "1"
+        if v["sel"]:
+            part["sel"] = str(v["sel"])
+        if v["multi"]:
+            part |= {"seltype": "multi", "multiSel": v["multi"]}
+        part["val"] = str(v["val"])
+        chosen = props if isinstance(props, dict) else part if props else None
+        add(window, name, "List", client, size=size, props=chosen, drawn=chosen is not None,
+            look=look, autos=autos, link=v["link"])  # fmt: skip
+
+    excel("Excel's form")
+    excel("Page 0", page=0)
+    excel("Page 2, Max 3", page=2, max=3)
+    excel("Max 5", max=5)
+    excel("Max 0", max=0)
+    excel("flat in the properties only", vml_flat=False)
+    excel("flat in the VML only", flat=False)
+    excel("not flat", vml_flat=False, flat=False)
+    excel("VML only", props=False)
+    excel("VML only, Page 0", props=False, page=0)
+    excel("VML only, not flat", props=False, vml_flat=False)
+    excel("no fill or line", look=None)
+    excel("AutoFill and AutoLine off", autos=True)
+    excel("no selection", sel=0)
+    excel("Val 1", val=1)
+    excel("first and third", sel=0, multi="1,3")
+    excel("6 rows high", size=(2, 0, 6, 0))
+    excel("2 rows high", size=(2, 0, 2, 0))
+    s0 = _RANGE + _sel(2) + "<x:SelType>Single</x:SelType>"
+    add("items", "suite's form, Page 4", "List", s0 + "<x:Page>4</x:Page>")
+    add("items", "suite's form, Max 1 and Page 4", "List",
+        "<x:Max>1</x:Max><x:Page>4</x:Page>" + s0)  # fmt: skip
+    m = "items_more"
+    add(m, "suite's form, flat", "List", s0 + "<x:NoThreeD2/>")
+    add(m, "suite's form, Max 1", "List", "<x:Max>1</x:Max>" + s0)
+    add(m, "suite's form, Page 4, flat", "List", s0 + "<x:Page>4</x:Page><x:NoThreeD2/>")
+    excel("fifth selected", m, sel=5)
+    excel("6 rows high, Page 6, Max 0", m, size=(2, 0, 6, 0), page=6, max=0)
+    excel("6 rows high, Page 8, Max 0", m, size=(2, 0, 6, 0), page=8, max=0)
+    listed = {"objectType": "List", "dx": "15", "fmlaRange": "$AO$1:$AO$5", "noThreeD": "1",
+              "sel": "2", "val": "0"}  # fmt: skip
+    excel("properties Page 0", m, props={**listed, "page": "0"})
+    excel("VML Page 0, properties Page 4 and Max 1", m, page=0,
+          props={**listed, "page": "4", "max": "1"})  # fmt: skip
+    excel("second, link fourth", m, link=4)
+    excel("Val 1, fifth selected", m, val=1, sel=5)
     return found
 
 
+EXCEL_LOOK = 'fillcolor="white [65]" strokecolor="black [64]"'
+"""The fill and line of the list box Excel added (``made``)."""
 CASES = tuple(_cases())
 MADE = ROOT / "tests" / "files" / "excel_controls.xlsx"
 """The workbook of the window ``made``, as Excel saved it."""
@@ -400,10 +477,13 @@ def _vml(window: str) -> str:
             f'<v:shape id="_x0000_s{1025 + k}" type="#_x0000_t201" style=\'position:absolute;'
             f"margin-left:{x0:g}pt;margin-top:{y0:g}pt;width:{x1 - x0:g}pt;height:{y1 - y0:g}pt;"
             f"z-index:{k + 1}'"
-            f' filled="f" stroked="f" o:insetmode="auto"><o:lock v:ext="edit" rotation="t"/>'
+            + (' filled="f" stroked="f"' if case.look is None else f" {case.look}")
+            + ' o:insetmode="auto">'
+            + ("" if case.look is None else '<v:fill color2="white [65]"/>')
+            + '<o:lock v:ext="edit" rotation="t"/>'
             f'{box}<x:ClientData ObjectType="{case.kind}"><x:Anchor>{where}</x:Anchor>'
-            "<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>"
-            f"{_link(k, case)}{case.client}</x:ClientData></v:shape>"
+            + ("<x:AutoFill>False</x:AutoFill><x:AutoLine>False</x:AutoLine>" if case.autos else "")
+            + f"{_link(k, case)}{case.client}</x:ClientData></v:shape>"
         )
     return (
         '<xml xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:'
@@ -438,7 +518,9 @@ def _controls(window: str) -> str:
         entries.append(
             f'<mc:AlternateContent><mc:Choice Requires="x14"><control shapeId="{1025 + k}" '
             f'r:id="rIdCtrl{k + 1}" name="{_NAMES[case.kind]} {k + 1}"><controlPr '
-            'defaultSize="0" autoFill="0" autoLine="0" autoPict="0"><anchor moveWithCells="1">'
+            'defaultSize="0" '
+            + ('autoFill="0" autoLine="0" ' if case.autos else "")
+            + 'autoPict="0"><anchor moveWithCells="1">'
             f"{_marker('from', c0 + mc, dx0, r0 + mr, dy0)}"
             f"{_marker('to', c1 + mc, dx1, r1 + mr, dy1)}</anchor></controlPr></control>"
             "</mc:Choice></mc:AlternateContent>"
@@ -545,7 +627,8 @@ def _drawn_entry(k: int, case: Case) -> str:
 
 def _add_drawing(path: Path, window: str) -> None:
     """The drawing part: each drawn control's entry, in case order, a control between two
-    rectangles (``BETWEEN``) after the first and before the second."""
+    rectangles (``BETWEEN``) after the first and before the second. A window without
+    rectangles gets its part from one written and then taken out."""
     from capture.drawing import Shape, add_pictures
 
     shapes = []
@@ -556,20 +639,22 @@ def _add_drawing(path: Path, window: str) -> None:
                 start = (c0 + dc, 0, r0 + dr, 0)
                 shapes.append(Shape("twoCell", start, (c0 + dc + 3, 0, r0 + dr + 3, 0),
                                     fill=BETWEEN[n], name=f"{case.name} {n}"))  # fmt: skip
-    if not shapes:
-        raise ValueError(f"{window}: a drawing part needs a rectangle")
+    spare = not shapes
+    if spare:
+        shapes.append(Shape("twoCell", (0, 0, 0, 0), (1, 0, 1, 0), fill="FFFFFF", name="spare"))
     add_pictures(path, shapes)
     with zipfile.ZipFile(path) as archive:
         items = [(info, archive.read(info.filename)) for info in archive.infolist()]
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
         for info, data in items:
             if info.filename == "xl/drawings/drawing1.xml":
-                data = _interleaved(data.decode("utf-8"), window).encode("utf-8")
+                data = _interleaved(data.decode("utf-8"), window, spare).encode("utf-8")
             archive.writestr(info, data)
 
 
-def _interleaved(text: str, window: str) -> str:
-    """The drawing part's rectangles, with each drawn control's entry in its place."""
+def _interleaved(text: str, window: str, spare: bool = False) -> str:
+    """The drawing part's rectangles, with each drawn control's entry in its place (the one
+    rectangle left out where it is ``spare``)."""
     start = text.index("<xdr:twoCellAnchor")
     end = text.rindex("</xdr:twoCellAnchor>") + len("</xdr:twoCellAnchor>")
     rectangles = re.findall(r"<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>", text[start:end], re.S)
@@ -579,6 +664,8 @@ def _interleaved(text: str, window: str) -> str:
             placed += [rectangles.pop(0), _drawn_entry(k, case), rectangles.pop(0)]
         elif case.drawn:
             placed.append(_drawn_entry(k, case))
+    if spare:
+        rectangles.pop()
     if rectangles:
         raise ValueError(f"{window}: {len(rectangles)} rectangles left over")
     return text[:start] + "".join(placed) + text[end:]

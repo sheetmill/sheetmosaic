@@ -2363,7 +2363,9 @@ properties part, its state comes from there and not from the VML copy, and its p
 `<controls>` entry's anchor and not from `x:Anchor`; a control of VML only shows its linked
 cell's value over its stored state (a check box's `TRUE` or `FALSE`, a drop-down's item number;
 a scroll bar's value on Windows, the Mac's short track settling nothing), while one with a
-properties part shows its stored state whatever its linked cell holds. A drop-down's or list
+properties part shows its stored state whatever its linked cell holds, but for a list box, whose
+linked cell's item is selected over its stored selection either way (captured on Windows,
+`items_more`). A drop-down's or list
 box's items are the text of its range's first column, on the same sheet. A control over a
 hidden row shrinks with the rows. Excel saves each control in the drawing part too, as a hidden
 shape that names its VML shape (`a14:compatExt`): the reader takes that for the control's place
@@ -2382,12 +2384,17 @@ on the Mac, 0.75 on Windows), in which most of a control measures the same on bo
 (`_control_draw`): a button's face with a shadow two pixels wide on its right and bottom; a check
 box's square of 13 pixels, 5 in, its caption 22 in; an option button's ring of 12; a drop-down's
 field with a sunken edge and an arrow button as wide as the field is tall; a list box's sunken
-top and left edges and its scroll track (22 pixels on Windows, or its properties part's `dx` and
-one), without its items: the suite's list boxes, as VML only or with Excel's saved fields and
-properties part, show none on either platform, but one Excel itself added by script shows its
-items, its selection highlighted, in a flat frame (`made`, `tests/files/excel_controls.xlsx`):
-which of its fields makes the difference is not captured yet, and the layout draws every list
-box without items meanwhile (a known deviation, the case `made` named); a spinner's two arrow
+top and left edges, or a flat black frame where its properties part says `noThreeD` (its VML
+`NoThreeD2` where it has no properties part), and its scroll track (22 pixels on Windows, or its
+properties part's `dx` and one; under a flat frame inside it, a pixel narrower, and set in a
+pixel each side on Windows where every item fits); and its lines, as captured on both platforms
+(`controls`' windows `items` and `items_more`, each a list box Excel added, `made`, with one
+field changed): the VML's `Page` is the count of lines shown, which share the box's height less
+a control pixel equally, so that a list of `Page` 0 shows no items whatever its properties
+part's `page` says, and `Max` changes nothing; the first line shown is the item after its value
+(`val`, the items scrolled past); a selected line is filled to the track (`0078D4` with white
+text on Windows, `AAD0B9` on the Mac as its virtual machine is set) and its text placed from the
+line's top (8.5 pt down on Windows in Tahoma 8, 13.5 on the Mac, approximated); a spinner's two arrow
 buttons; a group box's frame on its box, broken under its caption. The Mac draws check boxes and
 option buttons flat and black where Windows sinks them, and scroll bars with arrows and a dotted
 track where Windows draws a flat track and a thumb. Measured by region colors

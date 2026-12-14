@@ -34,7 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   The `excel` layout places and resolves them (`RenderedSheet.controls`, `ControlDraw`,
   `ControlPart`), in the drawing's z-order (`RenderedSheet.objects`), as Excel draws them on
   each platform, and HTML draws them; one the range cuts or leaves out is reported
-  (`control.cut`, `control.outside`). The census counts them as `control`, which is now drawn
+  (`control.cut`, `control.outside`). A list box draws the lines its VML `Page` shows, from the
+  item its value has scrolled to, its selected lines highlighted (a list box's linked cell
+  selecting over its stored selection), in a flat frame where it says `noThreeD`. The census
+  counts them as `control`, which is now drawn
   in HTML and left out by the other outputs; a VML control the reader does not read (an edit
   box, a dialog's frame) is reported as `drawing.other`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
