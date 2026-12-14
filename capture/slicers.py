@@ -113,13 +113,16 @@ def _refresh() -> Any:
     )  # fmt: skip
 
 
-def postprocess(window: str) -> Any:
+def postprocess(window: str, items: Any = None) -> Any:
+    """Each slicer of ``window`` (or of ``items``, its (style, ...) tuples) added to the
+    built workbook."""
+
     def edit(path: Path) -> None:
         import xlio
         import xlio.edit
 
         refresh = _refresh()
-        slicers = WINDOWS[window]
+        slicers = items if items is not None else WINDOWS[window]
         out = io.BytesIO()
         with xlio.edit.open(io.BytesIO(path.read_bytes()), platform="windows") as package:
             sheet = package.sheet("Pivots")
@@ -184,13 +187,13 @@ def build(folder: Path) -> list[Path]:
     return paths
 
 
-def measure(cap: Any, window: str) -> list[dict[str, str]]:
+def measure(cap: Any, window: str, items: Any = None) -> list[dict[str, str]]:
     """Each slicer's region, a record a row of device pixels as ``RRGGBB`` runs."""
     columns, rows = preset_shapes._lines(cap)
     scale = cap.grid.scale_x or cap.grid.scale
     scale_y = getattr(cap.grid, "scale_y", None) or scale
     records = []
-    for k, (style, count) in enumerate(WINDOWS[window]):
+    for k, (style, count) in enumerate(items if items is not None else WINDOWS[window]):
         x, y = place(k)
         cx = preset_shapes._corner(columns, x, scale)
         cy = preset_shapes._corner(rows, y, scale_y)

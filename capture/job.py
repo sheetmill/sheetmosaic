@@ -79,6 +79,8 @@ Groups:
   and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
 - ``slicers``: the screen suite ``slicers``' two windows, as ``preset_shapes``'.
 - ``timelines``: the screen suite ``timelines``' two windows, as ``preset_shapes``'.
+- ``slicer_styles``: the screen suite ``slicer_styles``' two windows, slicers and timelines in
+  custom styles, as ``preset_shapes``', into ``slicer_styles.tsv`` and ``timeline_styles.tsv``.
 - ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
@@ -162,6 +164,7 @@ from capture import (
     shape_effects,
     shape_text,
     shape_theme,
+    slicer_styles,
     slicers,
     sparkline_reach,
     sparklines,
@@ -214,6 +217,7 @@ GROUPS = {
     "pivot_formats": ("pivot_formats",),
     "slicers": ("slicers",),
     "timelines": ("timelines",),
+    "slicer_styles": ("slicer_styles", "timeline_styles"),
     "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
@@ -336,6 +340,9 @@ PURPOSES = {
     "timelines": "sheetmosaic capture group timelines: window pictures at zoom 100 of timelines "
     "in Excel's built-in timeline styles and showing years, quarters, months and days, a "
     "selection chosen (suite timelines)",
+    "slicer_styles": "sheetmosaic capture group slicer_styles: window pictures at zoom 100 of "
+    "slicers and timelines in custom styles of the workbook's own, each element set alone or all "
+    "together, and a style name no style holds (suite slicer_styles)",
     "slicers": "sheetmosaic capture group slicers: window pictures at zoom 100 of slicers in "
     "Excel's built-in slicer styles and in one to three columns, an item in each state (suite "
     "slicers)",
@@ -685,6 +692,21 @@ WINDOWS_OF = {
             postprocess=timelines.postprocess(window),
         )
         for window in timelines.WINDOWS
+    ),
+    "slicer_styles": tuple(
+        Window(
+            slicer_styles.SUITES[kind],
+            slicer_styles.fill(kind),
+            ("A1", *preset_shapes.measured()),
+            slicer_styles.MARKERS,
+            slicer_styles.ZOOMS,
+            lambda cap, kind=kind: slicer_styles.measure(cap, kind),
+            (slicers if kind == "slicers" else timelines).COLUMNS,
+            "A1",  # above and left of every slicer and timeline
+            name=f"slicer_styles_{kind}",
+            postprocess=slicer_styles.postprocess(kind),
+        )
+        for kind in slicer_styles.WINDOWS
     ),
     "pivot_formats": (
         Window(
