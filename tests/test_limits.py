@@ -1201,3 +1201,58 @@ def test_no_mode_allocates_or_fails_by_an_odd_note_number(tmp_path, field):
         for option in ("shown", "all"):
             rendered = sheet.layout("excel", notes=option)
             sheetmosaic.render(rendered, "html", on_notice="ignore")
+
+
+# A form control's numbers: its VML anchor, selection, value and bounds, its properties part's,
+# its entry's anchor and its linked cell's row, on the suite ``controls``' window ``props``
+# (properties parts) and ``values`` (VML only, linked cells). Each sheet is read, laid out in
+# every mode and rendered.
+ODD_CONTROL_FIELDS = {
+    "anchor column": ("values", "vml", "<x:Anchor>2, 0, 2,", "<x:Anchor>{}, 0, 2,"),
+    "anchor offset": (
+        "values",
+        "vml",
+        "<x:Anchor>2, 0, 2, 0, 2, 24,",
+        "<x:Anchor>2, 0, 2, 0, 2, {},",
+    ),
+    "selection": ("values", "vml", "<x:Sel>3</x:Sel>", "<x:Sel>{}</x:Sel>"),
+    "value": ("values", "vml", "<x:Val>30</x:Val>", "<x:Val>{}</x:Val>"),
+    "maximum": ("values", "vml", "<x:Max>100</x:Max>", "<x:Max>{}</x:Max>"),
+    "several selected": ("kinds", "vml", "<x:MultiSel>1,3", "<x:MultiSel>1,{}"),
+    "linked row": ("values", "vml", "<x:FmlaLink>$AN$8", "<x:FmlaLink>$AN${}"),
+    "item range": ("kinds", "vml", "$AO$1:$AO$5", "$AO$1:$AO${}"),
+    "properties value": ("props", "ctrlProp5", 'val="80"', 'val="{}"'),
+    "properties selection": ("props", "ctrlProp3", 'sel="4"', 'sel="{}"'),
+    "entry anchor row": ("props", "sheet", "<xdr:row>13</xdr:row>", "<xdr:row>{}</xdr:row>"),
+}
+
+
+@pytest.mark.parametrize("field", ODD_CONTROL_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_control_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture import controls
+
+    window, part, old, new = ODD_CONTROL_FIELDS[field]
+    wb = openpyxl.Workbook()
+    controls.fill(window)(wb.active)
+    path = save(wb, tmp_path / "plain.xlsx")
+    controls.postprocess(window)(path)
+    plain = path.read_bytes()
+    name = {"vml": "xl/drawings/vmlDrawing1.vml", "sheet": "xl/worksheets/sheet1.xml"}.get(
+        part, f"xl/ctrlProps/{part}.xml"
+    )
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        rewrite(path, name, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)

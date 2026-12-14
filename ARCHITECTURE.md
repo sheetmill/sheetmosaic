@@ -2351,6 +2351,24 @@ a picture (§4.22); on a sheet holding no value, the range laid out is the cells
 reach, the sparkline's cell here.
 past the range laid out is not drawn.
 
+### 4.25 Form controls
+
+A sheet's form controls are read from xlio's VML shapes (`x:ClientData`) and the sheet's
+`<controls>` entries with their properties parts (`Sheet.controls`, `Control`;
+`_read_controls.read_controls`): buttons, check boxes, option buttons, drop-downs, list boxes,
+spinners, scroll bars, group boxes and labels; an edit box or a dialog sheet's frame stays
+reported (`control`). Excel keeps a control twice, and what it shows was captured on both
+platforms (`controls` and `windows/controls`, each case's region whole): where a control has a
+properties part, its state comes from there and not from the VML copy, and its place from the
+`<controls>` entry's anchor and not from `x:Anchor`; a control of VML only shows its linked
+cell's value over its stored state (a check box's `TRUE` or `FALSE`, a drop-down's item number;
+a scroll bar's value on Windows, the Mac's short track settling nothing), while one with a
+properties part shows its stored state whatever its linked cell holds. A drop-down's or list
+box's items are the text of its range's first column, on the same sheet. A control over a
+hidden row shrinks with the rows. Excel saves each control in the drawing part too, as a hidden
+shape that names its VML shape (`a14:compatExt`): the reader takes that for the control's place
+in the drawing's order and reads no shape from it (`_read_pictures.control_entry`).
+
 ## 5. Reading
 
 sheetmosaic reads a workbook through xlio (`xlio==0.9.*`), the sheetmill project's xlsx reader, after a check

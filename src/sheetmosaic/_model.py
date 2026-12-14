@@ -24,6 +24,7 @@ from sheetmosaic._view_model import SheetView
 if TYPE_CHECKING:
     from sheetmosaic._comment_model import Comment, NotesOption, ThreadedComment
     from sheetmosaic._conditional_model import ConditionalRule
+    from sheetmosaic._control_model import Control
     from sheetmosaic._filter_model import AutoFilter
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import Picture
@@ -416,6 +417,9 @@ class Sheet:
     """The sheet's shapes and connectors in z-order, a group's members in its place (§4.22)."""
     sparkline_groups: tuple[SparklineGroup, ...] = ()
     """The sheet's sparkline groups in file order, their data read (§4.24)."""
+    controls: tuple[Control, ...] = ()
+    """The sheet's form controls in the VML part's order, each with the state Excel shows
+    (§4.25)."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""

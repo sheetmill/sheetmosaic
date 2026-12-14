@@ -64,6 +64,7 @@ from sheetmosaic._platform import PlatformLike, font_face, regional
 from sheetmosaic._platform import resolve as resolve_platform
 from sheetmosaic._read_comments import read_comments
 from sheetmosaic._read_conditional import read_conditional
+from sheetmosaic._read_controls import read_controls
 from sheetmosaic._read_filters import read_autofilters
 from sheetmosaic._read_links import Found as Links
 from sheetmosaic._read_links import add_formula, cell_links, with_elements, with_formulas
@@ -518,13 +519,14 @@ class Book:
                         detail="sparklines whose data could not be read: another workbook, a "
                         "name, a missing sheet or a range of more than one row or column",
                     )
-                pictures, shapes = (
+                pictures, shapes, order = (
                     read_drawing(
                         source, self._book.parts, lambda: self._handle.closed, self._shapes_theme
                     )
                     if shown
-                    else ((), ())
+                    else ((), (), {})
                 )
+                controls = read_controls(source, order, _range_values(source)) if shown else ()
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
@@ -574,6 +576,7 @@ class Book:
             conditional_formats=conditional,
             pictures=pictures,
             shapes=shapes,
+            controls=controls,
             sparkline_groups=sparklines,
             comments=comments,
             threaded_comments=threads,
@@ -1563,3 +1566,12 @@ class _Formulas:
                 return
             filled = inside
         self.arrays.append((row, column, filled))
+
+
+def _range_values(source: Any) -> Any:
+    """A function giving a range's cached values on ``source`` by row and column."""
+
+    def values(area: CellRange) -> dict[tuple[int, int], Any]:
+        return {(c.row, c.column): c.value for c in source.cells(str(area))}
+
+    return values

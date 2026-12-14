@@ -1,0 +1,210 @@
+"""A sheet's form controls from xlio's VML shapes and ``<controls>`` entries (§4.25)."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Mapping
+from typing import Any
+
+from sheetmosaic._control_model import CheckState, Control, ControlKind
+from sheetmosaic._model import CellRange
+
+KINDS: dict[str, ControlKind] = {
+    "Button": "button",
+    "Checkbox": "check_box",
+    "Radio": "option_button",
+    "Drop": "drop_down",
+    "List": "list_box",
+    "Spin": "spinner",
+    "Scroll": "scroll_bar",
+    "GBox": "group_box",
+    "Label": "label",
+}
+"""VML object types the reader reads, by the kind they are; any other (an edit box, a dialog's
+frame) stays reported (``control``)."""
+
+_CHECKED: dict[str, CheckState] = {"1": "checked", "2": "mixed", "Checked": "checked",
+                                   "Mixed": "mixed"}  # fmt: skip
+_CELL = re.compile(r"^\$?([A-Za-z]{1,3})\$?(\d{1,7})$")
+_HIDDEN = re.compile(r"visibility\s*:\s*hidden", re.I)
+MAX_ITEMS = 32767
+"""The most items read from a drop-down's or list box's range (Excel's own limit)."""
+
+
+def read_controls(
+    source: Any,
+    order: Mapping[int, int],
+    values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
+) -> tuple[Control, ...]:
+    """The sheet's form controls, in the VML part's order.
+
+    ``order`` gives each control's place in the drawing part (by its VML shape's number), where
+    it has an entry there; ``values`` gives the cached values of a range of this sheet by row and
+    column (1-based), for items and linked cells. A control whose
+    properties part is present takes its state from it; one of VML only takes its linked
+    cell's value over its stored state.
+    """
+    vml = getattr(source, "legacy_drawing", None)
+    if vml is None:
+        return ()
+    entries: dict[int, Any] = {}
+    for entry in getattr(source, "controls", ()) or ():
+        if entry.shape_id is not None:
+            entries[entry.shape_id] = entry
+    found = []
+    for shape in vml.shapes:
+        kind = KINDS.get(shape.object_type or "")
+        if kind is None:
+            continue
+        number = _number(shape.id)
+        entry = entries.get(number) if number is not None else None
+        found.append(_control(kind, shape, entry, order.get(number or -1), values))
+    return tuple(found)
+
+
+def _number(shape_id: str | None) -> int | None:
+    """A VML shape's number: ``_x0000_s1025`` is 1025."""
+    match = re.search(r"_s(\d{1,9})$", shape_id or "")
+    return int(match.group(1)) if match else None
+
+
+def _control(
+    kind: ControlKind,
+    shape: Any,
+    entry: Any,
+    order: int | None,
+    values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
+) -> Control:
+    fields: dict[str, str] = {}
+    multi = ""
+    for name, value in shape.client_fields:
+        fields.setdefault(name, value)
+        if name == "MultiSel":
+            multi = value
+    props = entry.properties if entry is not None else None
+    link = (props.fmla_link if props is not None else None) or fields.get("FmlaLink") or None
+    item_range = (props.fmla_range if props is not None else None) or fields.get("FmlaRange")
+    if props is not None:
+        checked = _CHECKED.get(props.checked or "", "unchecked")
+        sel = props.sel
+        multi = props.multi_sel or ""
+        value, low, high = props.val, props.min, props.max
+        flat, horizontal = bool(props.no_three_d), bool(props.horiz)
+    else:
+        checked = _CHECKED.get(fields.get("Checked", ""), "unchecked")
+        sel = _integer(fields.get("Sel"))
+        value, low, high = (_integer(fields.get(k)) for k in ("Val", "Min", "Max"))
+        flat, horizontal = "NoThreeD" in fields, "Horiz" in fields
+        linked = _cell(link)
+        if linked is not None:  # a control of VML only shows its linked cell's value
+            found = values(CellRange(linked[0], linked[1], linked[0], linked[1])).get(linked)
+            checked, sel, value = _linked(kind, found, checked, sel, value)
+    selected = tuple(n for n in _numbers(multi) if n > 0) or ((sel,) if sel else ())
+    runs = tuple(
+        (r.text, r.face, r.size, (r.color or "").lstrip("#").upper() or None, r.bold, r.italic)
+        for r in shape.text
+    )
+    text = "".join(r[0] for r in runs) or None
+    anchor = entry.anchor if entry is not None and entry.anchor is not None else shape.anchor
+    return Control(
+        kind=kind,
+        name=entry.name if entry is not None else None,
+        text=text if kind in ("button", "check_box", "option_button", "group_box", "label")
+        else None,
+        anchor=anchor,
+        checked=checked if kind in ("check_box", "option_button") else None,
+        selected=selected if kind in ("drop_down", "list_box") else (),
+        items=_items(item_range, values) if kind in ("drop_down", "list_box") else (),
+        value=value if kind in ("spinner", "scroll_bar") else None,
+        minimum=low if kind in ("spinner", "scroll_bar") else None,
+        maximum=high if kind in ("spinner", "scroll_bar") else None,
+        linked_cell=link,
+        hidden=bool(_HIDDEN.search(shape.style or "")),
+        _flat=flat,
+        _horizontal=horizontal,
+        _runs=runs,
+        _order=order,
+    )  # fmt: skip
+
+
+def _linked(
+    kind: ControlKind, found: Any, checked: CheckState, sel: int | None, value: int | None
+) -> tuple[CheckState, int | None, int | None]:
+    """The state a linked cell's value gives a control of VML only.
+
+    A check box's ``TRUE`` or ``FALSE``, a drop-down's item number (captured on both platforms,
+    ``controls``); a list box's, a spinner's and a scroll bar's number by the same rule
+    (unverified: no capture in this repository yet).
+    """
+    if kind in ("check_box", "option_button") and isinstance(found, bool):
+        return ("checked" if found else "unchecked"), sel, value
+    if isinstance(found, bool) or not isinstance(found, (int, float)) or found != found:
+        return checked, sel, value
+    if abs(found) > 2**31:
+        return checked, sel, value
+    number = int(found)
+    if kind in ("drop_down", "list_box"):
+        return checked, number, value
+    if kind in ("spinner", "scroll_bar"):
+        return checked, sel, number
+    return checked, sel, value
+
+
+def _integer(text: str | None) -> int | None:
+    try:
+        value = int((text or "").strip())
+    except ValueError:
+        return None
+    return value if abs(value) <= 2**31 else None
+
+
+def _numbers(text: str) -> list[int]:
+    return [n for n in (_integer(p) for p in text.split(",")[:MAX_ITEMS]) if n is not None]
+
+
+def _cell(reference: str | None) -> tuple[int, int] | None:
+    """A linked cell of this sheet, row and column; ``None`` for another sheet or a name."""
+    match = _CELL.match((reference or "").strip())
+    if match is None:
+        return None
+    try:
+        cell = CellRange.parse(f"{match.group(1)}{match.group(2)}")
+    except ValueError:
+        return None
+    return cell.min_row, cell.min_col
+
+
+def _items(
+    reference: str | None, values: Callable[[CellRange], Mapping[tuple[int, int], Any]]
+) -> tuple[str, ...]:
+    """The text of an item range's cells on this sheet, its first column top to bottom.
+
+    A wider range's other columns are not items (unverified: no capture in this repository
+    yet); ``()`` for none.
+    """
+    text = (reference or "").strip().replace("$", "")
+    if not text or "!" in text:
+        return ()
+    try:
+        area = CellRange.parse(text)
+    except ValueError:
+        return ()
+    if area.max_row - area.min_row + 1 > MAX_ITEMS:
+        return ()
+    column = CellRange(area.min_row, area.min_col, area.max_row, area.min_col)
+    found = values(column)
+    return tuple(_text(found.get((r, area.min_col))) for r in range(area.min_row, area.max_row + 1))
+
+
+def _text(value: Any) -> str:
+    """An item's text: a string as it is, a logical value as ``TRUE`` or ``FALSE``.
+
+    A number as General shows a whole one (unverified: no capture in this repository yet).
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
+        return str(int(value))
+    return str(value)

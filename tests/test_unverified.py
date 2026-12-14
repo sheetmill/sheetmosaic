@@ -65,6 +65,11 @@ LABELS: dict[str, tuple[str, ...]] = {
         "note look (unverified, no capture in this repository yet); a line Excel is told not to "
         "draw",
     ),
+    "src/sheetmosaic/_read_controls.py": (
+        "(unverified: no capture in this repository yet).",
+        "A wider range's other columns are not items (unverified: no capture in this repository",
+        "A number as General shows a whole one (unverified: no capture in this repository yet).",
+    ),
     "src/sheetmosaic/_pass_pictures.py": ("unverified (no capture in this repository yet).",),
     "src/sheetmosaic/_detect.py": (
         "# are matched ignoring case (unverified), so that none is missed: the suite extensions "

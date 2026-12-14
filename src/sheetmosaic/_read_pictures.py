@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
@@ -25,7 +26,7 @@ def read_drawing(
     parts: Any,
     closed: Callable[[], bool] = lambda: False,
     theme: ShapeTheme = NO_THEME,
-) -> tuple[tuple[Picture, ...], tuple[Shape, ...]]:
+) -> tuple[tuple[Picture, ...], tuple[Shape, ...], dict[int, int]]:
     """The sheet's pictures and shapes, each in z-order; a group's members in its place.
 
     Each picture can read its image from ``parts`` on demand; ``closed`` tells whether the book
@@ -34,11 +35,14 @@ def read_drawing(
     (no ``a:xfrm``, or a group of no child extent) is not read, and is reported (``_detect``).
     Charts and the drawing's other objects are reported, not read. An image part the package
     lacks reads as no image. A shape's theme style and scheme colors are resolved through
-    ``theme`` (``_shape_theme.styled``).
+    ``theme`` (``_shape_theme.styled``). A form control's entry in the drawing part (a hidden
+    shape linked to its VML shape, ``a14:compatExt``) is not a shape: the third part gives its
+    place in the z-order by its VML shape's number.
     """
     drawing = source.drawing
     if drawing is None:
-        return (), ()
+        return (), (), {}
+    controls: dict[int, int] = {}
     pictures: list[Picture] = []
     shapes: list[Shape] = []
     order = 0
@@ -61,12 +65,29 @@ def read_drawing(
         if item.kind == "picture" and item.picture is not None:
             found = _picture(item, item.picture, parts, closed, order, groups, group_hidden)
             pictures.append(found)
+        elif (number := control_entry(item)) is not None:
+            controls.setdefault(number, order)
         elif item.kind in ("shape", "connector"):
             shapes.append(_shape(item, order, groups, group_hidden, theme))
         else:
             continue
         order += 1
-    return tuple(pictures), tuple(shapes)
+    return tuple(pictures), tuple(shapes), controls
+
+
+def control_entry(item: xlio.DrawingObject) -> int | None:
+    """The VML shape number of the form control this drawing object stands for, else ``None``.
+
+    Excel saves each form control in the drawing part too, as a hidden shape whose
+    ``a14:compatExt`` names the control's VML shape (``_x0000_s1025``).
+    """
+    if item.kind not in ("shape", "connector") or item.element is None:
+        return None
+    for found in item.element.iter():
+        if _local(found) == "compatExt":
+            match = re.search(r"_s(\d{1,9})$", found.get("spid") or "")
+            return int(match.group(1)) if match else None
+    return None
 
 
 def _picture(
@@ -165,7 +186,7 @@ def undrawn_shapes(drawing: xlio.Drawing | None, theme: ShapeTheme = NO_THEME) -
         item, placed = todo.pop()
         if item.kind == "group":
             todo.extend((member, placed and member.frame is not None) for member in item.children)
-        elif item.kind in ("shape", "connector"):
+        elif item.kind in ("shape", "connector") and control_entry(item) is None:
             count += not (placed and drawable(item, styled(item, theme)))
     return count
 

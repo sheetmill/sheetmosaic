@@ -124,6 +124,13 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.SparklineMarker
    :members:
+.. autoclass:: sheetmosaic.Control
+   :members:
+.. py:data:: sheetmosaic.ControlKind
+
+   A :class:`Control`'s kind: ``"button"``, ``"check_box"``, ``"option_button"``,
+   ``"drop_down"``, ``"list_box"``, ``"spinner"``, ``"scroll_bar"``, ``"group_box"`` or
+   ``"label"``.
 .. autoclass:: sheetmosaic.Comment
    :members:
 .. autoclass:: sheetmosaic.ThreadedComment
