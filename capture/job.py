@@ -75,6 +75,8 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
+- ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
+  one bitmap), as ``picture_content``'s.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
@@ -139,6 +141,7 @@ from capture import (
     note_marks,
     objects_reach,
     picture_content,
+    picture_metafile,
     picture_place,
     picture_zoom,
     refit_rows,
@@ -194,6 +197,7 @@ GROUPS = {
     "cf_package": ("cf_package",),
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
+    "picture_metafile": ("picture_metafile",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
     "sparklines": ("sparklines",),
@@ -309,6 +313,10 @@ PURPOSES = {
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
+    "picture_metafile": "sheetmosaic capture group picture_metafile: a window picture at zoom 100 "
+    "of EMF pictures that wrap one bitmap, beside the same bitmap as a PNG: bitmap formats, the "
+    "bitmap's place in the frame, clip rectangles and regions, scaling and mapping modes (suite "
+    "picture_metafile)",
     "picture_zoom": "sheetmosaic capture group picture_zoom: window pictures at zooms 100 and 200 "
     "of pictures under each anchor kind, whether Excel scales them with the sheet (suite "
     "picture_zoom)",
@@ -599,6 +607,19 @@ WINDOWS_OF = {
             picture_content.COLUMNS,
             "H1",
             postprocess=picture_content.postprocess,
+        ),
+    ),
+    "picture_metafile": (
+        Window(
+            "picture_metafile",
+            picture_metafile.fill,
+            (*picture_metafile.measured(), "H1", "H2"),
+            picture_metafile.MARKERS,
+            picture_metafile.ZOOMS,
+            picture_metafile.measure,
+            picture_metafile.COLUMNS,
+            "H1",
+            postprocess=picture_metafile.postprocess,
         ),
     ),
     "picture_zoom": (

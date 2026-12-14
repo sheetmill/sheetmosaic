@@ -25,6 +25,7 @@ SUITES = (
     "cf_package",
     "picture_place",
     "picture_content",
+    "picture_metafile",
     "picture_zoom",
     "drawing_layers",
     "sparklines",

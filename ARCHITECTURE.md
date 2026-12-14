@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -874,7 +874,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2134,12 +2134,34 @@ moved and stretched by the crop, turned by a CSS transform (`rotate` after `scal
 as CSS applies the last function first); a test reads the frames back from the page and finds each
 quadrant within the captures' tolerance. A picture's outline is not drawn yet: xlio gives it raw,
 and it is reported (`picture.line`) unless it is an `a:ln` of `a:noFill` (what Excel draws for an
-`a:ln` without a fill, or for a style's `lnRef`, is unverified). What a browser cannot draw is an empty box of the
-picture's size: a linked picture, never fetched (`picture.linked`, refused as `unsafe`), an EMF,
-WMF or TIFF image (`picture.format`), an image part missing or a book closed before rendering
-(`picture.unread`). These are census features (§3.7), told without reading an image (the book's
-loader knows whether the book is closed and whether there is an SVG version), so that the census
-reads no image; the other outputs draw no pictures and report each sheet's count as `picture`.
+`a:ln` without a fill, or for a style's `lnRef`, is unverified). Most metafile pictures in older
+workbooks are not drawings but one bitmap wrapped in an EMF: a single `EMR_STRETCHDIBITS` copying
+the bitmap (`SRCCOPY`), every other record state. The `excel` layout unwraps such an EMF
+(`_metafile`): a bounded walk of its records follows the mapping (the mapping mode, window and
+viewport origins and extents, their scaling, the world transform, saved and restored states) and
+the clip (clip rectangles, clip regions of one rectangle) to where the bitmap lies on the
+metafile's reference device; the bitmap (1, 4, 8, 16, 24 or 32 bits a pixel, RLE4 or RLE8) is
+decoded to a PNG of the part shown, cut at whole pixels of the bitmap at the clip and at the
+frame; and its place in the frame (`rclFrame`, which Excel maps onto the picture's box) becomes a
+crop of that PNG, composed with the picture's own crop (`PictureDraw._crop`), so that it is drawn
+by the frames of cropped pictures. As captured on both platforms (`picture_metafile`, beside the
+same bitmap as a PNG): every bitmap form draws alike; the frame, not the header's bounds, is
+what fills the box; the bitmap's place in it, its mirroring, the clip rectangle and region and
+the source rectangle hold; what lies past the frame is cut; each color within 2 pt of where the
+layout puts it (Excel blends an EMF's bitmap over more pixels than a PNG's). Excel for Mac draws
+the mapping most such files use (an anisotropic window of 1440 a device inch, its viewport
+scaled) at half its size, where Windows draws it whole: the Mac leaves part of the mapping out,
+which record is not isolated, and the layout follows Windows (a named outlier). Each image part
+is unwrapped once a layout. Any other EMF (a
+record that draws, a second bitmap, another raster operation, EMF+ records, a mapping turned by
+the world transform, a clip region of several rectangles, a malformed record) is refused by
+reason and stays a placeholder; the file's counts, offsets and sizes are checked against its
+bytes and the bitmap is bounded at 16 million pixels before anything is decoded. What a browser
+cannot draw is an empty box of the picture's size: a linked picture, never fetched
+(`picture.linked`, refused as `unsafe`), any other EMF, a WMF or TIFF image (`picture.format`), an
+image part missing or a book closed before rendering (`picture.unread`). These are census
+features (§3.7), told without reading an image but an EMF's, which the layout unwraps (the book's
+loader knows whether the book is closed and whether there is an SVG version); the other outputs draw no pictures and report each sheet's count as `picture`.
 Shapes are placed as pictures are, in one z-order with them: the file's order, across pictures
 and shapes and across anchor kinds, each object over the ones before (`RenderedSheet.objects`,
 of `PictureDraw` and `ShapeDraw`; `RenderedSheet.shapes` the shapes alone). A turned shape's

@@ -19,9 +19,10 @@ import xlio
 
 from sheetmosaic._control_draw import resolve as resolve_control
 from sheetmosaic._control_model import Control, ControlDraw
+from sheetmosaic._metafile import RefusedError, unwrap
 from sheetmosaic._model import Row
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW
-from sheetmosaic._picture_model import Picture, PictureDraw
+from sheetmosaic._picture_model import Image, Picture, PictureDraw
 from sheetmosaic._read_pictures import Loader
 from sheetmosaic._rows import row_height
 from sheetmosaic._shape_draw import codes as shape_codes
@@ -37,6 +38,8 @@ EMU = 12_700
 
 DRAWN_TYPES = frozenset({"image/png", "image/jpeg", "image/jpg", "image/gif", "image/bmp"})
 """The content types a browser draws (with SVG, which a picture's ``svgBlip`` holds)."""
+METAFILE_TYPES = frozenset({"image/x-emf", "image/emf"})
+"""The content types whose bitmap the layout unwraps (``_metafile``)."""
 
 Kind: TypeAlias = Literal["image", "linked", "format", "unread"]
 
@@ -80,9 +83,8 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
             ),
             "control": sum(1 for c in sheet.controls if not c.hidden),
         }
-    pictures = [draw.picture for draw in rendered.pictures]
     counts = {
-        "picture": len(pictures),
+        "picture": len(rendered.pictures),
         "picture.transform": 0,
         "picture.line": 0,
         "shape": len(rendered.shapes),
@@ -94,8 +96,9 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
     for draw in rendered.shapes:
         for code in shape_codes(draw.shape):
             counts[code] += 1
-    for picture in pictures:
-        found = kind(picture)
+    for shown in rendered.pictures:
+        picture = shown.picture
+        found = "image" if shown._image is not None else kind(picture)
         if found != "image":
             code = f"picture.{found}"
             counts[code] = counts.get(code, 0) + 1
@@ -143,6 +146,7 @@ def pictures_pass(draft: Draft) -> None:
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
     placed: list[PictureDraw | ShapeDraw | ControlDraw] = []
+    unwrapped: dict[object, tuple[Image, tuple[float, float, float, float]] | None] = {}
     platform = sheet.platform.name
     for item in objects:
         if item.hidden or getattr(item, "_group_hidden", False):
@@ -170,7 +174,12 @@ def pictures_pass(draft: Draft) -> None:
             continue
         place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
-            placed.append(PictureDraw(item, *place))
+            found_image = _unwrapped(item, unwrapped)
+            if found_image is None:
+                placed.append(PictureDraw(item, *place))
+            else:
+                image, at = found_image
+                placed.append(PictureDraw(item, *place, image, _crop(item.crop, at)))
         else:
             swapped = _swapped(place[4])
             w, h = (place[3], place[2]) if swapped else (place[2], place[3])
@@ -182,6 +191,57 @@ def pictures_pass(draft: Draft) -> None:
     draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
     draft.extra["controls"] = tuple(d for d in placed if isinstance(d, ControlDraw))
     draft.extra["objects"] = tuple(placed)
+
+
+def _unwrapped(
+    picture: Picture, done: dict[object, tuple[Image, tuple[float, float, float, float]] | None]
+) -> tuple[Image, tuple[float, float, float, float]] | None:
+    """The bitmap a metafile picture wraps and where it lies in the frame, or ``None``.
+
+    An EMF that draws one bitmap and nothing else (``_metafile``) is drawn as that bitmap, at
+    its place in the metafile's frame; any other metafile stays ``picture.format``. Each image
+    part is unwrapped once (``done``, by its part): pictures share them.
+    """
+    if kind(picture) != "format" or (picture.content_type or "").lower() not in METAFILE_TYPES:
+        return None
+    loader = picture._load
+    key: object = loader._embed if isinstance(loader, Loader) else id(picture.image)
+    if key in done:
+        return done[key]
+    image = picture.image
+    if image is None and loader is not None:
+        try:
+            image = loader()
+        except ValueError:  # the book is closed: the picture stays unread
+            image = None
+    found = None
+    if image is not None:
+        try:
+            bitmap = unwrap(image.data)
+        except RefusedError:
+            pass
+        else:
+            found = Image("image/png", bitmap.png), bitmap.place
+    done[key] = found
+    return found
+
+
+def _crop(
+    own: tuple[float, float, float, float] | None, place: tuple[float, float, float, float]
+) -> tuple[float, float, float, float]:
+    """The crop of a metafile's bitmap that shows what the picture's ``own`` crop shows.
+
+    ``place`` is where the bitmap lies in the metafile's frame: left, top, right and bottom as
+    fractions of the frame.
+    """
+    left, top, right, bottom = own or (0.0, 0.0, 0.0, 0.0)
+    x0, y0, x1, y1 = place
+    return (
+        (left - x0) / (x1 - x0),
+        (top - y0) / (y1 - y0),
+        (x1 - 1 + right) / (x1 - x0),
+        (y1 - 1 + bottom) / (y1 - y0),
+    )
 
 
 Orientation: TypeAlias = tuple[float, bool, bool]
@@ -366,7 +426,10 @@ def frame(draw: PictureDraw | ShapeDraw) -> Frame:
     swapped = _swapped(rotation)
     width, height = (draw.height, draw.width) if swapped else (draw.width, draw.height)
     cx, cy = draw.left + draw.width / 2, draw.top + draw.height / 2
-    crop = (draw.picture.crop if isinstance(draw, PictureDraw) else None) or (0.0, 0.0, 0.0, 0.0)
+    crop = None
+    if isinstance(draw, PictureDraw):
+        crop = draw.picture.crop if draw._crop is None else draw._crop
+    crop = crop or (0.0, 0.0, 0.0, 0.0)
     return Frame(
         cx - width / 2, cy - height / 2, width, height, rotation, draw.flip_h, draw.flip_v, crop,
     )  # fmt: skip

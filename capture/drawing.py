@@ -291,6 +291,8 @@ def _group(k: int, group: Group, members: str) -> str:
 
 _EXTENSIONS = {"image/png": "png", "image/jpeg": "jpeg", "image/gif": "gif", "image/bmp": "bmp",
                "image/svg+xml": "svg"}  # fmt: skip
+_MORE_EXTENSIONS = {"image/x-emf": "emf"}
+"""Types whose default goes into ``[Content_Types].xml`` only where a picture has one."""
 
 
 def _marker(tag: str, m: tuple[int, int, int, int]) -> str:
@@ -399,7 +401,8 @@ def add_pictures(path: Path, pictures: list[Drawn] | tuple[Drawn, ...], sheet: i
     def element(k: int, pic: Pic, tag: str = "") -> str:
         embed = link = svg_id = None
         if pic.image is not None:
-            name = f"image{sheet}_{k + 1}{tag}.{_EXTENSIONS[pic.content_type]}"
+            ext = _EXTENSIONS.get(pic.content_type) or _MORE_EXTENSIONS[pic.content_type]
+            name = f"image{sheet}_{k + 1}{tag}.{ext}"
             media[f"xl/media/{name}"] = pic.image
             embed = f"rId{len(rels) + 1}"
             rels.append(f'<Relationship Id="{embed}" Type="{REL_IMAGE}" Target="../media/{name}"/>')
@@ -457,9 +460,11 @@ def add_pictures(path: Path, pictures: list[Drawn] | tuple[Drawn, ...], sheet: i
                 data = (text[:at] + tag + text[at:]).encode("utf-8")
             elif info.filename == "[Content_Types].xml":
                 text = data.decode("utf-8")
+                used = {n.rpartition(".")[2] for n in media}
+                more = {ct: ext for ct, ext in _MORE_EXTENSIONS.items() if ext in used}
                 defaults = "".join(
                     f'<Default Extension="{ext}" ContentType="{ct}"/>'
-                    for ct, ext in _EXTENSIONS.items()
+                    for ct, ext in {**_EXTENSIONS, **more}.items()
                     if f'Extension="{ext}"' not in text
                 )
                 override = (

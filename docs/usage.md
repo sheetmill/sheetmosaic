@@ -245,9 +245,10 @@ picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedR
 The HTML output draws each picture over the cells as an `<img>` whose image is a `data:` URI in the
 page, the SVG version where the file has one, with the picture's alt text. Crop, rotation and flips
 are drawn as Excel draws them, and pictures scale with the zoom. A picture's outline is not drawn
-yet (`picture.line`). A linked picture is never fetched (`picture.linked`), and an EMF, WMF or TIFF
-image (`picture.format`) or an image that cannot be read (`picture.unread`, such as a sheet whose
-book was closed before rendering) is drawn as an empty box. The other outputs have no pictures and
+yet (`picture.line`). An EMF that only wraps a bitmap is drawn as that bitmap. A linked picture is
+never fetched (`picture.linked`), and any other EMF, a WMF or TIFF image (`picture.format`) or an
+image that cannot be read (`picture.unread`, such as a sheet whose book was closed before
+rendering) is drawn as an empty box. The other outputs have no pictures and
 report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none.
 
 ## Notes and threaded comments

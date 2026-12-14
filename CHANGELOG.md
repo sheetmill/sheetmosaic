@@ -50,6 +50,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cells and right to left. Data that cannot be read is reported (`sparkline.data`); the census
   counts sparklines as `sparkline`, which the reader no longer reports. The range laid out
   extends to a sparkline's cell past the used range, as Excel draws it there.
+- EMF pictures that only wrap a bitmap, as most metafile pictures in older workbooks do, are
+  drawn in HTML as that bitmap where the metafile draws it, in place of an empty box: the `excel`
+  layout follows the EMF's mapping and clip to the bitmap's place in its frame and decodes the
+  bitmap (1 to 32 bits a pixel, RLE4 and RLE8). Any other EMF, and WMF and TIFF images, stay
+  empty boxes, reported as before (`picture.format`).
 
 ### Fixed
 - On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its

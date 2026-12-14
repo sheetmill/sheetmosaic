@@ -183,7 +183,8 @@ def html(
         ),
         "picture.format": _omit(
             "not_representable",
-            "a browser does not draw EMF, WMF or TIFF; an empty box takes its place",
+            "a browser does not draw WMF, TIFF or an EMF beyond the one bitmap it may wrap; an "
+            "empty box takes its place",
         ),
         "picture.unread": _omit(
             "file",

@@ -108,3 +108,9 @@ class PictureDraw:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
+    _image: Image | None = field(default=None, compare=False, repr=False)
+    """The image drawn in place of the picture's own, or ``None``: the bitmap a metafile wraps
+    (``_metafile``), which a browser draws where it does not draw the metafile."""
+    _crop: tuple[float, float, float, float] | None = field(default=None, compare=False, repr=False)
+    """The crop of ``_image`` (as ``Picture.crop``) that draws it where the metafile draws it,
+    the picture's own crop included; ``None`` with no ``_image``."""

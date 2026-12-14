@@ -6,8 +6,10 @@ page's pixels and drawn in z-order (document order), inside a box over the cells
 lies past the range. A picture's SVG version is drawn where it has one, as Excel draws it; an
 SVG in ``<img>`` runs no script. A cropped, rotated or flipped picture's image is drawn in its
 frame (``_pass_pictures.frame``) by a CSS transform; a picture's outline is not drawn yet (the
-census reports it). A picture with nothing a browser can draw (linked, never fetched;
-EMF, WMF or TIFF; an image that cannot be read) is a placeholder box of its size. A shape is
+census reports it). An EMF that wraps one bitmap is drawn as the bitmap the layout unwrapped
+(``PictureDraw._image``, in its frame by ``PictureDraw._crop``). A picture with nothing a browser
+can draw (linked, never fetched; any other EMF, WMF or TIFF; an image that cannot be read) is a
+placeholder box of its size. A shape is
 drawn as the layout resolved it: its path flipped and turned about its box's center, its fill,
 outline and arrowheads, and its shadow under it, blurred by a CSS filter.
 """
@@ -89,10 +91,12 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
     """One picture's markup; ``scale`` is the page's pixels a point."""
     picture = draw.picture
     alt = html.escape(picture.description or "", quote=True)
-    source = _source(draw) if kind(picture) == "image" else None
+    drawn = draw._image is not None or kind(picture) == "image"
+    source = _source(draw) if drawn else None
     if source is None:
         return f'<div class="sm-picture sm-placeholder" title="{alt}" style="{box}"></div>'
-    if not transformed(picture) and not _turned(draw):
+    whole = draw._crop is None or not any(draw._crop)
+    if whole and not transformed(picture) and not _turned(draw):
         return f'<img class="sm-picture" alt="{alt}" src="{source}" style="{box}">'
     # The frame, flipped and then turned about its center (CSS applies the last first), cuts the
     # image, which the crop moves and stretches (layout's ``frame``).
@@ -491,6 +495,8 @@ def _px(value: float) -> str:
 def _source(draw: PictureDraw) -> str | None:
     """The picture's ``data:`` URI, or ``None`` when its image cannot be read or drawn."""
     picture = draw.picture
+    if draw._image is not None:
+        return _uri("image/png", draw._image.data)
     image: Image | None = picture.image
     if image is None and picture._load is not None:
         try:

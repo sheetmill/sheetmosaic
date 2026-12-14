@@ -172,6 +172,27 @@ def test_a_picture_html_cannot_draw_is_an_empty_box_and_reported(tmp_path):
     assert "never fetches" in found["picture.linked"].message
 
 
+def test_an_emf_that_wraps_one_bitmap_is_drawn_as_that_bitmap(tmp_path):
+    from capture.picture_metafile import EMF, Metafile, emf
+
+    whole = Pic("twoCell", end=(1, 0, 1, 0), image=emf(Metafile()), content_type=EMF)
+    corner = Pic("twoCell", end=(2, 0, 2, 0), image=emf(Metafile(dest=(0, 0, 20, 10))),
+                 content_type=EMF)  # fmt: skip
+    sheet = sheetmosaic.read(_book(tmp_path, whole, corner))
+    page = _html(sheet)
+    [(_, media_type, data, _)] = _images(page)  # the whole one, as a plain picture
+    assert media_type == "image/png"
+    assert base64.b64decode(data).startswith(b"\x89PNG")
+    # the other in a frame: its bitmap the frame's top-left quarter (an outset of a whole image)
+    image = re.search(r'<img class="sm-image" alt="" src="data:image/png;[^"]+" style="([^"]+)"',
+                      page)  # fmt: skip
+    assert image is not None
+    assert image[1] == "left:0px;top:0px;width:64px;height:20px"  # half of 128 by 40 px
+    assert "picture.format" not in _codes(sheet)
+    draw = sheet.layout("excel").pictures[1]
+    assert draw._crop == (0.0, 0.0, -1.0, -1.0)
+
+
 def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
     with sheetmosaic.open(path) as opened:

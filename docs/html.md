@@ -163,8 +163,10 @@ draws them on the sheet's platform. The icons are sheetmosaic's own artwork in E
 Pictures are drawn over the cells, in z-order, each an `<img>` with the picture's alt text and its
 image as a `data:` URI in the page (the SVG version where the file has one), cut at the edge of the
 range. A cropped, turned or flipped picture is an image inside a frame, turned and flipped with CSS.
-The page fetches nothing: a linked picture, an EMF, WMF or TIFF image, or an image that cannot be
-read is an empty box (`sm-placeholder`), and reported.
+An EMF that only wraps a bitmap, as most metafile pictures in older workbooks do, is drawn as that
+bitmap, a PNG in the page, where the metafile draws it. The page fetches nothing: a linked
+picture, any other EMF, a WMF or TIFF image, or an image that cannot be read is an empty box
+(`sm-placeholder`), and reported.
 
 Notes and threaded comments are drawn when the sheet is laid out with them
 (`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its

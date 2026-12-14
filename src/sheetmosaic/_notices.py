@@ -185,7 +185,7 @@ for _code, _name, _level in (
     ("picture.transform", "cropped, rotated and flipped pictures", "sheet"),
     ("picture.line", "pictures' outlines", "sheet"),
     ("picture.linked", "linked pictures", "sheet"),
-    ("picture.format", "pictures in EMF, WMF or TIFF", "sheet"),
+    ("picture.format", "pictures in WMF or TIFF, or an EMF that draws more than a bitmap", "sheet"),
     ("picture.unread", "pictures whose image could not be read", "sheet"),
     ("shape", "shapes", "sheet"),
     ("shape.gradient", "shapes' off-center path gradients and gradient outlines", "sheet"),
