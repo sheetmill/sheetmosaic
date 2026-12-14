@@ -82,6 +82,7 @@ Groups:
 - ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
+- ``shape_theme``: the screen suite ``shape_theme``' three windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -145,6 +146,7 @@ from capture import (
     shape_core,
     shape_effects,
     shape_text,
+    shape_theme,
     sparkline_reach,
     sparklines,
     stored_rows,
@@ -198,6 +200,7 @@ GROUPS = {
     "objects_reach": ("objects_reach",),
     "shape_effects": ("shape_effects",),
     "shape_text": ("shape_text",),
+    "shape_theme": ("shape_theme",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -273,6 +276,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "shape_theme": "sheetmosaic capture group shape_theme: window pictures at zoom 100 of shapes "
+    "styled by the theme's fill, line and effect styles and of scheme colors with modifiers, under "
+    "three themes (suite shape_theme)",
     "shape_text": "sheetmosaic capture group shape_text: window pictures at zoom 100 of text in "
     "shapes: anchors, alignments, insets, wrapping, overflow, paragraphs, vertical text, autofit "
     "and five fonts at two sizes (suite shape_text)",
@@ -404,6 +410,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "shape_theme": tuple(
+        Window(
+            "shape_theme",
+            shape_theme.fill(window),
+            (*shape_theme.measured(), "AK1"),
+            shape_theme.MARKERS,
+            shape_theme.ZOOMS,
+            lambda cap, window=window: shape_theme.measure(cap, window),
+            shape_theme.COLUMNS,
+            "AK1",  # above AK2: no object in column AK
+            name=f"shape_theme_{window}",
+            postprocess=shape_theme.postprocess(window),
+        )
+        for window in shape_theme.WINDOWS
+    ),
     "shape_text": tuple(
         Window(
             "shape_text",
