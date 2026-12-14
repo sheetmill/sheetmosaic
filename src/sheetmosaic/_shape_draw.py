@@ -265,8 +265,8 @@ def codes(shape: Shape) -> Iterator[str]:
 
     ``shape.gradient``: a path gradient whose focus is off the center, or of the ``shape`` kind,
     or a gradient or pattern outline (drawn in one color); ``shape.pattern``: a pattern fill or
-    outline; ``shape.effect``: a soft edge or any effect not drawn, a glow wider than 10 pt, an
-    outer shadow's scale or skew, a reflection other than Excel's own (straight down, from the
+    outline; ``shape.effect``: a soft edge or any effect not drawn, an outer shadow's scale or
+    skew, a reflection other than Excel's own (straight down, from the
     shape's bottom edge), and 3-D.
     """
     fill = shape._fill
@@ -281,9 +281,8 @@ def codes(shape: Shape) -> Iterator[str]:
         or any(k not in (None, 0.0) for k in shadow.skew)
     )
     drawn = {name: dict(attrs) for name, attrs, _ in shape._effect_list}
-    wide = _emu(drawn.get("glow", {}).get("rad")) > 10 * 12700
     odd = "reflection" in drawn and not _plain_reflection(drawn["reflection"])
-    if warped or wide or odd or any(e not in _DRAWN_EFFECTS for e in shape._effects):
+    if warped or odd or any(e not in _DRAWN_EFFECTS for e in shape._effects):
         yield "shape.effect"
 
 

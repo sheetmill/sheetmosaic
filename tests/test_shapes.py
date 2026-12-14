@@ -227,11 +227,9 @@ _OFF_CENTER = '<a:path path="circle"><a:fillToRect l="0" t="0" r="100000" b="100
         (_SOLID, _PATTERN, "shape.pattern"),
         ("</xdr:spPr>", '<a:effectLst><a:softEdge rad="63500"/></a:effectLst></xdr:spPr>',
          "shape.effect"),
-        ("</xdr:spPr>", '<a:effectLst><a:glow rad="190500"><a:srgbClr val="FF0000"/></a:glow>'
-         "</a:effectLst></xdr:spPr>", "shape.effect"),
         ("</xdr:spPr>", "<a:scene3d/></xdr:spPr>", "shape.effect"),
     ],
-    ids=["off-center path", "pattern", "soft edge", "glow past 10 pt", "3-D"],
+    ids=["off-center path", "pattern", "soft edge", "3-D"],
 )  # fmt: skip
 def test_what_a_shape_draws_approximately_is_reported(tmp_path, old, new, code):
     shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")
@@ -249,10 +247,10 @@ def test_what_a_shape_draws_approximately_is_reported(tmp_path, old, new, code):
             '<a:path path="rect"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>'
         ),
         '<a:solidFill><a:srgbClr val="00FF00"/></a:solidFill><a:ln><a:noFill/></a:ln><a:effectLst>'
-        '<a:glow rad="63500"><a:srgbClr val="FF0000"/></a:glow><a:innerShdw blurRad="63500" '
+        '<a:glow rad="381000"><a:srgbClr val="FF0000"/></a:glow><a:innerShdw blurRad="63500" '
         'dist="50800" dir="0"><a:srgbClr val="000000"/></a:innerShdw><a:reflection/></a:effectLst>',
     ],
-    ids=["linear", "centered rect path", "glow, inner shadow, reflection"],
+    ids=["linear", "centered rect path", "a 30 pt glow, inner shadow, reflection"],
 )
 def test_what_excel_draws_as_captured_is_not_reported(tmp_path, new):
     shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00")

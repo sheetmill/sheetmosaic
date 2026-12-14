@@ -2189,7 +2189,7 @@ stretched with the box under `scaled`, or a circle or rectangle about the center
 of two colors moves each channel along Excel's curve, `1 - u^1.86` from its higher end (black to
 white is BABABA at its middle on both platforms, not 808080), so the layout gives it as 33 stops
 along the curve, and one of three colors or more blends them evenly (`_shape_draw.gradient`). A
-glow (`GlowDraw`) is the shape's silhouette blurred by a Gaussian of 0.4 of its radius, the
+glow (`GlowDraw`), at every size the capture holds (5 to 30 pt), is the shape's silhouette blurred by a Gaussian of 0.4 of its radius, the
 coverage multiplied by 4 and capped, in its color, under the shape; an inner shadow (the second
 `ShadowDraw`) darkens the side its direction points to: the shape's outside moved against it,
 blurred by half the radius, kept inside the shape, over the fill; a reflection (`ReflectionDraw`)
@@ -2197,8 +2197,7 @@ is the shape mirrored about its frame's bottom, its gap below, blurred by half t
 from its start opacity to its end opacity at its end share of the height. The same on both
 platforms. Approximated and reported: a path gradient whose focus is off the center (drawn about
 it as about the center) or of the `shape` kind, and a gradient outline (its middle color)
-(`shape.gradient`); a pattern fill, its two colors half and half (`shape.pattern`); a glow wider
-than 10 pt, drawn by the same rule, though the capture finds it within the metric up to 30 pt; a
+(`shape.gradient`); a pattern fill, its two colors half and half (`shape.pattern`); a
 soft edge and any other effect, a reflection other than Excel's own, a shadow's scale or skew,
 and 3-D, not drawn (`shape.effect`). What the shadow and the effects do under a turned shape, and
 the head size on a line under a device pixel, are unverified (no capture in this repository
