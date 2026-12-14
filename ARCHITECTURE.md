@@ -2212,14 +2212,14 @@ about a device pixel below and right of where Excel for Windows and the layout d
 suite's default line; its color and width match). The reader keeps the resolved records on the
 shape, privately; the layout resolves them into the draw
 (`_shape_draw.resolve`): `ShapeDraw.parts`, each a `PathDraw` (a path, its fill and its line),
-back to front, the only description of what a shape draws. A rectangle, rounded rectangle,
-ellipse, line and straight connector are one part each, the preset's outline in points from the
-box's center, before the flips and the turn (a rounded rectangle's corners a quarter circle whose radius is
-its adjust value in thousandths of a percent of the shorter side, 16,667 by default; a line and
-a connector from the frame's top-left corner to its bottom right), its fill (a `Paint`: `RRGGBB`
-and an opacity from `alpha`) and line (`LineDraw`), and `ShadowDraw`. Every other preset is
-drawn from Ecma's definition, which xlio ships (`_preset_geometry`: its guides evaluated for the
-box and the shape's adjust values, each path a part): a path whose definition gives a fill mode
+back to front, the only description of what a shape draws. Every preset is drawn from Ecma's
+definition, which xlio ships (`_preset_geometry`: its guides evaluated for the box and the
+shape's adjust values, each path a part, in points from the box's center before the flips and
+the turn, arcs as cubic curves), with its fill (a `Paint`: `RRGGBB` and an opacity from `alpha`),
+its line (`LineDraw`) and `ShadowDraw`; a line and a straight connector take no fill. A path
+starts where Ecma's does; where a dash starts on an ellipse or a rounded rectangle is unverified
+(no capture in this repository yet: the shape suites dash only a rectangle). A path whose
+definition gives a fill mode
 takes the fill darkened or lightened by it (`_shape_draw.SHADES`, fitted on a black fill), one
 of no fill none, and one not stroked no line; the effects take the parts' silhouette. As
 captured on both platforms (`preset_shapes`): every preset's outline within half a device pixel

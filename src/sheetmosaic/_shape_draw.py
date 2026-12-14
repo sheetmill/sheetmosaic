@@ -32,9 +32,6 @@ from sheetmosaic._shape_model import (
 if TYPE_CHECKING:
     from sheetmosaic._shape_theme import Styled
 
-GEOMETRIES = frozenset({"rect", "roundRect", "ellipse", "line", "straightConnector1"})
-"""The preset geometries drawn by their own paths; every other preset Ecma
-defines is drawn from its definition (``_preset_geometry``)."""
 SHADES = {"darken": (0.0, 0.6), "darkenLess": (0.0, 0.8), "lighten": (1.0, 0.4),
           "lightenLess": (1.0, 0.2)}  # fmt: skip
 """Each fill mode as a mix of the fill with black or white: (the mixed color, the fill's share).
@@ -44,11 +41,6 @@ Fitted on a black fill only (``preset_shapes``: a lightened face 60% of the way 
 _OPEN = frozenset({"line", "straightConnector1"})
 _FILLS = frozenset({"noFill", "solidFill", "gradFill", "pattFill"})
 _HEX = frozenset("0123456789ABCDEFabcdef")
-_ROUND_DEFAULT = 16667
-"""A rounded rectangle's default adjust value: its corners' radius in thousandths of a percent of
-the shorter side (Ecma's ``roundRect``)."""
-_KAPPA = 0.5522847498307936
-"""A quarter circle's control points lie this share of its radius along the tangents."""
 
 DASHES: dict[str, tuple[float, ...]] = {
     "dash": (4, 3),
@@ -93,8 +85,9 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
     """Whether the layout draws this shape or connector; else it is reported (``drawing.shape``).
 
     ``found`` is the shape's fill, outline and effects with its theme style applied and its
-    colors resolved (``_shape_theme.styled``). Drawn: a rectangle, rounded rectangle, ellipse,
-    line or straight connector without text, whose style references the theme holds, whose fill
+    colors resolved (``_shape_theme.styled``). Drawn: a preset Ecma defines whose guides evaluate
+    with the shape's adjust values (``_preset_geometry``), without text, whose style references
+    the theme holds, whose fill
     is none, solid, a gradient or a pattern and whose outline is none or one of those fills with
     a width, one line (no compound) centered on the path, a preset dash or none; every color one
     the theme resolves (``_shape_theme.color``). What Excel draws where neither the shape nor a
@@ -104,11 +97,9 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
     shape = item.shape
     if shape is None or item.kind not in ("shape", "connector") or not found.known:
         return False
-    if shape.geometry not in GEOMETRIES and not _evaluates(shape):
+    if not _evaluates(shape):
         return False
     if shape.custom_geometry is not None or _has_text(item.element):
-        return False
-    if shape.geometry == "roundRect" and _adjust(shape.adjustments) is None:
         return False
     if found.fill is None or not _fill_drawn(found.fill):
         return False
@@ -129,7 +120,7 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
 
 
 def _evaluates(shape: Any) -> bool:
-    """Whether a preset outside ``GEOMETRIES`` is Ecma's and evaluates with its adjust values."""
+    """Whether the preset is Ecma's and evaluates with the shape's adjust values."""
     from sheetmosaic._preset_geometry import GeometryError, known, paths
 
     name = shape.geometry
@@ -151,22 +142,6 @@ def _has_text(element: Any) -> bool:
 
 def _local(element: Any) -> str:
     return str(element.tag).rpartition("}")[2]
-
-
-def _adjust(adjustments: tuple[tuple[str, str | None], ...]) -> int | None:
-    """A rounded rectangle's adjust value, or ``None`` when it is not a plain number."""
-    value = _ROUND_DEFAULT
-    for name, formula in adjustments:
-        if name != "adj":
-            continue
-        words = (formula or "").split()
-        if len(words) != 2 or words[0] != "val":
-            return None
-        try:
-            value = int(words[1])
-        except ValueError:
-            return None
-    return max(0, min(value, 50000))
 
 
 def _fill_drawn(fill: xlio.DrawingFill) -> bool:
@@ -404,17 +379,12 @@ def resolve(shape: Shape, width_pt: float, height_pt: float, platform: str) -> R
         shadow = ShadowDraw(
             distance * math.cos(turn), distance * math.sin(turn), blur, shadow_paint
         )
-    if geometry in GEOMETRIES:
-        out.parts = (
-            PathDraw(_path(geometry, width_pt, height_pt, shape._adjustments), fill, line),
-        )
-    else:
-        from sheetmosaic._preset_geometry import paths
+    from sheetmosaic._preset_geometry import paths
 
-        out.parts = tuple(
-            PathDraw(found.path, _shaded(fill, found.fill), line if found.stroke else None)
-            for found in paths(geometry, width_pt, height_pt, shape._adjustments)
-        )
+    out.parts = tuple(
+        PathDraw(found.path, _shaded(fill, found.fill), line if found.stroke else None)
+        for found in paths(geometry, width_pt, height_pt, shape._adjustments)
+    )
     out.shadow = shadow
     _effects(shape, out)
     return out
@@ -575,49 +545,6 @@ def _end(found: xlio.LineEnd | None, line_width: float) -> LineEndDraw | None:
     across = _END_SIZES.get(found.width or "med", 3.0) * line_width
     along = _END_SIZES.get(found.length or "med", 3.0) * line_width
     return LineEndDraw(found.type, across, along)  # type: ignore[arg-type]
-
-
-def _path(
-    geometry: str, w: float, h: float, adjustments: tuple[tuple[str, str | None], ...]
-) -> tuple[PathCommand, ...]:
-    """The preset's outline in a frame ``w`` by ``h``, in points from its center."""
-    left, top, right, bottom = -w / 2, -h / 2, w / 2, h / 2
-    if geometry in _OPEN:
-        return (("move", (left, top)), ("line", (right, bottom)))
-    if geometry == "ellipse":
-        rx, ry = w / 2, h / 2
-        kx, ky = rx * _KAPPA, ry * _KAPPA
-        return (
-            ("move", (right, 0.0)),
-            ("cubic", (right, ky, kx, bottom, 0.0, bottom)),
-            ("cubic", (-kx, bottom, left, ky, left, 0.0)),
-            ("cubic", (left, -ky, -kx, top, 0.0, top)),
-            ("cubic", (kx, top, right, -ky, right, 0.0)),
-            ("close", ()),
-        )
-    if geometry == "roundRect":
-        r = min(w, h) * (_adjust(adjustments) or 0) / 100000
-        if r > 0:
-            k = r * (1 - _KAPPA)
-            return (
-                ("move", (left + r, top)),
-                ("line", (right - r, top)),
-                ("cubic", (right - k, top, right, top + k, right, top + r)),
-                ("line", (right, bottom - r)),
-                ("cubic", (right, bottom - k, right - k, bottom, right - r, bottom)),
-                ("line", (left + r, bottom)),
-                ("cubic", (left + k, bottom, left, bottom - k, left, bottom - r)),
-                ("line", (left, top + r)),
-                ("cubic", (left, top + k, left + k, top, left + r, top)),
-                ("close", ()),
-            )
-    return (
-        ("move", (left, top)),
-        ("line", (right, top)),
-        ("line", (right, bottom)),
-        ("line", (left, bottom)),
-        ("close", ()),
-    )
 
 
 EndShape = tuple[Literal["polygon", "ellipse", "polyline"], tuple[float, ...]]

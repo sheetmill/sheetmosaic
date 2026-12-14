@@ -23,8 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `shape.effect`). Theme-styled shapes, Excel's default rectangle and line among them, are
   drawn with the fill, line and effects their style names in the theme, under the shape's own
   properties, and colors of the theme with their luminance, saturation, shade and tint
-  modifiers as Excel resolves them (`shape_theme`). Every other preset of Ecma's 186 is drawn
-  from its definition, path by path, a path's fill mode (a cube's faces, a can's top) applied to
+  modifiers as Excel resolves them (`shape_theme`). Every preset of Ecma's 186, those five
+  among them, is drawn from its definition, path by path, a path's fill mode (a cube's faces, a can's top) applied to
   its fill and an unstroked path left without an outline: their outlines lie within half a
   device pixel of Excel's on both platforms (`preset_shapes`). A shape with text, or one whose
   adjust values leave its outline undefined, is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
