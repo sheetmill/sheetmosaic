@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom` and `drawing_layers` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom`, `drawing_layers` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -874,7 +874,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2100,9 +2100,10 @@ edge and reported `picture.cut`; one wholly outside it (or an absolute one in a 
 start at A1) is reported `picture.outside`. On a sheet of no value the range laid out is the
 cells its objects reach (pictures, drawn shapes, sparklines, and notes under `notes=`), from A1
 when one is placed absolutely, every column and row of it added; past the bound its objects are
-reported `picture.outside` or `shape.outside` (Excel draws a sparkline there on both platforms,
-`sparkline_reach`; pictures and shapes there, and over columns and rows of their own sizes past
-the values, are unverified, no capture in this repository yet). A picture scales with the sheet's zoom on both
+reported `picture.outside` or `shape.outside`. Captured on both platforms: Excel draws a
+sparkline there (`sparkline_reach`), and pictures and rectangles on a sheet of no value and past
+a sheet's values over a wide column, a tall row and a hidden column where the layout places them
+(`objects_reach`: each box within the `drawing_layers` tolerances). A picture scales with the sheet's zoom on both
 platforms (`picture_zoom`): at zoom 200 each edge lies where it does at 100 in sheet points, within
 a device pixel of the layout's box, so an output draws the box at its own zoom (HTML's `zoom`).
 
