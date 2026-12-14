@@ -33,6 +33,9 @@ class Shape:
         rotation: Clockwise rotation in degrees, its own (``a:xfrm rot``).
         flip_h: Mirrored horizontally, its own.
         flip_v: Mirrored vertically, its own.
+        text: Its text (``xdr:txBody``), paragraphs joined by line feeds and a line break within
+            a paragraph a line feed too, or ``None`` when it has none; whether or not the
+            layout draws it.
     """
 
     anchor: xlio.Anchor
@@ -45,6 +48,7 @@ class Shape:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
+    text: str | None = None
     _fill: xlio.DrawingFill | None = field(default=None, compare=False, repr=False)
     """The fill as xlio reads it (``spPr``'s), or ``None`` when the shape names none."""
     _outline: xlio.DrawingLine | None = field(default=None, compare=False, repr=False)

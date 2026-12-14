@@ -119,6 +119,7 @@ def _shape(
         rotation=item.rotation,
         flip_h=item.flip_h,
         flip_v=item.flip_v,
+        text=_text(found.text if found is not None else None),
         _fill=found.fill if found is not None else None,
         _outline=found.outline if found is not None else None,
         _shadow=found.shadow if found is not None else None,
@@ -130,6 +131,20 @@ def _shape(
         _groups=groups,
         _group_hidden=group_hidden,
     )
+
+
+def _text(body: Any) -> str | None:
+    """A text body's text, or ``None`` for no body or no text.
+
+    Paragraphs are joined by line feeds, and a line break is a line feed.
+    """
+    if body is None:
+        return None
+    text = "\n".join(
+        "".join("\n" if run.kind == "br" else run.text for run in paragraph.runs)
+        for paragraph in body.paragraphs
+    )
+    return text if text.strip() else None
 
 
 def _local(element: Any) -> str:

@@ -323,3 +323,16 @@ def test_html_draws_a_shape_as_its_svg_and_its_shadow_blurred(tmp_path):
     assert '<path d="M-64 -20 L64 -20 L64 20 L-64 20 Z" fill="#1F77B4" stroke="none"/>' in page
     stroke = 'stroke="#D62728" stroke-width="1" stroke-linecap="butt" stroke-linejoin="round"'
     assert f'{stroke} stroke-dasharray="4 3"' in page
+
+
+def test_a_shapes_text_is_read_whether_or_not_it_is_drawn(tmp_path):
+    body = (
+        "</xdr:spPr><xdr:txBody><a:bodyPr/><a:p><a:r><a:t>first</a:t></a:r><a:br/>"
+        "<a:r><a:t>second</a:t></a:r></a:p><a:p><a:r><a:t>third</a:t></a:r></a:p></xdr:txBody>"
+    )
+    path = _book(tmp_path, Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00"))
+    rewrite(path, "xl/drawings/drawing1.xml", lambda t: t.replace("</xdr:spPr>", body, 1))
+    [shape] = sheetmosaic.read(path).shapes
+    assert shape.text == "first\nsecond\nthird"
+    plain = _book(tmp_path, Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00"))
+    assert sheetmosaic.read(plain).shapes[0].text is None
