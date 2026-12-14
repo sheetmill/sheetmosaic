@@ -92,6 +92,12 @@ from sheetmosaic._shape_model import (
     ShapeDraw,
 )
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
+from sheetmosaic._sparkline_model import (
+    SparklineBar,
+    SparklineDraw,
+    SparklineGroup,
+    SparklineMarker,
+)
 from sheetmosaic._table_model import (
     DifferentialFormat,
     Table,
@@ -188,6 +194,10 @@ __all__ = [
     "SlantedBorders",
     "SortBy",
     "SortCondition",
+    "SparklineBar",
+    "SparklineDraw",
+    "SparklineGroup",
+    "SparklineMarker",
     "SpillEdge",
     "Support",
     "Table",
