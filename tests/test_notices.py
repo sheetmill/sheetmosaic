@@ -40,6 +40,7 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
+    "control": "only on a sheet with form controls, which All has none of; tests/test_controls.py",
     "print.area_unusable": "only with render(print_area=True); tests/test_view_drawn.py",
     "format.refused": "tests/test_layout.py and tests/test_cli.py",
     "value.unshowable": "tests/test_layout.py",

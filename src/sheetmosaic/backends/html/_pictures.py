@@ -19,8 +19,10 @@ import html
 import itertools
 import math
 from collections.abc import Callable
+from html import escape
 from typing import TYPE_CHECKING, TextIO
 
+from sheetmosaic._control_model import ControlDraw, ControlPart
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetmosaic._picture_model import Image, PictureDraw
 from sheetmosaic._shape_draw import ends
@@ -64,11 +66,12 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
             continue
         box = f"left:{x - left}px;top:{y - top}px;width:{width}px;height:{height}px"
         scale = 4 / 3 * page.zoom / 100
-        mark = (
-            _picture(draw, box, scale)
-            if isinstance(draw, PictureDraw)
-            else _shape(draw, box, scale, _ids(page))
-        )
+        if isinstance(draw, PictureDraw):
+            mark = _picture(draw, box, scale)
+        elif isinstance(draw, ControlDraw):
+            mark = _control(draw, box, scale, page)
+        else:
+            mark = _shape(draw, box, scale, _ids(page))
         if mark:
             marks.append(mark)
     if not marks:
@@ -221,6 +224,45 @@ def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> s
         f"{_marks(draw, scale, ids, inner=reach)}</g></svg>"
     )
     return f'<div class="sm-shape" style="{box}">{"".join(marks)}</div>'
+
+
+def _control(draw: ControlDraw, box: str, scale: float, page: Page) -> str:
+    """A form control's markup: an SVG of its parts, back to front, and its text.
+
+    The layout resolved every part (``ControlDraw.parts``, in points from the box's corner) and
+    placed each run of text in sheet points (``ControlDraw.text``).
+    """
+    shapes = "".join(_part(part, scale) for part in draw.parts)
+    runs = []
+    for run in draw.text:
+        x = (run.x - draw.left) * scale
+        y = (run.y - draw.top) * scale
+        weight = "font-weight:bold;" if run.font.bold else ""
+        slant = "font-style:italic;" if run.font.italic else ""
+        color = f"#{run.color}" if run.color else "#000000"
+        runs.append(
+            f'<text x="{_px(x)}" y="{_px(y)}" style="font-family:{_family(run.font.name)};'
+            f'font-size:{_px(run.font.size * scale)}px;{weight}{slant}" fill="{color}">'
+            f"{escape(run.text)}</text>"
+        )
+    return (
+        f'<div class="sm-control" style="{box}"><svg class="sm-draw" overflow="hidden" '
+        f'width="100%" height="100%">{shapes}{"".join(runs)}</svg></div>'
+    )
+
+
+def _part(part: ControlPart, scale: float) -> str:
+    fill = _paint("fill", part.fill) if part.fill is not None else 'fill="none"'
+    line = ""
+    if part.line is not None:
+        line = f' {_paint("stroke", part.line.paint)} stroke-width="{_px(part.line.width * scale)}"'
+    return f'<path d="{_d(part.path, scale)}" {fill}{line}/>'
+
+
+def _family(name: str) -> str:
+    """A font family for CSS: the name quoted, with a generic family after it."""
+    safe = "".join(c for c in name if c.isalnum() or c in " -_")
+    return f"&quot;{safe}&quot;, sans-serif"
 
 
 def _frame(draw: ShapeDraw) -> tuple[float, float]:

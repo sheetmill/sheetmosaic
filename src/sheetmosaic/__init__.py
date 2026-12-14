@@ -17,7 +17,7 @@ from sheetmosaic._conditional_model import (
     IconDraw,
     IconSet,
 )
-from sheetmosaic._control_model import Control
+from sheetmosaic._control_model import Control, ControlDraw, ControlPart
 from sheetmosaic._fill_border_model import (
     Borders,
     BorderStyle,
@@ -134,6 +134,8 @@ __all__ = [
     "Comment",
     "ConditionalRule",
     "Control",
+    "ControlDraw",
+    "ControlPart",
     "DataBar",
     "DataBarDraw",
     "Diagonal",

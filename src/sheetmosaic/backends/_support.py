@@ -31,11 +31,12 @@ def _no_pictures() -> dict[str, Support]:
     """Pictures and shapes in an output that draws none: each of their codes left out."""
     none = _omit("not_implemented", "pictures are drawn only in HTML so far")
     shapes = _omit("not_implemented", "shapes are drawn only in HTML so far")
+    controls = _omit("not_implemented", "form controls are drawn only in HTML so far")
     lines = _omit("not_implemented", "sparklines are drawn only in HTML so far")
     return (
         dict.fromkeys(_PICTURE_CODES, none)
         | dict.fromkeys(_SHAPE_CODES, shapes)
-        | {"sparkline": lines}
+        | {"sparkline": lines, "control": controls}
     )
 
 
@@ -165,6 +166,7 @@ def html(
         "picture": SHOWN,
         "picture.transform": SHOWN,
         "shape": SHOWN,
+        "control": SHOWN,
         "sparkline": SHOWN,
         "picture.line": _approx("drawn without its outline", "not_implemented"),
         "shape.gradient": _approx(

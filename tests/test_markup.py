@@ -46,6 +46,7 @@ PAYLOAD = (
 HTML_TAGS = {
     "html", "head", "meta", "title", "style", "body", "div", "table", "colgroup", "col", "thead",
     "tbody", "tr", "td", "th", "span", "details", "summary", "ul", "li", "a", "i", "img",
+    "svg", "path", "text",  # a form control's parts and text
 }  # fmt: skip
 HTML_ATTRIBUTES = {
     "data-color-scheme",
@@ -64,11 +65,24 @@ HTML_ATTRIBUTES = {
     "id",
     "alt",
     "src",
+    # a form control's SVG: its paths' outlines and paints, its text's place
+    "d",
+    "fill",
+    "fill-opacity",
+    "stroke",
+    "stroke-opacity",
+    "stroke-width",
+    "x",
+    "y",
+    "overflow",
+    "width",
+    "height",
 }
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
     "margin-top", "border-left-color", "border-top-color", "letter-spacing", "text-decoration",
     "background-position", "line-height", "position", "transform", "border-width", "box-shadow",
+    "font-family", "font-size", "font-weight", "font-style",
 }  # fmt: skip
 MARKDOWN_TAGS = {"table", "thead", "tbody", "tr", "th", "td", "br", "p", "strong", "em", "a"}
 LINK_SCHEMES = ("http", "https", "mailto")
@@ -733,6 +747,37 @@ def note_fill(tmp_path):
     return _note(tmp_path, fill=escape(PAYLOAD).replace('"', "&quot;"))
 
 
+def _control(tmp_path, old, new, item=None):
+    """The suite ``controls``' window ``kinds``, its VML's first ``old`` replaced by ``new``."""
+    from capture import controls
+
+    wb = openpyxl.Workbook()
+    controls.fill("kinds")(wb.active)
+    if item is not None:
+        wb.active["AO3"] = item  # the drop-down's chosen item
+    path = save(wb, tmp_path / "book.xlsx")
+    controls.postprocess("kinds")(path)
+    if old:
+        rewrite(path, "xl/drawings/vmlDrawing1.vml", lambda t: t.replace(old, new, 1))
+    return path
+
+
+def control_caption(tmp_path):
+    return _control(tmp_path, ">Press<", f">{escape(PAYLOAD)}<")
+
+
+def control_face(tmp_path):
+    return _control(tmp_path, 'face="Calibri"', f"face={quoteattr(PAYLOAD)}")
+
+
+def control_color(tmp_path):
+    return _control(tmp_path, 'color="#000000"', f"color={quoteattr(PAYLOAD)}")
+
+
+def control_item(tmp_path):
+    return _control(tmp_path, "", "", item=PAYLOAD)
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -749,6 +794,7 @@ SOURCES = [
     table_dxf_rgb, table_own_style_name,
     picture_description, picture_name, picture_content_type, picture_sniffed_type, picture_svg,
     note_author, note_text, note_fill,
+    control_caption, control_face, control_color, control_item,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -798,10 +844,12 @@ REACHES = {
         "table_totals_label", "table_dxf_rgb", "table_own_style_name",
         "picture_name", "picture_content_type", "picture_sniffed_type", "picture_svg",
         "note_author", "note_text", "note_fill",  # notes are not drawn yet
+        "control_color",  # a control's run color kept to six hex digits
     },
     "attribute": {
         "normal_font_name", "hyperlink_target", "hyperlink_mailto", "hyperlink_tooltip",
         "hyperlink_formula", "theme_font_name", "run_font_name", "picture_description",
+        "control_face",  # in font-family, kept to letters, digits and spaces
     },
 }  # fmt: skip
 

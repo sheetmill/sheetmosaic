@@ -25,6 +25,7 @@ from sheetmosaic._text_model import TextDirection, TextRule
 if TYPE_CHECKING:
     from sheetmosaic._census import Presence
     from sheetmosaic._comment_model import NoteDraw
+    from sheetmosaic._control_model import ControlDraw
     from sheetmosaic._model import Sheet
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import PictureDraw
@@ -240,7 +241,9 @@ class RenderedSheet:
     """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
     shapes: tuple[ShapeDraw, ...] = ()
     """In ``excel`` mode, the shapes the range shows, placed, in z-order (§4.22)."""
-    objects: tuple[PictureDraw | ShapeDraw, ...] = ()
+    controls: tuple[ControlDraw, ...] = ()
+    """In ``excel`` mode, the form controls the range shows, placed and resolved (§4.25)."""
+    objects: tuple[PictureDraw | ShapeDraw | ControlDraw, ...] = ()
     """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
     (§4.22): an output draws them in this order, each over the ones before."""
     sparklines: tuple[SparklineDraw, ...] = ()

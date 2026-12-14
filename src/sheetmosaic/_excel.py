@@ -543,6 +543,7 @@ def _picture_edges(
     objects = (
         sheet.pictures
         or any(s._drawn for s in sheet.shapes)
+        or sheet.controls
         or sheet.sparkline_groups
         or (notes != "off" and (sheet.comments or sheet.threaded_comments))
     )

@@ -146,6 +146,7 @@ def _laid_out(
         borders=draft.extra.get("borders"),
         pictures=draft.extra.get("pictures", ()),
         shapes=draft.extra.get("shapes", ()),
+        controls=draft.extra.get("controls", ()),
         objects=draft.extra.get("objects", ()),
         sparklines=draft.extra.get("sparklines", ()),
         notes=draft.extra.get("notes", ()),
@@ -236,7 +237,9 @@ def _cells(draft: Draft) -> None:
     )
 
 
-_TYPED = frozenset({"outline", "borders", "pictures", "shapes", "objects", "sparklines", "notes"})
+_TYPED = frozenset(
+    {"outline", "borders", "pictures", "shapes", "controls", "objects", "sparklines", "notes"}
+)
 """Pass results that have a typed field of their own on ``RenderedSheet``."""
 
 PASSES: list[Pass] = [

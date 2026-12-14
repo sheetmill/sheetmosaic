@@ -22,6 +22,7 @@ import xlio
 from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
+from sheetmosaic._read_controls import KINDS as CONTROL_KINDS
 from sheetmosaic._read_pictures import undrawn_shapes
 from sheetmosaic._shape_theme import NO_THEME, ShapeTheme
 from sheetmosaic._style import Code
@@ -56,7 +57,6 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "drawing.shape": ("omitted", "not_implemented", ""),
     "drawing.other": ("omitted", "not_implemented", ""),
     "drawing.ole": ("omitted", "not_implemented", ""),
-    "control": ("omitted", "not_implemented", ""),
     "picture.background": ("omitted", "not_implemented", ""),
     "sheet.tab_color": (
         "omitted",
@@ -428,11 +428,12 @@ def _unknown_rules(collector: Collector, rules: Iterable[ET.Element]) -> None:
 
 @rule("oleObjects", "controls")
 def _embedded(context: SheetContext, child: ET.Element) -> None:
-    local = _local(child)[0]
-    item, code = ("oleObject", "drawing.ole") if local == "oleObjects" else ("control", "control")
-    count = sum(1 for e in child.iter() if _local(e)[0] == item)
+    """Embedded objects; form controls are read (``Sheet.controls``) and counted by the census."""
+    if _local(child)[0] != "oleObjects":
+        return
+    count = sum(1 for e in child.iter() if _local(e)[0] == "oleObject")
     if count and context.objects:
-        _report(context.collector, code, count=count)
+        _report(context.collector, "drawing.ole", count=count)
 
 
 @rule("extLst")
@@ -582,7 +583,10 @@ def _xfrm(item: ET.Element, name: str, x: str, y: str) -> tuple[float, float] | 
 
 
 def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:
-    """Form controls in a legacy (VML) drawing; notes are reported from the comments part.
+    """Form controls of a legacy (VML) drawing the reader does not read, as ``drawing.other``.
+
+    An edit box, a dialog's frame; notes are reported from the comments part, and the controls
+    read are counted by the census (``control``).
 
     VML is often not well-formed XML, so it is searched, not parsed. A part over ``limit``
     bytes is refused before it is read, as xlio refuses it when it reads notes' boxes.
@@ -593,9 +597,10 @@ def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None
         data = parts.read(part)
     except KeyError:
         return
-    controls = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note")
-    if controls:
-        _report(collector, "control", count=controls)
+    read = {k.encode() for k in CONTROL_KINDS}
+    others = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note" and kind not in read)
+    if others:
+        _report(collector, "drawing.other", count=others)
 
 
 def _children(elements: Iterable[ET.Element]) -> Iterator[ET.Element]:

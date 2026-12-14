@@ -62,6 +62,7 @@ one is reported by the outputs that leave it out or approximate it.
 | `shape.gradient` | shapes' off-center path gradients and gradient outlines | sheet |
 | `shape.pattern` | shapes' pattern fills | sheet |
 | `shape.effect` | shapes' effects not drawn as Excel draws them | sheet |
+| `control` | form controls | sheet |
 | `sparkline` | sparklines | sheet |
 | `comment` | notes | cells |
 | `comment.threaded` | threaded comments | cells |
@@ -94,7 +95,6 @@ The reader reports these, whatever the output.
 | `drawing.shape` | shapes and text boxes | sheet |
 | `drawing.other` | other drawn objects | sheet |
 | `drawing.ole` | embedded objects | sheet |
-| `control` | form controls | sheet |
 | `picture.background` | background pictures | sheet |
 | `font.cut` | fonts past Excel's font table | cells |
 | `sheet.tab_color` | tab colors | sheet |

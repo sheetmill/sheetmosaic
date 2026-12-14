@@ -74,6 +74,8 @@ class Control:
         default=(), repr=False, compare=False
     )
     """The caption's runs: text, face, size in points, ``RRGGBB``, bold, italic."""
+    _dx: int | None = field(default=None, repr=False, compare=False)
+    """Its properties part's ``dx``: a list box's scroll track, in control pixels, less one."""
     _order: int | None = field(default=None, repr=False, compare=False)
     """Its place in the drawing part's order, where it has an entry there; else ``None``."""
 
@@ -107,7 +109,8 @@ class ControlDraw:
         width: Its box's width.
         height: Its box's height.
         parts: What it draws, back to front: faces, frames, marks and arrows.
-        text: Its text: each run placed at its baseline's left end, in the control's frame.
+        text: Its caption, or a drop-down's chosen item, as runs in sheet points, each clipped
+            to the control's box.
     """
 
     control: Control
@@ -116,4 +119,4 @@ class ControlDraw:
     width: float
     height: float
     parts: tuple[ControlPart, ...] = ()
-    text: tuple[tuple[float, float, TextRun], ...] = ()
+    text: tuple[TextRun, ...] = ()

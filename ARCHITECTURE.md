@@ -2369,6 +2369,28 @@ hidden row shrinks with the rows. Excel saves each control in the drawing part t
 shape that names its VML shape (`a14:compatExt`): the reader takes that for the control's place
 in the drawing's order and reads no shape from it (`_read_pictures.control_entry`).
 
+The `excel` layout places each control with the drawing's objects (`RenderedSheet.controls`,
+`ControlDraw`, and in `RenderedSheet.objects`): by its entry's anchor as a picture is placed,
+else by its VML anchor as a note box is; a control with an entry in the drawing part takes its
+place in the drawing's order (captured on both platforms, `controls`: a button between two
+rectangles draws over the first and under the second), one of VML only goes after every drawing
+object (unverified). Its look is resolved into parts (`ControlPart`, filled paths in points from
+the box's corner) and runs of text, in control pixels, the unit of a VML anchor's offsets (1 pt
+on the Mac, 0.75 on Windows), in which most of a control measures the same on both platforms
+(`_control_draw`): a button's face with a shadow two pixels wide on its right and bottom; a check
+box's square of 13 pixels, 5 in, its caption 22 in; an option button's ring of 12; a drop-down's
+field with a sunken edge and an arrow button as wide as the field is tall; a list box's sunken
+top and left edges and its scroll track (22 pixels on Windows, or its properties part's `dx` and
+one), without its items, which Excel draws in none of the captured forms; a spinner's two arrow
+buttons; a group box's frame on its box, broken under its caption. The Mac draws check boxes and
+option buttons flat and black where Windows sinks them, and scroll bars with arrows and a dotted
+track where Windows draws a flat track and a thumb. Measured by region colors
+(`tests/test_suite_controls.py`): the face, shadow and dark shadow pixels' counts within 14% of
+the capture's and their box within two device pixels, the outliers named (a scroll bar across,
+the Mac's short scroll bars, Windows' option rings, which Excel draws without antialiasing). The
+caption's and the item's text is placed approximately (the item's font approximated: Tahoma 8
+on Windows, Helvetica 12 on the Mac).
+
 ## 5. Reading
 
 sheetmosaic reads a workbook through xlio (`xlio==0.9.*`), the sheetmill project's xlsx reader, after a check

@@ -17,6 +17,9 @@ from typing import TYPE_CHECKING, Literal, TypeAlias
 import xlformat
 import xlio
 
+from sheetmosaic._control_draw import PIXEL as CONTROL_PIXEL
+from sheetmosaic._control_draw import resolve as resolve_control
+from sheetmosaic._control_model import Control, ControlDraw
 from sheetmosaic._model import Row
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW
 from sheetmosaic._picture_model import Picture, PictureDraw
@@ -64,7 +67,7 @@ def transformed(picture: Picture) -> bool:
 
 
 def presence(rendered: RenderedSheet) -> dict[str, int]:
-    """The census's picture codes and their counts.
+    """The census's picture, shape and control codes and their counts.
 
     In ``excel`` mode the pictures placed, and how each can be drawn; in the others, which place
     none, only the count of the pictures the sheet draws.
@@ -76,6 +79,7 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
             "shape": sum(
                 1 for s in sheet.shapes if s._drawn and not s.hidden and not s._group_hidden
             ),
+            "control": sum(1 for c in sheet.controls if not c.hidden),
         }
     pictures = [draw.picture for draw in rendered.pictures]
     counts = {
@@ -83,6 +87,7 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
         "picture.transform": 0,
         "picture.line": 0,
         "shape": len(rendered.shapes),
+        "control": len(rendered.controls),
         "shape.gradient": 0,
         "shape.pattern": 0,
         "shape.effect": 0,
@@ -114,15 +119,23 @@ def pictures_pass(draft: Draft) -> None:
     as far as the range's edge and reported.
     """
     sheet = draft.sheet
-    objects: list[Picture | Shape] = sorted(
-        [*sheet.pictures, *(s for s in sheet.shapes if s._drawn)], key=lambda o: o._order
-    )
+    listed: list[Picture | Shape | Control] = [
+        *sheet.pictures,
+        *(s for s in sheet.shapes if s._drawn),
+        *sheet.controls,
+    ]
+    # A control with an entry in the drawing part takes its place there (captured on both
+    # platforms, controls). One of VML only goes after every drawing object
+    # (unverified: no capture in this repository yet).
+    objects = sorted(listed, key=lambda o: math.inf if o._order is None else o._order)
     if draft.mode != "excel" or not objects:
         return
     if not draft.rows or not draft.columns:  # nothing laid out: every shown object is outside
         for item in objects:
-            if not item.hidden and not item._group_hidden:
-                kind = "picture" if isinstance(item, Picture) else "shape"
+            if not item.hidden and not getattr(item, "_group_hidden", False):
+                kind = _kind(item)
+                if kind == "control":
+                    continue  # no code of its own yet: left out with the range
                 draft.notes.add(
                     f"{kind}.outside", "omitted", "not_implemented", detail=item.name or ""
                 )
@@ -132,12 +145,16 @@ def pictures_pass(draft: Draft) -> None:
     rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
-    placed: list[PictureDraw | ShapeDraw] = []
+    placed: list[PictureDraw | ShapeDraw | ControlDraw] = []
+    platform = sheet.platform.name
     for item in objects:
-        if item.hidden or item._group_hidden:
+        if item.hidden or getattr(item, "_group_hidden", False):
             continue
-        kind = "picture" if isinstance(item, Picture) else "shape"
-        box = _box(item.anchor, columns, rows, corner == (1, 1))
+        kind = _kind(item)
+        if isinstance(item, Control):
+            box = _control_box(item.anchor, columns, rows, corner == (1, 1), platform)
+        else:
+            box = _box(item.anchor, columns, rows, corner == (1, 1))
         if box is not None:
             if box[2] <= 0 or box[3] <= 0:
                 continue  # Excel draws nothing
@@ -145,12 +162,20 @@ def pictures_pass(draft: Draft) -> None:
             right, bottom = left + width, top + height
             if left >= columns.end or top >= rows.end or right <= 0 or bottom <= 0:
                 box = None  # wholly past the range
+            elif kind == "control":
+                pass  # drawn as far as the range's edge, with no code of its own yet
             elif left < 0 or top < 0 or right > columns.end or bottom > rows.end:
                 draft.notes.add(
                     f"{kind}.cut", "approximated", "not_implemented", detail=item.name or ""
                 )
+        if box is None and kind == "control":
+            continue
         if box is None:
             draft.notes.add(f"{kind}.outside", "omitted", "not_implemented", detail=item.name or "")
+            continue
+        if isinstance(item, Control):
+            parts, text = resolve_control(item, *box, platform)
+            placed.append(ControlDraw(item, *box, parts, text))
             continue
         place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
@@ -164,6 +189,7 @@ def pictures_pass(draft: Draft) -> None:
                                     found.reflection))  # fmt: skip
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))
     draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
+    draft.extra["controls"] = tuple(d for d in placed if isinstance(d, ControlDraw))
     draft.extra["objects"] = tuple(placed)
 
 
@@ -284,6 +310,43 @@ def _at(marker: xlio.Marker, columns: _Axis, rows: _Axis) -> tuple[float, float]
     return x, y
 
 
+def _kind(item: Picture | Shape | Control) -> str:
+    return (
+        "picture"
+        if isinstance(item, Picture)
+        else "shape"
+        if isinstance(item, Shape)
+        else ("control")
+    )
+
+
+def _control_box(
+    anchor: xlio.Anchor | tuple[int, ...] | None,
+    columns: _Axis,
+    rows: _Axis,
+    from_a1: bool,
+    platform: str,
+) -> tuple[float, float, float, float] | None:
+    """A control's box: its entry's anchor as a picture's, else its VML anchor as a note box's.
+
+    A VML anchor's pixel is 1 pt on the Mac and 0.75 on Windows, on the cells; a hidden row
+    shrinks the box.
+    """
+    if anchor is None:
+        return None
+    if not isinstance(anchor, tuple):
+        return _box(anchor, columns, rows, from_a1)
+    if len(anchor) != 8:
+        return None
+    pixel = CONTROL_PIXEL.get(platform, 0.75)
+    c0, dx0, r0, dy0, c1, dx1, r1, dy1 = anchor
+    x0 = columns.get(c0 + 1)[0] + max(dx0, 0) * pixel
+    y0 = rows.get(r0 + 1)[0] + max(dy0, 0) * pixel
+    x1 = columns.get(c1 + 1)[0] + max(dx1, 0) * pixel
+    y1 = rows.get(r1 + 1)[0] + max(dy1, 0) * pixel
+    return x0, y0, x1 - x0, y1 - y0
+
+
 def _box(
     anchor: xlio.Anchor, columns: _Axis, rows: _Axis, from_a1: bool
 ) -> tuple[float, float, float, float] | None:
@@ -369,7 +432,7 @@ def reach(
     rows: Callable[[int], float],
     from_a1: bool,
 ) -> tuple[int, int, int, int] | None:
-    """The cells the sheet's shown pictures cover, or ``None`` without one.
+    """The cells the sheet's shown pictures, shapes and controls cover, or ``None`` without one.
 
     First column, first row, last column and last row, 1-based; ``columns`` and ``rows`` give an
     index's size in points.
@@ -378,12 +441,23 @@ def reach(
     the sheet's grid, so that no number in the file can ask for more of it.
     """
     found = None
-    shown: tuple[Picture | Shape, ...] = (*sheet.pictures, *(s for s in sheet.shapes if s._drawn))
+    shown: tuple[Picture | Shape | Control, ...] = (
+        *sheet.pictures,
+        *(s for s in sheet.shapes if s._drawn),
+        *sheet.controls,
+    )
     for item in shown:
         anchor = item.anchor
-        if item.hidden or item._group_hidden:
+        if item.hidden or getattr(item, "_group_hidden", False) or anchor is None:
             continue
-        if anchor.kind == "absolute":
+        if isinstance(anchor, tuple):  # a control's VML anchor: cells and pixel offsets
+            if len(anchor) != 8:
+                continue
+            c0 = min(max(anchor[0], 0) + 1, MAX_COLUMN)
+            r0 = min(max(anchor[2], 0) + 1, MAX_ROW)
+            c1 = min(max(anchor[4] + (anchor[5] > 0), 0), MAX_COLUMN)
+            r1 = min(max(anchor[6] + (anchor[7] > 0), 0), MAX_ROW)
+        elif anchor.kind == "absolute":
             if anchor.pos is None or anchor.ext is None or not from_a1:
                 continue
             c0, x = _walk(columns, 1, anchor.pos[0] / EMU, MAX_COLUMN)

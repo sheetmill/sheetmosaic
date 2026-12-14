@@ -131,6 +131,10 @@ Everything below is importable from `sheetmosaic`.
    A :class:`Control`'s kind: ``"button"``, ``"check_box"``, ``"option_button"``,
    ``"drop_down"``, ``"list_box"``, ``"spinner"``, ``"scroll_bar"``, ``"group_box"`` or
    ``"label"``.
+.. autoclass:: sheetmosaic.ControlDraw
+   :members:
+.. autoclass:: sheetmosaic.ControlPart
+   :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
 .. autoclass:: sheetmosaic.ThreadedComment

@@ -26,6 +26,7 @@ frame) stays reported (``control``)."""
 _CHECKED: dict[str, CheckState] = {"1": "checked", "2": "mixed", "Checked": "checked",
                                    "Mixed": "mixed"}  # fmt: skip
 _CELL = re.compile(r"^\$?([A-Za-z]{1,3})\$?(\d{1,7})$")
+_COLOR = re.compile(r"^#?([0-9A-Fa-f]{6})$")
 _HIDDEN = re.compile(r"visibility\s*:\s*hidden", re.I)
 MAX_ITEMS = 32767
 """The most items read from a drop-down's or list box's range (Excel's own limit)."""
@@ -100,10 +101,7 @@ def _control(
             found = values(CellRange(linked[0], linked[1], linked[0], linked[1])).get(linked)
             checked, sel, value = _linked(kind, found, checked, sel, value)
     selected = tuple(n for n in _numbers(multi) if n > 0) or ((sel,) if sel else ())
-    runs = tuple(
-        (r.text, r.face, r.size, (r.color or "").lstrip("#").upper() or None, r.bold, r.italic)
-        for r in shape.text
-    )
+    runs = tuple((r.text, r.face, r.size, _rgb(r.color), r.bold, r.italic) for r in shape.text)
     text = "".join(r[0] for r in runs) or None
     anchor = entry.anchor if entry is not None and entry.anchor is not None else shape.anchor
     return Control(
@@ -123,6 +121,7 @@ def _control(
         _flat=flat,
         _horizontal=horizontal,
         _runs=runs,
+        _dx=props.dx if props is not None else None,
         _order=order,
     )  # fmt: skip
 
@@ -148,6 +147,12 @@ def _linked(
     if kind in ("spinner", "scroll_bar"):
         return checked, sel, number
     return checked, sel, value
+
+
+def _rgb(text: str | None) -> str | None:
+    """A text run's ``#RRGGBB`` as ``RRGGBB``; anything else (a name, a stray string) ``None``."""
+    found = _COLOR.match((text or "").strip())
+    return found.group(1).upper() if found else None
 
 
 def _integer(text: str | None) -> int | None:
