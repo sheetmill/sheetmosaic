@@ -75,8 +75,8 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
-- ``preset_shapes``: the screen suite ``preset_shapes``' five windows (every preset shape filled
-  and outlined, and at other adjust values), as ``controls``'.
+- ``preset_shapes``: the screen suite ``preset_shapes``' six windows (every preset shape filled
+  and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
 - ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
@@ -322,7 +322,8 @@ PURPOSES = {
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
     "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
-    "every preset shape, filled and outlined, and at other adjust values (suite preset_shapes)",
+    "every preset shape, filled and outlined, at other adjust values, and the shaded ones in "
+    "colors, gridlines shown (suite preset_shapes)",
     "pivot_styles": "sheetmosaic capture group pivot_styles: window pictures at zoom 100 of pivot "
     "tables in built-in styles, in compact, outline and tabular form and with each style option, "
     "with each cell's displayed format (suite pivot_styles)",
@@ -626,12 +627,12 @@ WINDOWS_OF = {
         Window(
             "preset_shapes",
             preset_shapes.fill(window),
-            ("A1", "AO1"),
+            ("A1", *preset_shapes.measured()),
             preset_shapes.MARKERS,
             preset_shapes.ZOOMS,
             lambda cap, window=window: preset_shapes.measure(cap, window),
             preset_shapes.COLUMNS,
-            "A1",  # above and left of every shape; gridlines are hidden
+            "A1",  # above and left of every shape
             name=f"preset_shapes_{window}",
             postprocess=preset_shapes.postprocess(window),
         )

@@ -8,13 +8,19 @@ Each of Ecma's 186 presets (xlio's ``presets.shape_names``) at its default adjus
 absolutely anchored box of 80 by 100 pt, 17 to a row and 120 pt apart, in two looks: ``fill``
 (solid black, no outline) and ``line`` (no fill, a 2 pt black outline), each look over two
 windows (``fill_1``, ``fill_2``, ``line_1``, ``line_2``) so that Excel for Windows' smaller
-window holds them; and ``adjusted``: presets whose guides clamp or branch on their adjust values,
-filled, at other values than their defaults (``ADJUSTED``). Gridlines are hidden.
+window holds them; ``adjusted``: presets whose guides clamp or branch on their adjust values,
+filled, at other values than their defaults (``ADJUSTED``); and ``colors``: the presets whose
+paths darken or lighten the fill (``SHADED``), each in every fill of ``COLORS``.
 
 Each shape's region, its box and 8 pt around it, is kept whole: every row of device pixels, as
-luma in 16 levels, run-length encoded (``F*12``), with the box's corner in the region's device
-pixels and the grid's scale, as located from the markers. ``read`` writes
-``tests/captures/preset_shapes.tsv.gz``.
+luma in 16 levels, run-length encoded (``F*12``), and in the window ``colors`` as ``RRGGBB`` too
+(``rgb``). The box's corner is in the region's device pixels, from the gridlines nearest it on
+screen: the nearest column's left gridline, found along row 1, and the nearest row's top
+gridline, found down column ``LINES`` (both clear of every shape), plus the box's distance from that
+gridline in Excel's geometry at the grid's scale. The region's gridline columns
+and rows are listed (``grid_x``, ``grid_y``), so that a reader can tell a gridline from a
+shape's edge. The markers (``MARKERS``) lie off the headings and outside every region. ``read``
+writes ``tests/captures/preset_shapes.tsv.gz``.
 """
 
 from __future__ import annotations
@@ -33,7 +39,11 @@ ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "preset_shapes"
 OUTPUT = ROOT / "tests" / "captures" / "preset_shapes.tsv.gz"
 ZOOMS = (100,)
-MARKERS = ("A1", "AN49")
+MARKERS = ("B53", "AN2")
+"""Below and right of every shape's region, off the headings, far apart both ways."""
+LINES = "AK"
+"""A column right of every shape, whose cells' top gridlines give each row's on screen."""
+LAST_ROW = 52
 BOX = (80.0, 100.0)
 STEP = (100.0, 120.0)
 """Where each box starts from the one before it, across and down, in points."""
@@ -41,8 +51,14 @@ ORIGIN = (20.0, 20.0)
 """The first box's corner, in points from A1's."""
 ACROSS = 17
 MARGIN = 8.0
-COLUMNS = ("window", "shape", "look", "adjust", "left", "top", "box_x", "box_y", "scale_x",
-           "scale_y", "row", "luma")  # fmt: skip
+COLUMNS = ("window", "shape", "look", "adjust", "fill", "left", "top", "box_x", "box_y",
+           "scale_x", "scale_y", "grid_x", "grid_y", "row", "luma", "rgb")  # fmt: skip
+SHADED = ("bevel", "cube", "can", "foldedCorner", "actionButtonHome", "actionButtonInformation")
+"""Presets whose paths take the fill darkened or lightened: between them every fill mode
+(``bevel`` all four, ``actionButtonInformation`` darken and lighten)."""
+COLORS = ("FF0000", "0000FF", "00B050", "808080", "FFC000", "FFFFFF", "7F3F00", "accent1")
+"""The window ``colors``' fills: primaries, a mid gray, a light and a dark color, white, and the
+theme's first accent (``a:schemeClr``, 4F81BD in the theme openpyxl writes)."""
 ADJUSTED: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = (
     ("roundRect", (("adj", 50000),)),
     ("roundRect", (("adj", 0),)),
@@ -130,12 +146,30 @@ def cases(window: str) -> list[tuple[str, str, tuple[tuple[str, int], ...]]]:
     half = (len(names) + 1) // 2
     if window == "adjusted":
         return [(name, "fill", adjust) for name, adjust in ADJUSTED]
+    if window == "colors":
+        return [(name, "fill", ()) for _ in COLORS for name in SHADED]
     look, part = window.split("_")
     chosen = names[:half] if part == "1" else names[half:]
     return [(name, look, ()) for name in chosen]
 
 
-WINDOWS = ("fill_1", "fill_2", "line_1", "line_2", "adjusted")
+def fill_color(window: str, k: int) -> str:
+    """The ``k``-th shape's fill: ``RRGGBB``, ``accent1``, or ``""`` for none."""
+    if window == "colors":
+        return COLORS[k // len(SHADED)]
+    return "000000" if cases(window)[k][1] == "fill" else ""
+
+
+WINDOWS = ("fill_1", "fill_2", "line_1", "line_2", "adjusted", "colors")
+
+
+def measured() -> tuple[str, ...]:
+    """The cells whose geometry ``measure`` needs: row 1 to column ``LINES``, and ``LINES`` down."""
+    from openpyxl.utils import column_index_from_string, get_column_letter
+
+    last = column_index_from_string(LINES)
+    return (*(f"{get_column_letter(c)}1" for c in range(2, last + 1)),
+            *(f"{LINES}{r}" for r in range(2, LAST_ROW + 1)))  # fmt: skip
 
 
 def place(k: int) -> tuple[float, float]:
@@ -147,19 +181,22 @@ def shapes(window: str) -> list[Shape]:
     found = []
     for k, (name, look, adjust) in enumerate(cases(window)):
         x, y = place(k)
+        color = fill_color(window, k)
+        scheme = color == "accent1"
         found.append(Shape(
             "absolute", pos=(round(x * EMU), round(y * EMU)),
             ext=(round(BOX[0] * EMU), round(BOX[1] * EMU)),
-            fill="000000" if look == "fill" else None,
+            fill=color or None,
             line=(2 * EMU, "000000") if look == "line" else None,
             geometry=name, adjust=adjust, name=f"{name} {k}",
+            paint=('<a:solidFill><a:schemeClr val="accent1"/></a:solidFill>'
+                   "<a:ln><a:noFill/></a:ln>") if scheme else None,
         ))  # fmt: skip
     return found
 
 
 def fill(window: str) -> Any:
     def write(ws: Any) -> list[str]:
-        ws.sheet_view.showGridLines = False
         return ["A1"]
 
     return write
@@ -195,36 +232,81 @@ def _runs(levels: list[str]) -> str:
     return ",".join(out)
 
 
-def measure(cap: Any, window: str) -> list[dict[str, str]]:
-    """Each shape's region, a record a row of device pixels, as luma in 16 levels (hex)."""
-    from capture.picture_place import _gridline
+def _line(cap: Any, cell: str, axis: int) -> int:
+    """The pixel column (``axis`` 0) or row (1) of ``cell``'s left or top gridline on screen."""
+    from capture.screen.ink import nearest
 
-    left0, top0 = _gridline(cap, "A1")
+    gray = {"grid": cap.gridline}
+    if axis == 0:
+        at, down = round(cap.edge(cell, "left")), round(cap.edge(cell, "cy"))
+        found = [i for i in range(at - 4, at + 5)
+                 if nearest(cap.image.pixel(i, down), gray, 20) == "grid"]  # fmt: skip
+    else:
+        at, across = round(cap.edge(cell, "top")), round(cap.edge(cell, "cx"))
+        found = [j for j in range(at - 4, at + 5)
+                 if nearest(cap.image.pixel(across, j), gray, 20) == "grid"]  # fmt: skip
+    if not found:
+        raise ValueError(f"no gridline at {cell}'s {'left' if axis == 0 else 'top'} edge")
+    return min(found, key=lambda i: abs(i - at))
+
+
+def _lines(cap: Any) -> tuple[list[tuple[float, int]], list[tuple[float, int]]]:
+    """Each column's left and each row's top past A1 (whose edges are the headings'): its edge in
+    points from A1's corner, and its gridline's pixel on screen."""
+    from openpyxl.utils import column_index_from_string, get_column_letter
+
+    origin = cap.geometry["A1"]
+    tops = [f"{get_column_letter(c)}1" for c in range(2, column_index_from_string(LINES) + 1)]
+    lefts = [f"{LINES}{r}" for r in range(2, LAST_ROW + 1)]
+    columns = [(cap.geometry[c]["left"] - origin["left"], _line(cap, c, 0)) for c in tops]
+    rows = [(cap.geometry[c]["top"] - origin["top"], _line(cap, c, 1)) for c in lefts]
+    return columns, rows
+
+
+def _corner(lines: list[tuple[float, int]], at: float, scale: float) -> float:
+    """``at`` points from A1's corner in pixels, from the gridline nearest it."""
+    edge, pixel = min(lines, key=lambda line: abs(line[0] - at))
+    return pixel + (at - edge) * scale
+
+
+def _hex(rgb: tuple[int, ...]) -> str:
+    return "".join(f"{c:02X}" for c in rgb[:3])
+
+
+def measure(cap: Any, window: str) -> list[dict[str, str]]:
+    """Each shape's region, a record a row of device pixels, as luma in 16 levels (hex), and in
+    the window ``colors`` as ``RRGGBB``."""
+    columns, rows = _lines(cap)
     scale = cap.grid.scale_x or cap.grid.scale
     scale_y = getattr(cap.grid, "scale_y", None) or scale
     records = []
     for k, (name, look, adjust) in enumerate(cases(window)):
         x, y = place(k)
-        px0 = round(left0 + (x - MARGIN) * scale)
-        py0 = round(top0 + (y - MARGIN) * scale_y)
-        px1 = round(left0 + (x + BOX[0] + MARGIN) * scale)
-        py1 = round(top0 + (y + BOX[1] + MARGIN) * scale_y)
+        cx, cy = _corner(columns, x, scale), _corner(rows, y, scale_y)
+        px0, py0 = round(cx - MARGIN * scale), round(cy - MARGIN * scale_y)
+        px1 = round(cx + (BOX[0] + MARGIN) * scale)
+        py1 = round(cy + (BOX[1] + MARGIN) * scale_y)
         written = ";".join(f"{a}={v}" for a, v in adjust)
         box = {
-            "box_x": f"{left0 + x * scale - px0:.3f}",
-            "box_y": f"{top0 + y * scale_y - py0:.3f}",
+            "fill": fill_color(window, k),
+            "box_x": f"{cx - px0:.3f}",
+            "box_y": f"{cy - py0:.3f}",
             "scale_x": f"{scale:.5f}",
             "scale_y": f"{scale_y:.5f}",
+            "grid_x": " ".join(str(p - px0) for _, p in columns if px0 <= p < px1),
+            "grid_y": " ".join(str(p - py0) for _, p in rows if py0 <= p < py1),
         }
         for row in range(py0, py1):
-            levels = []
+            levels, colors = [], []
             for column in range(px0, px1):
                 r, g, b = cap.image.pixel(column, row)[:3]
                 levels.append(f"{round((0.2126 * r + 0.7152 * g + 0.0722 * b) / 17):X}")
+                if window == "colors":
+                    colors.append(_hex((r, g, b)))
             records.append({
                 "window": window, "shape": name, "look": look, "adjust": written,
                 "left": str(px0), "top": str(py0), **box, "row": str(row - py0),
-                "luma": _runs(levels),
+                "luma": _runs(levels), "rgb": _runs(colors),
             })  # fmt: skip
     return records
 
@@ -234,8 +316,9 @@ def run() -> None:
     from capture.screen.run import capture
 
     for window in WINDOWS:
-        capture(fill(window), cells=["A1"], out=BUILD_DIR / window, markers=MARKERS, zooms=ZOOMS,
-                name=f"preset_shapes_{window}", postprocess=postprocess(window))  # fmt: skip
+        capture(fill(window), cells=["A1", *measured()], out=BUILD_DIR / window, markers=MARKERS,
+                zooms=ZOOMS, name=f"preset_shapes_{window}",
+                postprocess=postprocess(window))  # fmt: skip
     write()
 
 
