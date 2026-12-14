@@ -80,6 +80,7 @@ Groups:
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
 - ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
+- ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -141,6 +142,7 @@ from capture import (
     row_height_fitted,
     saved_rows,
     shape_core,
+    shape_effects,
     sparkline_reach,
     sparklines,
     stored_rows,
@@ -192,6 +194,7 @@ GROUPS = {
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
     "objects_reach": ("objects_reach",),
+    "shape_effects": ("shape_effects",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -267,6 +270,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "shape_effects": "sheetmosaic capture group shape_effects: window pictures at zoom 100 of "
+    "gradient fills, glow, inner shadows, reflections, soft edges and off-center path gradients "
+    "(suite shape_effects)",
     "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
     "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "
     "rows of their own sizes (suite objects_reach)",
@@ -392,6 +398,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "shape_effects": tuple(
+        Window(
+            "shape_effects",
+            shape_effects.fill(window),
+            (*shape_effects.measured(window), "AL1"),
+            shape_effects.MARKERS,
+            shape_effects.ZOOMS,
+            lambda cap, window=window: shape_effects.measure(cap, window),
+            shape_effects.COLUMNS,
+            "AL1",  # above AL2: no object in column AL
+            name=f"shape_effects_{window}",
+            postprocess=shape_effects.postprocess(window),
+        )
+        for window in shape_effects.WINDOWS
+    ),
     "objects_reach": tuple(
         Window(
             "objects_reach",
