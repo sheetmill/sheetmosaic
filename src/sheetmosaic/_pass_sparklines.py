@@ -27,7 +27,7 @@ pixels:
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from sheetmosaic._model import CellRange
 from sheetmosaic._sparkline_model import (
@@ -56,6 +56,28 @@ def presence(rendered: RenderedSheet) -> int:
     if rendered.mode == "excel":
         return len(rendered.sparklines)
     return sum(len(g.sparklines) for g in rendered.sheet.sparkline_groups)
+
+
+def reach(sheet: Any) -> tuple[int, int, int, int] | None:
+    """The cells the sheet's sparklines are drawn in, as ``_pass_pictures.reach`` gives a box.
+
+    Excel draws a sparkline past the sheet's values (captured, ``sparkline_reach``).
+    """
+    found = None
+    for group in sheet.sparkline_groups:
+        for (_, cell), values in zip(group.sparklines, group._values, strict=False):
+            if values is None:
+                continue
+            try:
+                at = CellRange.parse(cell)
+            except ValueError:
+                continue
+            box = (at.min_col, at.min_row, at.min_col, at.min_row)
+            found = box if found is None else (
+                min(found[0], box[0]), min(found[1], box[1]),
+                max(found[2], box[2]), max(found[3], box[3]),
+            )  # fmt: skip
+    return found
 
 
 def sparklines_pass(draft: Draft) -> None:

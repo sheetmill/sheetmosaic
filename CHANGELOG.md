@@ -22,7 +22,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`RenderedSheet.sparklines`, `SparklineDraw`, `SparklineBar`, `SparklineMarker`) and drawn in
   HTML: line, column and win/loss, markers and highlighted points, the axis, the scales, empty
   cells and right to left. Data that cannot be read is reported (`sparkline.data`); the census
-  counts sparklines as `sparkline`, which the reader no longer reports.
+  counts sparklines as `sparkline`, which the reader no longer reports. The range laid out
+  extends to a sparkline's cell past the used range, as Excel draws it there.
 
 ### Fixed
 - On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its
