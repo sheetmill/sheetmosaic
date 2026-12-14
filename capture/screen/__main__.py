@@ -26,6 +26,7 @@ SUITES = (
     "picture_place",
     "picture_content",
     "picture_metafile",
+    "pivot_styles",
     "picture_zoom",
     "drawing_layers",
     "sparklines",

@@ -75,6 +75,8 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
+- ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
+  styles, forms and options), as ``controls``', with each cell's displayed format read.
 - ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
   one bitmap), as ``picture_content``'s.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
@@ -144,6 +146,7 @@ from capture import (
     picture_metafile,
     picture_place,
     picture_zoom,
+    pivot_styles,
     refit_rows,
     row_bottoms,
     row_height_fitted,
@@ -198,6 +201,7 @@ GROUPS = {
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
     "picture_metafile": ("picture_metafile",),
+    "pivot_styles": ("pivot_styles",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
     "sparklines": ("sparklines",),
@@ -313,6 +317,9 @@ PURPOSES = {
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
+    "pivot_styles": "sheetmosaic capture group pivot_styles: window pictures at zoom 100 of pivot "
+    "tables in built-in styles, in compact, outline and tabular form and with each style option, "
+    "with each cell's displayed format (suite pivot_styles)",
     "picture_metafile": "sheetmosaic capture group picture_metafile: a window picture at zoom 100 "
     "of EMF pictures that wrap one bitmap, beside the same bitmap as a PNG: bitmap formats, the "
     "bitmap's place in the frame, clip rectangles and regions, scaling and mapping modes (suite "
@@ -609,6 +616,31 @@ WINDOWS_OF = {
             postprocess=picture_content.postprocess,
         ),
     ),
+    "pivot_styles": tuple(
+        Window(
+            "pivot_styles",
+            pivot_styles.fill(window),
+            (*pivot_styles.measured(window), "AA1"),
+            pivot_styles.MARKERS,
+            pivot_styles.ZOOMS,
+            lambda cap, window=window: pivot_styles.measure(cap, window),
+            pivot_styles.COLUMNS,
+            "AA1",  # past every table
+            name=f"pivot_styles_{window}",
+            display=(
+                "interior.color",
+                "interior.pattern",
+                "font.color",
+                "font.name",
+                "font.underline",
+                "font.bold",
+                "font.italic",
+                "font.strikethrough",
+            ),
+            postprocess=pivot_styles.postprocess(window),
+        )
+        for window in pivot_styles.WINDOWS
+    ),
     "picture_metafile": (
         Window(
             "picture_metafile",
@@ -781,6 +813,9 @@ DISPLAYED = {
     "font.color": "display.font_color",
     "font.size": "display.font_size",
     "font.underline": "display.underline",
+    "font.bold": "display.bold",
+    "font.italic": "display.italic",
+    "font.strikethrough": "display.strike",
     "align.horizontal": "display.h_align",
     "align.vertical": "display.v_align",
 }
