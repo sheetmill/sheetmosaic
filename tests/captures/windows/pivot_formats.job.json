@@ -1,0 +1,75 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261214-114112-pivot-formats",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group pivot_formats: a window picture at zoom 100 of a pivot table whose own format and its cells' styles disagree, not refreshed on opening, with each cell's displayed format (suite pivot_formats)",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "pivot_formats.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:K20",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:K20",
+     "props": [
+      "interior.color",
+      "interior.pattern",
+      "font.color",
+      "font.name",
+      "font.underline",
+      "font.bold",
+      "font.italic",
+      "font.strikethrough"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "pivot_formats_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
