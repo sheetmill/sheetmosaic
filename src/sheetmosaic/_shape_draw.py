@@ -23,6 +23,7 @@ from sheetmosaic._shape_model import (
     LineEndDraw,
     Paint,
     PathCommand,
+    PathDraw,
     ReflectionDraw,
     ShadowDraw,
     Shape,
@@ -32,7 +33,13 @@ if TYPE_CHECKING:
     from sheetmosaic._shape_theme import Styled
 
 GEOMETRIES = frozenset({"rect", "roundRect", "ellipse", "line", "straightConnector1"})
-"""The preset geometries drawn; a shape of any other is reported (``drawing.shape``)."""
+"""The preset geometries drawn by their own paths; every other preset Ecma
+defines is drawn from its definition (``_preset_geometry``)."""
+SHADES = {"darken": (0.0, 0.6), "darkenLess": (0.0, 0.8), "lighten": (1.0, 0.4),
+          "lightenLess": (1.0, 0.2)}  # fmt: skip
+"""Each fill mode as a mix of the fill with black or white: (the mixed color, the fill's share).
+Fitted on a black fill only (``preset_shapes``: a lightened face 60% of the way to white,
+``lightenLess`` 80%; a darkened one black); on a colored fill unverified (no capture yet)."""
 
 _OPEN = frozenset({"line", "straightConnector1"})
 _FILLS = frozenset({"noFill", "solidFill", "gradFill", "pattFill"})
@@ -97,7 +104,7 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
     shape = item.shape
     if shape is None or item.kind not in ("shape", "connector") or not found.known:
         return False
-    if shape.geometry not in GEOMETRIES:
+    if shape.geometry not in GEOMETRIES and not _evaluates(shape):
         return False
     if shape.custom_geometry is not None or _has_text(item.element):
         return False
@@ -119,6 +126,20 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
             return False
     shadow = found.shadow
     return shadow is None or color(shadow.color) is not None
+
+
+def _evaluates(shape: Any) -> bool:
+    """Whether a preset outside ``GEOMETRIES`` is Ecma's and evaluates with its adjust values."""
+    from sheetmosaic._preset_geometry import GeometryError, known, paths
+
+    name = shape.geometry
+    if not name or not known(name):
+        return False
+    try:
+        paths(name, 100.0, 100.0, tuple(shape.adjustments))
+    except GeometryError:
+        return False
+    return True
 
 
 def _has_text(element: Any) -> bool:
@@ -353,12 +374,10 @@ def width(found: float, platform: str) -> float:
 class Resolved:
     """What :func:`resolve` gives: a drawn shape's path, paints and effects."""
 
-    __slots__ = ("fill", "glow", "inner_shadow", "line", "path", "reflection", "shadow")
+    __slots__ = ("glow", "inner_shadow", "parts", "reflection", "shadow")
 
     def __init__(self) -> None:
-        self.path: tuple[PathCommand, ...] = ()
-        self.fill: Paint | GradientDraw | None = None
-        self.line: LineDraw | None = None
+        self.parts: tuple[PathDraw, ...] = ()
         self.shadow: ShadowDraw | None = None
         self.glow: GlowDraw | None = None
         self.inner_shadow: ShadowDraw | None = None
@@ -369,7 +388,6 @@ def resolve(shape: Shape, width_pt: float, height_pt: float, platform: str) -> R
     """A drawn shape's path, fill, outline, shadow and effects, in a frame of this size (§4.22)."""
     out = Resolved()
     geometry = shape.geometry or "rect"
-    path = _path(geometry, width_pt, height_pt, shape._adjustments)
     fill: Paint | GradientDraw | None = None
     if shape._fill is not None and geometry not in _OPEN:
         if shape._fill.kind == "gradFill":
@@ -386,9 +404,33 @@ def resolve(shape: Shape, width_pt: float, height_pt: float, platform: str) -> R
         shadow = ShadowDraw(
             distance * math.cos(turn), distance * math.sin(turn), blur, shadow_paint
         )
-    out.path, out.fill, out.line, out.shadow = path, fill, line, shadow
+    if geometry in GEOMETRIES:
+        out.parts = (
+            PathDraw(_path(geometry, width_pt, height_pt, shape._adjustments), fill, line),
+        )
+    else:
+        from sheetmosaic._preset_geometry import paths
+
+        out.parts = tuple(
+            PathDraw(found.path, _shaded(fill, found.fill), line if found.stroke else None)
+            for found in paths(geometry, width_pt, height_pt, shape._adjustments)
+        )
+    out.shadow = shadow
     _effects(shape, out)
     return out
+
+
+def _shaded(fill: Paint | GradientDraw | None, mode: str) -> Paint | GradientDraw | None:
+    """A path's fill: the shape's, darkened or lightened as its mode says, or none."""
+    if mode == "none" or fill is None:
+        return None
+    shade = SHADES.get(mode)
+    if shade is None or not isinstance(fill, Paint):
+        return fill
+    toward, share = shade
+    channels = (int(fill.color[k : k + 2], 16) / 255 for k in (0, 2, 4))
+    mixed = (c * share + toward * (1 - share) for c in channels)
+    return Paint("".join(f"{round(v * 255):02X}" for v in mixed), fill.alpha)
 
 
 def _effects(shape: Shape, out: Resolved) -> None:

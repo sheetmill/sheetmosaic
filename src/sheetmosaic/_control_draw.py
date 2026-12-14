@@ -15,11 +15,11 @@ import math
 
 import xlformat
 
-from sheetmosaic._control_model import Control, ControlPart
+from sheetmosaic._control_model import Control
 from sheetmosaic._model import Font
 from sheetmosaic._platform import text_width
 from sheetmosaic._rendered import TextRun
-from sheetmosaic._shape_model import Paint, PathCommand
+from sheetmosaic._shape_model import Paint, PathCommand, PathDraw
 
 PIXEL = {"mac": 1.0, "windows": 0.75}
 """Points in a control pixel, as in a VML anchor's offsets (``_pass_notes.ANCHOR_PIXEL``)."""
@@ -85,8 +85,8 @@ def _triangle(cx: float, cy: float, w: float, h: float, pointing: str) -> tuple[
             ("close", ()))  # fmt: skip
 
 
-def _solid(path: tuple[PathCommand, ...], color: str, alpha: float = 1.0) -> ControlPart:
-    return ControlPart(path, Paint(color, alpha), None)
+def _solid(path: tuple[PathCommand, ...], color: str, alpha: float = 1.0) -> PathDraw:
+    return PathDraw(path, Paint(color, alpha), None)
 
 
 class _Pen:
@@ -94,7 +94,7 @@ class _Pen:
 
     def __init__(self, unit: float, w: float, h: float) -> None:
         self.u, self.w, self.h = unit, w, h
-        self.parts: list[ControlPart] = []
+        self.parts: list[PathDraw] = []
 
     def box(self, x: float, y: float, w: float, h: float, color: str) -> None:
         if w > 0 and h > 0:
@@ -139,7 +139,7 @@ class _Pen:
 
 def resolve(
     control: Control, left: float, top: float, w: float, h: float, platform: str
-) -> tuple[tuple[ControlPart, ...], tuple[TextRun, ...]]:
+) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...]]:
     """A control's parts, in points from its box's corner, and its text, in sheet points."""
     u = PIXEL.get(platform, 0.75)
     pen = _Pen(u, w, h)
@@ -248,7 +248,7 @@ def _lines(
     return found
 
 
-def _empty(part: ControlPart) -> bool:
+def _empty(part: PathDraw) -> bool:
     xs = [v for _, a in part.path for v in a[0::2]]
     ys = [v for _, a in part.path for v in a[1::2]]
     return not xs or max(xs) - min(xs) <= 0 or max(ys) - min(ys) <= 0

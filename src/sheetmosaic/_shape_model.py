@@ -74,7 +74,7 @@ class Shape:
 
 
 PathCommand = tuple[Literal["move", "line", "cubic", "close"], tuple[float, ...]]
-"""One step of a shape's outline (``ShapeDraw.path``): ``("move", (x, y))``, ``("line", (x, y))``,
+"""One step of a path (``PathDraw.path``): ``("move", (x, y))``, ``("line", (x, y))``,
 ``("cubic", (x1, y1, x2, y2, x, y))`` (a cubic Bézier through two control points) or
 ``("close", ())``."""
 
@@ -171,7 +171,7 @@ class GradientStopDraw:
 
 @dataclass(frozen=True, slots=True)
 class GradientDraw:
-    """A gradient fill, as drawn (§4.22), in the frame of ``ShapeDraw.path``.
+    """A gradient fill, as drawn (§4.22), in the frame of the shape's parts (``ShapeDraw.parts``).
 
     Its stops are as Excel blends them: a two-color gradient comes out as stops along Excel's
     curve (each channel moving as ``1 - u^1.86`` from its higher end), so that an output only
@@ -240,6 +240,24 @@ class ReflectionDraw:
 
 
 @dataclass(frozen=True, slots=True)
+class PathDraw:
+    """One path of a shape or a control as drawn: its outline, what fills it, what strokes it.
+
+    Attributes:
+        path: The outline: a shape's in points from its box's center, before it is flipped and
+            turned; a control's in points from its box's top-left corner.
+        fill: The paint inside it, resolved (a color or a gradient), or ``None``. Where a
+            preset's definition gives a path a fill mode instead of a color (``darken``,
+            ``lighten``: a cube's faces, a can's top), the layout has applied it.
+        line: Its stroke, or ``None`` where the path is not stroked.
+    """
+
+    path: tuple[PathCommand, ...]
+    fill: Paint | GradientDraw | None = None
+    line: LineDraw | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ShapeDraw:
     """A shape placed on the page, for an output to draw (§4.22).
 
@@ -257,11 +275,10 @@ class ShapeDraw:
         rotation: The clockwise rotation drawn, in degrees: the shape's own, and its groups'.
         flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
         flip_v: Mirrored vertically as drawn.
-        path: Its outline, in points with the origin at the box's center, in its frame before
-            it is flipped and turned: an output flips it, then turns it about the center, as
-            ``flip_h``, ``flip_v`` and ``rotation`` say. The same on every platform.
-        fill: The paint inside the path, a color or a gradient, or ``None``.
-        line: The outline drawn along the path, or ``None``.
+        parts: What it draws, back to front: each path with its fill and outline, in points
+            with the origin at the box's center, in its frame before it is flipped and turned:
+            an output flips it, then turns it about the center, as ``flip_h``, ``flip_v`` and
+            ``rotation`` say. A preset of one path has one part.
         shadow: Its outer shadow, or ``None``.
         glow: Its glow, or ``None``.
         inner_shadow: Its inner shadow, or ``None``: the shape's outside moved by (``-dx``,
@@ -278,10 +295,23 @@ class ShapeDraw:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
-    path: tuple[PathCommand, ...] = ()
-    fill: Paint | GradientDraw | None = None
-    line: LineDraw | None = None
+    parts: tuple[PathDraw, ...] = ()
     shadow: ShadowDraw | None = None
     glow: GlowDraw | None = None
     inner_shadow: ShadowDraw | None = None
     reflection: ReflectionDraw | None = None
+
+    @property
+    def _path(self) -> tuple[PathCommand, ...]:
+        """Every part's path together: the silhouette its effects take."""
+        return tuple(command for part in self.parts for command in part.path)
+
+    @property
+    def _fill(self) -> Paint | GradientDraw | None:
+        """The first part's fill: what its effects take as its paint."""
+        return next((p.fill for p in self.parts if p.fill is not None), None)
+
+    @property
+    def _line(self) -> LineDraw | None:
+        """The first stroked part's line: what its effects and arrowheads take."""
+        return next((p.line for p in self.parts if p.line is not None), None)

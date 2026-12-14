@@ -94,19 +94,19 @@ class Canvas:
             covered = blur(cover(fill + line), glow.blur * self.scale)
             boosted = {k: min(1.0, v * glow.gain) for k, v in covered.items()}
             self.paint(boosted, glow.paint.color, glow.paint.alpha)
-        if draw.reflection is not None and draw.fill is not None:
+        if draw.reflection is not None and draw._fill is not None:
             self._reflection(draw)
         covered_fill = cover(fill)
-        if isinstance(draw.fill, Paint):
-            self.paint(covered_fill, draw.fill.color, draw.fill.alpha)
-        elif isinstance(draw.fill, GradientDraw):
+        if isinstance(draw._fill, Paint):
+            self.paint(covered_fill, draw._fill.color, draw._fill.alpha)
+        elif isinstance(draw._fill, GradientDraw):
             back = _unplacer(draw, self.scale)
-            found = draw.fill
+            found = draw._fill
             self.paint_each(covered_fill, lambda x, y: (shade(found, *back(x, y)), 1.0))
         if draw.inner_shadow is not None and fill:
             self._inner(draw, fill, covered_fill)
-        if draw.line is not None:
-            self.paint(cover(line), draw.line.paint.color, draw.line.paint.alpha)
+        if draw._line is not None:
+            self.paint(cover(line), draw._line.paint.color, draw._line.paint.alpha)
 
     def _reflection(self, draw: ShapeDraw) -> None:
         found = draw.reflection
@@ -114,7 +114,7 @@ class Canvas:
         place = _placer(draw, self.scale)
         top = frame_h / 2 + found.gap
         mirrored = [
-            [place((x, frame_h + found.gap - y)) for x, y in run] for run in _runs(draw.path)
+            [place((x, frame_h + found.gap - y)) for x, y in run] for run in _runs(draw._path)
         ]
         covered = blur(cover(mirrored), found.blur * self.scale) if found.blur else cover(mirrored)
         back = _unplacer(draw, self.scale)
@@ -125,7 +125,7 @@ class Canvas:
             if share < 0 or share > found.end:
                 return None
             ramp = found.start_alpha + (found.end_alpha - found.start_alpha) * share / found.end
-            source = draw.fill
+            source = draw._fill
             if isinstance(source, GradientDraw):
                 source = shade(source, fx, frame_h + found.gap - fy)
             return source, ramp
@@ -154,17 +154,17 @@ class Canvas:
         place = _placer(draw, self.scale)
         snap_fill = draw.rotation % 90 == 0
         fill: list[Polygon] = []
-        if draw.fill is not None:
-            for run in _runs(draw.path):
+        if draw._fill is not None:
+            for run in _runs(draw._path):
                 points = [place(p) for p in run]
                 fill.append([(round(x), round(y)) for x, y in points] if snap_fill else points)
         line: list[Polygon] = []
-        if draw.line is not None:
-            line = self._outline(draw, draw.line, place, snap_fill)
+        if draw._line is not None:
+            line = self._outline(draw, draw._line, place, snap_fill)
         return fill, line
 
     def _outline(self, draw: ShapeDraw, found: LineDraw, place, snap: bool) -> list[Polygon]:
-        stroked, shapes = ends(draw.path, found)
+        stroked, shapes = ends(draw._path, found)
         width = found.width * self.scale
         pixels = round(width)
 

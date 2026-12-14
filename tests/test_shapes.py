@@ -70,7 +70,7 @@ def test_a_group_member_is_drawn_turned_with_its_group(tmp_path):
 @pytest.mark.parametrize(
     ("old", "new"),
     [
-        ('prst="rect"', 'prst="star5"'),  # a preset not drawn yet
+        ('prst="rect"', 'prst="notAPreset"'),  # a preset Ecma does not define
         ('<a:srgbClr val="00FF00" />', '<a:prstClr val="red"/>'),  # a preset color
         ('<a:srgbClr val="00FF00" />', '<a:schemeClr val="accent1"><a:hueMod val="50000"/>'
          "</a:schemeClr>"),  # a modifier not captured
@@ -147,18 +147,21 @@ def test_a_shape_carries_its_fill_outline_and_shadow_resolved(tmp_path):
     shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="1F77B4", alpha=50000,
                   line=(12700, "D62728"), dash="sysDot", shadow=shadow)  # fmt: skip
     draw, _ = _drawn(tmp_path, shape)
-    assert draw.fill == sheetmosaic.Paint("1F77B4", 0.5)
+    assert draw.parts[0].fill == sheetmosaic.Paint("1F77B4", 0.5)
     # 1 pt draws one device pixel on Windows; a sysDot is a width on, a width off
-    assert draw.line == sheetmosaic.LineDraw(0.75, sheetmosaic.Paint("D62728"), dash=(0.75, 0.75))
+    assert draw.parts[0].line == sheetmosaic.LineDraw(
+        0.75, sheetmosaic.Paint("D62728"), dash=(0.75, 0.75)
+    )
     shadow = draw.shadow
     assert (round(shadow.dx, 9), shadow.dy) == (0.0, 4.0)
     assert shadow.blur == pytest.approx(4 * 0.42)
     assert shadow.paint == sheetmosaic.Paint("2CA02C", 0.6)
-    assert draw.path == (("move", (-48.0, -15.0)), ("line", (48.0, -15.0)), ("line", (48.0, 15.0)),
-                         ("line", (-48.0, 15.0)), ("close", ()))  # fmt: skip
+    assert draw.parts[0].path == (("move", (-48.0, -15.0)), ("line", (48.0, -15.0)),
+                                  ("line", (48.0, 15.0)), ("line", (-48.0, 15.0)),
+                                  ("close", ()))  # fmt: skip
     mac, _ = _drawn(tmp_path, shape, "mac")
     # on the Mac 1 pt is two device pixels, and the blur narrower
-    assert (mac.line.width, mac.shadow.blur) == (1.0, pytest.approx(4 * 0.30))
+    assert (mac.parts[0].line.width, mac.shadow.blur) == (1.0, pytest.approx(4 * 0.30))
 
 
 @pytest.mark.parametrize(("width", "windows", "mac"), [
@@ -176,15 +179,15 @@ def test_a_line_carries_its_ends_and_a_closed_shape_none(tmp_path):
                  line=(2 * EMU, "D62728"), head=("oval", "sm", "lg"),
                  tail=("stealth", "lg", "med"))  # fmt: skip
     draw, _ = _drawn(tmp_path, line)
-    assert draw.fill is None
-    assert draw.path == (("move", (-48.0, -15.0)), ("line", (48.0, 15.0)))
+    assert draw.parts[0].fill is None
+    assert draw.parts[0].path == (("move", (-48.0, -15.0)), ("line", (48.0, 15.0)))
     # 2 pt draws three device pixels on Windows, 2.25 pt; sm, med, lg are 2, 3 and 5 widths
-    assert draw.line.head == sheetmosaic.LineEndDraw("oval", 4.5, 11.25)
-    assert draw.line.tail == sheetmosaic.LineEndDraw("stealth", 11.25, 6.75)
+    assert draw.parts[0].line.head == sheetmosaic.LineEndDraw("oval", 4.5, 11.25)
+    assert draw.parts[0].line.tail == sheetmosaic.LineEndDraw("stealth", 11.25, 6.75)
     boxed = Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill=None, line=(2 * EMU, "D62728"),
                   tail=("triangle", "med", "med"))  # fmt: skip
     closed, _ = _drawn(tmp_path, boxed)
-    assert closed.line.tail is None
+    assert closed.parts[0].line.tail is None
 
 
 def test_an_end_lies_on_the_path_and_shortens_the_stroke_under_a_head():
@@ -273,7 +276,7 @@ def test_a_two_color_gradient_follows_excels_curve(tmp_path):
     draw, _ = _drawn(
         tmp_path, shape, edit=lambda t: t.replace(_SOLID, _grad('<a:lin ang="0" scaled="0"/>'), 1)
     )
-    found = draw.fill
+    found = draw.parts[0].fill
     assert isinstance(found, sheetmosaic.GradientDraw)
     # left to right across the 96 by 30 pt box, from its center
     assert (found.kind, found.x1, found.y1, found.x2, found.y2) == ("linear", -48.0, 0.0, 48.0, 0.0)
@@ -365,10 +368,10 @@ def test_a_styled_shape_takes_its_themes_fill_line_and_effects(tmp_path):
     # placeholder 2 pt wide, effect 1 a shadow; accent 1 is 4F81BD, shaded 15% 1C334E
     # (captured on both platforms, shape_theme)
     draw, rendered = _drawn(tmp_path, _styled(effect=1))
-    assert draw.fill == sheetmosaic.Paint("4F81BD", 1.0)
-    assert draw.line is not None
-    assert draw.line.paint == sheetmosaic.Paint("1C334E", 1.0)
-    assert draw.line.width == 2.25  # 2 pt in whole device pixels on Windows
+    assert draw.parts[0].fill == sheetmosaic.Paint("4F81BD", 1.0)
+    assert draw.parts[0].line is not None
+    assert draw.parts[0].line.paint == sheetmosaic.Paint("1C334E", 1.0)
+    assert draw.parts[0].line.width == 2.25  # 2 pt in whole device pixels on Windows
     assert draw.shadow is not None
     assert draw.shadow.paint.color == "000000"
     assert "drawing.shape" not in {n.code for n in rendered.sheet.notices}
@@ -385,16 +388,16 @@ def test_a_styled_shape_takes_its_themes_fill_line_and_effects(tmp_path):
 )
 def test_a_shapes_own_properties_win_over_its_style(tmp_path, paint, fill, width, shadow):
     draw, _ = _drawn(tmp_path, _styled(effect=1, paint=paint))
-    assert draw.fill == sheetmosaic.Paint(fill, 1.0)
-    assert draw.line is not None
-    assert draw.line.paint.color == "1C334E"
-    assert draw.line.width == width
+    assert draw.parts[0].fill == sheetmosaic.Paint(fill, 1.0)
+    assert draw.parts[0].line is not None
+    assert draw.parts[0].line.paint.color == "1C334E"
+    assert draw.parts[0].line.width == width
     assert (draw.shadow is not None) == shadow
 
 
 def test_a_style_index_of_zero_is_none(tmp_path):
     draw, _ = _drawn(tmp_path, _styled(line=(0, "accent1", 0), fill=0))
-    assert (draw.fill, draw.line, draw.shadow) == (None, None, None)
+    assert (draw.parts[0].fill, draw.parts[0].line, draw.shadow) == (None, None, None)
 
 
 @pytest.mark.parametrize(
@@ -442,3 +445,28 @@ def test_a_placeholder_takes_the_references_color_then_its_own_modifiers():
     assert color(xlio.DrawingColor("schemeClr", "phClr"), theme, seen) == xlio.DrawingColor(
         "srgbClr", "4BACC6", None, (("alpha", "40000"),)
     )
+
+
+def test_a_preset_is_drawn_path_by_path_with_its_fill_modes_applied(tmp_path):
+    shape = Shape("twoCell", (1, 0, 1, 0), (3, 0, 5, 0), fill="4080C0", line=(12700, "000000"),
+                  geometry="cube")  # fmt: skip
+    draw, rendered = _drawn(tmp_path, shape)
+    fills = [p.fill.color if p.fill is not None else None for p in draw.parts]
+    # the front face as filled, the top darkened less, the side lightened less, then the edges
+    assert fills[0] == "4080C0"
+    assert [p.line is not None for p in draw.parts] == [False, False, False, True]
+    assert fills[1] == "".join(
+        f"{round(int('4080C0'[k : k + 2], 16) * 0.8):02X}" for k in (0, 2, 4)
+    )
+    assert fills[3] is None
+    assert "drawing.shape" not in _codes(rendered)
+    from sheetmosaic.backends import get_backend
+
+    page = sheetmosaic.render(rendered, get_backend("html"), on_notice="ignore")
+    assert page.count("<path ") >= 4
+
+
+def test_a_star_is_one_part():
+    from sheetmosaic._preset_geometry import paths
+
+    assert len(paths("star5", 80, 80)) == 1

@@ -17,7 +17,7 @@ from sheetmosaic._conditional_model import (
     IconDraw,
     IconSet,
 )
-from sheetmosaic._control_model import Control, ControlDraw, ControlPart
+from sheetmosaic._control_model import Control, ControlDraw
 from sheetmosaic._fill_border_model import (
     Borders,
     BorderStyle,
@@ -93,6 +93,7 @@ from sheetmosaic._shape_model import (
     LineEndDraw,
     Paint,
     PathCommand,
+    PathDraw,
     ReflectionDraw,
     ShadowDraw,
     Shape,
@@ -141,7 +142,6 @@ __all__ = [
     "ConditionalRule",
     "Control",
     "ControlDraw",
-    "ControlPart",
     "ConvertiblePicture",
     "DataBar",
     "DataBarDraw",
@@ -178,6 +178,7 @@ __all__ = [
     "PackageError",
     "Paint",
     "PathCommand",
+    "PathDraw",
     "Pattern",
     "PatternKind",
     "Picture",

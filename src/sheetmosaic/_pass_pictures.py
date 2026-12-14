@@ -196,9 +196,8 @@ def pictures_pass(draft: Draft) -> None:
             swapped = _swapped(place[4])
             w, h = (place[3], place[2]) if swapped else (place[2], place[3])
             found = resolve(item, w, h, sheet.platform.name)
-            placed.append(ShapeDraw(item, *place, found.path, found.fill, found.line,
-                                    found.shadow, found.glow, found.inner_shadow,
-                                    found.reflection))  # fmt: skip
+            placed.append(ShapeDraw(item, *place, found.parts, found.shadow, found.glow,
+                                    found.inner_shadow, found.reflection))  # fmt: skip
     if conversions.converter is not None:
         placed = _converted(placed, conversions)
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))

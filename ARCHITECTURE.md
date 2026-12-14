@@ -2211,11 +2211,19 @@ outline), `alpha` the opacity; a channel exactly half way between two levels tak
 about a device pixel below and right of where Excel for Windows and the layout draw it (the
 suite's default line; its color and width match). The reader keeps the resolved records on the
 shape, privately; the layout resolves them into the draw
-(`_shape_draw.resolve`): `ShapeDraw.path`, the preset's outline in points from the box's center,
-before the flips and the turn (a rounded rectangle's corners a quarter circle whose radius is
+(`_shape_draw.resolve`): `ShapeDraw.parts`, each a `PathDraw` (a path, its fill and its line),
+back to front, the only description of what a shape draws. A rectangle, rounded rectangle,
+ellipse, line and straight connector are one part each, the preset's outline in points from the
+box's center, before the flips and the turn (a rounded rectangle's corners a quarter circle whose radius is
 its adjust value in thousandths of a percent of the shorter side, 16,667 by default; a line and
-a connector from the frame's top-left corner to its bottom right), `fill` (a `Paint`: `RRGGBB`
-and an opacity from `alpha`), `line` (`LineDraw`) and `shadow` (`ShadowDraw`). As captured on
+a connector from the frame's top-left corner to its bottom right), its fill (a `Paint`: `RRGGBB`
+and an opacity from `alpha`) and line (`LineDraw`), and `ShadowDraw`. Every other preset is
+drawn from Ecma's definition, which xlio ships (`_preset_geometry`: its guides evaluated for the
+box and the shape's adjust values, each path a part): a path whose definition gives a fill mode
+takes the fill darkened or lightened by it (`_shape_draw.SHADES`, fitted on a black fill), one
+of no fill none, and one not stroked no line; the effects take the parts' silhouette. As
+captured on both platforms (`preset_shapes`): every preset's outline within half a device pixel
+of Excel's, the named outliers aside. As captured on
 both platforms (`shape_core` and its Windows twin, each role in a color of its own): an outline
 is centered on the path and drawn in whole device pixels of the platform, at least one (on
 Windows 0.25, 0.75 and 1 pt draw one, 1.5 pt two, 3 pt four; on the Mac 0.25 pt one, 0.75 and 1
@@ -2409,7 +2417,7 @@ Windows (`Control.anchor`); one the range cuts or leaves out is reported (`contr
 `control.outside`); a control with an entry in the drawing part takes its
 place in the drawing's order (captured on both platforms, `controls`: a button between two
 rectangles draws over the first and under the second), one of VML only goes after every drawing
-object (unverified). Its look is resolved into parts (`ControlPart`, filled paths in points from
+object (unverified). Its look is resolved into parts (`PathDraw`, filled paths in points from
 the box's corner) and runs of text, in control pixels, the unit of a VML anchor's offsets (1 pt
 on the Mac, 0.75 on Windows), in which most of a control measures the same on both platforms
 (`_control_draw`): a button's face with a shadow two pixels wide on its right and bottom; a check

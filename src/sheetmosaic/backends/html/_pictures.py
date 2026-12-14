@@ -25,11 +25,18 @@ from collections.abc import Callable
 from html import escape
 from typing import TYPE_CHECKING, TextIO
 
-from sheetmosaic._control_model import ControlDraw, ControlPart
+from sheetmosaic._control_model import ControlDraw
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind
 from sheetmosaic._picture_model import Image, PictureDraw
 from sheetmosaic._shape_draw import ends
-from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, ShapeDraw
+from sheetmosaic._shape_model import (
+    GradientDraw,
+    LineDraw,
+    Paint,
+    PathCommand,
+    PathDraw,
+    ShapeDraw,
+)
 from sheetmosaic._sparkline_model import SparklineDraw
 
 if TYPE_CHECKING:
@@ -192,7 +199,8 @@ def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> s
     (``ShapeDraw``); the arrowheads' outlines come from the layout's ``ends``. A shape with
     nothing to draw writes nothing.
     """
-    if draw.fill is None and draw.line is None and draw.shadow is None and draw.glow is None:
+    drawn = any(p.fill is not None or p.line is not None for p in draw.parts)
+    if not drawn and draw.shadow is None and draw.glow is None:
         return ""
     cx, cy = draw.width / 2 * scale, draw.height / 2 * scale
     turn = f"translate({_px(cx)} {_px(cy)})"
@@ -223,7 +231,7 @@ def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> s
             f'<g transform="{turn}"><g filter="url(#{key})">'
             f"{_marks(draw, scale, ids, Paint(glow.paint.color))}</g></g></svg>"
         )
-    if draw.reflection is not None and draw.fill is not None:
+    if draw.reflection is not None and draw._fill is not None:
         marks.append(_reflection(draw, scale, ids, turn, reach))
     marks.append(
         f'<svg class="sm-draw" overflow="visible"><g transform="{turn}">'
@@ -257,8 +265,8 @@ def _control(draw: ControlDraw, box: str, scale: float, page: Page) -> str:
     )
 
 
-def _part(part: ControlPart, scale: float) -> str:
-    fill = _paint("fill", part.fill) if part.fill is not None else 'fill="none"'
+def _part(part: PathDraw, scale: float) -> str:
+    fill = _paint("fill", part.fill) if isinstance(part.fill, Paint) else 'fill="none"'
     line = ""
     if part.line is not None:
         line = f' {_paint("stroke", part.line.paint)} stroke-width="{_px(part.line.width * scale)}"'
@@ -272,9 +280,9 @@ def _family(name: str) -> str:
 
 
 def _frame(draw: ShapeDraw) -> tuple[float, float]:
-    """The width and height of the shape's frame, before it is turned (``ShapeDraw.path``)."""
-    xs = [v for _, values in draw.path for v in values[0::2]]
-    ys = [v for _, values in draw.path for v in values[1::2]]
+    """The width and height of the shape's frame, before it is turned (its parts' paths)."""
+    xs = [v for _, values in draw._path for v in values[0::2]]
+    ys = [v for _, values in draw._path for v in values[1::2]]
     return (max(xs) - min(xs), max(ys) - min(ys)) if xs and ys else (0.0, 0.0)
 
 
@@ -285,7 +293,7 @@ def _reach(draw: ShapeDraw, scale: float) -> str:
         (e.blur * 4 + math.hypot(getattr(e, "dx", 0.0), getattr(e, "dy", 0.0))
          for e in (draw.glow, draw.inner_shadow) if e is not None),
         default=0.0,
-    ) + (draw.line.width if draw.line is not None else 0.0) + 2  # fmt: skip
+    ) + max((p.line.width for p in draw.parts if p.line is not None), default=0.0) + 2  # fmt: skip
     half_w, half_h = (width / 2 + spread) * scale, (height / 2 + spread) * scale
     return (
         f'filterUnits="userSpaceOnUse" x="{_px(-half_w)}" y="{_px(-half_h)}" '
@@ -328,7 +336,7 @@ def _reflection(
             f'<feGaussianBlur stdDeviation="{_px(found.blur * scale)}"/></filter>'
         )
         blur_attr = f' filter="url(#{blur})"'
-    fill = _fill(draw, scale, ids, None)
+    fill = _fill(draw._path, draw._fill, scale, ids, None)
     return (
         f'<svg class="sm-reflection" overflow="visible"><defs>{defs}{fill[0]}</defs>'
         f'<g transform="{turn}"><g mask="url(#{mask})"><g{blur_attr}><g transform="{mirror}">'
@@ -337,15 +345,20 @@ def _reflection(
 
 
 def _fill(
-    draw: ShapeDraw, scale: float, ids: Callable[[], str], over: Paint | None
+    commands: tuple[PathCommand, ...],
+    found: Paint | GradientDraw | None,
+    scale: float,
+    ids: Callable[[], str],
+    over: Paint | None,
 ) -> tuple[str, str]:
-    """The fill's definitions and its marks: a path in its paint, or in its gradient."""
-    path = _d(draw.path, scale)
-    found = draw.fill
+    """A fill's definitions and its marks: a path in its paint, or in its gradient."""
+    path = _d(commands, scale)
     if found is None:
         return "", ""
-    if over is not None or isinstance(found, Paint):
-        return "", f'<path d="{path}" {_paint("fill", over or found)} stroke="none"/>'  # type: ignore[arg-type]
+    if over is not None:
+        return "", f'<path d="{path}" {_paint("fill", over)} stroke="none"/>'
+    if isinstance(found, Paint):
+        return "", f'<path d="{path}" {_paint("fill", found)} stroke="none"/>'
     return _gradient(found, path, scale, ids)
 
 
@@ -409,7 +422,7 @@ def _inner(draw: ShapeDraw, scale: float, ids: Callable[[], str], reach: str) ->
     clip, blur = ids(), ids()
     width, height = _frame(draw)
     room = (max(width, height) / 2 + 4 * found.blur + math.hypot(found.dx, found.dy) + 4) * scale
-    path = _d(draw.path, scale)
+    path = _d(draw._path, scale)
     outside = f"M{_px(-room)} {_px(-room)} H{_px(room)} V{_px(room)} H{_px(-room)} Z {path}"
     filtered = ""
     defs = f'<clipPath id="{clip}"><path d="{path}"/></clipPath>'
@@ -434,19 +447,28 @@ def _marks(
     over: Paint | None = None,
     inner: str | None = None,
 ) -> str:
-    """The shape's fill, inner shadow, outline and ends.
+    """The shape's parts, back to front, each its fill, outline and ends; the inner shadow.
 
     Each in its paint, or all in ``over`` (a shadow's or a glow's silhouette); the inner shadow
-    only with ``inner``, its filter region.
+    over the first part's fill, only with ``inner``, its filter region.
     """
-    defs, filled = _fill(draw, scale, ids, over)
-    parts = [f"<defs>{defs}</defs>" if defs else "", filled]
-    if inner is not None and over is None:
-        parts.append(_inner(draw, scale, ids, inner))
-    line = draw.line
-    if line is None:
-        return "".join(parts)
-    stroked, shapes = ends(draw.path, line)
+    out = []
+    for k, part in enumerate(draw.parts):
+        defs, filled = _fill(part.path, part.fill, scale, ids, over)
+        out += [f"<defs>{defs}</defs>" if defs else "", filled]
+        if k == 0 and inner is not None and over is None:
+            out.append(_inner(draw, scale, ids, inner))
+        if part.line is not None:
+            out.append(_stroke(part.path, part.line, scale, over))
+    return "".join(out)
+
+
+def _stroke(
+    commands: tuple[PathCommand, ...], line: LineDraw, scale: float, over: Paint | None
+) -> str:
+    """A part's outline along its path, its dashes, and its arrowheads."""
+    parts = []
+    stroked, shapes = ends(commands, line)
     lined = _paint("stroke", over or line.paint)
     style = (
         f'stroke-width="{_px(line.width * scale)}" stroke-linecap="{_CAP[line.cap]}" '

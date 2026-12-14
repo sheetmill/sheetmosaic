@@ -136,7 +136,7 @@ Everything below is importable from `sheetmosaic`.
    ``"label"``.
 .. autoclass:: sheetmosaic.ControlDraw
    :members:
-.. autoclass:: sheetmosaic.ControlPart
+.. autoclass:: sheetmosaic.PathDraw
    :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
@@ -146,7 +146,7 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. py:data:: sheetmosaic.PathCommand
 
-   One step of a shape's outline (``ShapeDraw.path``): ``("move", (x, y))``,
+   One step of a path (``PathDraw.path``): ``("move", (x, y))``,
    ``("line", (x, y))``, ``("cubic", (x1, y1, x2, y2, x, y))``, a cubic Bézier through two
    control points, or ``("close", ())``; in points from the shape's box's center.
 

@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     import xlio
 
     from sheetmosaic._rendered import TextRun
-    from sheetmosaic._shape_model import LineDraw, Paint, PathCommand
+    from sheetmosaic._shape_model import PathDraw
 
 ControlKind = Literal[
     "button",
@@ -87,21 +87,6 @@ class Control:
 
 
 @dataclass(frozen=True, slots=True)
-class ControlPart:
-    """One piece of a control as drawn: a path filled and stroked, in the control's frame.
-
-    Attributes:
-        path: The outline, in points from the control's top-left corner.
-        fill: What fills it, or ``None``.
-        line: Its stroke, or ``None``.
-    """
-
-    path: tuple[PathCommand, ...]
-    fill: Paint | None = None
-    line: LineDraw | None = None
-
-
-@dataclass(frozen=True, slots=True)
 class ControlDraw:
     """A form control placed and resolved for an output to draw (§4.25).
 
@@ -124,5 +109,5 @@ class ControlDraw:
     top: float
     width: float
     height: float
-    parts: tuple[ControlPart, ...] = ()
+    parts: tuple[PathDraw, ...] = ()
     text: tuple[TextRun, ...] = ()

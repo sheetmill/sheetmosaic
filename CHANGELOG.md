@@ -13,8 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawn in HTML as inline SVG. Rectangles, rounded rectangles, ellipses, lines and straight
   connectors are drawn with their fill, outline (width in whole device pixels, dashes, caps and
   joins), arrowheads and outer shadow, as Excel draws them on each platform, resolved in the
-  draw (`ShapeDraw.path`, `fill`, `line`, `shadow`; `Paint`, `LineDraw`, `LineEndDraw`,
-  `ShadowDraw`, `PathCommand`). Gradient fills (linear, and circle and rectangle paths about the
+  draw (`ShapeDraw.parts` of `PathDraw`, each a path with its fill and outline, and
+  `ShapeDraw.shadow`; `Paint`, `LineDraw`, `LineEndDraw`, `ShadowDraw`, `PathCommand`). Gradient fills (linear, and circle and rectangle paths about the
   center) are drawn as Excel blends them, and so are glow, inner shadows and reflections
   (`GradientDraw`, `GradientStopDraw`, `GlowDraw`, `ReflectionDraw`; `ShapeDraw.glow`,
   `inner_shadow`, `reflection`); glow at every size, as captured from 5 to 30 pt
@@ -23,8 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `shape.effect`). Theme-styled shapes, Excel's default rectangle and line among them, are
   drawn with the fill, line and effects their style names in the theme, under the shape's own
   properties, and colors of the theme with their luminance, saturation, shade and tint
-  modifiers as Excel resolves them (`shape_theme`). Any other shape (another preset, text) is
-  reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
+  modifiers as Excel resolves them (`shape_theme`). Every other preset of Ecma's 186 is drawn
+  from its definition, path by path, a path's fill mode (a cube's faces, a can's top) applied to
+  its fill and an unstroked path left without an outline: their outlines lie within half a
+  device pixel of Excel's on both platforms (`preset_shapes`). A shape with text, or one whose
+  adjust values leave its outline undefined, is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
   (`Shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
   is reported as `shape.cut` or `shape.outside`.
 - Form controls: `Sheet.controls` (`Control`), each with the state Excel shows as the sheet
@@ -32,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   cell's value over it, placed by its `<controls>` entry's anchor over its VML anchor
   (`controls`). A control's entry in the drawing part is no longer read as a hidden shape.
   The `excel` layout places and resolves them (`RenderedSheet.controls`, `ControlDraw`,
-  `ControlPart`), in the drawing's z-order (`RenderedSheet.objects`), as Excel draws them on
+  `PathDraw`), in the drawing's z-order (`RenderedSheet.objects`), as Excel draws them on
   each platform, and HTML draws them; one the range cuts or leaves out is reported
   (`control.cut`, `control.outside`). A list box draws the lines its VML `Page` shows, from the
   item its value has scrolled to, its selected lines highlighted (a list box's linked cell
