@@ -8,8 +8,9 @@ from typing import Any
 import xlio
 
 from sheetmosaic._picture_model import Image, Picture
-from sheetmosaic._shape_draw import drawable, effect_list
+from sheetmosaic._shape_draw import drawable
 from sheetmosaic._shape_model import GroupLevel, Shape
+from sheetmosaic._shape_theme import NO_THEME, ShapeTheme, styled
 
 
 def read_pictures(
@@ -20,7 +21,10 @@ def read_pictures(
 
 
 def read_drawing(
-    source: xlio.Sheet, parts: Any, closed: Callable[[], bool] = lambda: False
+    source: xlio.Sheet,
+    parts: Any,
+    closed: Callable[[], bool] = lambda: False,
+    theme: ShapeTheme = NO_THEME,
 ) -> tuple[tuple[Picture, ...], tuple[Shape, ...]]:
     """The sheet's pictures and shapes, each in z-order; a group's members in its place.
 
@@ -29,7 +33,8 @@ def read_drawing(
     groups it lies in (``_groups``), from which the layout places it; a member with no frame
     (no ``a:xfrm``, or a group of no child extent) is not read, and is reported (``_detect``).
     Charts and the drawing's other objects are reported, not read. An image part the package
-    lacks reads as no image.
+    lacks reads as no image. A shape's theme style and scheme colors are resolved through
+    ``theme`` (``_shape_theme.styled``).
     """
     drawing = source.drawing
     if drawing is None:
@@ -57,7 +62,7 @@ def read_drawing(
             found = _picture(item, item.picture, parts, closed, order, groups, group_hidden)
             pictures.append(found)
         elif item.kind in ("shape", "connector"):
-            shapes.append(_shape(item, order, groups, group_hidden))
+            shapes.append(_shape(item, order, groups, group_hidden, theme))
         else:
             continue
         order += 1
@@ -95,19 +100,14 @@ def _picture(
 
 
 def _shape(
-    item: xlio.DrawingObject, order: int, groups: tuple[GroupLevel, ...], group_hidden: bool
+    item: xlio.DrawingObject,
+    order: int,
+    groups: tuple[GroupLevel, ...],
+    group_hidden: bool,
+    theme: ShapeTheme,
 ) -> Shape:
     found = item.shape
-    element = item.element
-    solid: tuple[str, ...] = ()
-    listed: tuple[Any, ...] = ()
-    if element is not None:
-        properties = next((c for c in element if _local(c) == "spPr"), None)
-        listed = effect_list(properties)
-        solid = tuple(
-            _local(c) for c in (properties if properties is not None else ())
-            if _local(c) in ("scene3d", "sp3d")
-        )  # fmt: skip
+    drawn = styled(item, theme)
     return Shape(
         anchor=item.anchor,
         kind="connector" if item.kind == "connector" else "shape",
@@ -120,13 +120,13 @@ def _shape(
         flip_h=item.flip_h,
         flip_v=item.flip_v,
         text=_text(found.text if found is not None else None),
-        _fill=found.fill if found is not None else None,
-        _outline=found.outline if found is not None else None,
-        _shadow=found.shadow if found is not None else None,
-        _effects=(*(found.effects if found is not None else ()), *solid),
-        _effect_list=listed,
+        _fill=drawn.fill,
+        _outline=drawn.outline,
+        _shadow=drawn.shadow,
+        _effects=drawn.effects,
+        _effect_list=drawn.effect_list,
         _adjustments=found.adjustments if found is not None else (),
-        _drawn=drawable(item),
+        _drawn=drawable(item, drawn),
         _order=order,
         _groups=groups,
         _group_hidden=group_hidden,
@@ -151,7 +151,7 @@ def _local(element: Any) -> str:
     return str(element.tag).rpartition("}")[2]
 
 
-def undrawn_shapes(drawing: xlio.Drawing | None) -> int:
+def undrawn_shapes(drawing: xlio.Drawing | None, theme: ShapeTheme = NO_THEME) -> int:
     """How many of a drawing's shapes and connectors the layout does not draw.
 
     Those :func:`~sheetmosaic._shape_draw.drawable` refuses, and a group's member without a frame,
@@ -166,7 +166,7 @@ def undrawn_shapes(drawing: xlio.Drawing | None) -> int:
         if item.kind == "group":
             todo.extend((member, placed and member.frame is not None) for member in item.children)
         elif item.kind in ("shape", "connector"):
-            count += not (placed and drawable(item))
+            count += not (placed and drawable(item, styled(item, theme)))
     return count
 
 

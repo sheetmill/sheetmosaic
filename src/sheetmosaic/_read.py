@@ -75,6 +75,7 @@ from sheetmosaic._read_tables import read_tables
 from sheetmosaic._read_view import sheet_view
 from sheetmosaic._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
 from sheetmosaic._runs_model import TextSpan
+from sheetmosaic._shape_theme import shape_theme
 from sheetmosaic._sheets import (
     ListedSheet,
     NotAWorksheetError,
@@ -207,6 +208,7 @@ class Book:
             self._palette: Sequence[str] = workbook_palette(custom)
             self._own_palette = tuple(self._palette) if custom else None
             self._theme_fonts = xlio_theme_fonts(self._book.theme)
+            self._shapes_theme = shape_theme(self._book.theme)
             self._normal_font = self._read_normal_font()
             self._normal_digit = _normal_digit(self._normal_font, self._platform)
             self._info = workbook_info(self._book.parts)
@@ -497,6 +499,7 @@ class Book:
                     ref if given else None,
                     self._limits.max_vml_bytes,
                     objects=shown,
+                    theme=self._shapes_theme,
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
@@ -516,7 +519,9 @@ class Book:
                         "name, a missing sheet or a range of more than one row or column",
                     )
                 pictures, shapes = (
-                    read_drawing(source, self._book.parts, lambda: self._handle.closed)
+                    read_drawing(
+                        source, self._book.parts, lambda: self._handle.closed, self._shapes_theme
+                    )
                     if shown
                     else ((), ())
                 )

@@ -71,13 +71,21 @@ def test_a_group_member_is_drawn_turned_with_its_group(tmp_path):
     ("old", "new"),
     [
         ('prst="rect"', 'prst="star5"'),  # a preset not drawn yet
-        ('<a:srgbClr val="00FF00"', '<a:schemeClr val="accent1"'),  # a theme's color
+        ('<a:srgbClr val="00FF00" />', '<a:prstClr val="red"/>'),  # a preset color
+        ('<a:srgbClr val="00FF00" />', '<a:schemeClr val="accent1"><a:hueMod val="50000"/>'
+         "</a:schemeClr>"),  # a modifier not captured
+        ('<a:srgbClr val="00FF00" />', '<a:schemeClr val="accent7"/>'),  # no such slot
+        ('<a:srgbClr val="00FF00" />', '<a:schemeClr val="phClr"/>'),  # a placeholder unplaced
+        ('<a:srgbClr val="00FF00" />', '<a:schemeClr val="accent1"><a:lumMod val="x"/>'
+         "</a:schemeClr>"),  # a modifier not a number
+        ('<a:solidFill><a:srgbClr val="00FF00" /></a:solidFill>', ""),  # no fill
         ("<a:noFill /></a:ln>", '<a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>'),
         ("<a:ln><a:noFill /></a:ln>", ""),  # no outline named: the default is not captured
         ("</xdr:spPr>", "</xdr:spPr><xdr:txBody><a:p><a:r><a:t>x</a:t></a:r></a:p></xdr:txBody>"),
     ],
-    ids=["preset", "scheme color", "outline without width", "no outline", "text"],
-)
+    ids=["preset", "preset color", "hueMod", "no slot", "phClr", "odd modifier", "no fill",
+         "outline without width", "no outline", "text"],
+)  # fmt: skip
 def test_a_shape_not_drawn_so_far_is_reported(tmp_path, old, new):
     path = _book(tmp_path, Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00"))
     rewrite(path, "xl/drawings/drawing1.xml", lambda t: t.replace(old, new, 1))
@@ -336,3 +344,101 @@ def test_a_shapes_text_is_read_whether_or_not_it_is_drawn(tmp_path):
     assert shape.text == "first\nsecond\nthird"
     plain = _book(tmp_path, Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00"))
     assert sheetmosaic.read(plain).shapes[0].text is None
+
+
+def _styled(line=(2, "accent1", 15000), fill=1, effect=0, paint=" "):
+    """A shape with Excel's default style (``capture/shape_theme.py``), its indexes changed."""
+    from capture.shape_theme import _scheme, _style
+
+    slot, shade = line[1], line[2]
+    accent = _scheme("accent1")
+    style = _style(
+        (line[0], _scheme(slot, ("shade", shade)) if shade else _scheme(slot)),
+        (fill, accent),
+        (effect, accent),
+    )
+    return Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), paint=paint, body=style)
+
+
+def test_a_styled_shape_takes_its_themes_fill_line_and_effects(tmp_path):
+    # openpyxl writes Office 2007's theme: fill 1 is the placeholder solid, line 2 the
+    # placeholder 2 pt wide, effect 1 a shadow; accent 1 is 4F81BD, shaded 15% 1C334E
+    # (captured on both platforms, shape_theme)
+    draw, rendered = _drawn(tmp_path, _styled(effect=1))
+    assert draw.fill == sheetmosaic.Paint("4F81BD", 1.0)
+    assert draw.line is not None
+    assert draw.line.paint == sheetmosaic.Paint("1C334E", 1.0)
+    assert draw.line.width == 2.25  # 2 pt in whole device pixels on Windows
+    assert draw.shadow is not None
+    assert draw.shadow.paint.color == "000000"
+    assert "drawing.shape" not in {n.code for n in rendered.sheet.notices}
+
+
+@pytest.mark.parametrize(
+    ("paint", "fill", "width", "shadow"),
+    [
+        ('<a:solidFill><a:srgbClr val="FF0000"/></a:solidFill>', "FF0000", 2.25, True),
+        ('<a:ln w="50800"/>', "4F81BD", 3.75, True),
+        ("<a:effectLst/>", "4F81BD", 2.25, False),
+    ],
+    ids=["own fill", "own line width", "own empty effects"],
+)
+def test_a_shapes_own_properties_win_over_its_style(tmp_path, paint, fill, width, shadow):
+    draw, _ = _drawn(tmp_path, _styled(effect=1, paint=paint))
+    assert draw.fill == sheetmosaic.Paint(fill, 1.0)
+    assert draw.line is not None
+    assert draw.line.paint.color == "1C334E"
+    assert draw.line.width == width
+    assert (draw.shadow is not None) == shadow
+
+
+def test_a_style_index_of_zero_is_none(tmp_path):
+    draw, _ = _drawn(tmp_path, _styled(line=(0, "accent1", 0), fill=0))
+    assert (draw.fill, draw.line, draw.shadow) == (None, None, None)
+
+
+@pytest.mark.parametrize(
+    ("line", "fill", "effect"),
+    [((9, "accent1", 0), 1, 0), ((1, "accent1", 0), 4, 0), ((1, "accent1", 0), 1004, 0),
+     ((1, "accent1", 0), 1, 4)],
+    ids=["line 9", "fill 4", "background fill 4", "effect 4"],
+)  # fmt: skip
+def test_a_style_the_theme_lacks_is_reported(tmp_path, line, fill, effect):
+    path = _book(tmp_path, _styled(line=line, fill=fill, effect=effect))
+    sheet = sheetmosaic.read(path)
+    assert {n.code: n.count for n in sheet.notices}["drawing.shape"] == 1
+    assert sheet.layout("excel").objects == ()
+
+
+@pytest.mark.parametrize(
+    ("slot", "modifiers", "expected"),
+    [
+        ("accent1", (("lumMod", 75000),), "376092"),
+        ("accent1", (("lumMod", 60000), ("lumOff", 40000)), "95B3D7"),
+        ("accent2", (("shade", 50000),), "8C3836"),
+        ("accent2", (("tint", 40000),), "E8D0D0"),
+        ("accent6", (("satMod", 200000),), "FF8D00"),
+        ("tx1", (("lumMod", 50000), ("lumOff", 50000)), "7F7F7F"),
+    ],
+)
+def test_scheme_colors_and_their_modifiers_resolve_as_captured(slot, modifiers, expected):
+    # Office 2007's accents, as shape_theme's 2007 and current windows capture them
+    from sheetmosaic._shape_theme import ShapeTheme, color
+
+    theme = ShapeTheme({"dk1": "000000", "accent1": "4F81BD", "accent2": "C0504D",
+                        "accent6": "F79646"}, None)  # fmt: skip
+    found = xlio.DrawingColor("schemeClr", slot, None, tuple((k, str(v)) for k, v in modifiers))
+    assert color(found, theme) == xlio.DrawingColor("srgbClr", expected)
+
+
+def test_a_placeholder_takes_the_references_color_then_its_own_modifiers():
+    from sheetmosaic._shape_theme import ShapeTheme, color
+
+    theme = ShapeTheme({"accent5": "4BACC6"}, None)
+    reference = xlio.DrawingColor("schemeClr", "accent5")
+    style = xlio.DrawingColor("schemeClr", "phClr", None, (("tint", "95000"), ("satMod", "170000")))
+    assert color(style, theme, reference) == xlio.DrawingColor("srgbClr", "3BC6EE")
+    seen = xlio.DrawingColor("schemeClr", "accent5", None, (("alpha", "40000"),))
+    assert color(xlio.DrawingColor("schemeClr", "phClr"), theme, seen) == xlio.DrawingColor(
+        "srgbClr", "4BACC6", None, (("alpha", "40000"),)
+    )

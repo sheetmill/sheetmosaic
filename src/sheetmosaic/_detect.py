@@ -23,6 +23,7 @@ from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
 from sheetmosaic._read_pictures import undrawn_shapes
+from sheetmosaic._shape_theme import NO_THEME, ShapeTheme
 from sheetmosaic._style import Code
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -318,6 +319,7 @@ def sheet_notices(
     ref: CellRange | None,
     max_vml_bytes: int,
     objects: bool = True,
+    theme: ShapeTheme = NO_THEME,
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
@@ -366,7 +368,7 @@ def sheet_notices(
     drawing = next((r for r in related if r.type.endswith("/drawing")), None)
     if drawing is not None and context.objects:
         target = drawing.target_part or ""
-        at("drawing", lambda: _drawing(collector, parts, target, sheet))
+        at("drawing", lambda: _drawing(collector, parts, target, sheet, theme))
     vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
     if vml is not None and context.objects:
         target_vml = vml.target_part or ""
@@ -509,7 +511,9 @@ def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
             _report(collector, "sheet.unknown_extension", detail=uri, context={"uri": uri})
 
 
-def _drawing(collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.Sheet) -> None:
+def _drawing(
+    collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.Sheet, theme: ShapeTheme
+) -> None:
     try:
         root = ET.fromstring(parts.read(part))
     except (KeyError, ET.ParseError):
@@ -518,7 +522,7 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.She
     for anchor in root:
         for item in _children(list(anchor)):
             _drawn(item, counts)
-    shapes = undrawn_shapes(sheet.drawing)  # as the reader reads them, through xlio
+    shapes = undrawn_shapes(sheet.drawing, theme)  # as the reader reads them, through xlio
     if shapes:
         counts["drawing.shape"] = shapes
     for code, count in counts.items():

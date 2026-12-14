@@ -20,8 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `inner_shadow`, `reflection`); glow at every size, as captured from 5 to 30 pt
   (`shape_effects`). An off-center path gradient, a pattern fill, soft edges and other effects
   are approximated or left out, each reported (`shape.gradient`, `shape.pattern`,
-  `shape.effect`). Any other shape (another preset, text, a theme style, a color of the theme)
-  is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
+  `shape.effect`). Theme-styled shapes, Excel's default rectangle and line among them, are
+  drawn with the fill, line and effects their style names in the theme, under the shape's own
+  properties, and colors of the theme with their luminance, saturation, shade and tint
+  modifiers as Excel resolves them (`shape_theme`). Any other shape (another preset, text) is
+  reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
   (`Shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
   is reported as `shape.cut` or `shape.outside`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips

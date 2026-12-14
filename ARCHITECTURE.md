@@ -2154,12 +2154,32 @@ its members (`_pass_pictures._member`; captured on both platforms, `drawing_laye
 object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
 a member's its groups' too.
 
-The layout draws a rectangle, rounded rectangle, ellipse, line or straight connector without a
-theme style or text (`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and
-not placed, and so is one whose fill or outline the file does not name (Excel's defaults for
-either are not captured here), a custom dash, a compound or inside outline, or a color other
-than an `srgbClr` or a `sysClr` with its last color, or with a modifier other than `alpha`.
-The reader keeps xlio's records on the shape, privately; the layout resolves them into the draw
+The layout draws a rectangle, rounded rectangle, ellipse, line or straight connector without
+text (`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and not placed, and
+so is one whose fill or outline neither the file nor its theme style names (Excel's defaults
+for either are not captured here), a style reference the theme lacks, a custom dash, a compound
+or inside outline, or a color the reader does not resolve: a preset, HSL or scRGB color, a
+modifier other than those below, or a slot the theme lacks.
+
+A shape's theme style (`xdr:style`) and its colors are resolved as the sheet is read
+(`_shape_theme.styled`), as captured on both platforms (`shape_theme`: Office 2007's theme, the
+current Office format scheme, and that scheme with other accents; colors along three lines
+through each case, `tests/test_suite_shape_theme.py`). What the shape's own properties leave
+out, its style gives: the fill its `fillRef` names in the theme's format scheme (counted from 1,
+from 1001 in the background fills; 0 is none), the line its `lnRef` names with each of the
+shape's own outline settings over it (a width of its own keeps the style's color), and the
+effects its `effectRef` names unless the shape lists effects of its own, an empty list included;
+a style's placeholder color (`phClr`) is the reference's color, the style's modifiers applied
+after the reference's. A scheme color is the theme's (text 1 dark 1, background 1 light 1, as
+the default color map has them), a system color its last color; then the modifiers in the
+file's order: `lumMod`, `lumOff`, `satMod` and `satOff` in HSL, the saturation not capped until
+the color is back in RGB (the 2007 theme's accent 6 doubled is FF8D00), `shade` and `tint`
+toward black and white in linear RGB (accent 1 shaded 15% is 1C334E, the default rectangle's
+outline), `alpha` the opacity; a channel exactly half way between two levels takes the lower
+(text 1 lightened 50% is 7F7F7F) (`_shape_theme.color`). Excel for Mac draws a diagonal connector
+about a device pixel below and right of where Excel for Windows and the layout draw it (the
+suite's default line; its color and width match). The reader keeps the resolved records on the
+shape, privately; the layout resolves them into the draw
 (`_shape_draw.resolve`): `ShapeDraw.path`, the preset's outline in points from the box's center,
 before the flips and the turn (a rounded rectangle's corners a quarter circle whose radius is
 its adjust value in thousandths of a percent of the shorter side, 16,667 by default; a line and

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterator
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import xlio
 
@@ -27,6 +27,9 @@ from sheetmosaic._shape_model import (
     ShadowDraw,
     Shape,
 )
+
+if TYPE_CHECKING:
+    from sheetmosaic._shape_theme import Styled
 
 GEOMETRIES = frozenset({"rect", "roundRect", "ellipse", "line", "straightConnector1"})
 """The preset geometries drawn; a shape of any other is reported (``drawing.shape``)."""
@@ -79,28 +82,30 @@ SHADOW_BLUR = {"mac": 0.30, "windows": 0.42}
 platform, as measured on the captures ``shape_core`` and ``windows/shape_core``."""
 
 
-def drawable(item: xlio.DrawingObject) -> bool:
+def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
     """Whether the layout draws this shape or connector; else it is reported (``drawing.shape``).
 
-    Drawn: a rectangle, rounded rectangle, ellipse, line or straight connector without a theme
-    style or text, whose fill is none, solid, a gradient or a pattern and whose outline is none
-    or one of those fills with a width, one line (no compound) centered on the path, a preset
-    dash or none; every color an ``srgbClr`` or a ``sysClr`` with its last color, with no
-    modifier but ``alpha``. What Excel draws where the file names no fill or no outline, for a
-    custom dash, a compound line or an inside outline, is not captured in this repository yet.
+    ``found`` is the shape's fill, outline and effects with its theme style applied and its
+    colors resolved (``_shape_theme.styled``). Drawn: a rectangle, rounded rectangle, ellipse,
+    line or straight connector without text, whose style references the theme holds, whose fill
+    is none, solid, a gradient or a pattern and whose outline is none or one of those fills with
+    a width, one line (no compound) centered on the path, a preset dash or none; every color one
+    the theme resolves (``_shape_theme.color``). What Excel draws where neither the shape nor a
+    style names a fill or an outline, for a custom dash, a compound line or an inside outline,
+    is not captured in this repository yet.
     """
     shape = item.shape
-    if shape is None or item.kind not in ("shape", "connector"):
+    if shape is None or item.kind not in ("shape", "connector") or not found.known:
         return False
-    if shape.style is not None or shape.geometry not in GEOMETRIES:
+    if shape.geometry not in GEOMETRIES:
         return False
     if shape.custom_geometry is not None or _has_text(item.element):
         return False
     if shape.geometry == "roundRect" and _adjust(shape.adjustments) is None:
         return False
-    if shape.fill is None or not _fill_drawn(shape.fill):
+    if found.fill is None or not _fill_drawn(found.fill):
         return False
-    line = shape.outline
+    line = found.outline
     if line is None or line.fill is None or line.fill not in _FILLS:
         return False
     if line.fill != "noFill":
@@ -112,7 +117,7 @@ def drawable(item: xlio.DrawingObject) -> bool:
             return False
         if line.cap not in _CAPS or line.join not in _JOINS:
             return False
-    shadow = shape.shadow
+    shadow = found.shadow
     return shadow is None or color(shadow.color) is not None
 
 
@@ -196,19 +201,18 @@ def _raw_color(element: Any) -> xlio.DrawingColor | None:
     if found is None:
         return None
     kind = _local(found)
-    if kind != "srgbClr" and kind != "sysClr":
+    if kind not in ("srgbClr", "sysClr", "schemeClr"):
         return None
     modifiers = tuple((_local(m), m.get("val")) for m in found)
-    named: Literal["srgbClr", "sysClr"] = "srgbClr" if kind == "srgbClr" else "sysClr"
-    return xlio.DrawingColor(named, found.get("val"), found.get("lastClr"), modifiers)
+    return xlio.DrawingColor(kind, found.get("val"), found.get("lastClr"), modifiers)  # type: ignore[arg-type]
 
 
 def color(found: xlio.DrawingColor | None) -> Paint | None:
     """The paint a color draws, or ``None`` when the layout does not resolve it.
 
     An ``srgbClr``, or a ``sysClr`` by the color it had when the file was saved (``lastClr``);
-    an ``alpha`` modifier is its opacity. Scheme colors and the other modifiers are not
-    resolved here (a theme-styled shape is reported).
+    an ``alpha`` modifier is its opacity. Scheme colors and the other modifiers are resolved
+    when the sheet is read (``_shape_theme.color``); one left unresolved draws nothing.
     """
     if found is None:
         return None

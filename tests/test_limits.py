@@ -1079,7 +1079,8 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
 
 
 # A shape's numbers, in its drawing: its outline's width, its shadow's blur, distance and
-# direction, a rounded rectangle's adjust value and a fill's opacity. Each shape is resolved by
+# direction, a rounded rectangle's adjust value, a fill's opacity, a scheme color's modifiers
+# and a theme style's indexes. Each shape is resolved by
 # the excel layout and drawn in HTML.
 ODD_SHAPE_FIELDS = {
     "line width": ('w="12701"', 'w="{}"'),
@@ -1097,6 +1098,14 @@ ODD_SHAPE_FIELDS = {
     "reflection end": ('endPos="55000"', 'endPos="{}"'),
     "reflection start alpha": ('stA="50000"', 'stA="{}"'),
     "reflection distance": ('dist="50802"', 'dist="{}"'),
+    "lumMod": ('<a:lumMod val="75001"', '<a:lumMod val="{}"'),
+    "lumOff": ('<a:lumOff val="40001"', '<a:lumOff val="{}"'),
+    "satMod": ('<a:satMod val="200001"', '<a:satMod val="{}"'),
+    "shade": ('<a:shade val="50001"', '<a:shade val="{}"'),
+    "tint": ('<a:tint val="40001"', '<a:tint val="{}"'),
+    "fill style": ('<a:fillRef idx="3"', '<a:fillRef idx="{}"'),
+    "line style": ('<a:lnRef idx="2"', '<a:lnRef idx="{}"'),
+    "effect style": ('<a:effectRef idx="2"', '<a:effectRef idx="{}"'),
 }
 _ODD_PAINT = (
     '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs><a:gs pos="100000">'
@@ -1105,6 +1114,16 @@ _ODD_PAINT = (
     '<a:innerShdw blurRad="63501" dist="50801" dir="5400001"><a:srgbClr val="000000"/>'
     '</a:innerShdw><a:reflection blurRad="6350" stA="50000" endA="300" endPos="55000" '
     'dist="50802" dir="5400000" sy="-100000" algn="bl" rotWithShape="0"/></a:effectLst>'
+)
+_ODD_SCHEME = (
+    '<a:solidFill><a:schemeClr val="accent2"><a:lumMod val="75001"/><a:lumOff val="40001"/>'
+    '<a:satMod val="200001"/><a:shade val="50001"/><a:tint val="40001"/></a:schemeClr>'
+    "</a:solidFill><a:ln><a:noFill/></a:ln>"
+)
+_ODD_STYLE = (
+    '<xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="3">'
+    '<a:schemeClr val="accent2"/></a:fillRef><a:effectRef idx="2"><a:schemeClr val="accent3"/>'
+    '</a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></xdr:style>'
 )
 
 
@@ -1125,6 +1144,8 @@ def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
         Shape("twoCell", (4, 0, 1, 0), (6, 0, 3, 0), geometry="line", fill=None,
               line=(2 * EMU, "D62728"), tail=("triangle", "med", "med")),
         Shape("twoCell", (4, 0, 4, 0), (6, 0, 6, 0), paint=_ODD_PAINT),
+        Shape("twoCell", (1, 0, 6, 0), (3, 0, 7, 0), paint=_ODD_SCHEME),
+        Shape("twoCell", (4, 0, 6, 0), (6, 0, 7, 0), paint=" ", body=_ODD_STYLE),
     ])  # fmt: skip
     plain = path.read_bytes()
     old, new = ODD_SHAPE_FIELDS[field]
