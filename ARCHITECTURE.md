@@ -2503,8 +2503,8 @@ captures on both platforms, every sampled point of a slicer's lines and buttons 
 timeline's frame, line and strip is Excel's color within a device pixel. Approximated and
 reported: a slicer's header buttons (`slicer.header`); a timeline's scroll position (Excel's
 rule is not known: as captured at Excel's own width), its period labels, its level menu and
-clear-filter button (`timeline.parts`); a custom style, drawn in Excel's default
-(`slicer.style`, `timeline.style`); fonts and text places are approximated and not measured.
+clear-filter button (`timeline.parts`); what a custom style sets that is not drawn
+(`slicer.style`, `timeline.style`: custom styles are drawn in Excel's default so far); fonts and text places are approximated and not measured.
 Where the buttons go without a header is unverified (no capture in this repository yet).
 
 ## 5. Reading

@@ -14,8 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RenderedSheet.timelines` of `TimelineDraw`, both in `RenderedSheet.objects`) and drawn in
   HTML in Excel's fourteen built-in slicer and twelve built-in timeline styles, as Excel draws
   them on each platform (`slicers`, `timelines`). A slicer's header buttons, a timeline's scroll
-  position, period labels and menus, and custom styles are approximated and reported
-  (`slicer.header`, `timeline.parts`, `slicer.style`, `timeline.style`); a slicer or timeline
+  position, period labels and menus, and custom styles (drawn in Excel's default so far) are
+  approximated and reported (`slicer.header`, `timeline.parts`, `slicer.style`,
+  `timeline.style`); a slicer or timeline
   that cannot be read is reported (`slicer.unread`, `timeline.unread`). The census counts them
   as drawn (`slicer`, `timeline`).
 - Pivot tables are drawn in their style, the workbook's own or one of Excel's 84 presets: each

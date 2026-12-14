@@ -793,8 +793,8 @@ def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
         warnings.simplefilter("ignore", ResourceWarning)
         sheetmosaic.render(path, "html")
     assert [w.category for w in caught] == [sheetmosaic.NotShownWarning]
-    # a slicer's extension names parts the reader reads (Sheet.slicers): none here, none reported
-    assert {"cf", "sheet.unknown_extension"} <= codes(
+    # a slicer's extension that names no part the reader can read is reported as unread
+    assert {"cf", "slicer.unread", "sheet.unknown_extension"} <= codes(
         sheetmosaic.read(path, platform="mac").notices
     )
 

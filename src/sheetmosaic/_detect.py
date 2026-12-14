@@ -50,6 +50,8 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "view.page_layout": ("approximated", "not_implemented", "drawn as the Normal view"),
     "view.panes": ("omitted", "not_implemented", ""),
     "cf": ("omitted", "not_implemented", ""),
+    "slicer.unread": ("omitted", "not_implemented", "its part could not be read"),
+    "timeline.unread": ("omitted", "not_implemented", "its part could not be read"),
     "drawing.picture": ("omitted", "not_implemented", ""),
     "drawing.chart": ("omitted", "not_implemented", ""),
     "drawing.shape": ("omitted", "not_implemented", ""),
@@ -121,10 +123,10 @@ Normal view draws neither, so a sheet with them is shown as Excel shows it (§4.
 _CF_URI = "{78C0D931-6437-407d-A8EE-F0AAD7539E65}"
 _URIS_ANY_CASE: dict[str, str | None] = {
     "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": None,  # read and drawn (Sheet.sparkline_groups)
-    # read and drawn (Sheet.slicers, Sheet.timelines); what cannot be is reported by the reader
-    "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": None,
-    "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": None,
-    "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": None,
+    # read and drawn (Sheet.slicers, Sheet.timelines): an entry whose part is missing is reported
+    "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": "slicer.unread",
+    "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": "slicer.unread",
+    "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": "timeline.unread",
     # These draw nothing on the sheet (validation, protected ranges, ignored errors) or are
     # drawn through the drawing part (web extensions).
     "{CCE6A557-97BC-4B89-ADB6-D9C93CAAB3DF}": None,
@@ -389,7 +391,7 @@ def sheet_notices(
                 at(local, unknown(local, local))
     if sheet.extensions:
         elements = [e.element for e in sheet.extensions]
-        at("extLst", lambda: _extensions(collector, elements))
+        at("extLst", lambda: _extensions(context, elements))
     for _, step in sorted(steps, key=lambda s: s[0]):
         step()
 
@@ -437,7 +439,7 @@ def _embedded(context: SheetContext, child: ET.Element) -> None:
 
 @rule("extLst")
 def _extension_list(context: SheetContext, child: ET.Element) -> None:
-    _extensions(context.collector, child)
+    _extensions(context, child)
 
 
 def _report(
@@ -494,7 +496,8 @@ def _view(collector: Collector, view: ET.Element) -> None:
             _report(collector, "view.panes", context={"state": state})
 
 
-def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
+def _extensions(context: SheetContext, ext_list: Iterable[ET.Element]) -> None:
+    collector = context.collector
     for ext in ext_list:
         if _local(ext)[0] != "ext":
             continue
@@ -505,10 +508,30 @@ def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
             continue  # Excel ignores the extension unless its URI matches exactly (captured)
         elif uri.upper() in _URIS_ANY_CASE:
             code = _URIS_ANY_CASE[uri.upper()]
-            if code is not None:
+            if code in ("slicer.unread", "timeline.unread"):
+                unread = _unread_views(context, ext)
+                if unread:
+                    _report(collector, code, count=unread)
+            elif code is not None:
                 _report(collector, code)
         else:
             _report(collector, "sheet.unknown_extension", detail=uri, context={"uri": uri})
+
+
+def _unread_views(context: SheetContext, ext: ET.Element) -> int:
+    """The slicers or timelines an extension lists whose part the reader cannot reach.
+
+    An entry whose relationship leads to no part counts, and one where the extension lists none.
+    """
+    entries = [e for e in ext.iter() if _local(e)[0] in ("slicer", "timelineRef")]
+    if not entries:
+        return 1
+    missing = 0
+    for entry in entries:
+        found = context.rels.get(entry.get(f"{{{_REL}}}id", ""))
+        if found is None or found[2] or found[1] not in context.parts:
+            missing += 1
+    return missing
 
 
 def _drawing(

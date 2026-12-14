@@ -133,11 +133,11 @@ The layout reports these, in every output.
 | `control.cut` | form controls reaching past the range laid out | sheet |
 | `slicer.outside` | slicers anchored outside the range laid out | sheet |
 | `slicer.cut` | slicers reaching past the range laid out | sheet |
-| `slicer.style` | slicers in a custom style, drawn in Excel's default | sheet |
+| `slicer.style` | parts of slicers' custom styles not drawn | sheet |
 | `slicer.header` | slicers' header buttons (select several, clear filter) | sheet |
 | `timeline.outside` | timelines anchored outside the range laid out | sheet |
 | `timeline.cut` | timelines reaching past the range laid out | sheet |
-| `timeline.style` | timelines in a custom style, drawn in Excel's default | sheet |
+| `timeline.style` | parts of timelines' custom styles not drawn | sheet |
 | `timeline.parts` | timelines' scroll position, level menu and clear-filter button | sheet |
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
