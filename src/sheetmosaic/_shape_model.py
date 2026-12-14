@@ -106,8 +106,9 @@ class LineDraw:
     """A shape's outline, as drawn (§4.22).
 
     Attributes:
-        width: Its width in points, as Excel draws it at zoom 100: the file's width in whole
-            device pixels of the platform, at least one.
+        width: Its width in points, as Excel draws it at zoom 100 on the sheet's platform: the
+            file's width in whole device pixels of that platform (0.5 pt on the Mac, 0.75 on
+            Windows), at least one, so the same file gives different widths on each.
         paint: Its color.
         dash: The lengths of its dashes and gaps in points, alternately, from a dash; empty
             for a solid line.
@@ -135,8 +136,9 @@ class ShadowDraw:
     Attributes:
         dx: How far it is moved right, in points (left when negative).
         dy: How far it is moved down, in points.
-        blur: The standard deviation of the Gaussian blur, in points, as Excel blurs it on the
-            platform; 0 for none.
+        blur: The standard deviation of the Gaussian blur, in points, as Excel draws it on the
+            sheet's platform (0.30 of the file's blur radius on the Mac, 0.42 on Windows), so an
+            output blurs by it directly; 0 for none.
         paint: Its color.
     """
 
@@ -164,9 +166,9 @@ class ShapeDraw:
         rotation: The clockwise rotation drawn, in degrees: the shape's own, and its groups'.
         flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
         flip_v: Mirrored vertically as drawn.
-        path: Its outline, in points from the box's center, in its frame before it is flipped
-            and turned: an output flips it, then turns it about the center, as ``flip_h``,
-            ``flip_v`` and ``rotation`` say.
+        path: Its outline, in points with the origin at the box's center, in its frame before
+            it is flipped and turned: an output flips it, then turns it about the center, as
+            ``flip_h``, ``flip_v`` and ``rotation`` say. The same on every platform.
         fill: The paint inside the path, or ``None``.
         line: The outline drawn along the path, or ``None``.
         shadow: Its outer shadow, or ``None``.
