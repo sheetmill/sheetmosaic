@@ -454,6 +454,15 @@ class Sheet:
     _lead_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
     """The rows before ``ref``'s first that the file states, for a sheet with notes, as runs of
     alike rows (first, last, the row); the others are default rows (§4.23)."""
+    _outer_columns: tuple[tuple[int, int, Column], ...] = field(
+        default=(), repr=False, compare=False
+    )
+    """The columns outside ``ref`` that the file states (``<cols>``), as runs (first, last, the
+    column): the columns a layout adds past the range, for spilled text or objects, take their
+    widths (§4.1, §4.22)."""
+    _outer_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
+    """The rows outside ``ref`` that the file states, for a sheet with drawn objects or notes, as
+    runs of alike rows (first, last, the row), as ``_outer_columns``."""
 
     @property
     def warnings(self) -> tuple[str, ...]:

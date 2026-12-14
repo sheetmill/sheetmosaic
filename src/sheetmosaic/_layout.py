@@ -9,6 +9,7 @@ differ from Excel, the comments say so.
 
 from __future__ import annotations
 
+import bisect
 import re
 import textwrap
 from collections.abc import Callable
@@ -65,6 +66,7 @@ _EXPLICIT: dict[str, Alignment] = {
 _NOBODY = -1
 _SPREAD = ("justify", "distributed")
 _MAX_COLUMN = 16_384
+_LAST_ROW = 1_048_576
 _WIDEST_CHARACTERS = 255  # Excel's own limit; every character costs about 10 bytes in every row
 # Excel draws no control character, and these must never reach a terminal. Line breaks stay: the
 # wrapping decides what they do (§4.1).
@@ -128,6 +130,7 @@ def _laid_out(
         max_width,
     )
     draft.extra["notes_option"] = notes_option
+    draft.extra["show_hidden"] = show_hidden
     if show_hidden:
         _report_shown_hidden(sheet, notes)
     for step in PASSES:
@@ -290,7 +293,7 @@ def check_area(sheet: Sheet, rows: int, columns: int) -> None:
 
 
 def _edge_columns(sheet: Sheet, default: int) -> tuple[list[Column], list[Column]]:
-    """Empty columns past the range that spilled text may need, at the default width.
+    """Empty columns past the range that spilled text may need, at the file's widths.
 
     Only past the edge of the used range, where the sheet is known to be empty: a range that
     cuts through the data was not read beyond its edge, so spill stops there.
@@ -308,7 +311,32 @@ def _edge_columns(sheet: Sheet, default: int) -> tuple[list[Column], list[Column
         before = range(max(1, ref.min_col - count), ref.min_col)
     if ref.max_col >= used.max_col:
         after = range(ref.max_col + 1, min(_MAX_COLUMN, ref.max_col + count) + 1)
-    return [Column(i) for i in before], [Column(i) for i in after]
+    shown = [outer_column(sheet, i) for i in before], [outer_column(sheet, i) for i in after]
+    return [c for c in shown[0] if not _column_hidden(c)], [
+        c for c in shown[1] if not _column_hidden(c)
+    ]
+
+
+def outer_column(sheet: Sheet, index: int) -> Column:
+    """Column ``index`` outside ``ref`` as the file states it, else at the sheet's default width.
+
+    The last ``<col>`` naming it wins, as inside the range (``_read._columns``); a default
+    width of 0 hides every column without a width of its own.
+    """
+    for first, last, column in reversed(sheet._outer_columns):
+        if first <= index <= last:
+            return Column(index, column.width, column.hidden)
+    return Column(index, 0.0 if sheet.default_column_width == 0 else None)
+
+
+def outer_row(sheet: Sheet, index: int) -> Row:
+    """Row ``index`` outside ``ref`` as the file states it, else a default row."""
+    runs = sheet._outer_rows
+    at = bisect.bisect_right(runs, (index, _LAST_ROW + 1)) - 1
+    if at >= 0 and runs[at][0] <= index <= runs[at][1]:
+        row = runs[at][2]
+        return Row(index, row.height, row.hidden, row.listed, autofit=row.autofit)
+    return Row(index)
 
 
 def _column_hidden(column: Column) -> bool:

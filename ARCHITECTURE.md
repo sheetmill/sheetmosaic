@@ -582,11 +582,12 @@ it is cut at the merge's edge. **A center-across run spills like centered text**
 area to both sides, a blocked side cut.
 
 **Past the edge of the range**, spilled text runs on into empty columns that the layout adds at
-the default width and marks `added` (`range_edge="extend"`, the default; the alternatives are in
+the file's widths (the default width where the file gives none; a column the file hides is not
+added) and marks `added` (`range_edge="extend"`, the default; the alternatives are in
 §9). Columns are added only past the used range, where the sheet is known to be empty; where an
 explicit `ref` cuts through the data, the spill is clipped at the edge, because the cells beyond
 it were not read. A picture reaching past the range extends it the same way, by columns and
-rows (`RenderedRow.added`, at the default height; §4.22).
+rows (`RenderedRow.added`, at the file's heights; §4.22).
 
 Layout computes spill in the mode's units: points with xlformat's glyph measure in `excel` mode
 (§3.6), characters in `characters` mode.
@@ -834,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom`, `drawing_layers` and `shape_core` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_zoom`, `drawing_layers`, `shape_core` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -873,7 +874,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2087,15 +2088,22 @@ on the Mac, three quarters on Windows); measured against the cells' gridlines on
 top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
 median of each), its sides at the layout's on both; the layout
 keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
-range extends the range, as spilled text does (`range_edge`, §4.1): empty columns at the default
-width and empty rows at the default height (`RenderedRow.added`) are added as far as the picture
-reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's place over
-the range's sizes and the default ones beyond, clamped to the sheet's grid), at most
+range extends the range, as spilled text does (`range_edge`, §4.1): empty columns and rows
+(`RenderedRow.added`) at the file's sizes, the defaults where it states none and none for a
+column or row it hides (`_layout.outer_column`, `_layout.outer_row`), are added as far as the
+picture reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's
+place over the range's sizes and the file's beyond, clamped to the sheet's grid), at most
 `_excel.PICTURE_CELLS` empty cells, so that a picture anchored far from the data costs nothing.
 Where a given range cuts through the data, or past that bound, a corner past the range lies on
-the columns and rows beyond it at their default sizes, the picture is drawn as far as the range's
+the columns and rows beyond it at the file's sizes, the picture is drawn as far as the range's
 edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that does not
-start at A1) is reported `picture.outside`. A picture scales with the sheet's zoom on both
+start at A1) is reported `picture.outside`. On a sheet of no value the range laid out is the
+cells its objects reach (pictures, drawn shapes, sparklines, and notes under `notes=`), from A1
+when one is placed absolutely, every column and row of it added; past the bound its objects are
+reported `picture.outside` or `shape.outside`. Captured on both platforms: Excel draws a
+sparkline there (`sparkline_reach`), and pictures and rectangles on a sheet of no value and past
+a sheet's values over a wide column, a tall row and a hidden column where the layout places them
+(`objects_reach`: each box within the `drawing_layers` tolerances). A picture scales with the sheet's zoom on both
 platforms (`picture_zoom`): at zoom 200 each edge lies where it does at 100 in sheet points, within
 a device pixel of the layout's box, so an output draws the box at its own zoom (HTML's `zoom`).
 
@@ -2299,8 +2307,8 @@ further right than its slot's center, its first where the rule puts it, while th
 other outputs draw none and report each sheet's count as `sparkline`. Excel draws a sparkline
 wherever its cell is, past the sheet's values too (captured on both platforms,
 `sparkline_reach`): the range laid out extends to a sparkline's cell past the used range, as for
-a picture (§4.22). Known deviation: a sheet holding no value lays out nothing, its sparklines and
-pictures included, where Excel draws them.
+a picture (§4.22); on a sheet holding no value, the range laid out is the cells its objects
+reach, the sparkline's cell here.
 past the range laid out is not drawn.
 
 ## 5. Reading
@@ -3176,7 +3184,7 @@ with one right answer are not listed: Excel's behavior is the only rendering (hi
 crossed whatever they hold, three Normal-font spaces per indent level, a merge's text at the bottom by default).
 
 **Spill at the edge of the range** (`range_edge`; §4.1). Default `"extend"`: empty
-columns at the default width past the used range, marked `added`, and for a picture empty
+columns at the file's widths past the used range, marked `added`, and for a picture empty
 columns and rows (§4.22). One option for text and objects reaching past the edge, hence its
 general name.
 - *Alternatives:* `"margin"` (a borderless overflow margin past the last column, not a column);

@@ -49,12 +49,10 @@ def test_a_sparkline_past_the_values_extends_the_range_to_its_cell(built, platfo
 
 
 @pytest.mark.excel
-@pytest.mark.xfail(
-    strict=True,
-    reason="a known deviation: Excel draws a sparkline on a sheet of no value; a sheet with no "
-    "value lays out nothing in sheetmosaic, its objects included (ARCHITECTURE §4.24)",
-)
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_a_sparkline_on_a_sheet_of_no_value_is_drawn(built, platform):
-    assert captured(platform, "only")["series_box"]
-    assert (6, 4) in drawn(built["only"], platform)
+    # The range laid out is the cells the sheet's objects reach: here the sparkline's cell.
+    record = captured(platform, "only")
+    box = drawn(built["only"], platform)[(6, 4)]["series"]
+    want = [float(v) for v in record["series_box"].split(",")]
+    assert max(abs(a - b) for a, b in zip(box, want, strict=True)) <= EDGE[platform]

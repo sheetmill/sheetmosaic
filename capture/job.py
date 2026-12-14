@@ -79,6 +79,7 @@ Groups:
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
+- ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -131,6 +132,7 @@ from capture import (
     merge_rows,
     note_boxes,
     note_marks,
+    objects_reach,
     picture_content,
     picture_place,
     picture_zoom,
@@ -189,6 +191,7 @@ GROUPS = {
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
+    "objects_reach": ("objects_reach",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -264,6 +267,9 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
+    "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "
+    "rows of their own sizes (suite objects_reach)",
     "sparkline_reach": "sheetmosaic capture group sparkline_reach: window pictures at zoom 100 "
     "of a sparkline on a sheet of no value and one past the sheet's values (suite "
     "sparkline_reach)",
@@ -386,6 +392,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "objects_reach": tuple(
+        Window(
+            "objects_reach",
+            objects_reach.fill(window),
+            (*objects_reach.REGION, "K1"),
+            objects_reach.MARKERS,
+            objects_reach.ZOOMS,
+            lambda cap, window=window: objects_reach.measure(cap, window),
+            objects_reach.COLUMNS,
+            "K1",  # above K2: no value or object in column K's first rows
+            name=f"objects_reach_{window}",
+            postprocess=objects_reach.postprocess(window),
+        )
+        for window in objects_reach.WINDOWS
+    ),
     "sparkline_reach": tuple(
         Window(
             "sparkline_reach",

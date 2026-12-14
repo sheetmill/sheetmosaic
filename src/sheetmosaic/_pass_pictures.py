@@ -117,7 +117,15 @@ def pictures_pass(draft: Draft) -> None:
     objects: list[Picture | Shape] = sorted(
         [*sheet.pictures, *(s for s in sheet.shapes if s._drawn)], key=lambda o: o._order
     )
-    if draft.mode != "excel" or not objects or not draft.rows or not draft.columns:
+    if draft.mode != "excel" or not objects:
+        return
+    if not draft.rows or not draft.columns:  # nothing laid out: every shown object is outside
+        for item in objects:
+            if not item.hidden and not item._group_hidden:
+                kind = "picture" if isinstance(item, Picture) else "shape"
+                draft.notes.add(
+                    f"{kind}.outside", "omitted", "not_implemented", detail=item.name or ""
+                )
         return
     columns = _Axis([(c.index, c.x_pt or 0.0, 0.0 if c.hidden else c.width_pt or 0.0)
                      for c in draft.columns], _default_width(draft))  # fmt: skip
