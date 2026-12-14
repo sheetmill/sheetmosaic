@@ -203,6 +203,7 @@ def notices(
     limits: ReadLimits | None = None,
     platform: str | xlformat.Platform | None = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> tuple[Notice, ...]:
     """What a render of ``source`` to ``to`` would leave out or approximate, without rendering.
 
@@ -217,9 +218,11 @@ def notices(
         limits: What reading may cost, when ``source`` is a workbook.
         platform: Which Excel to show it as, as for :func:`render`.
         regional_settings: The viewer's regional settings, as for :func:`render`.
+        picture_converter: Draws the pictures a browser does not draw, as for :func:`render`:
+            what a render with it would report.
     """
     backend = get_backend(to)
-    reading = _reading(source, limits, platform, regional_settings)
+    reading = _reading(source, limits, platform, regional_settings, picture_converter)
     return _all_notices(_laid_out(source, backend, sheet, ref, reading), backend)
 
 

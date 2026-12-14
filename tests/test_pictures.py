@@ -287,6 +287,17 @@ def test_render_takes_a_converter_for_a_workbook_not_for_a_sheet(tmp_path):
         sheetmosaic.read(path, picture_converter="convert")
 
 
+def test_notices_report_what_a_render_with_the_converter_reports(tmp_path):
+    path = _vector(tmp_path)
+    convert = lambda picture: sheetmosaic.Image("image/png", QUAD)  # noqa: E731
+    found = []
+    sheetmosaic.render(path, "html", picture_converter=convert, on_notice=found.append)
+    previewed = sheetmosaic.notices(path, "html", picture_converter=convert)
+    assert [n.code for n in previewed] == [n.code for n in found]
+    assert "picture.converted" in {n.code for n in previewed}
+    assert "picture.format" in {n.code for n in sheetmosaic.notices(path, "html")}
+
+
 def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):
     path = _book(tmp_path, Pic("twoCell", end=(1, 0, 1, 0), image=QUAD))
     with sheetmosaic.open(path) as opened:

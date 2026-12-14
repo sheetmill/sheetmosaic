@@ -249,7 +249,7 @@ yet (`picture.line`). An EMF that only wraps a bitmap is drawn as that bitmap. A
 never fetched (`picture.linked`), and any other EMF, a WMF or TIFF image (`picture.format`) or an
 image that cannot be read (`picture.unread`, such as a sheet whose book was closed before
 rendering) is drawn as an empty box. A picture a browser does not draw can be drawn by a function
-of your own, `picture_converter=` on `read`, `open` and `render`: it receives a
+of your own, `picture_converter=` on `read`, `open`, `render` and `notices`: it receives a
 {class}`~sheetmosaic.ConvertiblePicture` (the image's bytes and type, the largest size in points it
 is drawn at, its part) and returns an {class}`~sheetmosaic.Image` (PNG, JPEG, GIF, BMP or SVG) or
 `None`. sheetmosaic runs no program of its own: the converter may run LibreOffice or Inkscape. It

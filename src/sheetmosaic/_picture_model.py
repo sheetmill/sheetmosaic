@@ -35,8 +35,11 @@ class ConvertiblePicture:
         data: The image part's bytes.
         media_type: Its content type as the package states it (``image/x-emf``,
             ``image/x-wmf``, ``image/tiff``), as ``Image.media_type`` says it.
-        width: The largest width in points the picture is drawn at on the sheet laid out.
-        height: The largest height in points it is drawn at, with ``width``.
+        width: The largest width in points the image part is drawn at on the first sheet that
+            asks for it: the converter is called once an image part a book, so a part another
+            sheet draws larger is drawn from this one (a converter that returns SVG scales
+            without loss).
+        height: The largest height in points it is drawn at there, with ``width``.
         part: The image part's name in the package (``xl/media/image1.emf``), or ``None``.
     """
 

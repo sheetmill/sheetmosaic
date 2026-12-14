@@ -56,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   without the records that scale its extents, which Excel for Mac leaves out) and decodes the
   bitmap (1 to 32 bits a pixel, RLE4 and RLE8). Any other EMF, and WMF and TIFF images, stay
   empty boxes, reported as before (`picture.format`), unless the caller draws them: a
-  `picture_converter=` on `read`, `open` and `render` takes a `ConvertiblePicture` and returns an
+  `picture_converter=` on `read`, `open`, `render` and `notices` takes a `ConvertiblePicture` and returns an
   `Image` or `None`, once an image part a book, reported as `picture.converted`, its failures as
   `picture.converter_error`. `PictureDraw.image` and `PictureDraw.crop` give the image and crop
   an output draws.
