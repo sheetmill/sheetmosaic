@@ -30,6 +30,7 @@ if TYPE_CHECKING:
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import PictureDraw
     from sheetmosaic._shape_model import ShapeDraw
+    from sheetmosaic._slicer_model import SlicerDraw, TimelineDraw
     from sheetmosaic._sparkline_model import SparklineDraw
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
@@ -243,7 +244,11 @@ class RenderedSheet:
     """In ``excel`` mode, the shapes the range shows, placed, in z-order (§4.22)."""
     controls: tuple[ControlDraw, ...] = ()
     """In ``excel`` mode, the form controls the range shows, placed and resolved (§4.25)."""
-    objects: tuple[PictureDraw | ShapeDraw | ControlDraw, ...] = ()
+    slicers: tuple[SlicerDraw, ...] = ()
+    """In ``excel`` mode, the slicers the range shows, placed and resolved (§4.26)."""
+    timelines: tuple[TimelineDraw, ...] = ()
+    """In ``excel`` mode, the timelines the range shows, placed and resolved (§4.26)."""
+    objects: tuple[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw, ...] = ()
     """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
     (§4.22): an output draws them in this order, each over the ones before."""
     sparklines: tuple[SparklineDraw, ...] = ()

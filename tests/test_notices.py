@@ -45,6 +45,18 @@ ELSEWHERE = {
     "control": "only on a sheet with form controls, which All has none of; tests/test_controls.py",
     "control.cut": "only with a control reaching past the range; tests/test_controls.py",
     "control.outside": "only with a control past the range; tests/test_controls.py",
+    "slicer": "only on a sheet with slicers, which All has none of; tests/test_slicers.py",
+    "timeline": "only on a sheet with timelines, which All has none of; tests/test_slicers.py",
+    "slicer.unread": "only on a sheet with a slicer whose frame is missing; tests/test_slicers.py",
+    "timeline.unread": "only with a timeline whose frame is missing; tests/test_slicers.py",
+    "slicer.style": "only on a sheet with a slicer in a custom style; tests/test_slicers.py",
+    "timeline.style": "only on a sheet with a timeline in a custom style; tests/test_slicers.py",
+    "slicer.header": "only on a sheet with slicers; tests/test_slicers.py",
+    "timeline.parts": "only on a sheet with timelines; tests/test_slicers.py",
+    "slicer.cut": "only on a sheet with a slicer reaching past the range; tests/test_slicers.py",
+    "slicer.outside": "only on a sheet with a slicer past the range; tests/test_slicers.py",
+    "timeline.cut": "only with a timeline reaching past the range; tests/test_slicers.py",
+    "timeline.outside": "only on a sheet with a timeline past the range; tests/test_slicers.py",
     "print.area_unusable": "only with render(print_area=True); tests/test_view_drawn.py",
     "format.refused": "tests/test_layout.py and tests/test_cli.py",
     "value.unshowable": "tests/test_layout.py",
@@ -781,7 +793,8 @@ def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
         warnings.simplefilter("ignore", ResourceWarning)
         sheetmosaic.render(path, "html")
     assert [w.category for w in caught] == [sheetmosaic.NotShownWarning]
-    assert {"cf", "slicer", "sheet.unknown_extension"} <= codes(
+    # a slicer's extension names parts the reader reads (Sheet.slicers): none here, none reported
+    assert {"cf", "sheet.unknown_extension"} <= codes(
         sheetmosaic.read(path, platform="mac").notices
     )
 

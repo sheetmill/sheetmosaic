@@ -37,6 +37,7 @@ from sheetmosaic._shape_model import (
     PathDraw,
     ShapeDraw,
 )
+from sheetmosaic._slicer_model import SlicerDraw, TimelineDraw
 from sheetmosaic._sparkline_model import SparklineDraw
 
 if TYPE_CHECKING:
@@ -80,6 +81,8 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
             mark = _picture(draw, box, scale)
         elif isinstance(draw, ControlDraw):
             mark = _control(draw, box, scale, page)
+        elif isinstance(draw, SlicerDraw | TimelineDraw):
+            mark = _slicer(draw, box, scale, _ids(page))
         else:
             mark = _shape(draw, box, scale, _ids(page))
         if mark:
@@ -262,6 +265,40 @@ def _control(draw: ControlDraw, box: str, scale: float, page: Page) -> str:
     return (
         f'<div class="sm-control" style="{box}"><svg class="sm-draw" overflow="hidden" '
         f'width="100%" height="100%">{shapes}{"".join(runs)}</svg></div>'
+    )
+
+
+def _slicer(draw: SlicerDraw | TimelineDraw, box: str, scale: float, ids: Callable[[], str]) -> str:
+    """A slicer's or a timeline's markup: an SVG of its parts, back to front, and its text.
+
+    The layout resolved every part (in points from the box's corner, a gradient's points too)
+    and placed each run of text in sheet points, clipped to its button or band.
+    """
+    defs, marks = [], []
+    for part in draw.parts:
+        found = _fill(part.path, part.fill, scale, ids, None)
+        defs.append(found[0])
+        marks.append(found[1])
+    for run in draw.text:
+        x0, y0, w, h = run.clip
+        clip = ids()
+        defs.append(
+            f'<clipPath id="{clip}"><rect x="{_px((x0 - draw.left) * scale)}" '
+            f'y="{_px((y0 - draw.top) * scale)}" width="{_px(w * scale)}" '
+            f'height="{_px(h * scale)}"/></clipPath>'
+        )
+        weight = "font-weight:bold;" if run.font.bold else ""
+        color = f"#{run.color}" if run.color else "#000000"
+        marks.append(
+            f'<text x="{_px((run.x - draw.left) * scale)}" y="{_px((run.y - draw.top) * scale)}" '
+            f'clip-path="url(#{clip})" style="font-family:{_family(run.font.name)};'
+            f'font-size:{_px(run.font.size * scale)}px;{weight}" fill="{color}">'
+            f"{escape(run.text)}</text>"
+        )
+    kind = "sm-slicer" if isinstance(draw, SlicerDraw) else "sm-timeline"
+    return (
+        f'<div class="{kind}" style="{box}"><svg class="sm-draw" overflow="hidden" '
+        f'width="100%" height="100%"><defs>{"".join(defs)}</defs>{"".join(marks)}</svg></div>'
     )
 
 

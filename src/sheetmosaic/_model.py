@@ -32,6 +32,7 @@ if TYPE_CHECKING:
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
     from sheetmosaic._shape_model import Shape
+    from sheetmosaic._slicer_model import Slicer, Timeline
     from sheetmosaic._sparkline_model import SparklineGroup
     from sheetmosaic._table_model import Table, TableStyle
 
@@ -421,6 +422,10 @@ class Sheet:
     controls: tuple[Control, ...] = ()
     """The sheet's form controls in the VML part's order, each with the state Excel shows
     (§4.25)."""
+    slicers: tuple[Slicer, ...] = ()
+    """The sheet's slicers in file order, each with the item states Excel shows (§4.26)."""
+    timelines: tuple[Timeline, ...] = ()
+    """The sheet's timelines in file order, each with the selection Excel shows (§4.26)."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""

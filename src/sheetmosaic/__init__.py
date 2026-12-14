@@ -100,6 +100,14 @@ from sheetmosaic._shape_model import (
     ShapeDraw,
 )
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
+from sheetmosaic._slicer_model import (
+    Slicer,
+    SlicerDraw,
+    SlicerItem,
+    Timeline,
+    TimelineDraw,
+    TimelineLevel,
+)
 from sheetmosaic._sparkline_model import (
     SparklineBar,
     SparklineDraw,
@@ -205,6 +213,9 @@ __all__ = [
     "SheetView",
     "Side",
     "SlantedBorders",
+    "Slicer",
+    "SlicerDraw",
+    "SlicerItem",
     "SortBy",
     "SortCondition",
     "SparklineBar",
@@ -222,6 +233,9 @@ __all__ = [
     "TextRun",
     "TextSpan",
     "ThreadedComment",
+    "Timeline",
+    "TimelineDraw",
+    "TimelineLevel",
     "VerticalAlignment",
     "__version__",
     "notices",

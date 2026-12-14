@@ -71,6 +71,7 @@ from sheetmosaic._read_links import add_formula, cell_links, with_elements, with
 from sheetmosaic._read_links import report as report_links
 from sheetmosaic._read_outline import read_outline, with_levels
 from sheetmosaic._read_pictures import read_drawing
+from sheetmosaic._read_slicers import read_slicers
 from sheetmosaic._read_sparklines import read_sparklines
 from sheetmosaic._read_tables import read_pivots, read_tables
 from sheetmosaic._read_view import sheet_view
@@ -536,6 +537,7 @@ class Book:
                     if shown
                     else ()
                 )
+                slicers, timelines = read_slicers(self._book, source, notes) if shown else ((), ())
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
@@ -588,6 +590,8 @@ class Book:
             pictures=pictures,
             shapes=shapes,
             controls=controls,
+            slicers=slicers,
+            timelines=timelines,
             sparkline_groups=sparklines,
             comments=comments,
             threaded_comments=threads,

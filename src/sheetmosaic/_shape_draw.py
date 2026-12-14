@@ -499,6 +499,13 @@ def _gradient_stops(fill: xlio.DrawingFill) -> tuple[GradientStopDraw, ...]:
     if len(stops) != 2:
         return tuple(GradientStopDraw(p, c) for p, c in stops)
     (p0, c0), (p1, c1) = stops
+    return curve_stops(c0, c1, p0, p1)
+
+
+def curve_stops(
+    c0: Paint, c1: Paint, p0: float = 0.0, p1: float = 1.0
+) -> tuple[GradientStopDraw, ...]:
+    """A two-color gradient's stops along Excel's curve, between offsets ``p0`` and ``p1``."""
     a = [int(c0.color[k : k + 2], 16) for k in (0, 2, 4)]
     b = [int(c1.color[k : k + 2], 16) for k in (0, 2, 4)]
     out = []

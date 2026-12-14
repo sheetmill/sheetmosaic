@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers` and `timelines` (captured, not drawn yet: §11), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers` and `timelines` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -2476,6 +2476,36 @@ the capture's and their box within two device pixels, the outliers named (a scro
 the Mac's short scroll bars, Windows' option rings, which Excel draws without antialiasing). The
 caption's and the item's text is placed approximately (the item's font approximated: Tahoma 8
 on Windows, Helvetica 12 on the Mac).
+
+### 4.26 Slicers and timelines
+
+xlio reads each slicer and timeline (`Sheet.slicers` of `Slicer`, `Sheet.timelines` of
+`Timeline`; `_read_slicers`), its cache and the frame the drawing draws it in, by name. Excel
+shows a slicer's item states and their order as its cache stores them (an item without data is
+not moved last on opening), and a timeline's selection as its cache stores it (captured on both
+platforms, `slicers` and `timelines`); a slicer's buttons take their texts from its field in the
+pivot cache of a table it filters. What cannot be read so is reported (`slicer.unread`,
+`timeline.unread`). The `excel` layout places each in z-order with the pictures, shapes and
+controls (`RenderedSheet.slicers` of `SlicerDraw`, `RenderedSheet.timelines` of `TimelineDraw`,
+both in `RenderedSheet.objects`) and resolves its parts as the sheet's platform draws them.
+
+Excel's built-in slicer and timeline styles are in no standard document; their colors are
+captured under the theme openpyxl writes (`_slicer_draw.STYLES`, `_timeline_draw.STYLES`): the
+Light and Dark styles each take one accent, at tints or as it is, with a few fixed grays; one
+slicer style and every timeline's selection shade in vertical gradients along Excel's curve.
+A slicer: a frame and a header line in the style's color, its buttons in its columns, each a
+rounded rectangle with a border in its state's color (none in the Dark styles), 21 pt apart at
+Excel's own button height, from 23 pt down on the Mac and 24.25 pt on Windows
+(`_slicer_draw.GEOMETRY`). A timeline: a frame, a header line, the strip of periods with the
+selection shaded over the days it covers (at years and quarters over its share of a period),
+its caption, the selection's label and the level's name (`_timeline_draw.GEOMETRY`). Against the
+captures on both platforms, every sampled point of a slicer's lines and buttons and of a
+timeline's frame, line and strip is Excel's color within a device pixel. Approximated and
+reported: a slicer's header buttons (`slicer.header`); a timeline's scroll position (Excel's
+rule is not known: as captured at Excel's own width), its period labels, its level menu and
+clear-filter button (`timeline.parts`); a custom style, drawn in Excel's default
+(`slicer.style`, `timeline.style`); fonts and text places are approximated and not measured.
+Where the buttons go without a header is unverified (no capture in this repository yet).
 
 ## 5. Reading
 

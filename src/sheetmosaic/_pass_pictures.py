@@ -35,6 +35,9 @@ from sheetmosaic._rows import row_height
 from sheetmosaic._shape_draw import codes as shape_codes
 from sheetmosaic._shape_draw import resolve
 from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw
+from sheetmosaic._slicer_draw import resolve as resolve_slicer
+from sheetmosaic._slicer_model import Slicer, SlicerDraw, Timeline, TimelineDraw
+from sheetmosaic._timeline_draw import resolve as resolve_timeline
 
 if TYPE_CHECKING:
     from sheetmosaic._layout import Draft
@@ -89,6 +92,8 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
                 1 for s in sheet.shapes if s._drawn and not s.hidden and not s._group_hidden
             ),
             "control": sum(1 for c in sheet.controls if not c.hidden),
+            "slicer": sum(1 for s in sheet.slicers if not s._hidden),
+            "timeline": sum(1 for t in sheet.timelines if not t._hidden),
         }
     counts = {
         "picture": len(rendered.pictures),
@@ -96,6 +101,8 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
         "picture.line": 0,
         "shape": len(rendered.shapes),
         "control": len(rendered.controls),
+        "slicer": len(rendered.slicers),
+        "timeline": len(rendered.timelines),
         "shape.gradient": 0,
         "shape.pattern": 0,
         "shape.effect": 0,
@@ -132,10 +139,12 @@ def pictures_pass(draft: Draft) -> None:
     as far as the range's edge and reported.
     """
     sheet = draft.sheet
-    listed: list[Picture | Shape | Control] = [
+    listed: list[Picture | Shape | Control | Slicer | Timeline] = [
         *sheet.pictures,
         *(s for s in sheet.shapes if s._drawn),
         *sheet.controls,
+        *sheet.slicers,
+        *sheet.timelines,
     ]
     # A control with an entry in the drawing part takes its place there (captured on both
     # platforms, controls). One of VML only goes after every drawing object
@@ -145,7 +154,7 @@ def pictures_pass(draft: Draft) -> None:
         return
     if not draft.rows or not draft.columns:  # nothing laid out: every shown object is outside
         for item in objects:
-            if not item.hidden and not getattr(item, "_group_hidden", False):
+            if not _hidden(item):
                 kind = _kind(item)
                 draft.notes.add(
                     f"{kind}.outside", "omitted", "not_implemented", detail=item.name or ""
@@ -156,11 +165,11 @@ def pictures_pass(draft: Draft) -> None:
     rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
-    placed: list[PictureDraw | ShapeDraw | ControlDraw] = []
+    placed: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw] = []
     conversions = sheet._conversions or Conversions(None)
     platform = sheet.platform.name
     for item in objects:
-        if item.hidden or getattr(item, "_group_hidden", False):
+        if _hidden(item):
             continue
         kind = _kind(item)
         anchor = item.anchor
@@ -183,6 +192,25 @@ def pictures_pass(draft: Draft) -> None:
             parts, text = resolve_control(item, *box, platform)
             placed.append(ControlDraw(item, *box, parts, text))
             continue
+        if isinstance(item, Slicer):
+            parts, text, fallback = resolve_slicer(item, *box, platform, sheet.theme_colors)
+            if fallback:
+                draft.notes.add("slicer.style", "approximated", "not_implemented",
+                                detail=item.style)  # fmt: skip
+            if item.show_header:
+                draft.notes.add("slicer.header", "approximated", "not_implemented",
+                                detail=item.name)  # fmt: skip
+            placed.append(SlicerDraw(item, *box, parts, text))
+            continue
+        if isinstance(item, Timeline):
+            parts, text, fallback = resolve_timeline(item, *box, platform, sheet.theme_colors)
+            if fallback:
+                draft.notes.add("timeline.style", "approximated", "not_implemented",
+                                detail=item.style)  # fmt: skip
+            draft.notes.add("timeline.parts", "approximated", "not_implemented",
+                            detail=item.name)  # fmt: skip
+            placed.append(TimelineDraw(item, *box, parts, text))
+            continue
         place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
             found_image = _unwrapped(item, conversions, platform)
@@ -203,6 +231,8 @@ def pictures_pass(draft: Draft) -> None:
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))
     draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
     draft.extra["controls"] = tuple(d for d in placed if isinstance(d, ControlDraw))
+    draft.extra["slicers"] = tuple(d for d in placed if isinstance(d, SlicerDraw))
+    draft.extra["timelines"] = tuple(d for d in placed if isinstance(d, TimelineDraw))
     draft.extra["objects"] = tuple(placed)
 
 
@@ -251,8 +281,9 @@ def _unwrapped(
 
 
 def _converted(
-    placed: list[PictureDraw | ShapeDraw | ControlDraw], conversions: Conversions
-) -> list[PictureDraw | ShapeDraw | ControlDraw]:
+    placed: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw],
+    conversions: Conversions,
+) -> list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw]:
     """The placed objects, with the caller's converter's image where a browser draws none.
 
     An image part is converted once a book, at the largest box its pictures have on the sheet.
@@ -266,7 +297,7 @@ def _converted(
         if isinstance(draw, PictureDraw) and draw.image is None and kind(draw.picture) == "format":
             w, h = sizes.get(_key(draw.picture), (0.0, 0.0))
             sizes[_key(draw.picture)] = (max(w, draw.width), max(h, draw.height))
-    out: list[PictureDraw | ShapeDraw | ControlDraw] = []
+    out: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw] = []
     for draw in placed:
         if not isinstance(draw, PictureDraw) or _key(draw.picture) not in sizes or (
                 draw.image is not None):  # fmt: skip
@@ -462,14 +493,19 @@ def _at(marker: xlio.Marker, columns: _Axis, rows: _Axis) -> tuple[float, float]
     return x, y
 
 
-def _kind(item: Picture | Shape | Control) -> str:
-    return (
-        "picture"
-        if isinstance(item, Picture)
-        else "shape"
-        if isinstance(item, Shape)
-        else ("control")
-    )
+def _kind(item: Picture | Shape | Control | Slicer | Timeline) -> str:
+    if isinstance(item, Picture):
+        return "picture"
+    if isinstance(item, Shape):
+        return "shape"
+    if isinstance(item, Slicer):
+        return "slicer"
+    return "timeline" if isinstance(item, Timeline) else "control"
+
+
+def _hidden(item: object) -> bool:
+    return bool(getattr(item, "hidden", False) or getattr(item, "_hidden", False)
+                or getattr(item, "_group_hidden", False))  # fmt: skip
 
 
 def _box(
@@ -558,7 +594,7 @@ def reach(
     rows: Callable[[int], float],
     from_a1: bool,
 ) -> tuple[int, int, int, int] | None:
-    """The cells the sheet's shown pictures, shapes and controls cover, or ``None`` without one.
+    """The cells the sheet's shown objects cover (pictures to timelines), or ``None`` without one.
 
     First column, first row, last column and last row, 1-based; ``columns`` and ``rows`` give an
     index's size in points.
@@ -567,14 +603,16 @@ def reach(
     the sheet's grid, so that no number in the file can ask for more of it.
     """
     found = None
-    shown: tuple[Picture | Shape | Control, ...] = (
+    shown: tuple[Picture | Shape | Control | Slicer | Timeline, ...] = (
         *sheet.pictures,
         *(s for s in sheet.shapes if s._drawn),
         *sheet.controls,
+        *sheet.slicers,
+        *sheet.timelines,
     )
     for item in shown:
         anchor = item.anchor
-        if item.hidden or getattr(item, "_group_hidden", False) or anchor is None:
+        if _hidden(item) or anchor is None:
             continue
         if anchor.kind == "absolute":
             if anchor.pos is None or anchor.ext is None or not from_a1:

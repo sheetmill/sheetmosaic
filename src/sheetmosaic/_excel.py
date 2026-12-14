@@ -544,6 +544,8 @@ def _picture_edges(
         sheet.pictures
         or any(s._drawn for s in sheet.shapes)
         or sheet.controls
+        or sheet.slicers
+        or sheet.timelines
         or sheet.sparkline_groups
         or (notes != "off" and (sheet.comments or sheet.threaded_comments))
     )
@@ -588,7 +590,12 @@ def _picture_edges(
         return [], [], [], []
     c0, r0, c1, r1 = found
     if ref is None or used is None:
-        anchors = [p.anchor for p in sheet.pictures] + [s.anchor for s in sheet.shapes]
+        anchors = [
+            *(p.anchor for p in sheet.pictures),
+            *(s.anchor for s in sheet.shapes),
+            *(s.anchor for s in sheet.slicers),
+            *(t.anchor for t in sheet.timelines),
+        ]
         if any(anchor.kind == "absolute" for anchor in anchors):
             c0 = r0 = 1  # placed from the sheet's corner, so the range starts there
         left, right, up, down = range(0), range(c0, c1 + 1), range(0), range(r0, r1 + 1)
