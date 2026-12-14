@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 import xlio
+
+if TYPE_CHECKING:
+    from sheetmosaic._model import Font
+    from sheetmosaic._rendered import TextRun
 
 GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool]
 """One group an object lies in, from the outermost: the object's (or the inner group's) frame as
@@ -71,6 +75,122 @@ class Shape:
     """The groups it lies in, from the outermost (``GroupLevel``)."""
     _group_hidden: bool = field(default=False, compare=False, repr=False)
     """It lies in a hidden group."""
+    _body: ShapeBody | None = field(default=None, compare=False, repr=False)
+    """Its text as the layout draws it, fonts and colors resolved, or ``None`` without text."""
+
+
+@dataclass(frozen=True, slots=True)
+class ShapeTextPiece:
+    """A run of a shape's paragraph, its font resolved (private to the layout).
+
+    Attributes:
+        text: Its text; a line break within the paragraph (``a:br``) is a line feed.
+        font: Its font: face, size, styles and color as drawn.
+        kerning: The size in points from which its pairs are kerned (``kern``), or ``None``.
+    """
+
+    text: str
+    font: Font
+    kerning: float | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ShapeParagraph:
+    """A paragraph of a shape's text (private to the layout).
+
+    Attributes:
+        pieces: Its runs in order; empty for an empty paragraph.
+        end: The font that sizes it when it has no text (``a:endParaRPr``, else the defaults).
+        align: ``l``, ``ctr``, ``r``, ``just`` or ``dist`` as stored.
+        before: Space before it: points, or a fraction of its first line (``spcPct``).
+        after: Space after it, the same.
+        spacing: Its line spacing: a fraction of the font's (``spcPct``) or points, or ``None``.
+    """
+
+    pieces: tuple[ShapeTextPiece, ...]
+    end: Font
+    align: str = "l"
+    before: tuple[float, bool] = (0.0, True)
+    after: tuple[float, bool] = (0.0, True)
+    spacing: tuple[float, bool] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ShapeBody:
+    """A shape's text body as the layout draws it (private): insets in points, the rest stored.
+
+    Attributes:
+        paragraphs: Its paragraphs.
+        insets: Left, top, right and bottom insets in points.
+        anchor: ``t``, ``ctr``, ``b`` (``just`` and ``dist`` as ``ctr``).
+        wrap: Lines wrap at the text box's width (``wrap="square"``, the default).
+        vertical: ``horz``, ``vert``, ``vert270`` or another value as stored.
+        clip_x: Text past the box's sides is cut (``horzOverflow="clip"``).
+        clip_y: Text past its top and bottom is cut (``vertOverflow="clip"``).
+        font_scale: ``normAutofit``'s font scale, 1 without one.
+        spacing_reduction: ``normAutofit``'s line spacing reduction, 0 without one.
+        rotation: The text's own rotation in degrees (``bodyPr rot``).
+        upright: ``upright``: the text stays level when the shape turns.
+    """
+
+    paragraphs: tuple[ShapeParagraph, ...]
+    insets: tuple[float, float, float, float] = (7.2, 3.6, 7.2, 3.6)
+    anchor: str = "t"
+    wrap: bool = True
+    vertical: str = "horz"
+    clip_x: bool = False
+    clip_y: bool = False
+    font_scale: float = 1.0
+    spacing_reduction: float = 0.0
+    rotation: float = 0.0
+    upright: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class ShapeTextLine:
+    """One line of a shape's text as Excel draws it (§4.22).
+
+    Attributes:
+        x: The left edge of its first glyph's advance, in the text's frame
+            (``ShapeTextDraw``).
+        baseline: Its baseline, in the same frame.
+        runs: Its runs left to right, each with its font, color and width; their ``x`` and ``y``
+            and ``clip`` are in the same frame, ``clip`` the text box when its text is cut, else
+            a box as large as the text.
+    """
+
+    x: float
+    baseline: float
+    runs: tuple[TextRun, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ShapeTextDraw:
+    """A shape's text as Excel lays it out (§4.22), for an output to draw.
+
+    In the text's frame: points from the shape's box's center, before the text is turned. An
+    output turns the text by ``rotation`` about the box's center, then with the shape
+    (``ShapeDraw.rotation``); the shape's flips do not mirror its text.
+
+    Attributes:
+        left: The text box's left edge: the shape's box less its insets.
+        top: Its top edge.
+        width: Its width: what the lines wrap to.
+        height: Its height.
+        rotation: Degrees clockwise the text is turned about the box's center: 90 for vertical
+            text (``vert``), 270 for ``vert270``, with the text's own rotation; 0 for most.
+        clip: Text past the text box is cut (each run's ``clip`` is that box); else it spills
+            out.
+        lines: Its lines, top to bottom.
+    """
+
+    left: float
+    top: float
+    width: float
+    height: float
+    rotation: float = 0.0
+    clip: bool = False
+    lines: tuple[ShapeTextLine, ...] = ()
 
 
 PathCommand = tuple[Literal["move", "line", "cubic", "close"], tuple[float, ...]]
@@ -285,6 +405,7 @@ class ShapeDraw:
             ``-dy``), blurred and kept inside the path, so that it darkens the side (``dx``,
             ``dy``) points to; over the fill.
         reflection: Its reflection, or ``None``.
+        text: Its text as laid out (``ShapeTextDraw``), over its parts; ``None`` without text.
     """
 
     shape: Shape
@@ -300,6 +421,7 @@ class ShapeDraw:
     glow: GlowDraw | None = None
     inner_shadow: ShadowDraw | None = None
     reflection: ReflectionDraw | None = None
+    text: ShapeTextDraw | None = None
 
     @property
     def _path(self) -> tuple[PathCommand, ...]:

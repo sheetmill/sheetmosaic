@@ -12,7 +12,7 @@ import xlformat
 
 from sheetmosaic import _platform
 from sheetmosaic._excel import _fit_lines
-from sheetmosaic._runs import wrap
+from sheetmosaic._wrap import wrap
 
 WORDS = ("a", "aee", "wwww", "Hxg", "spilled", "column", "1234567", "MMMMMMMM", "café", "ñandú")
 FONTS = (

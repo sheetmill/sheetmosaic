@@ -254,6 +254,7 @@ for _code, _name, _level in (
     ("picture.cut", "pictures reaching past the range laid out", "sheet"),
     ("shape.outside", "shapes anchored outside the range laid out", "sheet"),
     ("shape.cut", "shapes reaching past the range laid out", "sheet"),
+    ("shape.text", "shapes' text placed by approximate measurements", "sheet"),
     ("control.outside", "form controls anchored outside the range laid out", "sheet"),
     ("control.cut", "form controls reaching past the range laid out", "sheet"),
     ("slicer.outside", "slicers anchored outside the range laid out", "sheet"),

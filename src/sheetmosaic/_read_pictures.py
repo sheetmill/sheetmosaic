@@ -9,6 +9,7 @@ from typing import Any
 import xlio
 
 from sheetmosaic._picture_model import Image, Picture
+from sheetmosaic._read_shape_text import body
 from sheetmosaic._shape_draw import drawable
 from sheetmosaic._shape_model import GroupLevel, Shape
 from sheetmosaic._shape_theme import NO_THEME, ShapeTheme, styled
@@ -151,6 +152,7 @@ def _shape(
         _order=order,
         _groups=groups,
         _group_hidden=group_hidden,
+        _body=body(found.text, found.style, theme) if found is not None else None,
     )
 
 

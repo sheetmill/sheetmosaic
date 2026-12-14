@@ -35,6 +35,7 @@ from sheetmosaic._rows import row_height
 from sheetmosaic._shape_draw import codes as shape_codes
 from sheetmosaic._shape_draw import resolve
 from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw
+from sheetmosaic._shape_text import FALLBACKS, lay_out
 from sheetmosaic._slicer_draw import resolve as resolve_slicer
 from sheetmosaic._slicer_model import Slicer, SlicerDraw, Timeline, TimelineDraw
 from sheetmosaic._timeline_draw import resolve as resolve_timeline
@@ -224,8 +225,17 @@ def pictures_pass(draft: Draft) -> None:
             swapped = _swapped(place[4])
             w, h = (place[3], place[2]) if swapped else (place[2], place[3])
             found = resolve(item, w, h, sheet.platform.name)
+            shape_text = None
+            if item._body is not None:
+                level = place[4] % 360 == 0
+                center = place[1] + place[3] / 2 if level else None
+                shape_text, reasons = lay_out(item._body, w, h, sheet.platform, center)
+                for reason in sorted(reasons):
+                    draft.notes.add("shape.text", "approximated", "not_implemented",
+                                    detail=FALLBACKS[reason],
+                                    context={"fallback": reason})  # fmt: skip
             placed.append(ShapeDraw(item, *place, found.parts, found.shadow, found.glow,
-                                    found.inner_shadow, found.reflection))  # fmt: skip
+                                    found.inner_shadow, found.reflection, shape_text))  # fmt: skip
     if conversions.converter is not None:
         placed = _converted(placed, conversions)
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))

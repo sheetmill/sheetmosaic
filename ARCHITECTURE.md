@@ -2209,8 +2209,8 @@ its members (`_pass_pictures._member`; captured on both platforms, `drawing_laye
 object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
 a member's its groups' too.
 
-The layout draws a rectangle, rounded rectangle, ellipse, line or straight connector without
-text (`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and not placed, and
+The layout draws a shape of any preset Ecma defines whose guides evaluate, with its text
+(`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and not placed, and
 so is one whose fill or outline neither the file nor its theme style names (Excel's defaults
 for either are not captured here), a style reference the theme lacks, a custom dash, a compound
 or inside outline, or a color the reader does not resolve: a preset, HSL or scRGB color, a
@@ -2307,6 +2307,45 @@ shape as an inline SVG over its box, after the objects under it (`backends/html/
 its path flipped and turned about the box's center, filled and stroked as the draw says, its
 ends from `ends`, and its shadow as a second SVG under it, moved and blurred by a CSS filter;
 the other outputs draw no shapes and report each sheet's count as `shape`.
+
+A shape's text is read with its fonts resolved (`_read_shape_text`: a run's own properties, its
+paragraph's defaults, the list style's level, the style's `fontRef` for the theme's headings or
+body face and the text color, then the theme's body face at 11 points in text 1) and laid out by
+`_shape_text.lay_out` into `ShapeDraw.text` (`ShapeTextDraw`, its lines `ShapeTextLine`, each
+of `TextRun`s), in a frame whose origin is the box's center, turned with the shape and by the
+text's own rotation (90 degrees for `vert`, 270 for `vert270`) and never flipped. The text box is
+the shape's box less its insets (7.2 points at the sides and 3.6 above and below by default).
+Each paragraph's words wrap to its width with the cells' routine (`_wrap.wrap`, §4.7), measured
+as Excel lays out text in shapes: xlformat's `text_width(..., layout="drawing")`, each glyph's
+advance unrounded at the run's size and kerned from its `kern` size up, and the space at a break
+taking no room, where a cell counts it. A line is placed by its largest font's layout values in
+proportion to the size (xlformat's `vertical_metrics(..., layout="drawing")`: the first baseline
+`layout_baseline_from_top`, and the line height `layout_line_pitch` over the 1.0097 by which a
+box fitted to its text is stored larger than the text, `_shape_text.FITTED`); the block of lines
+sits at the text box's top, middle or bottom and spills out unless the text is clipped, then cut
+at the text box (of nine lines Excel shows six whole ones and none of the seventh, whose top lies
+below the bottom inset). At zoom 100 each level line's baseline goes to the screen's grid in the
+sheet: down to a whole point on the Mac, up to a whole pixel on Windows (`_shape_text.GRID`), so
+that over nine lines of Calibri 11 the Mac's lines are 14 and 13 points apart in turn and
+Windows' 13.5 with one 12.75, as captured; the pitch of xlformat's zoom-100 table, taken from two
+lines, would drift a point every three. `normAutofit` scales each size by its font scale to the
+nearest half point (14 points at 62.5% draw as 9; a half or a whole point is not captured in this
+repository yet) and each line by its spacing reduction, the first baseline with it. As captured
+on both platforms (`shape_text`, 30 cases each: every anchor and alignment, insets of 0, text
+wrapped, unwrapped, clipped, spilling, in two paragraphs, turned, fitted and shrunk, and five
+faces at 9 and 14 points, `tests/test_suite_shape_text.py`): every line breaks where Excel
+breaks it, its ends within 1.4 points of the ink (a capital's side bearing), its baseline within
+1.0 point (median 0.03 on the Mac, 0.02 on Windows), but for three named on the Mac (Courier New
+and Calibri at 14 points, a line a point lower in Excel; text turned 270 degrees, which the layout
+does not put on the grid). A line anchored at the bottom lies 0.45 points (Mac) and 0.71
+(Windows) below Excel's (no rule yet). Approximated and reported (`shape.text`, with the
+fallback in the notice's `context`): italic lines, placed as the regular style's; kerning in a
+face xlformat has not measured it in, measured unkerned; a face without measurements in shapes,
+measured as Calibri; line spacing other than single, and justified paragraphs (drawn
+left-aligned), neither captured. A size off xlformat's table of Windows' lines needs no
+fallback: the layout values are the face's constants times the size. The layout is zoom 100's,
+for shapes as for cells. HTML draws each run as SVG text at its place, fitted to its measured
+width, clipped to the text box when the shape cuts its text.
 
 ### 4.23 Notes and threaded comments
 

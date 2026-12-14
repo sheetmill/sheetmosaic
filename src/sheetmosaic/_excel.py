@@ -59,7 +59,6 @@ from sheetmosaic._runs import (
     fitted_height,
     line_font,
     line_metrics,
-    wrap,
 )
 from sheetmosaic._runs_model import TextSpan
 from sheetmosaic._text_model import TextDirection, TextRule
@@ -73,6 +72,7 @@ from sheetmosaic._text_styles import (
     vert_scale,
     vert_shift,
 )
+from sheetmosaic._wrap import wrap
 
 _SPREAD = ("justify", "distributed")
 _WORD = re.compile(r"\S+")

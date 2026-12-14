@@ -81,10 +81,9 @@ def test_a_group_member_is_drawn_turned_with_its_group(tmp_path):
         ('<a:solidFill><a:srgbClr val="00FF00" /></a:solidFill>', ""),  # no fill
         ("<a:noFill /></a:ln>", '<a:solidFill><a:srgbClr val="000000"/></a:solidFill></a:ln>'),
         ("<a:ln><a:noFill /></a:ln>", ""),  # no outline named: the default is not captured
-        ("</xdr:spPr>", "</xdr:spPr><xdr:txBody><a:p><a:r><a:t>x</a:t></a:r></a:p></xdr:txBody>"),
     ],
     ids=["preset", "preset color", "hueMod", "no slot", "phClr", "odd modifier", "no fill",
-         "outline without width", "no outline", "text"],
+         "outline without width", "no outline"],
 )  # fmt: skip
 def test_a_shape_not_drawn_so_far_is_reported(tmp_path, old, new):
     path = _book(tmp_path, Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="00FF00"))

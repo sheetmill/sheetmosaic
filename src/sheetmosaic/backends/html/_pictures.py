@@ -199,11 +199,12 @@ def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> s
     coverage multiplied by its gain); the reflection its fill mirrored about the frame's bottom,
     blurred and faded by a mask; the inner shadow the shape's outside moved, blurred and kept
     inside by a filter, over the fill. The layout resolved every color, size and gradient
-    (``ShapeDraw``); the arrowheads' outlines come from the layout's ``ends``. A shape with
-    nothing to draw writes nothing.
+    (``ShapeDraw``); the arrowheads' outlines come from the layout's ``ends``. Its text is drawn
+    over it, turned with it but not flipped (``_shape_text``). A shape with nothing to draw
+    writes nothing.
     """
     drawn = any(p.fill is not None or p.line is not None for p in draw.parts)
-    if not drawn and draw.shadow is None and draw.glow is None:
+    if not drawn and draw.shadow is None and draw.glow is None and draw.text is None:
         return ""
     cx, cy = draw.width / 2 * scale, draw.height / 2 * scale
     turn = f"translate({_px(cx)} {_px(cy)})"
@@ -240,7 +241,63 @@ def _shape(draw: ShapeDraw, box: str, scale: float, ids: Callable[[], str]) -> s
         f'<svg class="sm-draw" overflow="visible"><g transform="{turn}">'
         f"{_marks(draw, scale, ids, inner=reach)}</g></svg>"
     )
+    if draw.text is not None and draw.text.lines:
+        marks.append(_shape_text(draw, scale, ids))
     return f'<div class="sm-shape" style="{box}">{"".join(marks)}</div>'
+
+
+def _shape_text(draw: ShapeDraw, scale: float, ids: Callable[[], str]) -> str:
+    """A shape's text: each run where the layout put it, in the text's frame (``ShapeTextDraw``).
+
+    The frame's origin is the box's center, turned with the shape and then by the text's own
+    rotation; text the shape cuts is clipped to its text box. Each run is stretched or narrowed to
+    the width the layout measured, so that a face drawn in another font keeps Excel's lines.
+    """
+    text = draw.text
+    assert text is not None
+    cx, cy = draw.width / 2 * scale, draw.height / 2 * scale
+    turn = f"translate({_px(cx)} {_px(cy)})"
+    if (draw.rotation + text.rotation) % 360:
+        turn += f" rotate({(draw.rotation + text.rotation) % 360:g})"
+    defs, clip = "", ""
+    runs = [run for line in text.lines for run in line.runs]
+    if text.clip and runs:
+        x0, y0, x1, y1 = runs[0].clip
+        key = ids()
+        rect = (
+            f'x="{_px(x0 * scale)}" y="{_px(y0 * scale)}" '
+            f'width="{_px((x1 - x0) * scale)}" height="{_px((y1 - y0) * scale)}"'
+        )
+        defs = f'<defs><clipPath id="{key}"><rect {rect}/></clipPath></defs>'
+        clip = f' clip-path="url(#{key})"'
+    marks = []
+    for run in runs:
+        font = run.font
+        style = [f"font-family:{_family(font.name)}", f"font-size:{_px(font.size * scale)}px"]
+        if font.bold:
+            style.append("font-weight:bold")
+        if font.italic:
+            style.append("font-style:italic")
+        lines = [
+            n for n, on in (("underline", font.underline), ("line-through", font.strike)) if on
+        ]
+        if lines:
+            style.append(f"text-decoration:{' '.join(lines)}")
+        color = f"#{run.color}" if run.color else "#000000"
+        fit = (
+            f' textLength="{_px(run.width * scale)}" lengthAdjust="spacingAndGlyphs"'
+            if run.width > 0
+            else ""
+        )
+        marks.append(
+            f'<text x="{_px(run.x * scale)}" y="{_px(run.y * scale)}"{fit} '
+            f'style="{";".join(style)}" fill="{color}" xml:space="preserve">'
+            f"{escape(run.text)}</text>"
+        )
+    return (
+        f'<svg class="sm-draw" overflow="visible">{defs}<g transform="{turn}"><g{clip}>'
+        f"{''.join(marks)}</g></g></svg>"
+    )
 
 
 def _control(draw: ControlDraw, box: str, scale: float, page: Page) -> str:

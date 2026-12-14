@@ -47,6 +47,7 @@ HTML_TAGS = {
     "html", "head", "meta", "title", "style", "body", "div", "table", "colgroup", "col", "thead",
     "tbody", "tr", "td", "th", "span", "details", "summary", "ul", "li", "a", "i", "img",
     "svg", "path", "text",  # a form control's parts and text
+    "g",  # a shape's turned frame
 }  # fmt: skip
 HTML_ATTRIBUTES = {
     "data-color-scheme",
@@ -77,6 +78,12 @@ HTML_ATTRIBUTES = {
     "overflow",
     "width",
     "height",
+    # a shape's SVG: its turned frame and its text's runs, fitted to their widths
+    "transform",
+    "textlength",
+    "lengthadjust",
+    "xml:space",
+    "clip-path",
 }
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
@@ -778,6 +785,35 @@ def control_item(tmp_path):
     return _control(tmp_path, "", "", item=PAYLOAD)
 
 
+def _shape_text(tmp_path, text="a shape", face="Calibri", rgb="000000"):
+    from capture.drawing import Shape, add_pictures
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "x"
+    wb.active["F8"] = "y"  # a range that holds the shape, so that it is drawn
+    path = save(wb, tmp_path / "book.xlsx")
+    body = (
+        '<xdr:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1100">'
+        f"<a:solidFill><a:srgbClr val={quoteattr(rgb)}/></a:solidFill>"
+        f"<a:latin typeface={quoteattr(face)}/></a:rPr><a:t>{escape(text)}</a:t></a:r></a:p>"
+        "</xdr:txBody>"
+    )
+    add_pictures(path, [Shape("twoCell", (1, 0, 1, 0), (4, 0, 5, 0), fill="FFFFFF", body=body)])
+    return path
+
+
+def shape_text(tmp_path):
+    return _shape_text(tmp_path, text=PAYLOAD)
+
+
+def shape_face(tmp_path):
+    return _shape_text(tmp_path, face=PAYLOAD)
+
+
+def shape_color(tmp_path):
+    return _shape_text(tmp_path, rgb=PAYLOAD)
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -795,6 +831,7 @@ SOURCES = [
     picture_description, picture_name, picture_content_type, picture_sniffed_type, picture_svg,
     note_author, note_text, note_fill,
     control_caption, control_face, control_color, control_item,
+    shape_text, shape_face, shape_color,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -845,11 +882,13 @@ REACHES = {
         "picture_name", "picture_content_type", "picture_sniffed_type", "picture_svg",
         "note_author", "note_text", "note_fill",  # notes are not drawn yet
         "control_color",  # a control's run color kept to six hex digits
+        "shape_color",  # a shape's text color kept to six hex digits
     },
     "attribute": {
         "normal_font_name", "hyperlink_target", "hyperlink_mailto", "hyperlink_tooltip",
         "hyperlink_formula", "theme_font_name", "run_font_name", "picture_description",
         "control_face",  # in font-family, kept to letters, digits and spaces
+        "shape_face",  # the same
     },
 }  # fmt: skip
 

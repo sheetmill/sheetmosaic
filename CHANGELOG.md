@@ -44,9 +44,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   can's top) applied to its fill as Excel shades it, channel by channel, and an unstroked path
   left without an outline: their outlines lie within half a device pixel of Excel's on both
   platforms, their boxes where Excel draws them, and every shaded face is Excel's color in
-  eight fills (`preset_shapes`). A shape with text, or one whose
-  adjust values leave its outline undefined, is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
-  (`Shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
+  eight fills (`preset_shapes`). A shape whose adjust values leave its
+  outline undefined is reported as before (`drawing.shape`). A shape's text is read
+  (`Shape.text`) and drawn: `ShapeDraw.text` (`ShapeTextDraw`, its lines `ShapeTextLine` of
+  `TextRun`s), its words wrapped and its lines placed as Excel lays out text in shapes on each
+  platform, measured by xlformat's drawing layout (`shape_text`: every line breaks where Excel
+  breaks it, baselines within a point, median 0.03). Italic lines, kerning in a face not
+  measured, a face without measurements in shapes, line spacing other than single and justified
+  text are approximated and reported (`shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
   is reported as `shape.cut` or `shape.outside`.
 - Form controls: `Sheet.controls` (`Control`), each with the state Excel shows as the sheet
   opens: from its properties part where it has one, else from its VML copy with its linked
@@ -89,6 +94,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A sheet with a hidden column inside its used range and a picture reaching past that range
   could not be laid out in `excel` mode: `layout("excel")` raised `IndexError` on the rows
   added for the picture (46 sheets of the Enron corpus; from 0.9.0).
+- A wrapped cell holding one very long word took time growing with the square of its length to
+  lay out in `excel` mode (a word of 32,767 characters, over three minutes); it now takes time in
+  proportion to its lines (a tenth of a second).
 - A sheet holding no value laid out nothing in `excel` mode, its pictures included, where Excel
   draws them: the range laid out is now the cells the sheet's objects reach (pictures, shapes,
   sparklines, and notes under `notes=`), from A1 when one is placed absolutely. `Sheet.ref`

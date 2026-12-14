@@ -137,5 +137,7 @@ filterwarnings = [
 ]
 
 [tool.uv.sources]
-# xlio's unreleased main, for the drawing readers; main pins PyPI.
+# xlio's and xlformat's unreleased mains, for the drawing readers and text in
+# shapes; main pins PyPI.
 xlio = { path = "../xlio" }
+xlformat = { path = "../xlformat" }

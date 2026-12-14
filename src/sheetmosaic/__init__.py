@@ -98,6 +98,8 @@ from sheetmosaic._shape_model import (
     ShadowDraw,
     Shape,
     ShapeDraw,
+    ShapeTextDraw,
+    ShapeTextLine,
 )
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
 from sheetmosaic._slicer_model import (
@@ -207,6 +209,8 @@ __all__ = [
     "ShadowDraw",
     "Shape",
     "ShapeDraw",
+    "ShapeTextDraw",
+    "ShapeTextLine",
     "Sheet",
     "SheetInfo",
     "SheetState",

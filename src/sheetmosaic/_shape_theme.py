@@ -41,10 +41,14 @@ class ShapeTheme:
         colors: Each color slot of the theme's scheme (``dk1``, ``accent1``, ...) that holds a
             color, as ``RRGGBB``.
         formats: The theme's format scheme, or ``None`` when it has none.
+        major_font: The theme's headings typeface (``+mj-lt``), or ``""``.
+        minor_font: The theme's body typeface (``+mn-lt``), or ``""``.
     """
 
     colors: dict[str, str]
     formats: xlio.FormatScheme | None
+    major_font: str = ""
+    minor_font: str = ""
 
 
 NO_THEME = ShapeTheme({}, None)
@@ -59,7 +63,7 @@ def shape_theme(theme: xlio.Theme | None) -> ShapeTheme:
         rgb = getattr(theme.colors, slot).rgb
         if rgb is not None:
             colors[slot] = rgb
-    return ShapeTheme(colors, theme.formats)
+    return ShapeTheme(colors, theme.formats, theme.major_fonts.latin, theme.minor_fonts.latin)
 
 
 def color(

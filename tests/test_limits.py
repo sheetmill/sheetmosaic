@@ -1080,7 +1080,8 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
 
 # A shape's numbers, in its drawing: its outline's width, its shadow's blur, distance and
 # direction, a rounded rectangle's adjust value, a fill's opacity, a scheme color's modifiers
-# and a theme style's indexes. Each shape is resolved by
+# and a theme style's indexes, and its text's size, kerning, insets, rotation, autofit and
+# spacing. Each shape is resolved by
 # the excel layout and drawn in HTML.
 ODD_SHAPE_FIELDS = {
     "line width": ('w="12701"', 'w="{}"'),
@@ -1106,6 +1107,19 @@ ODD_SHAPE_FIELDS = {
     "fill style": ('<a:fillRef idx="3"', '<a:fillRef idx="{}"'),
     "line style": ('<a:lnRef idx="2"', '<a:lnRef idx="{}"'),
     "effect style": ('<a:effectRef idx="2"', '<a:effectRef idx="{}"'),
+    "text size": ('sz="1101"', 'sz="{}"'),
+    "text kerning": ('kern="1201"', 'kern="{}"'),
+    "text left inset": ('lIns="91441"', 'lIns="{}"'),
+    "text top inset": ('tIns="45721"', 'tIns="{}"'),
+    "text right inset": ('rIns="91442"', 'rIns="{}"'),
+    "text bottom inset": ('bIns="45722"', 'bIns="{}"'),
+    "text rotation": ('rot="60000"', 'rot="{}"'),
+    "text font scale": ('fontScale="90001"', 'fontScale="{}"'),
+    "text spacing reduction": ('lnSpcReduction="10001"', 'lnSpcReduction="{}"'),
+    "text line spacing": ('<a:spcPct val="120001"', '<a:spcPct val="{}"'),
+    "text line spacing points": ('<a:spcPts val="1401"', '<a:spcPts val="{}"'),
+    "text space before": ('<a:spcPts val="601"', '<a:spcPts val="{}"'),
+    "text space after": ('<a:spcPct val="20001"', '<a:spcPct val="{}"'),
 }
 _ODD_PAINT = (
     '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs><a:gs pos="100000">'
@@ -1119,6 +1133,14 @@ _ODD_SCHEME = (
     '<a:solidFill><a:schemeClr val="accent2"><a:lumMod val="75001"/><a:lumOff val="40001"/>'
     '<a:satMod val="200001"/><a:shade val="50001"/><a:tint val="40001"/></a:schemeClr>'
     "</a:solidFill><a:ln><a:noFill/></a:ln>"
+)
+_ODD_TEXT = (
+    '<xdr:txBody><a:bodyPr lIns="91441" tIns="45721" rIns="91442" bIns="45722" rot="60000" '
+    'anchor="b"><a:normAutofit fontScale="90001" lnSpcReduction="10001"/></a:bodyPr><a:lstStyle/>'
+    '<a:p><a:pPr><a:lnSpc><a:spcPct val="120001"/></a:lnSpc></a:pPr><a:r><a:rPr sz="1101" '
+    'kern="1201"/><a:t>AVATAR WORDS AND MORE WORDS</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc>'
+    '<a:spcPts val="1401"/></a:lnSpc><a:spcBef><a:spcPts val="601"/></a:spcBef><a:spcAft>'
+    '<a:spcPct val="20001"/></a:spcAft></a:pPr><a:r><a:t>SECOND</a:t></a:r></a:p></xdr:txBody>'
 )
 _ODD_STYLE = (
     '<xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="3">'
@@ -1146,6 +1168,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
         Shape("twoCell", (4, 0, 4, 0), (6, 0, 6, 0), paint=_ODD_PAINT),
         Shape("twoCell", (1, 0, 6, 0), (3, 0, 7, 0), paint=_ODD_SCHEME),
         Shape("twoCell", (4, 0, 6, 0), (6, 0, 7, 0), paint=" ", body=_ODD_STYLE),
+        Shape("twoCell", (1, 0, 7, 0), (3, 0, 8, 0), fill="FFFFFF", body=_ODD_TEXT),
     ])  # fmt: skip
     plain = path.read_bytes()
     old, new = ODD_SHAPE_FIELDS[field]

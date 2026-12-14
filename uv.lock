@@ -1171,7 +1171,7 @@ docs = [
 [package.metadata]
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
-    { name = "xlformat", specifier = ">=0.16,<1" },
+    { name = "xlformat", directory = "../xlformat" },
     { name = "xlio", directory = "../xlio" },
     { name = "xlrecalc", specifier = ">=0.17,<1" },
 ]
@@ -1453,11 +1453,24 @@ wheels = [
 
 [[package]]
 name = "xlformat"
-version = "0.16.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5f/7c/90953ba93ee2af15e3f489693c2459ddb095a3705aae22e8580f1f6eb183/xlformat-0.16.0.tar.gz", hash = "sha256:49d229dcde3026d0680102153a73c23e8dcab0dd82c5dee67bc5fb91c6320bc4", size = 24304045, upload-time = "2026-12-11T22:18:12.018Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/a8/77c134985eaf2643f1d97d9220e47f280aff152edb71c08dd3eb7e6e09ac/xlformat-0.16.0-py3-none-any.whl", hash = "sha256:f33e079b1f1595017ad2062b3a0a26c800a9820485ed63d15362150e7bc6ec22", size = 301488, upload-time = "2026-12-11T22:18:09.806Z" },
+source = { directory = "../xlformat" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+capture = [{ name = "pdfminer-six", specifier = ">=20250506" }]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]

@@ -88,7 +88,8 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
 
     ``found`` is the shape's fill, outline and effects with its theme style applied and its
     colors resolved (``_shape_theme.styled``). Drawn: a preset Ecma defines whose guides evaluate
-    with the shape's adjust values (``_preset_geometry``), without text, whose style references
+    with the shape's adjust values (``_preset_geometry``), with or without text, whose style
+    references
     the theme holds, whose fill
     is none, solid, a gradient or a pattern and whose outline is none or one of those fills with
     a width, one line (no compound) centered on the path, a preset dash or none; every color one
@@ -101,7 +102,7 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
         return False
     if not _evaluates(shape):
         return False
-    if shape.custom_geometry is not None or _has_text(item.element):
+    if shape.custom_geometry is not None:
         return False
     if found.fill is None or not _fill_drawn(found.fill):
         return False
@@ -133,13 +134,6 @@ def _evaluates(shape: Any) -> bool:
     except GeometryError:
         return False
     return True
-
-
-def _has_text(element: Any) -> bool:
-    if element is None:
-        return False
-    body = next((c for c in element if _local(c) == "txBody"), None)
-    return body is not None and any((t.text or "").strip() for t in body.iter() if _local(t) == "t")
 
 
 def _local(element: Any) -> str:

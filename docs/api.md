@@ -103,6 +103,10 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.ShapeDraw
    :members:
+.. autoclass:: sheetmosaic.ShapeTextDraw
+   :members:
+.. autoclass:: sheetmosaic.ShapeTextLine
+   :members:
 .. autoclass:: sheetmosaic.Paint
    :members:
 .. autoclass:: sheetmosaic.LineDraw
@@ -135,6 +139,18 @@ Everything below is importable from `sheetmosaic`.
    ``"drop_down"``, ``"list_box"``, ``"spinner"``, ``"scroll_bar"``, ``"group_box"`` or
    ``"label"``.
 .. autoclass:: sheetmosaic.ControlDraw
+   :members:
+.. autoclass:: sheetmosaic.Slicer
+   :members:
+.. autoclass:: sheetmosaic.SlicerItem
+   :members:
+.. autoclass:: sheetmosaic.SlicerDraw
+   :members:
+.. autoclass:: sheetmosaic.Timeline
+   :members:
+.. autoclass:: sheetmosaic.TimelineLevel
+   :members:
+.. autoclass:: sheetmosaic.TimelineDraw
    :members:
 .. autoclass:: sheetmosaic.PathDraw
    :members:
