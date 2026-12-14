@@ -15,9 +15,11 @@ the extension's ``x14:dxfs``). Windows:
   one its buttons' borders alone;
 - ``timelines``: ``TIMELINE_STYLES``, likewise;
 - ``slicers_missing``, ``timelines_missing``: one slicer or timeline naming a style the workbook
-  does not hold, in a workbook of no custom styles. Excel refuses to open a workbook whose only
-  custom style sets no element, and one naming a missing style beside custom styles of its own;
-  a window Excel refuses is recorded as one row, ``refused:`` and Excel's message.
+  does not hold, in a workbook of no custom styles.
+
+A style setting no item element is written without its list of elements: Excel refuses a
+workbook where that list is present and empty, on both platforms. A window Excel refuses is
+recorded as one row, ``refused:`` and Excel's message.
 
 Each region is kept whole as ``slicers`` keeps one. ``read`` writes
 ``tests/captures/slicer_styles.tsv.gz`` and ``tests/captures/timeline_styles.tsv.gz``.
@@ -115,9 +117,10 @@ ITEMS = {
 """Each window's (style, columns) or (style, level: 2 is months)."""
 
 
-def style_xml(text: str, kind: str) -> str:
-    """``styles.xml`` with ``kind``'s custom styles, as Excel saves them."""
-    styles = SLICER_STYLES if kind == "slicers" else TIMELINE_STYLES
+def style_xml(text: str, kind: str, styles: dict[str, dict[str, str]] | None = None) -> str:
+    """``styles.xml`` with ``kind``'s custom styles (or ``styles``), as Excel saves them."""
+    if styles is None:
+        styles = SLICER_STYLES if kind == "slicers" else TIMELINE_STYLES
     table_dxfs: list[str] = []
     ext_dxfs: list[str] = []
     tables, own = [], []
@@ -136,14 +139,10 @@ def style_xml(text: str, kind: str) -> str:
                 ext_dxfs.append(dxf)
         tables.append(f'<tableStyle name="{name}" pivot="0" table="0" count="{len(table)}">'
                       f"{''.join(table)}</tableStyle>")  # fmt: skip
-        if kind == "slicers":
-            own.append(f'<x14:slicerStyle name="{name}"><x14:slicerStyleElements>'
-                       f"{''.join(items)}</x14:slicerStyleElements></x14:slicerStyle>")  # fmt: skip
-        else:
-            own.append(
-                f'<x15:timelineStyle name="{name}"><x15:timelineStyleElements>'
-                f"{''.join(items)}</x15:timelineStyleElements></x15:timelineStyle>"
-            )
+        # Excel refuses the workbook where a style's list of elements is present and empty
+        prefix = "x14:slicerStyle" if kind == "slicers" else "x15:timelineStyle"
+        listed = f"<{prefix}Elements>{''.join(items)}</{prefix}Elements>" if items else ""
+        own.append(f'<{prefix} name="{name}">{listed}</{prefix}>')
     dxfs = f'<dxfs count="{len(table_dxfs)}">{"".join(table_dxfs)}</dxfs>'
     table_styles = (
         f'<tableStyles count="{len(tables)}" defaultTableStyle="TableStyleMedium9" '
