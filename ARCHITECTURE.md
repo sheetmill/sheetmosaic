@@ -2144,11 +2144,51 @@ is, and its own turn and flips compose with the group's (a single flip mirrors a
 it); the group's own offset and size count for nothing, and a child extent twice its size halves
 its members (`_pass_pictures._member`; captured on both platforms, `drawing_layers`, each
 object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
-a member's its groups' too. So far the layout draws a shape only if it can draw it exactly: a
-rectangle of one solid `srgbClr` fill or none, with an outline of `noFill` and no text, effects
-or theme style (`_read_pictures.plain`); any other shape is reported (`drawing.shape`) and not
-placed. HTML draws a shape as a box of its fill in its frame, in the order of `objects`; the
-other outputs draw no shapes and report each sheet's count as `shape`.
+a member's its groups' too.
+
+The layout draws a rectangle, rounded rectangle, ellipse, line or straight connector without a
+theme style or text (`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and
+not placed, and so is one whose fill or outline the file does not name (Excel's defaults for
+either are not captured here), a custom dash, a compound or inside outline, or a color other
+than an `srgbClr` or a `sysClr` with its last color, or with a modifier other than `alpha`.
+The reader keeps xlio's records on the shape, privately; the layout resolves them into the draw
+(`_shape_draw.resolve`): `ShapeDraw.path`, the preset's outline in points from the box's center,
+before the flips and the turn (a rounded rectangle's corners a quarter circle whose radius is
+its adjust value in thousandths of a percent of the shorter side, 16,667 by default; a line and
+a connector from the frame's top-left corner to its bottom right), `fill` (a `Paint`: `RRGGBB`
+and an opacity from `alpha`), `line` (`LineDraw`) and `shadow` (`ShadowDraw`). As captured on
+both platforms (`shape_core` and its Windows twin, each role in a color of its own): an outline
+is centered on the path and drawn in whole device pixels of the platform, at least one (on
+Windows 0.25, 0.75 and 1 pt draw one, 1.5 pt two, 3 pt four; on the Mac 0.25 pt one, 0.75 and 1
+pt two), which `LineDraw.width` holds; its ends are flat and its corners round where the file
+names neither; a preset dash is its dashes and gaps in widths of the drawn line, as Ecma
+defines them (`dash` 4 and 3, `sysDot` 1 and 1, `lgDashDot` 8, 3, 1 and 3); an arrowhead is 2, 3
+or 5 widths of the drawn line across and along (`sm`, `med`, `lg`), a triangle's or stealth
+arrow's tip on the line's end, a diamond or oval centered on it, an open arrow's two mitered
+strokes reaching it (`_shape_draw.ends`, which every output calls, also stops the stroke half a
+head short of a triangle's or stealth arrow's tip); a closed shape draws no ends. An outer
+shadow is the shape's fill and outline in its color, moved its distance along its direction
+(clockwise from the right, not turned with the shape) and blurred by a Gaussian whose standard
+deviation is 0.30 of the blur radius on the Mac and 0.42 on Windows, under the shape. A
+half-opaque fill blends with what lies under it. Approximated and reported: a gradient fill is
+its color at its middle (`shape.gradient`), a pattern fill its two colors half and half
+(`shape.pattern`), and an effect other than the outer shadow, a shadow's scale or skew, and 3-D
+are not drawn (`shape.effect`). What the shadow does under a turned shape, a gradient's and a
+pattern's own look, and the head size on a line under a device pixel are unverified (no capture
+in this repository yet).
+
+Measured as the capture measures Excel's window (`tests/shape_raster.py` draws each region in
+device pixels, gridlines included, since a light shadow over a gridline reads as shadow), each
+role's box lies within 0.97 pt of Excel's on the Mac (median 0.46: the Mac's device pixel up and
+left, as for pictures) and 0.84 on Windows (median 0.03), its area within 7% (median 0.1%).
+Known deviations: on Windows a line with an end draws about a sixth of a device pixel wider
+along its length (its area 6% over), and the open arrow's lower arm reaches two device pixels
+lower; a thin outline that is curved or turned covers up to 31% less or 12% more area, as the
+platforms anti-alias it (`tests/test_suite_shape_core.py` names each). The HTML output draws a
+shape as an inline SVG over its box, after the objects under it (`backends/html/_pictures.py`):
+its path flipped and turned about the box's center, filled and stroked as the draw says, its
+ends from `ends`, and its shadow as a second SVG under it, moved and blurred by a CSS filter;
+the other outputs draw no shapes and report each sheet's count as `shape`.
 
 ### 4.23 Notes and threaded comments
 

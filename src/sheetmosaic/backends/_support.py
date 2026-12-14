@@ -32,7 +32,11 @@ def _no_pictures() -> dict[str, Support]:
     none = _omit("not_implemented", "pictures are drawn only in HTML so far")
     shapes = _omit("not_implemented", "shapes are drawn only in HTML so far")
     lines = _omit("not_implemented", "sparklines are drawn only in HTML so far")
-    return dict.fromkeys(_PICTURE_CODES, none) | {"shape": shapes, "sparkline": lines}
+    return (
+        dict.fromkeys(_PICTURE_CODES, none)
+        | dict.fromkeys(_SHAPE_CODES, shapes)
+        | {"sparkline": lines}
+    )
 
 
 _PICTURE_CODES = (
@@ -43,6 +47,9 @@ _PICTURE_CODES = (
     "picture.format",
     "picture.unread",
 )
+
+
+_SHAPE_CODES = ("shape", "shape.gradient", "shape.pattern", "shape.effect")
 
 
 _NOTES_OFF = _omit("option", "laid out only with Sheet.layout(notes='shown', 'hover' or 'all')")
@@ -160,6 +167,13 @@ def html(
         "shape": SHOWN,
         "sparkline": SHOWN,
         "picture.line": _approx("drawn without its outline", "not_implemented"),
+        "shape.gradient": _approx(
+            "filled with the gradient's color at its middle", "not_implemented"
+        ),
+        "shape.pattern": _approx(
+            "filled with the pattern's two colors half and half", "not_implemented"
+        ),
+        "shape.effect": _approx("drawn without the effect", "not_implemented"),
         "picture.linked": _omit(
             "unsafe", "sheetmosaic never fetches the linked file; an empty box takes its place"
         ),

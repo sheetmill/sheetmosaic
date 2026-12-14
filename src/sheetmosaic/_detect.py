@@ -22,7 +22,7 @@ import xlio
 from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
-from sheetmosaic._read_pictures import plain
+from sheetmosaic._read_pictures import undrawn_shapes
 from sheetmosaic._style import Code
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -366,7 +366,7 @@ def sheet_notices(
     drawing = next((r for r in related if r.type.endswith("/drawing")), None)
     if drawing is not None and context.objects:
         target = drawing.target_part or ""
-        at("drawing", lambda: _drawing(collector, parts, target))
+        at("drawing", lambda: _drawing(collector, parts, target, sheet))
     vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
     if vml is not None and context.objects:
         target_vml = vml.target_part or ""
@@ -509,7 +509,7 @@ def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
             _report(collector, "sheet.unknown_extension", detail=uri, context={"uri": uri})
 
 
-def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
+def _drawing(collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.Sheet) -> None:
     try:
         root = ET.fromstring(parts.read(part))
     except (KeyError, ET.ParseError):
@@ -518,6 +518,9 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
     for anchor in root:
         for item in _children(list(anchor)):
             _drawn(item, counts)
+    shapes = undrawn_shapes(sheet.drawing)  # as the reader reads them, through xlio
+    if shapes:
+        counts["drawing.shape"] = shapes
     for code, count in counts.items():
         _report(collector, code, count=count)
 
@@ -525,9 +528,10 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
 def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> None:
     """Count a drawn object's code, if the reader does not read and place it.
 
-    A picture, and a shape drawn so far, are read and placed (``Sheet.pictures``,
-    ``Sheet.shapes``), in a group too; but not a group's member without a frame (``placed``
-    false: no ``a:xfrm`` of its own, or a group of no child extent), which is reported.
+    A picture is read and placed (``Sheet.pictures``), in a group too; but not a group's member
+    without a frame (``placed`` false: no ``a:xfrm`` of its own, or a group of no child
+    extent), which is reported. Shapes and connectors are counted from xlio's objects, as the
+    reader reads them (``_read_pictures.undrawn_shapes``).
     """
     local = _local(item)[0]
     code = None
@@ -543,7 +547,7 @@ def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> Non
         else:
             code = "drawing.other"
     elif local in ("sp", "cxnSp"):
-        code = None if placed and local == "sp" and plain(item) else "drawing.shape"
+        code = None  # counted from xlio's objects
     elif local == "grpSp":
         extent = _xfrm(item, "chExt", "cx", "cy")
         spread = extent is not None and extent[0] > 0 and extent[1] > 0

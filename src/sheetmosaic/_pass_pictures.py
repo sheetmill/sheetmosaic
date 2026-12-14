@@ -22,6 +22,8 @@ from sheetmosaic._page import MAX_COLUMN, MAX_ROW
 from sheetmosaic._picture_model import Picture, PictureDraw
 from sheetmosaic._read_pictures import Loader
 from sheetmosaic._rows import row_height
+from sheetmosaic._shape_draw import codes as shape_codes
+from sheetmosaic._shape_draw import resolve
 from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw
 
 if TYPE_CHECKING:
@@ -81,7 +83,13 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
         "picture.transform": 0,
         "picture.line": 0,
         "shape": len(rendered.shapes),
+        "shape.gradient": 0,
+        "shape.pattern": 0,
+        "shape.effect": 0,
     }
+    for draw in rendered.shapes:
+        for code in shape_codes(draw.shape):
+            counts[code] += 1
     for picture in pictures:
         found = kind(picture)
         if found != "image":
@@ -140,7 +148,10 @@ def pictures_pass(draft: Draft) -> None:
         if isinstance(item, Picture):
             placed.append(PictureDraw(item, *place))
         else:
-            placed.append(ShapeDraw(item, *place))
+            swapped = _swapped(place[4])
+            w, h = (place[3], place[2]) if swapped else (place[2], place[3])
+            path, fill, line, shadow = resolve(item, w, h, sheet.platform.name)
+            placed.append(ShapeDraw(item, *place, path, fill, line, shadow))
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))
     draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
     draft.extra["objects"] = tuple(placed)

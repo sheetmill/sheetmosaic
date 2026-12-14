@@ -78,7 +78,15 @@ from sheetmosaic._rendered import (
     TextRun,
 )
 from sheetmosaic._runs_model import TextSpan
-from sheetmosaic._shape_model import Shape, ShapeDraw
+from sheetmosaic._shape_model import (
+    LineDraw,
+    LineEndDraw,
+    Paint,
+    PathCommand,
+    ShadowDraw,
+    Shape,
+    ShapeDraw,
+)
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
 from sheetmosaic._table_model import (
     DifferentialFormat,
@@ -131,6 +139,8 @@ __all__ = [
     "IconSet",
     "Image",
     "LimitError",
+    "LineDraw",
+    "LineEndDraw",
     "LinkSource",
     "Mode",
     "NotAWorksheetError",
@@ -142,6 +152,8 @@ __all__ = [
     "OutlineMark",
     "OutlineMarkKind",
     "PackageError",
+    "Paint",
+    "PathCommand",
     "Pattern",
     "PatternKind",
     "Picture",
@@ -157,6 +169,7 @@ __all__ = [
     "RenderedRow",
     "RenderedSheet",
     "Row",
+    "ShadowDraw",
     "Shape",
     "ShapeDraw",
     "Sheet",

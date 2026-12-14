@@ -45,17 +45,105 @@ class Shape:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
-    _fill: str | None = field(default=None, compare=False, repr=False)
-    """The solid fill drawn (``RRGGBB``), for a shape drawn so far (``_drawn``)."""
+    _fill: xlio.DrawingFill | None = field(default=None, compare=False, repr=False)
+    """The fill as xlio reads it (``spPr``'s), or ``None`` when the shape names none."""
+    _outline: xlio.DrawingLine | None = field(default=None, compare=False, repr=False)
+    """The outline as xlio reads it (``a:ln``), or ``None``."""
+    _shadow: xlio.DrawingShadow | None = field(default=None, compare=False, repr=False)
+    """The first outer shadow, as xlio reads it, or ``None``."""
+    _effects: tuple[str, ...] = field(default=(), compare=False, repr=False)
+    """Its effects by element name (xlio's), and ``scene3d`` and ``sp3d`` where it has them."""
+    _adjustments: tuple[tuple[str, str | None], ...] = field(default=(), compare=False, repr=False)
+    """The preset's adjustment guides as written (xlio's)."""
     _drawn: bool = field(default=False, compare=False, repr=False)
-    """Whether the layout draws it so far: a rectangle of one solid fill or none, with no
-    outline, text, effects or theme style (``_read_drawing.plain``); else it is reported."""
+    """Whether the layout draws it (``_shape_draw.drawable``); else it is reported."""
     _order: int = field(default=0, compare=False, repr=False)
     """Its place in the drawing's z-order, among pictures and shapes."""
     _groups: tuple[GroupLevel, ...] = field(default=(), compare=False, repr=False)
     """The groups it lies in, from the outermost (``GroupLevel``)."""
     _group_hidden: bool = field(default=False, compare=False, repr=False)
     """It lies in a hidden group."""
+
+
+PathCommand = tuple[Literal["move", "line", "cubic", "close"], tuple[float, ...]]
+"""One step of a shape's outline (``ShapeDraw.path``): ``("move", (x, y))``, ``("line", (x, y))``,
+``("cubic", (x1, y1, x2, y2, x, y))`` (a cubic Bézier through two control points) or
+``("close", ())``."""
+
+DashPattern = tuple[float, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class Paint:
+    """A color as drawn: ``RRGGBB`` and its opacity.
+
+    Attributes:
+        color: ``RRGGBB``.
+        alpha: The opacity, from 0 (transparent) to 1 (opaque).
+    """
+
+    color: str
+    alpha: float = 1.0
+
+
+@dataclass(frozen=True, slots=True)
+class LineEndDraw:
+    """An arrowhead or other end of a line, as drawn (§4.22).
+
+    Attributes:
+        kind: ``triangle``, ``stealth``, ``diamond``, ``oval`` or ``arrow``.
+        width: Its width across the line, in points.
+        length: Its length along the line, in points.
+    """
+
+    kind: Literal["triangle", "stealth", "diamond", "oval", "arrow"]
+    width: float
+    length: float
+
+
+@dataclass(frozen=True, slots=True)
+class LineDraw:
+    """A shape's outline, as drawn (§4.22).
+
+    Attributes:
+        width: Its width in points, as Excel draws it at zoom 100: the file's width in whole
+            device pixels of the platform, at least one.
+        paint: Its color.
+        dash: The lengths of its dashes and gaps in points, alternately, from a dash; empty
+            for a solid line.
+        cap: How its ends and its dashes' ends are drawn: ``flat``, ``round`` or ``square``.
+        join: How its corners are drawn: ``round``, ``bevel`` or ``miter``.
+        head: The end drawn at the path's start, or ``None``.
+        tail: The end drawn at the path's finish, or ``None``.
+    """
+
+    width: float
+    paint: Paint
+    dash: DashPattern = ()
+    cap: Literal["flat", "round", "square"] = "flat"
+    join: Literal["round", "bevel", "miter"] = "round"
+    head: LineEndDraw | None = None
+    tail: LineEndDraw | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ShadowDraw:
+    """A shape's outer shadow, as drawn (§4.22).
+
+    The shape's fill and outline in one color, moved and blurred, under the shape.
+
+    Attributes:
+        dx: How far it is moved right, in points (left when negative).
+        dy: How far it is moved down, in points.
+        blur: The standard deviation of the Gaussian blur, in points, as Excel blurs it on the
+            platform; 0 for none.
+        paint: Its color.
+    """
+
+    dx: float
+    dy: float
+    blur: float
+    paint: Paint
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,6 +164,12 @@ class ShapeDraw:
         rotation: The clockwise rotation drawn, in degrees: the shape's own, and its groups'.
         flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
         flip_v: Mirrored vertically as drawn.
+        path: Its outline, in points from the box's center, in its frame before it is flipped
+            and turned: an output flips it, then turns it about the center, as ``flip_h``,
+            ``flip_v`` and ``rotation`` say.
+        fill: The paint inside the path, or ``None``.
+        line: The outline drawn along the path, or ``None``.
+        shadow: Its outer shadow, or ``None``.
     """
 
     shape: Shape
@@ -86,3 +180,7 @@ class ShapeDraw:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
+    path: tuple[PathCommand, ...] = ()
+    fill: Paint | None = None
+    line: LineDraw | None = None
+    shadow: ShadowDraw | None = None

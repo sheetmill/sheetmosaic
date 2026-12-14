@@ -119,8 +119,8 @@ CSS = (
 .sheetmosaic .sm-hover:hover .sm-hide { display: block; }
 .sheetmosaic .sm-frame { position: absolute; overflow: hidden; }
 .sheetmosaic .sm-shape { position: absolute; }
+.sheetmosaic .sm-shape svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
 .sheetmosaic .sm-sparklines { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
-.sheetmosaic .sm-fill { position: absolute; }
 .sheetmosaic .sm-image {
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
 }

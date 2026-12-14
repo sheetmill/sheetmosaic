@@ -1,6 +1,6 @@
 """Pictures and shapes over the cells (§4.22), in z-order.
 
-A picture is an absolutely placed ``<img>`` with a ``data:`` URI, a shape a box of its fill. The
+A picture is an absolutely placed ``<img>`` with a ``data:`` URI, a shape an inline SVG. The
 layout has placed each object's box (``RenderedSheet.objects``); here it is snapped to the
 page's pixels and drawn in z-order (document order), inside a box over the cells that cuts what
 lies past the range. A picture's SVG version is drawn where it has one, as Excel draws it; an
@@ -8,7 +8,8 @@ SVG in ``<img>`` runs no script. A cropped, rotated or flipped picture's image i
 frame (``_pass_pictures.frame``) by a CSS transform; a picture's outline is not drawn yet (the
 census reports it). A picture with nothing a browser can draw (linked, never fetched;
 EMF, WMF or TIFF; an image that cannot be read) is a placeholder box of its size. A shape is
-drawn in its frame as a picture's image is; a shape without a fill draws nothing.
+drawn as the layout resolved it: its path flipped and turned about its box's center, its fill,
+outline and arrowheads, and its shadow under it, blurred by a CSS filter.
 """
 
 from __future__ import annotations
@@ -19,7 +20,8 @@ from typing import TYPE_CHECKING, TextIO
 
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
 from sheetmosaic._picture_model import Image, PictureDraw
-from sheetmosaic._shape_model import ShapeDraw
+from sheetmosaic._shape_draw import ends
+from sheetmosaic._shape_model import Paint, PathCommand, ShapeDraw
 from sheetmosaic._sparkline_model import SparklineDraw
 
 if TYPE_CHECKING:
@@ -158,23 +160,88 @@ def _turned(draw: PictureDraw | ShapeDraw) -> bool:
 
 
 def _shape(draw: ShapeDraw, box: str, scale: float) -> str:
-    """One shape's markup: its fill over its frame; nothing for a shape without a fill."""
-    fill = draw.shape._fill
-    if fill is None:
+    """One shape's markup: an SVG of its path, fill, outline and ends, its shadow under it.
+
+    The path is flipped and turned about the box's center; the shadow is another SVG, moved and
+    blurred. The layout resolved every color and size (``ShapeDraw``); the arrowheads' outlines
+    come from the layout's ``ends``. A shape with nothing to draw writes nothing.
+    """
+    if draw.fill is None and draw.line is None and draw.shadow is None:
         return ""
-    color = f"background:#{fill}"
-    if not _turned(draw):
-        return f'<div class="sm-shape" style="{box};{color}"></div>'
-    found = frame(draw)
-    turn = [f"rotate({found.rotation:g}deg)"] if found.rotation else []
-    if found.flip_h or found.flip_v:
-        turn.append(f"scale({-1 if found.flip_h else 1},{-1 if found.flip_v else 1})")
-    return (
-        f'<div class="sm-shape" style="{box}">'
-        f'<div class="sm-fill" style="left:{_px((found.left - draw.left) * scale)}px;'
-        f"top:{_px((found.top - draw.top) * scale)}px;width:{_px(found.width * scale)}px;"
-        f'height:{_px(found.height * scale)}px;transform:{" ".join(turn)};{color}"></div></div>'
+    cx, cy = draw.width / 2 * scale, draw.height / 2 * scale
+    turn = f"translate({_px(cx)} {_px(cy)})"
+    if draw.rotation % 360:
+        turn += f" rotate({draw.rotation % 360:g})"
+    if draw.flip_h or draw.flip_v:
+        turn += f" scale({-1 if draw.flip_h else 1} {-1 if draw.flip_v else 1})"
+    marks = []
+    shadow = draw.shadow
+    if shadow is not None:
+        found = _marks(draw, scale, Paint(shadow.paint.color))
+        blur = f"filter:blur({_px(shadow.blur * scale)}px);" if shadow.blur > 0 else ""
+        marks.append(
+            f'<svg class="sm-shade" style="left:{_px(shadow.dx * scale)}px;'
+            f'top:{_px(shadow.dy * scale)}px;{blur}opacity:{shadow.paint.alpha:g}" '
+            f'overflow="visible"><g transform="{turn}">{found}</g></svg>'
+        )
+    marks.append(
+        f'<svg class="sm-draw" overflow="visible"><g transform="{turn}">'
+        f"{_marks(draw, scale)}</g></svg>"
     )
+    return f'<div class="sm-shape" style="{box}">{"".join(marks)}</div>'
+
+
+def _marks(draw: ShapeDraw, scale: float, over: Paint | None = None) -> str:
+    """The shape's fill, outline and ends, each in its paint or all in ``over`` (a shadow)."""
+    parts = []
+    path = _d(draw.path, scale)
+    if draw.fill is not None:
+        parts.append(f'<path d="{path}" {_paint("fill", over or draw.fill)} stroke="none"/>')
+    line = draw.line
+    if line is None:
+        return "".join(parts)
+    stroked, shapes = ends(draw.path, line)
+    lined = _paint("stroke", over or line.paint)
+    style = (
+        f'stroke-width="{_px(line.width * scale)}" stroke-linecap="{_CAP[line.cap]}" '
+        f'stroke-linejoin="{line.join}"'
+    )
+    if line.dash:
+        style += f' stroke-dasharray="{" ".join(_px(d * scale) for d in line.dash)}"'
+    parts.append(f'<path d="{_d(stroked, scale)}" fill="none" {lined} {style}/>')
+    filled = _paint("fill", over or line.paint)
+    for outline, values in shapes:
+        points = " ".join(_px(v * scale) for v in values)
+        if outline == "polygon":
+            parts.append(f'<polygon points="{points}" {filled}/>')
+        elif outline == "polyline":
+            parts.append(
+                f'<polyline points="{points}" fill="none" {lined} '
+                f'stroke-width="{_px(line.width * scale)}" stroke-linejoin="miter"/>'
+            )
+        else:
+            x, y, rx, ry, angle = values
+            parts.append(
+                f'<ellipse cx="{_px(x * scale)}" cy="{_px(y * scale)}" rx="{_px(rx * scale)}" '
+                f'ry="{_px(ry * scale)}" transform="rotate({angle:.4g} {_px(x * scale)} '
+                f'{_px(y * scale)})" {filled}/>'
+            )
+    return "".join(parts)
+
+
+_CAP = {"flat": "butt", "round": "round", "square": "square"}
+_LETTERS = {"move": "M", "line": "L", "cubic": "C", "close": "Z"}
+
+
+def _d(path: tuple[PathCommand, ...], scale: float) -> str:
+    return " ".join(
+        _LETTERS[command] + " ".join(_px(v * scale) for v in values) for command, values in path
+    )
+
+
+def _paint(what: str, paint: Paint) -> str:
+    alpha = f' {what}-opacity="{paint.alpha:g}"' if paint.alpha < 1 else ""
+    return f'{what}="#{paint.color}"{alpha}'
 
 
 def _px(value: float) -> str:

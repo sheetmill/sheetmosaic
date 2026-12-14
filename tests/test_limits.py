@@ -1078,6 +1078,55 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
             )
 
 
+# A shape's numbers, in its drawing: its outline's width, its shadow's blur, distance and
+# direction, a rounded rectangle's adjust value and a fill's opacity. Each shape is resolved by
+# the excel layout and drawn in HTML.
+ODD_SHAPE_FIELDS = {
+    "line width": ('w="12701"', 'w="{}"'),
+    "shadow blur": ('blurRad="50800"', 'blurRad="{}"'),
+    "shadow distance": ('dist="50800"', 'dist="{}"'),
+    "shadow direction": ('dir="2700000"', 'dir="{}"'),
+    "adjust": ('fmla="val 30000"', 'fmla="val {}"'),
+    "alpha": ('<a:alpha val="50000"', '<a:alpha val="{}"'),
+}
+
+
+@pytest.mark.parametrize("field", ODD_SHAPE_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.drawing import EMU, Shape, add_pictures
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"], wb.active["F8"] = 1, 2
+    path = save(wb, tmp_path / "plain.xlsx")
+    add_pictures(path, [
+        Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="1F77B4", line=(12701, "D62728"),
+              dash="dash", shadow=(4 * EMU, 4 * EMU, 45, "2CA02C", 100000)),
+        Shape("twoCell", (1, 0, 4, 0), (3, 0, 6, 0), geometry="roundRect", fill="1F77B4",
+              alpha=50000, adjust=(("adj", 30000),)),
+        Shape("twoCell", (4, 0, 1, 0), (6, 0, 3, 0), geometry="line", fill=None,
+              line=(2 * EMU, "D62728"), tail=("triangle", "med", "med")),
+    ])  # fmt: skip
+    plain = path.read_bytes()
+    old, new = ODD_SHAPE_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        drawing = "xl/drawings/drawing1.xml"
+        rewrite(path, drawing, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
 # A note's numbers: its anchor's cells and pixel offsets, and its style's lengths without one.
 ODD_NOTE_FIELDS = {
     "anchor column": ("<x:Anchor>3,", "<x:Anchor>{},"),

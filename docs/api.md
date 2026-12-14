@@ -96,12 +96,30 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.PictureDraw
    :members:
+.. autoclass:: sheetmosaic.Shape
+   :members:
+.. autoclass:: sheetmosaic.ShapeDraw
+   :members:
+.. autoclass:: sheetmosaic.Paint
+   :members:
+.. autoclass:: sheetmosaic.LineDraw
+   :members:
+.. autoclass:: sheetmosaic.LineEndDraw
+   :members:
+.. autoclass:: sheetmosaic.ShadowDraw
+   :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
 .. autoclass:: sheetmosaic.ThreadedComment
    :members:
 .. autoclass:: sheetmosaic.NoteDraw
    :members:
+.. py:data:: sheetmosaic.PathCommand
+
+   One step of a shape's outline (``ShapeDraw.path``): ``("move", (x, y))``,
+   ``("line", (x, y))``, ``("cubic", (x1, y1, x2, y2, x, y))``, a cubic Bézier through two
+   control points, or ``("close", ())``; in points from the shape's box's center.
+
 .. py:data:: sheetmosaic.TableStyleElementType
 
    Where a :class:`TableStyleElement` applies, one of the 13 types a table uses, in the order

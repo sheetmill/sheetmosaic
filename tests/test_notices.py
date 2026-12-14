@@ -93,6 +93,13 @@ DRAWING = (
     '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="9" name="Plain"/><xdr:cNvSpPr/></xdr:nvSpPr>'
     '<xdr:spPr><a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="4472C4"/></a:solidFill>'
     "<a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="10" name="Shaded"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+    '<xdr:spPr><a:prstGeom prst="ellipse"/><a:gradFill><a:gsLst><a:gs pos="0">'
+    '<a:srgbClr val="4472C4"/></a:gs></a:gsLst></a:gradFill><a:ln w="12700"><a:pattFill>'
+    '<a:fgClr><a:srgbClr val="000000"/></a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr>'
+    '</a:pattFill></a:ln><a:effectLst><a:glow rad="1"><a:srgbClr val="FF0000"/></a:glow>'
+    "</a:effectLst></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
     "</xdr:wsDr>"
 )
 THREADED = (

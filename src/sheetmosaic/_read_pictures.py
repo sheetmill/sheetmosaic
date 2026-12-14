@@ -8,6 +8,7 @@ from typing import Any
 import xlio
 
 from sheetmosaic._picture_model import Image, Picture
+from sheetmosaic._shape_draw import drawable
 from sheetmosaic._shape_model import GroupLevel, Shape
 
 
@@ -96,12 +97,19 @@ def _picture(
 def _shape(
     item: xlio.DrawingObject, order: int, groups: tuple[GroupLevel, ...], group_hidden: bool
 ) -> Shape:
+    found = item.shape
     element = item.element
-    found = plain(element) if element is not None and item.kind == "shape" else None
+    solid: tuple[str, ...] = ()
+    if element is not None:
+        properties = next((c for c in element if _local(c) == "spPr"), None)
+        solid = tuple(
+            _local(c) for c in (properties if properties is not None else ())
+            if _local(c) in ("scene3d", "sp3d")
+        )  # fmt: skip
     return Shape(
         anchor=item.anchor,
         kind="connector" if item.kind == "connector" else "shape",
-        geometry=_geometry(element),
+        geometry=found.geometry if found is not None else None,
         name=item.name,
         description=item.description,
         title=item.title,
@@ -109,8 +117,12 @@ def _shape(
         rotation=item.rotation,
         flip_h=item.flip_h,
         flip_v=item.flip_v,
-        _fill=found[1] if found is not None else None,
-        _drawn=found is not None,
+        _fill=found.fill if found is not None else None,
+        _outline=found.outline if found is not None else None,
+        _shadow=found.shadow if found is not None else None,
+        _effects=(*(found.effects if found is not None else ()), *solid),
+        _adjustments=found.adjustments if found is not None else (),
+        _drawn=drawable(item),
         _order=order,
         _groups=groups,
         _group_hidden=group_hidden,
@@ -121,62 +133,23 @@ def _local(element: Any) -> str:
     return str(element.tag).rpartition("}")[2]
 
 
-def _child(element: Any, name: str) -> Any:
-    return next((c for c in element if _local(c) == name), None)
+def undrawn_shapes(drawing: xlio.Drawing | None) -> int:
+    """How many of a drawing's shapes and connectors the layout does not draw.
 
-
-def _geometry(element: Any) -> str | None:
-    if element is None:
-        return None
-    properties = _child(element, "spPr")
-    preset = _child(properties, "prstGeom") if properties is not None else None
-    return preset.get("prst") if preset is not None else None
-
-
-_FILLS = frozenset({"noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill"})
-_HEX = frozenset("0123456789ABCDEFabcdef")
-
-
-def plain(element: Any) -> tuple[bool, str | None] | None:
-    """A shape the layout draws so far, and its fill; ``None`` for any other shape.
-
-    ``(True, "RRGGBB")``, or ``(True, None)`` for no fill; any other shape is reported
-    (``drawing.shape``). So far: a rectangle (``prstGeom prst="rect"``) without a theme style
-    (``xdr:style``), filled with one solid ``srgbClr`` and no color modifiers, or with
-    ``noFill``; its outline ``a:ln`` of ``noFill``; no effects, 3-D or text. As captured on
-    Windows (``windows/drawing_layers``).
+    Those :func:`~sheetmosaic._shape_draw.drawable` refuses, and a group's member without a frame,
+    which is not read (``read_drawing``); each is reported (``drawing.shape``).
     """
-    if _local(element) != "sp" or _child(element, "style") is not None:
-        return None
-    properties = _child(element, "spPr")
-    if properties is None or _geometry(element) != "rect":
-        return None
-    fills = [c for c in properties if _local(c) in _FILLS]
-    if len(fills) != 1:
-        return None
-    color = None
-    if _local(fills[0]) == "solidFill":
-        rgb = list(fills[0])
-        if len(rgb) != 1 or _local(rgb[0]) != "srgbClr" or len(rgb[0]):
-            return None
-        value = rgb[0].get("val") or ""
-        if len(value) != 6 or not set(value) <= _HEX:
-            return None
-        color = value.upper()
-    elif _local(fills[0]) != "noFill":
-        return None
-    line = _child(properties, "ln")
-    if line is None or [_local(c) for c in line] != ["noFill"]:
-        return None
-    effects = _child(properties, "effectLst")
-    if (effects is not None and len(effects)) or any(
-        _local(c) in ("effectDag", "scene3d", "sp3d") for c in properties
-    ):
-        return None
-    body = _child(element, "txBody")
-    if body is not None and any((t.text or "").strip() for t in body.iter() if _local(t) == "t"):
-        return None
-    return True, color
+    if drawing is None:
+        return 0
+    count = 0
+    todo: list[tuple[xlio.DrawingObject, bool]] = [(item, True) for item in drawing.objects]
+    while todo:
+        item, placed = todo.pop()
+        if item.kind == "group":
+            todo.extend((member, placed and member.frame is not None) for member in item.children)
+        elif item.kind in ("shape", "connector"):
+            count += not (placed and drawable(item))
+    return count
 
 
 class Loader:
