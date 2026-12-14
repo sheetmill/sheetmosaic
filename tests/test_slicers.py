@@ -54,6 +54,14 @@ def test_a_timeline_keeps_its_level_selection_and_bounds(books):
     assert "timeline.parts" in _codes(rendered)
 
 
+def test_a_timeline_s_placeholder_box_is_neither_a_shape_nor_reported(books):
+    # each timeline's frame is read from its fallback, a text box Excel never draws
+    sheet = sheetmosaic.read(books[1], sheet="Sheet")
+    assert sheet.shapes == ()
+    assert "drawing.shape" not in {n.code for n in sheet.notices}
+    assert sheet.layout("excel").shapes == ()
+
+
 def test_a_custom_style_is_drawn_in_excel_s_default_and_reported(books, tmp_path):
     slicers, timelines = (tmp_path / "s.xlsx", tmp_path / "t.xlsx")
     slicers.write_bytes(books[0].read_bytes())

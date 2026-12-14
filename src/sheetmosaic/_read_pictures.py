@@ -68,7 +68,7 @@ def read_drawing(
             pictures.append(found)
         elif (number := control_entry(item)) is not None:
             controls.setdefault(number, order)
-        elif item.kind in ("shape", "connector"):
+        elif item.kind in ("shape", "connector") and not _placeholder(item):
             shapes.append(_shape(item, order, groups, group_hidden, theme))
         else:
             continue
@@ -189,8 +189,17 @@ def undrawn_shapes(drawing: xlio.Drawing | None, theme: ShapeTheme = NO_THEME) -
         if item.kind == "group":
             todo.extend((member, placed and member.frame is not None) for member in item.children)
         elif item.kind in ("shape", "connector") and control_entry(item) is None:
-            count += not (placed and drawable(item, styled(item, theme)))
+            count += not _placeholder(item) and not (placed and drawable(item, styled(item, theme)))
     return count
+
+
+def _placeholder(item: xlio.DrawingObject) -> bool:
+    """Whether a shape is the placeholder that stands for a timeline or slicer.
+
+    xlio reads a timeline's frame from its fallback, a text box for applications without
+    timelines, and names the timeline it stands for; Excel draws the timeline, never the box.
+    """
+    return item.timeline is not None or item.slicer is not None
 
 
 class Loader:

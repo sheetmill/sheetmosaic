@@ -18,7 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   approximated and reported (`slicer.header`, `timeline.parts`, `slicer.style`,
   `timeline.style`); a slicer or timeline
   that cannot be read is reported (`slicer.unread`, `timeline.unread`). The census counts them
-  as drawn (`slicer`, `timeline`).
+  as drawn (`slicer`, `timeline`); the box a timeline's file holds for applications without
+  timelines, which Excel does not draw, is no longer counted as a shape not shown
+  (`drawing.shape`).
 - Pivot tables are drawn in their style, the workbook's own or one of Excel's 84 presets: each
   cell's fill, font and lines from the elements that cover it, as xlio maps the table
   (`PivotTable.regions`), stacked as Excel stacks them (`pivot_styles`, both platforms: every
