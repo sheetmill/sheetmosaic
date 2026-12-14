@@ -32,6 +32,8 @@ MARKER_HEIGHT = 12
 """Image pixels a marker region spans at least, top to bottom (inclusive bounds)."""
 MARKER_WIDTH = 6
 """A marker region's least width in pixels: a shown note over a marker leaves 12."""
+MARKER_MAX_HEIGHT = 80
+"""Image pixels a marker region spans at most: one row of 20 pt at zoom 200 on a 2x display."""
 
 POINT_PIXELS = {"mac": 1.0, "windows": 96 / 72}
 """Screen pixels per sheet point at zoom 100 on a display of scale 1, by platform."""
@@ -232,7 +234,9 @@ def marker_boxes(image: png.Image) -> list[tuple[int, int, int, int]]:
         step = image.channels
         for x in range(image.width):
             i = x * step
-            if row[i] > 180 and row[i + 2] > 180 and row[i + 1] < 90:
+            # FF00FF within a few units (the host's P3 display leaves 3 after sips): a gradient
+            # through magenta-like colors (red to blue peaks near 185, 0, 186) stays out
+            if row[i] > 235 and row[i + 2] > 235 and row[i + 1] < 40:
                 xs.setdefault(x, []).append(y)
     if not xs:
         return []
@@ -255,7 +259,8 @@ def marker_boxes(image: png.Image) -> list[tuple[int, int, int, int]]:
         # magenta-ish region at the bottom right (Excel 16.115): too short to pass. Excel for
         # Windows (16.0.20527) draws an icon of magenta-ish strokes 1 to 4 px wide and up to 24 px
         # tall in its title bar when the sheet has threaded comments: too narrow to pass.
-        if box[3] - box[1] >= MARKER_HEIGHT and box[2] - box[0] + 1 >= MARKER_WIDTH:
+        tall = box[3] - box[1]
+        if MARKER_HEIGHT <= tall <= MARKER_MAX_HEIGHT and box[2] - box[0] + 1 >= MARKER_WIDTH:
             boxes.append(box)
     return boxes
 

@@ -342,3 +342,21 @@ def test_a_marker_at_zoom_50_is_found_and_the_copilot_button_is_not():
     # floating Copilot button is a 15 x 10 px magenta-ish region.
     image = _magenta((10, 10, 58, 25), (100, 40, 148, 55), (170, 100, 185, 110))
     assert marker_boxes(image) == [(10, 10, 57, 24), (100, 40, 147, 54)]
+
+
+def test_a_gradient_through_magenta_like_colors_is_no_marker():
+    from capture.screen.window import marker_boxes
+
+    # Excel's red to blue gradient peaks near (185, 0, 186): magenta-like, not the marker's color.
+    image = _magenta((10, 10, 58, 25), (100, 40, 148, 55))
+    for y in range(60, 110):
+        for x in range(20, 60):
+            image.rows[y][3 * x : 3 * x + 3] = bytes((185, 0, 186))
+    assert marker_boxes(image) == [(10, 10, 57, 24), (100, 40, 147, 54)]
+
+
+def test_a_magenta_region_taller_than_a_row_is_no_marker():
+    from capture.screen.window import marker_boxes
+
+    image = _magenta((10, 10, 58, 25), (100, 20, 148, 110))  # 90 px: past a row at zoom 200
+    assert marker_boxes(image) == [(10, 10, 57, 24)]
