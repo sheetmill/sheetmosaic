@@ -17,7 +17,9 @@ the extension's ``x14:dxfs``). Windows:
 - ``timelines_items``: those that set the timeline's own elements (its labels and blocks), all
   or one. Written as [MS-XLSX] describes them, Excel refuses the workbook on both platforms;
 - ``slicers_missing``, ``timelines_missing``: one slicer or timeline naming a style the workbook
-  does not hold, in a workbook of no custom styles.
+  does not hold, in a workbook of no custom styles;
+- ``slicers_headless``: slicers in built-in styles, in one and two columns, their headers hidden
+  (``showCaption="0"``): where the buttons go without one.
 
 A style setting no item element is written without its list of elements: Excel refuses a
 workbook where that list is present and empty, on both platforms. A window Excel refuses is
@@ -50,7 +52,8 @@ SUITES = {"slicers": "slicer_styles", "timelines": "timeline_styles"}
 """Each kind's suite: the file its windows' records go to."""
 ZOOMS = (100,)
 MARKERS = preset_shapes.MARKERS
-WINDOWS = ("slicers", "timelines", "timelines_items", "slicers_missing", "timelines_missing")
+WINDOWS = ("slicers", "timelines", "timelines_items", "slicers_missing", "timelines_missing",
+           "slicers_headless")  # fmt: skip
 
 
 def _dxf(fill: str = "", font: str = "", bold: bool = False, italic: bool = False,
@@ -116,6 +119,11 @@ ITEMS = {
     "timelines_items": (("Every", 2), ("Chosen", 2)),
     "slicers_missing": ((MISSING, 1),),
     "timelines_missing": ((MISSING, 2),),
+    "slicers_headless": (
+        ("SlicerStyleLight1", 1),
+        ("SlicerStyleLight1", 2),
+        ("SlicerStyleDark2", 1),
+    ),
 }
 """Each window's (style, columns) or (style, level: 2 is months)."""
 
@@ -191,6 +199,10 @@ def postprocess(window: str) -> Any:
 
     def edit(path: Path) -> None:
         build(path)
+        if window == "slicers_headless":
+            _rewrite(
+                path, "xl/slicers/", lambda t: t.replace("<slicer ", '<slicer showCaption="0" ')
+            )
         if not styles:
             return
         source = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
@@ -204,6 +216,19 @@ def postprocess(window: str) -> Any:
         path.write_bytes(out.getvalue())
 
     return edit
+
+
+def _rewrite(path: Path, prefix: str, change: Any) -> None:
+    """Each part of the workbook under ``prefix`` changed by ``change`` on its text."""
+    source = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
+        for info in source.infolist():
+            part = source.read(info.filename)
+            if info.filename.startswith(prefix) and info.filename.endswith(".xml"):
+                part = change(part.decode()).encode()
+            target.writestr(info, part)
+    path.write_bytes(out.getvalue())
 
 
 def fill(window: str) -> Any:
@@ -236,12 +261,12 @@ def build(folder: Path) -> list[Path]:
     return paths
 
 
-def run() -> None:
-    """Capture each window, then write the TSVs (needs Excel)."""
+def run(windows: Any = ()) -> None:
+    """Capture each window (or those named), then write the TSVs (needs Excel)."""
     from capture.screen.run import capture
     from capture.screen.session import ExcelError
 
-    for window in WINDOWS:
+    for window in windows or WINDOWS:
         try:
             capture(fill(window), cells=["A1", *preset_shapes.measured()],
                     out=BUILD_DIR / window, markers=MARKERS, zooms=ZOOMS,
@@ -258,7 +283,7 @@ def write() -> None:
 
     for kind in SUITES:
         module = slicers if kind == "slicers" else timelines
-        windows = [w for w in WINDOWS if kind_of(w) == kind]
+        windows = [w for w in WINDOWS if kind_of(w) == kind and (BUILD_DIR / w).exists()]
         shown = [w for w in windows if not (BUILD_DIR / w / "refused.txt").exists()]
         first = header(BUILD_DIR / shown[0])
         records = []
@@ -281,13 +306,17 @@ def write() -> None:
 
 
 def main(argv: list[str]) -> int:
-    args = cli.parse(argv, __doc__, {"build": cli.FOLDER, "run": (), "read": ()})
+    args = cli.parse(
+        argv,
+        __doc__,
+        {"build": cli.FOLDER, "run": cli.groups(WINDOWS, metavar="WINDOW"), "read": ()},
+    )
     if args.action == "build":
         paths = build(args.folder)
         print(f"{len(paths)} workbooks in {args.folder}")
         return 0
     if args.action == "run":
-        run()
+        run(args.groups)
     else:
         write()
     return 0
