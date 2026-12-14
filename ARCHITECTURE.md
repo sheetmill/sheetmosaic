@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, not drawn yet: §11), `preset_shapes` (every preset's outline, evaluated by `_preset_geometry`, not drawn yet), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, not drawn yet: §11), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -2219,11 +2219,18 @@ the turn, arcs as cubic curves), with its fill (a `Paint`: `RRGGBB` and an opaci
 its line (`LineDraw`) and `ShadowDraw`; a line and a straight connector take no fill. A path
 starts where Ecma's does; where a dash starts on an ellipse or a rounded rectangle is unverified
 (no capture in this repository yet: the shape suites dash only a rectangle). A path whose
-definition gives a fill mode
-takes the fill darkened or lightened by it (`_shape_draw.SHADES`, fitted on a black fill), one
-of no fill none, and one not stroked no line; the effects take the parts' silhouette. As
-captured on both platforms (`preset_shapes`): every preset's outline within half a device pixel
-of Excel's, the named outliers aside. As captured on
+definition gives a fill mode takes the fill darkened or lightened by it, channel by channel in
+sRGB, rounded to the nearest level (`_shape_draw.SHADES`): `darken` keeps 153/255 of each channel
+(0.6), `darkenLess` 205/255, `lighten` moves it 102/255 of the way to white (0.4), `lightenLess`
+50/255; a path of no fill draws none, and one not stroked no line; the effects take the parts'
+silhouette. As captured on both platforms (`preset_shapes`, gridlines shown, each box measured
+from the gridline beside it): every preset's outline within half a device pixel of Excel's
+(median 0.02 on the Mac, 0.05 on Windows), its box where the layout places it once Excel has
+snapped each edge to a device pixel (each window's median within 0.01 device pixel on both:
+a shape lands where a picture does across, and on the layout's top and bottom on the Mac too),
+and every face of six shaded presets in eight fills, a theme accent among them, exactly the
+layout's color; a callout whose only stroked path is its leader is not measured (the leader
+lies past the region the suite keeps). As captured on
 both platforms (`shape_core` and its Windows twin, each role in a color of its own): an outline
 is centered on the path and drawn in whole device pixels of the platform, at least one (on
 Windows 0.25, 0.75 and 1 pt draw one, 1.5 pt two, 3 pt four; on the Mac 0.25 pt one, 0.75 and 1

@@ -24,9 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawn with the fill, line and effects their style names in the theme, under the shape's own
   properties, and colors of the theme with their luminance, saturation, shade and tint
   modifiers as Excel resolves them (`shape_theme`). Every preset of Ecma's 186, those five
-  among them, is drawn from its definition, path by path, a path's fill mode (a cube's faces, a can's top) applied to
-  its fill and an unstroked path left without an outline: their outlines lie within half a
-  device pixel of Excel's on both platforms (`preset_shapes`). A shape with text, or one whose
+  among them, is drawn from its definition, path by path, a path's fill mode (a cube's faces, a
+  can's top) applied to its fill as Excel shades it, channel by channel, and an unstroked path
+  left without an outline: their outlines lie within half a device pixel of Excel's on both
+  platforms, their boxes where Excel draws them, and every shaded face is Excel's color in
+  eight fills (`preset_shapes`). A shape with text, or one whose
   adjust values leave its outline undefined, is reported as before (`drawing.shape`); a shape's text is read whether or not it is drawn
   (`Shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
   is reported as `shape.cut` or `shape.outside`.

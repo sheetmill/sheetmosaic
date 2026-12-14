@@ -2,17 +2,18 @@
 
 Each shape's outline is evaluated from Ecma's definitions (``_preset_geometry``) and compared with
 the region the capture holds whole (``tests/captures/preset_shapes.tsv.gz`` for Excel for Mac,
-``tests/captures/windows/preset_shapes.tsv.gz`` for Excel for Windows):
+``tests/captures/windows/preset_shapes.tsv.gz`` for Excel for Windows), its box where the layout
+places it, measured from the gridline beside it, with its edges on whole device pixels:
 
 - filled: Excel's coverage of each device pixel (from its luma) against the outline's exact
-  coverage (nonzero winding, sub-rows), the sum of their differences over the outline's length:
-  the mean distance between the two outlines in device pixels, within ``OFFSET``;
+  coverage (nonzero winding, sub-rows, each path at its fill mode's shade of black), the sum of
+  their differences over the outline's length: the mean distance between the two outlines in
+  device pixels, within ``OFFSET``;
 - outlined: each point along a stroked path lies in Excel's ink (a 2 pt line centered on it),
-  all but ``MISSED`` of them.
-
-Each window is registered once, as a whole, by the median displacement of its filled shapes'
-centroids (two numbers a window, which no one shape can fit): the grid located from the markers
-is a device pixel from where drawing objects land on the Mac.
+  all but ``MISSED`` of them;
+- placed: each window's filled shapes lie, by the median displacement of their centroids, where
+  the layout puts them (``PLACED``);
+- shaded: each face of a shaded preset in the window ``colors`` is the color the layout gives it.
 """
 
 import collections
@@ -29,6 +30,7 @@ import itertools
 from capture import preset_shapes as suite
 
 from sheetmosaic._preset_geometry import paths
+from sheetmosaic._shape_draw import SHADES
 from tests.capture_report import REPORT
 
 CAPTURES = {
@@ -41,29 +43,25 @@ outline, and what an antialiased edge can be judged to."""
 MISSED = 0.02
 """The share of an outlined shape's path that may lie outside Excel's ink (its sharp corners,
 where Excel's joins differ)."""
+EDGE = 3
+"""Device pixels at the region's edges where an outlined path's points are not judged."""
+FEWEST = 20
+"""The fewest points an outlined shape is judged by: a callout whose stroked path is only its
+leader, which lies past the region, is not measured."""
 ROWS = 4
 NOMINAL = {"mac": 2.0, "windows": 4 / 3}
 """Device pixels a point at zoom 100: drawing objects land at this scale, while the grid located
 from the markers is up to 0.14% off it on the Mac."""
-SHADE = {"norm": 1.0, "darken": 1.0, "darkenLess": 1.0, "lighten": 0.4, "lightenLess": 0.2}
-"""How dark each fill mode draws a black fill, as captured on both platforms: darkened black
-stays black; lightened, 60% of the way to white, and ``lightenLess`` 80% of it."""
-_LEADERS = (
-    "the leader of a callout of two or three segments does not lie on Excel's ink in the "
-    "outlined look (the filled box does): how Excel draws it not analysed yet"
-)
-OUTLIERS: dict[tuple[str, str, str], str] = {
-    **{(platform, "flowChartSummingJunction", ""): "filled, 0.63 to 0.69 px off: its cross is a "
-       "path of no fill, which Excel may still cut from the disc; not analysed yet"
-       for platform in ("mac", "windows")},
-    **{(platform, "accentBorderCallout1", ""): "filled, 0.5 to 0.59 px off: its accent bar, a "
-       "path of no fill; not analysed yet" for platform in ("mac", "windows")},
-    **{(platform, "roundRect", "adj=50000"): "filled at its largest corner, 0.58 to 0.66 px off: "
-       "a box whose corners meet; not analysed yet" for platform in ("mac", "windows")},
-    ("mac", "callout3", ""): _LEADERS,
-    ("windows", "callout3", ""): _LEADERS,
-    ("windows", "callout2", ""): _LEADERS,
-}  # fmt: skip
+PLACED = {"mac": (0.0, 0.0), "windows": (0.0, 0.0)}
+"""Where each platform draws a shape's box, its edges snapped to device pixels, from where the
+layout places it, in device pixels across and down, measured from the gridline beside each
+shape."""
+PLACEMENT = 0.25
+"""Device pixels a window's median shift may lie from ``PLACED``."""
+GRIDLINE = 3 / 15
+"""How dark a gridline's pixel reads at most: a pixel no darker than this on a gridline listed
+for the region, or beside it (a gridline is two device pixels wide on the Mac), is paper."""
+OUTLIERS: dict[tuple[str, str, str], str] = {}
 """Shapes past the metric, each with its reason: measured and listed, not held to it."""
 
 
@@ -73,22 +71,43 @@ def test_the_suite_names_every_preset_in_xlios_order():
     assert xlio.presets.shape_names() == suite.NAMES
 
 
+def _rows(path):
+    with gzip.open(path, "rt", encoding="utf-8", newline="") as lines:
+        body = (line for line in lines if not line.startswith("# "))
+        yield from csv.DictReader(body, delimiter="\t", quoting=csv.QUOTE_NONE)
+
+
+def _runs(text, value):
+    found = []
+    for run in text.split(","):
+        level, _, count = run.partition("*")
+        found.extend([value(level)] * int(count or 1))
+    return found
+
+
 def captured(platform):
+    """Each shape's region outside the window ``colors``: how dark each pixel is (0 to 1), a
+    gridline's pixel counted as paper, and its box's corner in the region's device pixels."""
     path = CAPTURES[platform]
     if not path.exists():
         pytest.skip(f"no capture for {platform} yet")
     regions = collections.defaultdict(list)
     corner = {}
-    with gzip.open(path, "rt", encoding="utf-8", newline="") as lines:
-        body = (line for line in lines if not line.startswith("# "))
-        for row in csv.DictReader(body, delimiter="\t", quoting=csv.QUOTE_NONE):
-            key = (row["window"], row["shape"], row["adjust"])
-            levels = []
-            for run in row["luma"].split(","):
-                level, _, count = run.partition("*")
-                levels.extend([1 - int(level, 16) / 15] * int(count or 1))
-            regions[key].append(levels)
-            corner[key] = tuple(float(row[c]) for c in ("box_x", "box_y", "scale_x", "scale_y"))
+    for row in _rows(path):
+        if row["window"] == "colors":
+            continue
+        key = (row["window"], row["shape"], row["adjust"])
+        levels = _runs(row["luma"], lambda level: 1 - int(level, 16) / 15)
+        at = int(row["row"])
+        if any(abs(at - int(g)) <= 1 for g in row["grid_y"].split()):
+            levels = [0.0 if v <= GRIDLINE else v for v in levels]
+        else:
+            for g in row["grid_x"].split():
+                for k in range(max(int(g) - 1, 0), min(int(g) + 2, len(levels))):
+                    if levels[k] <= GRIDLINE:
+                        levels[k] = 0.0
+        regions[key].append(levels)
+        corner[key] = (float(row["box_x"]), float(row["box_y"]))
     return regions, corner
 
 
@@ -158,22 +177,27 @@ def _centroid(grid):
     return cx, cy
 
 
+def snapped(bx, by, platform):
+    """The box's center in the region's device pixels and its scale across and down: its edges
+    on whole device pixels, as Excel snaps them (``ARCHITECTURE.md`` §4.22), each moved by
+    ``PLACED``; the paths are in points from the center."""
+    scale = NOMINAL[platform]
+    dx, dy = PLACED[platform]
+    left, top = round(bx) + dx, round(by) + dy
+    right, bottom = round(bx + suite.BOX[0] * scale) + dx, round(by + suite.BOX[1] * scale) + dy
+    return ((left + right) / 2, (top + bottom) / 2,
+            (right - left) / suite.BOX[0], (bottom - top) / suite.BOX[1])  # fmt: skip
+
+
 def compared(platform):
     """Each filled shape's outline offset and each outlined shape's missed share."""
     regions, corners = captured(platform)
     predicted = {}
-    for key, (bx, by, sx, sy) in corners.items():
+    for key, (bx, by) in corners.items():
         window, name, adjust = key
         look = "line" if window.startswith("line") else "fill"
-        k = next(i for i, c in enumerate(suite.cases(window))
-                 if c[0] == name and ";".join(f"{a}={v}" for a, v in c[2]) == adjust)  # fmt: skip
-        x, y = suite.place(k)
-        nominal = NOMINAL[platform]
-        bx, by = bx + x * (nominal - sx), by + y * (nominal - sy)
-        sx = sy = nominal
         written = tuple((a, f"val {v}") for a, v in (p.split("=") for p in adjust.split(";") if p))
-        # the box's center in the region's device pixels; the paths are in points from it
-        cx, cy = bx + suite.BOX[0] / 2 * sx, by + suite.BOX[1] / 2 * sy
+        cx, cy, sx, sy = snapped(bx, by, platform)
         predicted[key] = (look, paths(name, *suite.BOX, written), cx, cy, sx, sy)
     shifts = collections.defaultdict(list)
     for key, (look, found, cx, cy, sx, sy) in predicted.items():
@@ -187,13 +211,9 @@ def compared(platform):
     results = {}
     for key, (look, found, cx, cy, sx, sy) in predicted.items():
         grid = regions[key]
-        if look == "fill" and _shaded_paths(found):
-            grid = [[1.0 if v > 0.1 else 0.0 for v in row] for row in grid]
-            found = [_unshaded(p) for p in found]
-        dx, dy = shift.get(key[0].replace("line", "fill"), (0.0, 0.0))
         if look == "fill":
-            moved = _rings(found, sx, sy, cx + dx, cy + dy)
-            mine = _shaded(found, sx, sy, cx + dx, cy + dy, len(grid[0]), len(grid))
+            moved = _rings(found, sx, sy, cx, cy)
+            mine = _shaded(found, sx, sy, cx, cy, len(grid[0]), len(grid))
             difference = sum(
                 abs(a - b)
                 for r1, r2 in zip(grid, mine, strict=False)
@@ -201,24 +221,21 @@ def compared(platform):
             )
             results[key] = difference / max(_length(moved), 1.0)
         else:
-            points = _along(found, sx, sy, cx + dx, cy + dy, 1.5)
-            # a callout's leader reaches past the region kept: no evidence there either way
+            points = _along(found, sx, sy, cx, cy, 1.5)
+            # a callout's leader reaches past the region kept, where there is no evidence either
+            # way, nor within a line's width of the region's edge
+            height, width = len(grid) - EDGE, len(grid[0]) - EDGE
             inside = [grid[int(py)][int(px)] >= 0.5 for px, py in points
-                      if 0 <= py < len(grid) and 0 <= px < len(grid[0])]  # fmt: skip
-            results[key] = 1 - sum(inside) / max(len(inside), 1)
-    return results
+                      if EDGE <= py < height and EDGE <= px < width]  # fmt: skip
+            if len(inside) >= FEWEST:
+                results[key] = 1 - sum(inside) / len(inside)
+    return results, shift
 
 
-def _shaded_paths(found):
-    return any(p.fill not in ("norm", "none") for p in found)
-
-
-def _unshaded(path):
-    """A path filled at full darkness: a shaded shape is compared by its silhouette, since which
-    face Excel shades how on a black fill is not fitted."""
-    import dataclasses
-
-    return dataclasses.replace(path, fill="norm" if path.fill != "none" else "none")
+def _black(mode):
+    """How light a black fill draws in this fill mode, as the layout shades it (0 to 1)."""
+    toward, share = SHADES.get(mode, (0.0, 1.0))
+    return toward * (1 - share)
 
 
 def _shaded(found, sx, sy, cx, cy, width, height):
@@ -227,7 +244,7 @@ def _shaded(found, sx, sy, cx, cy, width, height):
     for path in found:
         if path.fill == "none":
             continue
-        shade = SHADE.get(path.fill, 1.0)
+        shade = 1 - _black(path.fill)
         rings = [r for _, rs in _polygons([path], sx, sy, cx, cy) for r in rs]
         covered = _coverage(rings, width, height)
         for row, cover in zip(grid, covered, strict=True):
@@ -285,7 +302,7 @@ def _rings(found, sx, sy, cx, cy, stroked=False):
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(CAPTURES))
 def test_every_preset_draws_its_outline_as_excel_draws_it(platform):
-    found = compared(platform)
+    found, _ = compared(platform)
     held = {k: v for k, v in found.items() if (platform, k[1], k[2]) not in OUTLIERS}
     fills = {k: v for k, v in held.items() if not k[0].startswith("line")}
     lines = {k: v for k, v in held.items() if k[0].startswith("line")}
@@ -294,9 +311,97 @@ def test_every_preset_draws_its_outline_as_excel_draws_it(platform):
     assert not over, over
     assert not missed, missed
     ordered = sorted(fills.values())
+    unmeasured = len(suite.NAMES) - len(lines)  # line_1 and line_2 hold each preset once
     REPORT[f"preset_shapes ({platform})"] = (
         f"preset_shapes, Excel for {'Mac' if platform == 'mac' else 'Windows'}: {len(fills)} "
         f"filled shapes within {OFFSET} device px (median {ordered[len(ordered) // 2]:.2f}, "
-        f"largest {ordered[-1]:.2f}), {len(lines)} outlined on Excel's ink; "
+        f"largest {ordered[-1]:.2f}), {len(lines)} outlined on Excel's ink, {unmeasured} not "
+        f"measured (a callout whose only stroked path is its leader, past the region kept); "
         f"{sum(k[0] == platform for k in OUTLIERS)} named outliers"
+    )
+
+
+def _rgb(text):
+    return tuple(int(text[k : k + 2], 16) for k in (0, 2, 4))
+
+
+def faces(platform):
+    """Each face of each shape of the window ``colors``, as Excel draws it: the median color of
+    the pixels a path alone covers wholly, three device pixels in from its edges, keyed by the
+    shape's place and the path's index."""
+    path = CAPTURES[platform]
+    if not path.exists():
+        pytest.skip(f"no capture for {platform} yet")
+    regions, corners = collections.defaultdict(list), {}
+    for row in _rows(path):
+        if row["window"] == "colors":
+            key = (row["shape"], row["fill"])
+            regions[key].append(_runs(row["rgb"], _rgb))
+            corners[key] = (float(row["box_x"]), float(row["box_y"]))
+    found = {}
+    for (name, fill), grid in regions.items():
+        cx, cy, sx, sy = snapped(*corners[(name, fill)], platform)
+        parts = paths(name, *suite.BOX, ())
+        height, width = len(grid), len(grid[0])
+        cover = [None if p.fill == "none" else
+                 _coverage([r for _, rs in _polygons([p], sx, sy, cx, cy) for r in rs],
+                           width, height) for p in parts]  # fmt: skip
+        owner = [[None] * width for _ in range(height)]
+        for y, x in itertools.product(range(height), range(width)):
+            top = next((i for i in reversed(range(len(parts)))
+                        if cover[i] is not None and cover[i][y][x] > 0), None)  # fmt: skip
+            if top is not None and cover[top][y][x] >= 0.999:
+                owner[y][x] = top
+        for i, part in enumerate(parts):
+            near = [(a, b) for a in (-3, 0, 3) for b in (-3, 0, 3)]
+            inside = [grid[y][x] for y in range(3, height - 3) for x in range(3, width - 3)
+                      if all(owner[y + a][x + b] == i for a, b in near)]  # fmt: skip
+            if part.fill != "none" and inside:
+                found[(name, fill, i)] = "".join(
+                    f"{int(statistics.median(c[k] for c in inside)):02X}" for k in range(3)
+                )
+    return found
+
+
+@pytest.fixture(scope="module")
+def colored(tmp_path_factory):
+    """The layout's fill of each path of each shape of the window ``colors``, keyed as ``faces``."""
+    import sheetmosaic
+
+    folder = tmp_path_factory.mktemp("preset_colors")
+    built = dict(zip(suite.WINDOWS, suite.build(folder), strict=True))
+    rendered = sheetmosaic.read(built["colors"], ref="A1:AJ50").layout("excel")
+    cases = suite.cases("colors")
+    assert len(rendered.shapes) == len(cases)
+    return {(name, suite.fill_color("colors", k), i): part.fill.color
+            for k, ((name, _, _), draw) in enumerate(zip(cases, rendered.shapes, strict=True))
+            for i, part in enumerate(draw.parts) if part.fill is not None}  # fmt: skip
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_each_fill_mode_shades_a_face_as_excel_does(platform, colored):
+    excel = faces(platform)
+    assert len(excel) >= 6 * len(suite.COLORS) * 2
+    differ = {key: (excel[key], colored[key]) for key in excel if excel[key] != colored[key]}
+    assert not differ, differ
+    REPORT[f"preset_shapes faces ({platform})"] = (
+        f"preset_shapes, Excel for {'Mac' if platform == 'mac' else 'Windows'}: {len(excel)} "
+        f"faces of {len(suite.SHADED)} shaded presets in {len(suite.COLORS)} fills, each the "
+        "layout's color exactly"
+    )
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(CAPTURES))
+def test_each_window_lands_where_the_layout_places_it(platform):
+    _, shift = compared(platform)
+    expected = PLACED[platform]
+    off = {w: tuple(round(v, 3) for v in s) for w, s in shift.items()
+           if max(abs(a - b) for a, b in zip(s, expected, strict=True)) > PLACEMENT}  # fmt: skip
+    assert not off, off
+    REPORT[f"preset_shapes placement ({platform})"] = (
+        f"preset_shapes, Excel for {'Mac' if platform == 'mac' else 'Windows'}: every window's "
+        f"shapes within {PLACEMENT} device px of {expected} from where the layout places them "
+        f"(medians {', '.join(f'{s[0]:+.2f},{s[1]:+.2f}' for s in shift.values())})"
     )

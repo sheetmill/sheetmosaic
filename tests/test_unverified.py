@@ -20,10 +20,6 @@ LEFT_OUT = {"ARCHITECTURE.md", "CHANGELOG.md", "tests/test_unverified.py"}
 DATA = (".tsv", ".tsv.gz", ".xlsx")
 
 LABELS: dict[str, tuple[str, ...]] = {
-    "src/sheetmosaic/_shape_draw.py": (
-        "``lightenLess`` 80%; a darkened one black); on a colored fill unverified (no capture "
-        'yet)."""',
-    ),
     "docs/usage.md": (
         "Excel draws the glyphs in that face is unverified, with no capture in this repository "
         "yet). One",

@@ -32,11 +32,13 @@ from sheetmosaic._shape_model import (
 if TYPE_CHECKING:
     from sheetmosaic._shape_theme import Styled
 
-SHADES = {"darken": (0.0, 0.6), "darkenLess": (0.0, 0.8), "lighten": (1.0, 0.4),
-          "lightenLess": (1.0, 0.2)}  # fmt: skip
-"""Each fill mode as a mix of the fill with black or white: (the mixed color, the fill's share).
-Fitted on a black fill only (``preset_shapes``: a lightened face 60% of the way to white,
-``lightenLess`` 80%; a darkened one black); on a colored fill unverified (no capture yet)."""
+SHADES = {"darken": (0.0, 153 / 255), "darkenLess": (0.0, 205 / 255),
+          "lighten": (1.0, 153 / 255), "lightenLess": (1.0, 205 / 255)}  # fmt: skip
+"""Each fill mode as a mix of the fill with black or white, channel by channel in sRGB, rounded
+to the nearest level: (the mixed color, the fill's share). As captured on both platforms
+(``preset_shapes``, eight fills from white to black and a theme accent, every face exact): a
+darkened face is 153/255 of the fill (0.6), ``darkenLess`` 205/255; a lightened one goes 102/255
+of the way to white (0.4), ``lightenLess`` 50/255."""
 
 _OPEN = frozenset({"line", "straightConnector1"})
 _FILLS = frozenset({"noFill", "solidFill", "gradFill", "pattFill"})

@@ -455,9 +455,11 @@ def test_a_preset_is_drawn_path_by_path_with_its_fill_modes_applied(tmp_path):
     # the front face as filled, the top darkened less, the side lightened less, then the edges
     assert fills[0] == "4080C0"
     assert [p.line is not None for p in draw.parts] == [False, False, False, True]
-    assert fills[1] == "".join(
-        f"{round(int('4080C0'[k : k + 2], 16) * 0.8):02X}" for k in (0, 2, 4)
-    )
+    # as captured (preset_shapes): darkenLess keeps 205/255 of each channel, lightenLess goes
+    # 50/255 of the way to white, each rounded to the nearest level
+    channels = [int("4080C0"[k : k + 2], 16) for k in (0, 2, 4)]
+    assert fills[1] == "".join(f"{round(c * 205 / 255):02X}" for c in channels) == "33679A"
+    assert fills[2] == "".join(f"{round(c + (255 - c) * 50 / 255):02X}" for c in channels)
     assert fills[3] is None
     assert "drawing.shape" not in _codes(rendered)
     from sheetmosaic.backends import get_backend

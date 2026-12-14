@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261214-092224-preset-shapes",
+ "job_id": "sheetmosaic-20261214-104901-preset-shapes",
  "package": "sheetmosaic",
- "purpose": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of every preset shape, filled and outlined, and at other adjust values (suite preset_shapes)",
+ "purpose": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of every preset shape, filled and outlined, at other adjust values, and the shaded ones in colors, gridlines shown (suite preset_shapes)",
  "limits": {
   "job_seconds": 1800,
   "step_seconds": 600
@@ -26,7 +26,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "left",
       "top",
@@ -38,7 +38,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "interior.color",
       "interior.pattern"
@@ -82,7 +82,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "left",
       "top",
@@ -94,7 +94,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "interior.color",
       "interior.pattern"
@@ -138,7 +138,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "left",
       "top",
@@ -150,7 +150,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "interior.color",
       "interior.pattern"
@@ -194,7 +194,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "left",
       "top",
@@ -206,7 +206,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "interior.color",
       "interior.pattern"
@@ -250,7 +250,7 @@
     {
      "op": "read",
      "id": "geometry",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "left",
       "top",
@@ -262,7 +262,7 @@
     {
      "op": "read_format",
      "id": "display",
-     "range": "Sheet!A1:AO49",
+     "range": "Sheet!A1:AN53",
      "props": [
       "interior.color",
       "interior.pattern"
@@ -282,6 +282,62 @@
      "op": "capture_window",
      "id": "shot_z100",
      "name": "preset_shapes_adjusted_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "preset_shapes_colors.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:AN53",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:AN53",
+     "props": [
+      "interior.color",
+      "interior.pattern"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "preset_shapes_colors_z100.png"
     },
     {
      "op": "close",
