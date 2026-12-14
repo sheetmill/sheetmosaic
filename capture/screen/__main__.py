@@ -26,6 +26,7 @@ SUITES = (
     "picture_place",
     "picture_content",
     "picture_metafile",
+    "pivot_formats",
     "pivot_styles",
     "preset_shapes",
     "picture_zoom",

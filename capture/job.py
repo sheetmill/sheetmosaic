@@ -77,6 +77,7 @@ Groups:
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
 - ``preset_shapes``: the screen suite ``preset_shapes``' six windows (every preset shape filled
   and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
+- ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
 - ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
@@ -148,6 +149,7 @@ from capture import (
     picture_metafile,
     picture_place,
     picture_zoom,
+    pivot_formats,
     pivot_styles,
     preset_shapes,
     refit_rows,
@@ -205,6 +207,7 @@ GROUPS = {
     "picture_content": ("picture_content",),
     "picture_metafile": ("picture_metafile",),
     "pivot_styles": ("pivot_styles",),
+    "pivot_formats": ("pivot_formats",),
     "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
@@ -324,6 +327,9 @@ PURPOSES = {
     "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
     "every preset shape, filled and outlined, at other adjust values, and the shaded ones in "
     "colors, gridlines shown (suite preset_shapes)",
+    "pivot_formats": "sheetmosaic capture group pivot_formats: a window picture at zoom 100 of a "
+    "pivot table whose own format and its cells' styles disagree, not refreshed on opening, with "
+    "each cell's displayed format (suite pivot_formats)",
     "pivot_styles": "sheetmosaic capture group pivot_styles: window pictures at zoom 100 of pivot "
     "tables in built-in styles, in compact, outline and tabular form and with each style option, "
     "with each cell's displayed format (suite pivot_styles)",
@@ -637,6 +643,30 @@ WINDOWS_OF = {
             postprocess=preset_shapes.postprocess(window),
         )
         for window in preset_shapes.WINDOWS
+    ),
+    "pivot_formats": (
+        Window(
+            "pivot_formats",
+            pivot_formats.fill,
+            (*pivot_formats.measured(), "H1"),
+            pivot_formats.MARKERS,
+            pivot_formats.ZOOMS,
+            pivot_formats.measure,
+            pivot_formats.COLUMNS,
+            "H1",  # right of the table, above the second marker
+            name="pivot_formats",
+            display=(
+                "interior.color",
+                "interior.pattern",
+                "font.color",
+                "font.name",
+                "font.underline",
+                "font.bold",
+                "font.italic",
+                "font.strikethrough",
+            ),
+            postprocess=pivot_formats.postprocess,
+        ),
     ),
     "pivot_styles": tuple(
         Window(
