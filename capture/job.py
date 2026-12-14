@@ -78,6 +78,7 @@ Groups:
 - ``preset_shapes``: the screen suite ``preset_shapes``' six windows (every preset shape filled
   and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
 - ``slicers``: the screen suite ``slicers``' two windows, as ``preset_shapes``'.
+- ``timelines``: the screen suite ``timelines``' two windows, as ``preset_shapes``'.
 - ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
@@ -167,6 +168,7 @@ from capture import (
     stored_rows,
     text_steps,
     text_style,
+    timelines,
     turned_blanks,
     wrap_band,
     wrap_rows,
@@ -211,6 +213,7 @@ GROUPS = {
     "pivot_styles": ("pivot_styles",),
     "pivot_formats": ("pivot_formats",),
     "slicers": ("slicers",),
+    "timelines": ("timelines",),
     "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
@@ -330,6 +333,9 @@ PURPOSES = {
     "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
     "every preset shape, filled and outlined, at other adjust values, and the shaded ones in "
     "colors, gridlines shown (suite preset_shapes)",
+    "timelines": "sheetmosaic capture group timelines: window pictures at zoom 100 of timelines "
+    "in Excel's built-in timeline styles and showing years, quarters, months and days, a "
+    "selection chosen (suite timelines)",
     "slicers": "sheetmosaic capture group slicers: window pictures at zoom 100 of slicers in "
     "Excel's built-in slicer styles and in one to three columns, an item in each state (suite "
     "slicers)",
@@ -664,6 +670,21 @@ WINDOWS_OF = {
             postprocess=slicers.postprocess(window),
         )
         for window in slicers.WINDOWS
+    ),
+    "timelines": tuple(
+        Window(
+            "timelines",
+            timelines.fill(window),
+            ("A1", *preset_shapes.measured()),
+            timelines.MARKERS,
+            timelines.ZOOMS,
+            lambda cap, window=window: timelines.measure(cap, window),
+            timelines.COLUMNS,
+            "A1",  # above and left of every timeline
+            name=f"timelines_{window}",
+            postprocess=timelines.postprocess(window),
+        )
+        for window in timelines.WINDOWS
     ),
     "pivot_formats": (
         Window(

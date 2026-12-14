@@ -30,6 +30,7 @@ SUITES = (
     "pivot_styles",
     "preset_shapes",
     "slicers",
+    "timelines",
     "picture_zoom",
     "drawing_layers",
     "sparklines",
