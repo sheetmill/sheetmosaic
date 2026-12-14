@@ -12,8 +12,12 @@ the extension's ``x14:dxfs``). Windows:
 
 - ``slicers``: ``SLICER_STYLES``, a style setting every element Excel offers but the hovered
   ones, one setting a single element, one setting none, one only its header, one only its whole,
-  one its buttons' borders alone, and a name no style holds;
-- ``timelines``: ``TIMELINE_STYLES``, likewise.
+  one its buttons' borders alone;
+- ``timelines``: ``TIMELINE_STYLES``, likewise;
+- ``slicers_missing``, ``timelines_missing``: one slicer or timeline naming a style the workbook
+  does not hold, in a workbook of no custom styles. Excel refuses to open a workbook whose only
+  custom style sets no element, and one naming a missing style beside custom styles of its own;
+  a window Excel refuses is recorded as one row, ``refused:`` and Excel's message.
 
 Each region is kept whole as ``slicers`` keeps one. ``read`` writes
 ``tests/captures/slicer_styles.tsv.gz`` and ``tests/captures/timeline_styles.tsv.gz``.
@@ -39,9 +43,10 @@ OUTPUTS = {
     "timelines": ROOT / "tests" / "captures" / "timeline_styles.tsv.gz",
 }
 SUITES = {"slicers": "slicer_styles", "timelines": "timeline_styles"}
+"""Each kind's suite: the file its windows' records go to."""
 ZOOMS = (100,)
 MARKERS = preset_shapes.MARKERS
-WINDOWS = ("slicers", "timelines")
+WINDOWS = ("slicers", "timelines", "slicers_missing", "timelines_missing")
 
 
 def _dxf(fill: str = "", font: str = "", bold: bool = False, italic: bool = False,
@@ -102,8 +107,10 @@ TIMELINE_STYLES: dict[str, dict[str, str]] = {
 MISSING = "NoSuchStyle"
 """A style name the workbook does not hold."""
 ITEMS = {
-    "slicers": tuple((name, 1) for name in (*SLICER_STYLES, MISSING)),
-    "timelines": tuple((name, 2) for name in (*TIMELINE_STYLES, MISSING)),
+    "slicers": tuple((name, 1) for name in SLICER_STYLES),
+    "timelines": tuple((name, 2) for name in TIMELINE_STYLES),
+    "slicers_missing": ((MISSING, 1),),
+    "timelines_missing": ((MISSING, 2),),
 }
 """Each window's (style, columns) or (style, level: 2 is months)."""
 
@@ -166,13 +173,21 @@ def style_xml(text: str, kind: str) -> str:
     return text.replace("</styleSheet>", f"<extLst>{extensions}</extLst></styleSheet>")
 
 
-def postprocess(kind: str) -> Any:
-    """Build ``kind``'s window as its suite builds one, then write the custom styles."""
+def kind_of(window: str) -> str:
+    """``slicers`` or ``timelines``: what a window holds."""
+    return window.split("_")[0]
+
+
+def postprocess(window: str) -> Any:
+    """Build a window as its kind's suite builds one, then write the custom styles."""
+    kind = kind_of(window)
     module = slicers if kind == "slicers" else timelines
-    build = module.postprocess(kind, ITEMS[kind])
+    build = module.postprocess(kind, ITEMS[window])
 
     def edit(path: Path) -> None:
         build(path)
+        if window.endswith("_missing"):
+            return
         source = zipfile.ZipFile(io.BytesIO(path.read_bytes()))
         out = io.BytesIO()
         with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as target:
@@ -186,25 +201,32 @@ def postprocess(kind: str) -> Any:
     return edit
 
 
-def fill(kind: str) -> Any:
+def fill(window: str) -> Any:
+    kind = kind_of(window)
     return (slicers if kind == "slicers" else timelines).fill(kind)
 
 
-def measure(cap: Any, kind: str) -> list[dict[str, str]]:
-    """Each region as its suite measures one."""
-    module = slicers if kind == "slicers" else timelines
-    return module.measure(cap, kind, ITEMS[kind])
+def measure(cap: Any, window: str) -> list[dict[str, str]]:
+    """Each region as its kind's suite measures one."""
+    module = slicers if kind_of(window) == "slicers" else timelines
+    return module.measure(cap, window, ITEMS[window])
+
+
+def refused(window: str, reason: str) -> dict[str, str]:
+    """A window whose workbook Excel refused: its one row."""
+    key = "slicer" if kind_of(window) == "slicers" else "timeline"
+    return {"window": window, key: f"refused: {reason}"}
 
 
 def build(folder: Path) -> list[Path]:
     """The workbooks ``slicer_styles_<window>.xlsx`` in ``folder``."""
     paths = []
-    for kind in WINDOWS:
+    for window in WINDOWS:
         wb = openpyxl.Workbook()
-        fill(kind)(wb.active)
-        path = folder / f"slicer_styles_{kind}.xlsx"
+        fill(window)(wb.active)
+        path = folder / f"slicer_styles_{window}.xlsx"
         wb.save(path)
-        postprocess(kind)(path)
+        postprocess(window)(path)
         paths.append(path)
     return paths
 
@@ -212,11 +234,16 @@ def build(folder: Path) -> list[Path]:
 def run() -> None:
     """Capture each window, then write the TSVs (needs Excel)."""
     from capture.screen.run import capture
+    from capture.screen.session import ExcelError
 
-    for kind in WINDOWS:
-        capture(fill(kind), cells=["A1", *preset_shapes.measured()], out=BUILD_DIR / kind,
-                markers=MARKERS, zooms=ZOOMS, name=f"slicer_styles_{kind}",
-                postprocess=postprocess(kind))  # fmt: skip
+    for window in WINDOWS:
+        try:
+            capture(fill(window), cells=["A1", *preset_shapes.measured()],
+                    out=BUILD_DIR / window, markers=MARKERS, zooms=ZOOMS,
+                    name=f"slicer_styles_{window}", postprocess=postprocess(window))  # fmt: skip
+        except ExcelError as error:
+            (BUILD_DIR / window).mkdir(parents=True, exist_ok=True)
+            (BUILD_DIR / window / "refused.txt").write_text(str(error), encoding="utf-8")
     write()
 
 
@@ -224,10 +251,17 @@ def write() -> None:
     """Measure the saved captures again (no Excel) and write both TSVs."""
     from capture.screen.run import header, load
 
-    for kind in WINDOWS:
+    for kind in SUITES:
         module = slicers if kind == "slicers" else timelines
-        first = header(BUILD_DIR / kind)
-        records = [r for cap in load(BUILD_DIR / kind) for r in measure(cap, kind)]
+        windows = [w for w in WINDOWS if kind_of(w) == kind]
+        first = header(BUILD_DIR / windows[0])
+        records = []
+        for window in windows:
+            stop = BUILD_DIR / window / "refused.txt"
+            if stop.exists():
+                records.append(refused(window, stop.read_text(encoding="utf-8").strip()))
+            else:
+                records += [r for cap in load(BUILD_DIR / window) for r in measure(cap, window)]
         lines = [f"# {key}: {value}\n" for key, value in first.items()
                  if key not in ("markers", "suite", "workbooks_open_after")]  # fmt: skip
         lines.append(f"# suite: {SUITES[kind]}\n" + "\t".join(module.COLUMNS) + "\n")

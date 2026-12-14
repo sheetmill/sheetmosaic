@@ -79,8 +79,9 @@ Groups:
   and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
 - ``slicers``: the screen suite ``slicers``' two windows, as ``preset_shapes``'.
 - ``timelines``: the screen suite ``timelines``' two windows, as ``preset_shapes``'.
-- ``slicer_styles``: the screen suite ``slicer_styles``' two windows, slicers and timelines in
-  custom styles, as ``preset_shapes``', into ``slicer_styles.tsv`` and ``timeline_styles.tsv``.
+- ``slicer_styles``: the screen suite ``slicer_styles``' four windows, slicers and timelines in
+  custom styles and naming a missing one, as ``preset_shapes``', into ``slicer_styles.tsv`` and
+  ``timeline_styles.tsv``; a window Excel refuses is one row.
 - ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
 - ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
   styles, forms and options), as ``controls``', with each cell's displayed format read.
@@ -695,18 +696,19 @@ WINDOWS_OF = {
     ),
     "slicer_styles": tuple(
         Window(
-            slicer_styles.SUITES[kind],
-            slicer_styles.fill(kind),
+            slicer_styles.SUITES[slicer_styles.kind_of(window)],
+            slicer_styles.fill(window),
             ("A1", *preset_shapes.measured()),
             slicer_styles.MARKERS,
             slicer_styles.ZOOMS,
-            lambda cap, kind=kind: slicer_styles.measure(cap, kind),
-            (slicers if kind == "slicers" else timelines).COLUMNS,
+            lambda cap, window=window: slicer_styles.measure(cap, window),
+            (slicers if slicer_styles.kind_of(window) == "slicers" else timelines).COLUMNS,
             "A1",  # above and left of every slicer and timeline
-            name=f"slicer_styles_{kind}",
-            postprocess=slicer_styles.postprocess(kind),
+            name=f"slicer_styles_{window}",
+            postprocess=slicer_styles.postprocess(window),
+            refused=lambda message, window=window: slicer_styles.refused(window, message),
         )
-        for kind in slicer_styles.WINDOWS
+        for window in slicer_styles.WINDOWS
     ),
     "pivot_formats": (
         Window(
