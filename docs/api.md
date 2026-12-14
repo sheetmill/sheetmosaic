@@ -96,6 +96,18 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.PictureDraw
    :members:
+.. autoclass:: sheetmosaic.Shape
+   :members:
+.. autoclass:: sheetmosaic.ShapeDraw
+   :members:
+.. autoclass:: sheetmosaic.SparklineGroup
+   :members:
+.. autoclass:: sheetmosaic.SparklineDraw
+   :members:
+.. autoclass:: sheetmosaic.SparklineBar
+   :members:
+.. autoclass:: sheetmosaic.SparklineMarker
+   :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
 .. autoclass:: sheetmosaic.ThreadedComment
