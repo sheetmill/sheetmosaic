@@ -94,6 +94,9 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.Image
    :members:
+.. autoclass:: sheetmosaic.ConvertiblePicture
+   :members:
+.. autodata:: sheetmosaic.PictureConverter
 .. autoclass:: sheetmosaic.PictureDraw
    :members:
 .. autoclass:: sheetmosaic.Shape

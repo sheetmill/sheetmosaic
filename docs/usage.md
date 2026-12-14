@@ -248,7 +248,15 @@ are drawn as Excel draws them, and pictures scale with the zoom. A picture's out
 yet (`picture.line`). An EMF that only wraps a bitmap is drawn as that bitmap. A linked picture is
 never fetched (`picture.linked`), and any other EMF, a WMF or TIFF image (`picture.format`) or an
 image that cannot be read (`picture.unread`, such as a sheet whose book was closed before
-rendering) is drawn as an empty box. The other outputs have no pictures and
+rendering) is drawn as an empty box. A picture a browser does not draw can be drawn by a function
+of your own, `picture_converter=` on `read`, `open` and `render`: it receives a
+{class}`~sheetmosaic.ConvertiblePicture` (the image's bytes and type, the largest size in points it
+is drawn at, its part) and returns an {class}`~sheetmosaic.Image` (PNG, JPEG, GIF, BMP or SVG) or
+`None`. sheetmosaic runs no program of its own: the converter may run LibreOffice or Inkscape. It
+is called once an image part a book, only for what sheetmosaic does not draw itself (an EMF that
+wraps a bitmap is drawn without it); its pictures are reported as approximated
+(`picture.converted`), and what it raises or returns that cannot be drawn keeps the empty box and
+is reported (`picture.converter_error`). The other outputs have no pictures and
 report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none.
 
 ## Notes and threaded comments

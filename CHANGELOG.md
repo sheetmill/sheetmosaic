@@ -54,7 +54,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   drawn in HTML as that bitmap where the metafile draws it, in place of an empty box: the `excel`
   layout follows the EMF's mapping and clip to the bitmap's place in its frame and decodes the
   bitmap (1 to 32 bits a pixel, RLE4 and RLE8). Any other EMF, and WMF and TIFF images, stay
-  empty boxes, reported as before (`picture.format`).
+  empty boxes, reported as before (`picture.format`), unless the caller draws them: a
+  `picture_converter=` on `read`, `open` and `render` takes a `ConvertiblePicture` and returns an
+  `Image` or `None`, once an image part a book, reported as `picture.converted`, its failures as
+  `picture.converter_error`. `PictureDraw.image` and `PictureDraw.crop` give the image and crop
+  an output draws.
 
 ### Fixed
 - On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its

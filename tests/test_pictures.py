@@ -2,6 +2,7 @@
 
 import base64
 import re
+import struct
 
 import pytest
 import xlio
@@ -190,7 +191,100 @@ def test_an_emf_that_wraps_one_bitmap_is_drawn_as_that_bitmap(tmp_path):
     assert image[1] == "left:0px;top:0px;width:64px;height:20px"  # half of 128 by 40 px
     assert "picture.format" not in _codes(sheet)
     draw = sheet.layout("excel").pictures[1]
-    assert draw._crop == (0.0, 0.0, -1.0, -1.0)
+    assert draw.crop == (0.0, 0.0, -1.0, -1.0)
+
+
+def _vector(tmp_path):
+    """A workbook of one EMF that is more than a bitmap (a rectangle drawn), 2 by 1 columns, and
+    one that wraps a bitmap."""
+    from capture.picture_metafile import EMF, Metafile, emf
+
+    drawn = bytearray(emf(Metafile()))
+    rect = struct.pack("<II4i", 43, 24, 0, 0, 4, 4)  # EMR_RECTANGLE before the end
+    at = len(drawn) - 20
+    drawn[at:at] = rect
+    struct.pack_into("<I", drawn, 48, len(drawn))
+    return _book(
+        tmp_path,
+        Pic("twoCell", end=(2, 0, 1, 0), image=bytes(drawn), content_type=EMF),
+        Pic("twoCell", end=(1, 0, 1, 0), image=emf(Metafile()), content_type=EMF),
+    )
+
+
+def test_a_picture_converter_draws_what_a_browser_does_not(tmp_path):
+    given = []
+
+    def convert(picture):
+        given.append(picture)
+        return sheetmosaic.Image("image/png", QUAD)
+
+    sheet = sheetmosaic.read(_vector(tmp_path), picture_converter=convert)
+    draws = sheet.layout("excel").pictures
+    assert [d.image is not None for d in draws] == [True, True]
+    [picture] = given  # the wrapped bitmap is unwrapped, never given to the converter
+    assert isinstance(picture, sheetmosaic.ConvertiblePicture)
+    assert (picture.media_type, picture.width, picture.height) == ("image/x-emf", 96.0, 15.0)
+    assert picture.part.startswith("xl/media/")
+    assert picture.data[40:44] == b" EMF"
+    assert draws[0].image.data == QUAD
+    assert draws[0].crop is None
+    found = _codes(sheet)
+    assert found["picture.converted"].outcome == "approximated"
+    assert "picture.format" not in found
+    page = _html(sheet)
+    assert len(_images(page)) == 2
+
+
+def test_a_converter_is_called_once_an_image_part_a_book(tmp_path):
+    calls = []
+    with sheetmosaic.open(_vector(tmp_path), picture_converter=calls.append) as book:
+        book.sheet().layout("excel")
+        book.sheet().layout("excel")  # a sheet read again: the book's image already converted
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "converter",
+    [
+        lambda picture: 1 / 0,
+        lambda picture: sheetmosaic.Image("image/png", b"not a png"),
+        lambda picture: b"\x89PNG\r\n\x1a\n",  # bytes, not an Image
+        lambda picture: sheetmosaic.Image("image/svg+xml", b"<html><script/></html>"),
+    ],
+)
+def test_what_a_converter_raises_or_returns_amiss_keeps_the_box_and_is_reported(
+    tmp_path, converter
+):
+    sheet = sheetmosaic.read(_vector(tmp_path), picture_converter=converter)
+    assert sheet.layout("excel").pictures[0].image is None
+    found = _codes(sheet)
+    assert found["picture.converter_error"].outcome == "omitted"
+    assert _html(sheet).count('class="sm-picture sm-placeholder"') == 1
+
+
+def test_a_converter_that_gives_none_leaves_the_picture_reported_as_before(tmp_path):
+    sheet = sheetmosaic.read(_vector(tmp_path), picture_converter=lambda picture: None)
+    found = _codes(sheet)
+    assert "picture.format" in found
+    assert "picture.converter_error" not in found
+
+
+def test_an_svg_from_a_converter_is_drawn_as_svg(tmp_path):
+    convert = lambda picture: sheetmosaic.Image("image/svg+xml", svg(8, 8))  # noqa: E731
+    sheet = sheetmosaic.read(_vector(tmp_path), picture_converter=convert)
+    media = sorted(t for _, t, _, _ in _images(_html(sheet)))
+    assert media == ["image/png", "image/svg+xml"]
+
+
+def test_render_takes_a_converter_for_a_workbook_not_for_a_sheet(tmp_path):
+    path = _vector(tmp_path)
+    convert = lambda picture: sheetmosaic.Image("image/png", QUAD)  # noqa: E731
+    page = sheetmosaic.render(path, "html", picture_converter=convert, on_notice="ignore")
+    assert len(_images(page)) == 2
+    with pytest.raises(ValueError, match="picture_converter= to read"):
+        sheetmosaic.render(sheetmosaic.read(path), "html", picture_converter=convert)
+    with pytest.raises(TypeError, match="picture_converter"):
+        sheetmosaic.read(path, picture_converter="convert")
 
 
 def test_a_picture_from_a_closed_book_is_an_empty_box_and_reported(tmp_path):

@@ -28,6 +28,43 @@ class Image:
 
 
 @dataclass(frozen=True, slots=True)
+class ConvertiblePicture:
+    """An image a browser does not draw, as a ``picture_converter`` receives it.
+
+    Attributes:
+        data: The image part's bytes.
+        media_type: Its content type as the package states it (``image/x-emf``,
+            ``image/x-wmf``, ``image/tiff``), as ``Image.media_type`` says it.
+        width: The largest width in points the picture is drawn at on the sheet laid out.
+        height: The largest height in points it is drawn at, with ``width``.
+        part: The image part's name in the package (``xl/media/image1.emf``), or ``None``.
+    """
+
+    data: bytes = field(repr=False)
+    media_type: str
+    width: float
+    height: float
+    part: str | None = None
+
+
+PictureConverter = Callable[[ConvertiblePicture], Image | None]
+"""A caller's converter: the image to draw (PNG, JPEG, GIF, BMP or SVG), or ``None``."""
+
+
+class Conversions:
+    """A book's converter and what it gave, an image part once (``Sheet._conversions``)."""
+
+    __slots__ = ("converter", "done", "unwrapped")
+
+    def __init__(self, converter: PictureConverter | None) -> None:
+        self.converter = converter
+        self.done: dict[object, tuple[Image | None, str]] = {}
+        """An image part's converted image and where it comes from (``PictureDraw._source``)."""
+        self.unwrapped: dict[object, tuple[Image, tuple[float, float, float, float]] | None] = {}
+        """An image part's unwrapped bitmap and its place in the frame, or ``None``."""
+
+
+@dataclass(frozen=True, slots=True)
 class Picture:
     """A picture on the sheet (``xdr:pic``), in z-order, as the file states it.
 
@@ -98,6 +135,12 @@ class PictureDraw:
             of a group, its groups' too.
         flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
         flip_v: Mirrored vertically as drawn.
+        image: The image drawn in place of the picture's own, or ``None`` to draw its own:
+            the bitmap an EMF wraps, unwrapped by the layout, or what the caller's
+            ``picture_converter`` gave for an image a browser does not draw.
+        crop: The crop drawn (as ``Picture.crop``): the picture's own, or for an
+            unwrapped bitmap the crop that draws it where the metafile draws it in its frame;
+            ``None`` for none.
     """
 
     picture: Picture
@@ -108,9 +151,8 @@ class PictureDraw:
     rotation: float = 0.0
     flip_h: bool = False
     flip_v: bool = False
-    _image: Image | None = field(default=None, compare=False, repr=False)
-    """The image drawn in place of the picture's own, or ``None``: the bitmap a metafile wraps
-    (``_metafile``), which a browser draws where it does not draw the metafile."""
-    _crop: tuple[float, float, float, float] | None = field(default=None, compare=False, repr=False)
-    """The crop of ``_image`` (as ``Picture.crop``) that draws it where the metafile draws it,
-    the picture's own crop included; ``None`` with no ``_image``."""
+    image: Image | None = field(default=None, compare=False, repr=False)
+    crop: tuple[float, float, float, float] | None = None
+    _source: str = field(default="own", compare=False, repr=False)
+    """Where ``image`` comes from: ``own`` (none), ``unwrapped`` (``_metafile``), ``converted``
+    (the caller's converter), or ``refused`` (the converter failed: none)."""

@@ -59,7 +59,7 @@ from sheetmosaic._package import (
     worksheet_parts,
 )
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
-from sheetmosaic._picture_model import Image, Picture
+from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
 from sheetmosaic._platform import PlatformLike, font_face, regional
 from sheetmosaic._platform import resolve as resolve_platform
 from sheetmosaic._read_comments import read_comments
@@ -178,7 +178,11 @@ class Book:
         recalc_on_load: RecalcOnLoadArg = "excel",
         platform: PlatformLike = None,
         regional_settings: xlformat.RegionalSettings | None = None,
+        picture_converter: PictureConverter | None = None,
     ) -> None:
+        if picture_converter is not None and not callable(picture_converter):
+            raise TypeError("picture_converter must be a function or None")
+        self._conversions = Conversions(picture_converter)
         self._platform = resolve_platform(platform)
         self._regional = regional(regional_settings, self._platform)
         self._limits = limits or ReadLimits()
@@ -544,6 +548,7 @@ class Book:
         columns = _columns(structure, ref, self._normal_digit)
         rows, columns, outline = read_outline(structure, ref, _rows(structure, ref), columns, notes)
         return Sheet(
+            _conversions=self._conversions,
             name=name,
             state=listed.state,
             ref=ref,
@@ -1294,6 +1299,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
     recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> Book:
     """Open a workbook to read several sheets with one load.
 
@@ -1318,11 +1324,20 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
             from xlformat. Column widths, built-in formats and text measure as that Excel's.
         regional_settings: The viewer's regional settings, an ``xlformat.RegionalSettings``
             imported from xlformat; by default the platform's en-US settings.
+        picture_converter: The caller's function that draws a picture a browser does not
+            draw (an EMF that is more than one bitmap, a WMF, a TIFF). It is given the picture
+            as a :class:`~sheetmosaic.ConvertiblePicture` and returns the image to draw as
+            an :class:`~sheetmosaic.Image` (PNG, JPEG, GIF, BMP or SVG), or ``None`` to keep
+            the empty box. It is called once an image part a book, when a sheet is laid out in
+            ``excel`` mode, and only for what sheetmosaic does not draw itself; its image is
+            reported as approximated (``picture.converted``), and what it raises or returns
+            that cannot be drawn keeps the empty box and is reported
+            (``picture.converter_error``).
 
     Raises:
         OSError: A path that cannot be opened.
         ValueError: ``recalc_on_load`` is not one of the three, or ``platform`` names another.
-        TypeError: ``platform`` or ``regional_settings`` is not of a type it takes.
+        TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file exceeds ``limits``.
         PackageError: The file is not a readable xlsx workbook, or it is refused.
 
@@ -1335,6 +1350,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
         recalc_on_load=recalc_on_load,
         platform=platform,
         regional_settings=regional_settings,
+        picture_converter=picture_converter,
     )
 
 
@@ -1347,6 +1363,7 @@ def read(
     recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> Sheet:
     """Read one sheet of a workbook.
 
@@ -1363,6 +1380,8 @@ def read(
         platform: Which Excel the sheet is shown as, as :func:`open` takes it (``"windows"`` by
             default, ``"mac"``, or an ``xlformat.Platform`` imported from xlformat).
         regional_settings: The viewer's regional settings, as :func:`open` takes them.
+        picture_converter: Draws the pictures a browser does not draw, as :func:`open` takes
+            it.
 
     Raises:
         OSError: A path that cannot be opened.
@@ -1370,7 +1389,7 @@ def read(
         NotAWorksheetError: The sheet is a chartsheet or a dialog sheet (a :class:`ValueError`).
         ValueError: ``ref`` is not a range, ``recalc_on_load`` not one of the three, or
             ``platform`` names another.
-        TypeError: ``platform`` or ``regional_settings`` is not of a type it takes.
+        TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file, or the range, exceeds ``limits``.
         PackageError: The file is not a readable xlsx workbook, or it is refused.
     """
@@ -1380,6 +1399,7 @@ def read(
         recalc_on_load=recalc_on_load,
         platform=platform,
         regional_settings=regional_settings,
+        picture_converter=picture_converter,
     ) as book:
         found = book.sheet(sheet, ref=ref)
         if not found.pictures:

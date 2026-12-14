@@ -7,7 +7,8 @@ lies past the range. A picture's SVG version is drawn where it has one, as Excel
 SVG in ``<img>`` runs no script. A cropped, rotated or flipped picture's image is drawn in its
 frame (``_pass_pictures.frame``) by a CSS transform; a picture's outline is not drawn yet (the
 census reports it). An EMF that wraps one bitmap is drawn as the bitmap the layout unwrapped
-(``PictureDraw._image``, in its frame by ``PictureDraw._crop``). A picture with nothing a browser
+(``PictureDraw.image``, in its frame by ``PictureDraw.crop``), and so is what the caller's
+converter gave. A picture with nothing a browser
 can draw (linked, never fetched; any other EMF, WMF or TIFF; an image that cannot be read) is a
 placeholder box of its size. A shape is
 drawn as the layout resolved it: its path flipped and turned about its box's center, its fill,
@@ -25,7 +26,7 @@ from html import escape
 from typing import TYPE_CHECKING, TextIO
 
 from sheetmosaic._control_model import ControlDraw, ControlPart
-from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind, transformed
+from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind
 from sheetmosaic._picture_model import Image, PictureDraw
 from sheetmosaic._shape_draw import ends
 from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, ShapeDraw
@@ -91,12 +92,13 @@ def _picture(draw: PictureDraw, box: str, scale: float) -> str:
     """One picture's markup; ``scale`` is the page's pixels a point."""
     picture = draw.picture
     alt = html.escape(picture.description or "", quote=True)
-    drawn = draw._image is not None or kind(picture) == "image"
+    drawn = draw.image is not None or kind(picture) == "image"
     source = _source(draw) if drawn else None
     if source is None:
         return f'<div class="sm-picture sm-placeholder" title="{alt}" style="{box}"></div>'
-    whole = draw._crop is None or not any(draw._crop)
-    if whole and not transformed(picture) and not _turned(draw):
+    whole = draw.crop is None or not any(draw.crop)
+    if whole and picture.rotation % 360 == 0 and not (picture.flip_h or picture.flip_v) and (
+            not _turned(draw)):  # fmt: skip
         return f'<img class="sm-picture" alt="{alt}" src="{source}" style="{box}">'
     # The frame, flipped and then turned about its center (CSS applies the last first), cuts the
     # image, which the crop moves and stretches (layout's ``frame``).
@@ -495,8 +497,8 @@ def _px(value: float) -> str:
 def _source(draw: PictureDraw) -> str | None:
     """The picture's ``data:`` URI, or ``None`` when its image cannot be read or drawn."""
     picture = draw.picture
-    if draw._image is not None:
-        return _uri("image/png", draw._image.data)
+    if draw.image is not None:
+        return _uri(draw.image.media_type or "image/png", draw.image.data)
     image: Image | None = picture.image
     if image is None and picture._load is not None:
         try:

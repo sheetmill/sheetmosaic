@@ -40,6 +40,8 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
+    "picture.converted": "only with a picture_converter; tests/test_pictures.py",
+    "picture.converter_error": "only with a picture_converter; tests/test_pictures.py",
     "control": "only on a sheet with form controls, which All has none of; tests/test_controls.py",
     "control.cut": "only with a control reaching past the range; tests/test_controls.py",
     "control.outside": "only with a control past the range; tests/test_controls.py",

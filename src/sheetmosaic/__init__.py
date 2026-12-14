@@ -64,7 +64,13 @@ from sheetmosaic._notices import (
 )
 from sheetmosaic._outline_model import Outline, OutlineMark, OutlineMarkKind, RenderedOutline
 from sheetmosaic._package import LimitError, PackageError, ReadLimits
-from sheetmosaic._picture_model import Image, Picture, PictureDraw
+from sheetmosaic._picture_model import (
+    ConvertiblePicture,
+    Image,
+    Picture,
+    PictureConverter,
+    PictureDraw,
+)
 from sheetmosaic._read import Book, open, read  # noqa: A004 - sheetmosaic.open, like gzip.open
 from sheetmosaic._rendered import (
     Alignment,
@@ -136,6 +142,7 @@ __all__ = [
     "Control",
     "ControlDraw",
     "ControlPart",
+    "ConvertiblePicture",
     "DataBar",
     "DataBarDraw",
     "Diagonal",
@@ -174,6 +181,7 @@ __all__ = [
     "Pattern",
     "PatternKind",
     "Picture",
+    "PictureConverter",
     "PictureDraw",
     "Presence",
     "RangeEdge",

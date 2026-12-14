@@ -9,6 +9,7 @@ drawn. As captured on both platforms (``picture_place``).
 
 from __future__ import annotations
 
+import dataclasses
 import math
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -22,7 +23,13 @@ from sheetmosaic._control_model import Control, ControlDraw
 from sheetmosaic._metafile import RefusedError, unwrap
 from sheetmosaic._model import Row
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW
-from sheetmosaic._picture_model import Image, Picture, PictureDraw
+from sheetmosaic._picture_model import (
+    Conversions,
+    ConvertiblePicture,
+    Image,
+    Picture,
+    PictureDraw,
+)
 from sheetmosaic._read_pictures import Loader
 from sheetmosaic._rows import row_height
 from sheetmosaic._shape_draw import codes as shape_codes
@@ -98,7 +105,11 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
             counts[code] += 1
     for shown in rendered.pictures:
         picture = shown.picture
-        found = "image" if shown._image is not None else kind(picture)
+        found: str = "image" if shown.image is not None else kind(picture)
+        if shown._source == "refused":
+            found = "converter_error"
+        if shown._source == "converted":
+            counts["picture.converted"] = counts.get("picture.converted", 0) + 1
         if found != "image":
             code = f"picture.{found}"
             counts[code] = counts.get(code, 0) + 1
@@ -146,7 +157,7 @@ def pictures_pass(draft: Draft) -> None:
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
     placed: list[PictureDraw | ShapeDraw | ControlDraw] = []
-    unwrapped: dict[object, tuple[Image, tuple[float, float, float, float]] | None] = {}
+    conversions = sheet._conversions or Conversions(None)
     platform = sheet.platform.name
     for item in objects:
         if item.hidden or getattr(item, "_group_hidden", False):
@@ -174,12 +185,13 @@ def pictures_pass(draft: Draft) -> None:
             continue
         place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
-            found_image = _unwrapped(item, unwrapped)
+            found_image = _unwrapped(item, conversions)
             if found_image is None:
-                placed.append(PictureDraw(item, *place))
+                placed.append(PictureDraw(item, *place, crop=item.crop))
             else:
                 image, at = found_image
-                placed.append(PictureDraw(item, *place, image, _crop(item.crop, at)))
+                placed.append(PictureDraw(item, *place, image, _crop(item.crop, at),
+                                          _source="unwrapped"))  # fmt: skip
         else:
             swapped = _swapped(place[4])
             w, h = (place[3], place[2]) if swapped else (place[2], place[3])
@@ -187,14 +199,33 @@ def pictures_pass(draft: Draft) -> None:
             placed.append(ShapeDraw(item, *place, found.path, found.fill, found.line,
                                     found.shadow, found.glow, found.inner_shadow,
                                     found.reflection))  # fmt: skip
+    if conversions.converter is not None:
+        placed = _converted(placed, conversions)
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))
     draft.extra["shapes"] = tuple(d for d in placed if isinstance(d, ShapeDraw))
     draft.extra["controls"] = tuple(d for d in placed if isinstance(d, ControlDraw))
     draft.extra["objects"] = tuple(placed)
 
 
+def _key(picture: Picture) -> object:
+    """An image part's key in the book's ``Conversions``: its part name, else the image."""
+    loader = picture._load
+    return loader._embed if isinstance(loader, Loader) else id(picture.image)
+
+
+def _bytes(picture: Picture) -> Image | None:
+    """A picture's image, or ``None`` where it has none or its book is closed."""
+    image = picture.image
+    if image is None and picture._load is not None:
+        try:
+            image = picture._load()
+        except ValueError:  # the book is closed: the picture stays unread
+            image = None
+    return image
+
+
 def _unwrapped(
-    picture: Picture, done: dict[object, tuple[Image, tuple[float, float, float, float]] | None]
+    picture: Picture, conversions: Conversions
 ) -> tuple[Image, tuple[float, float, float, float]] | None:
     """The bitmap a metafile picture wraps and where it lies in the frame, or ``None``.
 
@@ -204,16 +235,10 @@ def _unwrapped(
     """
     if kind(picture) != "format" or (picture.content_type or "").lower() not in METAFILE_TYPES:
         return None
-    loader = picture._load
-    key: object = loader._embed if isinstance(loader, Loader) else id(picture.image)
-    if key in done:
-        return done[key]
-    image = picture.image
-    if image is None and loader is not None:
-        try:
-            image = loader()
-        except ValueError:  # the book is closed: the picture stays unread
-            image = None
+    key = ("unwrapped", _key(picture))
+    if key in conversions.unwrapped:
+        return conversions.unwrapped[key]
+    image = _bytes(picture)
     found = None
     if image is not None:
         try:
@@ -222,8 +247,85 @@ def _unwrapped(
             pass
         else:
             found = Image("image/png", bitmap.png), bitmap.place
-    done[key] = found
+    conversions.unwrapped[key] = found
     return found
+
+
+def _converted(
+    placed: list[PictureDraw | ShapeDraw | ControlDraw], conversions: Conversions
+) -> list[PictureDraw | ShapeDraw | ControlDraw]:
+    """The placed objects, with the caller's converter's image where a browser draws none.
+
+    An image part is converted once a book, at the largest box its pictures have on the sheet.
+
+    What the converter raises, or returns that is not an image a browser draws, keeps the
+    empty box and is reported (``picture.converter_error``); ``None`` keeps it unreported
+    (``picture.format``).
+    """
+    sizes: dict[object, tuple[float, float]] = {}
+    for draw in placed:
+        if isinstance(draw, PictureDraw) and draw.image is None and kind(draw.picture) == "format":
+            w, h = sizes.get(_key(draw.picture), (0.0, 0.0))
+            sizes[_key(draw.picture)] = (max(w, draw.width), max(h, draw.height))
+    out: list[PictureDraw | ShapeDraw | ControlDraw] = []
+    for draw in placed:
+        if not isinstance(draw, PictureDraw) or _key(draw.picture) not in sizes or (
+                draw.image is not None):  # fmt: skip
+            out.append(draw)
+            continue
+        key = _key(draw.picture)
+        if key not in conversions.done:
+            conversions.done[key] = _convert(draw.picture, sizes[key], conversions)
+        image, source = conversions.done[key]
+        out.append(dataclasses.replace(draw, image=image, _source=source))
+    return out
+
+
+def _convert(
+    picture: Picture, size: tuple[float, float], conversions: Conversions
+) -> tuple[Image | None, str]:
+    """The converter's image for ``picture``'s part and where it comes from."""
+    image = _bytes(picture)
+    converter = conversions.converter
+    if image is None or converter is None:
+        return None, "own"
+    loader = picture._load
+    part = loader._embed if isinstance(loader, Loader) else None
+    given = ConvertiblePicture(image.data, picture.content_type or "", size[0], size[1], part)
+    try:
+        found = converter(given)
+    except Exception:  # the caller's code: reported, never raised through
+        return None, "refused"
+    if found is None:
+        return None, "own"
+    if not isinstance(found, Image) or drawn_type(found) is None:
+        return None, "refused"
+    return Image(drawn_type(found), found.data), "converted"
+
+
+_MAGIC = (
+    (b"\x89PNG\r\n\x1a\n", "image/png"),
+    (b"\xff\xd8\xff", "image/jpeg"),
+    (b"GIF87a", "image/gif"),
+    (b"GIF89a", "image/gif"),
+    (b"BM", "image/bmp"),
+)
+
+
+def drawn_type(image: Image) -> str | None:
+    """The type a browser draws ``image`` as, from its bytes, or ``None`` for none.
+
+    An SVG is told by its declared type and an ``<svg`` element near its start.
+    """
+    data = image.data
+    if not isinstance(data, bytes | bytearray) or not data:
+        return None
+    found = next((t for magic, t in _MAGIC if data.startswith(magic)), None)
+    if found is not None:
+        return found
+    if (image.media_type or "").lower() == "image/svg+xml" and b"<svg" in bytes(data[:4096]):
+        return "image/svg+xml"
+    return None
 
 
 def _crop(
@@ -426,9 +528,7 @@ def frame(draw: PictureDraw | ShapeDraw) -> Frame:
     swapped = _swapped(rotation)
     width, height = (draw.height, draw.width) if swapped else (draw.width, draw.height)
     cx, cy = draw.left + draw.width / 2, draw.top + draw.height / 2
-    crop = None
-    if isinstance(draw, PictureDraw):
-        crop = draw.picture.crop if draw._crop is None else draw._crop
+    crop = draw.crop if isinstance(draw, PictureDraw) else None
     crop = crop or (0.0, 0.0, 0.0, 0.0)
     return Frame(
         cx - width / 2, cy - height / 2, width, height, rotation, draw.flip_h, draw.flip_v, crop,

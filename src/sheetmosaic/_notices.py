@@ -187,6 +187,8 @@ for _code, _name, _level in (
     ("picture.linked", "linked pictures", "sheet"),
     ("picture.format", "pictures in WMF or TIFF, or an EMF that draws more than a bitmap", "sheet"),
     ("picture.unread", "pictures whose image could not be read", "sheet"),
+    ("picture.converted", "pictures drawn by the caller's picture converter", "sheet"),
+    ("picture.converter_error", "pictures the caller's picture converter failed on", "sheet"),
     ("shape", "shapes", "sheet"),
     ("shape.gradient", "shapes' off-center path gradients and gradient outlines", "sheet"),
     ("shape.pattern", "shapes' pattern fills", "sheet"),

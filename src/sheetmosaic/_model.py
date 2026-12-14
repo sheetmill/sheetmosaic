@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from sheetmosaic._control_model import Control
     from sheetmosaic._filter_model import AutoFilter
     from sheetmosaic._notices import Notice
-    from sheetmosaic._picture_model import Picture
+    from sheetmosaic._picture_model import Conversions, Picture
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
     from sheetmosaic._shape_model import Shape
@@ -467,6 +467,8 @@ class Sheet:
     _outer_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
     """The rows outside ``ref`` that the file states, for a sheet with drawn objects or notes, as
     runs of alike rows (first, last, the row), as ``_outer_columns``."""
+    _conversions: Conversions | None = field(default=None, repr=False, compare=False)
+    """The book's ``picture_converter`` and what it gave (``_picture_model.Conversions``)."""
 
     @property
     def warnings(self) -> tuple[str, ...]:

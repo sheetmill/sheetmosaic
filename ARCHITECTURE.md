@@ -2152,7 +2152,14 @@ layout puts it (Excel blends an EMF's bitmap over more pixels than a PNG's). Exc
 the mapping most such files use (an anisotropic window of 1440 a device inch, its viewport
 scaled) at half its size, where Windows draws it whole: the Mac leaves part of the mapping out,
 which record is not isolated, and the layout follows Windows (a named outlier). Each image part
-is unwrapped once a layout. Any other EMF (a
+is unwrapped once a book. A picture still not drawn is given to the caller's converter where there
+is one (`picture_converter=` on `read`, `open` and `render`; `ConvertiblePicture` in, an `Image`
+or `None` out), once an image part a book (`_picture_model.Conversions`, which the book's sheets
+share), at the largest box the sheet first laid out draws it in; its image is checked by its bytes
+(PNG, JPEG, GIF, BMP, or an SVG declared and holding an `<svg` element) and drawn through the same
+frame as a picture's own (`PictureDraw.image`, `PictureDraw.crop`, the crop always resolved),
+reported as approximated (`picture.converted`); a converter that raises or gives anything else
+leaves the empty box, reported (`picture.converter_error`), never raised through the layout. Any other EMF (a
 record that draws, a second bitmap, another raster operation, EMF+ records, a mapping turned by
 the world transform, a clip region of several rectangles, a malformed record) is refused by
 reason and stays a placeholder; the file's counts, offsets and sizes are checked against its

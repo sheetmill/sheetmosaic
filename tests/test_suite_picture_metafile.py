@@ -80,10 +80,10 @@ def errors(built, platform):
         if case == "png":  # the same bitmap as a PNG, beside them
             continue
         draw = draws[case]
-        if draw._image is None:
+        if draw.image is None:
             found[case, row["ink"]] = None
             continue
-        found_at = _centroid(draw._image.data, row["ink"])
+        found_at = _centroid(draw.image.data, row["ink"])
         if found_at is None:
             if int(row["pixels"]) > SLIVER * largest[case]:
                 found[case, row["ink"]] = None

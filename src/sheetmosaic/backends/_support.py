@@ -47,6 +47,8 @@ _PICTURE_CODES = (
     "picture.linked",
     "picture.format",
     "picture.unread",
+    "picture.converted",
+    "picture.converter_error",
 )
 
 
@@ -190,6 +192,15 @@ def html(
             "file",
             "the image part is missing, or the book was closed before rendering; an empty box "
             "takes its place",
+        ),
+        "picture.converted": _approx(
+            "drawn as the caller's picture converter gave it, at the converter's fidelity",
+            "option",
+        ),
+        "picture.converter_error": _omit(
+            "option",
+            "the caller's picture converter raised, or gave what a browser does not draw; an "
+            "empty box takes its place",
         ),
         "comment": _approx(
             "the box's text wrapped and inset by the browser, its shadow 2 pt", "not_implemented"
