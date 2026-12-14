@@ -34,6 +34,7 @@ SUITES = (
     "shape_effects",
     "shape_text",
     "shape_theme",
+    "controls",
     "note_marks",
     "note_boxes",
     "rotation",

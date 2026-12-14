@@ -83,6 +83,7 @@ Groups:
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
 - ``shape_theme``: the screen suite ``shape_theme``' three windows, as ``cf_bars_ext``'.
+- ``controls``: the screen suite ``controls``' three windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
@@ -128,6 +129,7 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    controls,
     drawing_layers,
     empty_styles,
     fills,
@@ -201,6 +203,7 @@ GROUPS = {
     "shape_effects": ("shape_effects",),
     "shape_text": ("shape_text",),
     "shape_theme": ("shape_theme",),
+    "controls": ("controls",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -279,6 +282,9 @@ PURPOSES = {
     "shape_theme": "sheetmosaic capture group shape_theme: window pictures at zoom 100 of shapes "
     "styled by the theme's fill, line and effect styles and of scheme colors with modifiers, under "
     "three themes (suite shape_theme)",
+    "controls": "sheetmosaic capture group controls: window pictures at zoom 100 of form "
+    "controls of each kind in each state at two sizes, with linked cells, over hidden rows, and "
+    "with properties parts that disagree with their VML copies (suite controls)",
     "shape_text": "sheetmosaic capture group shape_text: window pictures at zoom 100 of text in "
     "shapes: anchors, alignments, insets, wrapping, overflow, paragraphs, vertical text, autofit "
     "and five fonts at two sizes (suite shape_text)",
@@ -410,6 +416,21 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "controls": tuple(
+        Window(
+            "controls",
+            controls.fill(window),
+            (*controls.measured(window), "AK1"),
+            controls.MARKERS,
+            controls.ZOOMS,
+            lambda cap, window=window: controls.measure(cap, window),
+            controls.COLUMNS,
+            "AK1",  # above AK2: no control in column AK
+            name=f"controls_{window}",
+            postprocess=controls.postprocess(window),
+        )
+        for window in controls.WINDOWS
+    ),
     "shape_theme": tuple(
         Window(
             "shape_theme",
