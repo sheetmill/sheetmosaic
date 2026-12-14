@@ -41,9 +41,10 @@ class Control:
         kind: What it is.
         name: Its name (``Check Box 3``), or ``None``.
         text: Its caption, or ``None`` for none (a drop-down, list box, spinner or scroll bar).
-        anchor: The ``<controls>`` entry's anchor; else ``x:Anchor``'s eight numbers (left
-            column, its offset in pixels, top row, its offset, right column, offset, bottom
-            row, offset), as ``Comment.anchor`` holds them; ``None`` when neither is given.
+        anchor: Where it is anchored, as ``Picture.anchor``: the ``<controls>`` entry's anchor,
+            else ``x:Anchor``'s cells and pixels as the two-cell anchor they are, a pixel 1 pt
+            on the Mac and 0.75 on Windows (captured, ``note_boxes``); ``None`` when neither
+            is given.
         checked: A check box's or option button's state, else ``None``.
         selected: The selected items, 1-based (a list box of several can hold more than one).
         items: A drop-down's or list box's items, the text of the cells of its range.
@@ -57,7 +58,7 @@ class Control:
     kind: ControlKind
     name: str | None = None
     text: str | None = None
-    anchor: xlio.Anchor | tuple[int, ...] | None = None
+    anchor: xlio.Anchor | None = None
     checked: CheckState | None = None
     selected: tuple[int, ...] = ()
     items: tuple[str, ...] = ()

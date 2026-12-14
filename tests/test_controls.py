@@ -32,7 +32,9 @@ def test_every_kind_is_read_in_its_state(sheets):
     assert found["button"].text == "Press"
     assert found["drop third"].text is None
     assert found["check flat"]._flat
-    assert isinstance(found["button"].anchor, tuple)
+    # the VML anchor (2, 0, 2, 0, 3, 32, 3, 14), its pixels 0.75 pt on Windows
+    anchor = found["button"].anchor
+    assert (anchor.kind, anchor.from_.column, anchor.to.column_offset) == ("twoCell", 2, 32 * 9525)
 
 
 def test_a_linked_cell_wins_over_the_state_of_a_control_of_vml_only(sheets):
@@ -74,3 +76,20 @@ def test_a_controls_drawing_entry_is_its_place_not_a_shape(sheets):
     first, second = sheet.shapes[:2]
     assert first._order < button._order < second._order
     assert "drawing.shape" not in {n.code for n in sheet.notices}
+
+
+def test_a_control_past_a_given_range_is_cut_or_left_out(tmp_path):
+    # the window kinds' first control, a button over C3:D4, cut by A1:C3; the others outside it
+    path = suite.build(tmp_path)[0]
+    rendered = sheetmosaic.read(path, ref="A1:C3").layout("excel")
+    codes = {n.code: n.count for n in rendered.notices}
+    assert codes["control.cut"] == 1
+    assert codes["control.outside"] == len(suite._of("kinds")) - 1
+    assert len(rendered.controls) == 1
+
+
+def test_a_control_xlio_does_not_read_is_reported(sheets):
+    # Excel for Mac wrote the drop-down it added by script as a v:rect, which xlio does not read
+    sheet = sheets["made"]
+    assert [c.kind for c in sheet.controls] == ["list_box"]
+    assert {n.code: n.count for n in sheet.notices}["drawing.other"] == 1

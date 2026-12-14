@@ -46,6 +46,12 @@ OUTLIERS: dict[tuple[str, str, str], str] = {
     },
     ("windows", "values", "radio flat"): "Excel draws the ring without antialiasing",
     **{
+        (platform, "made", "list box and drop-down Excel made"): "Excel draws the list box it "
+        "added itself with its items in a flat frame, which the layout does not yet (which of its "
+        "fields shows the items is not captured), and its drop-down, a v:rect xlio does not read"
+        for platform in ("mac", "windows")
+    },
+    **{
         ("mac", "values", name): "the Mac's short scroll bar: its arrows and thumb lie up to 2 pt "
         "from the layout's (how it divides a short track is not fitted)"
         for name in ("scroll 30", "scroll 0", "scroll 100", "scroll 30, link 80")
@@ -120,7 +126,9 @@ def compared(built, platform):
                         *GRID[platform])  # fmt: skip
             control = sheet.controls[k]
             for item in rendered.objects:
-                if getattr(item, "control", None) is control:
+                if getattr(item, "control", None) is control or (
+                    window == "made" and hasattr(item, "control")
+                ):  # the window made holds both of Excel's controls in its one region
                     for part in item.parts:
                         if part.fill is not None:
                             outline = [((item.left + x) * scale, (item.top + y) * scale)

@@ -125,6 +125,8 @@ The layout reports these, in every output.
 | `picture.cut` | pictures reaching past the range laid out | sheet |
 | `shape.outside` | shapes anchored outside the range laid out | sheet |
 | `shape.cut` | shapes reaching past the range laid out | sheet |
+| `control.outside` | form controls anchored outside the range laid out | sheet |
+| `control.cut` | form controls reaching past the range laid out | sheet |
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
 

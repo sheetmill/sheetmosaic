@@ -6,6 +6,8 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
+import xlio
+
 from sheetmosaic._control_model import CheckState, Control, ControlKind
 from sheetmosaic._model import CellRange
 
@@ -26,6 +28,8 @@ frame) stays reported (``control``)."""
 _CHECKED: dict[str, CheckState] = {"1": "checked", "2": "mixed", "Checked": "checked",
                                    "Mixed": "mixed"}  # fmt: skip
 _CELL = re.compile(r"^\$?([A-Za-z]{1,3})\$?(\d{1,7})$")
+PIXEL_EMU = {"mac": 12700, "windows": 9525}
+"""EMU in a VML anchor's pixel: 1 pt on the Mac and 0.75 on Windows (captured, ``note_boxes``)."""
 _COLOR = re.compile(r"^#?([0-9A-Fa-f]{6})$")
 _HIDDEN = re.compile(r"visibility\s*:\s*hidden", re.I)
 MAX_ITEMS = 32767
@@ -36,12 +40,14 @@ def read_controls(
     source: Any,
     order: Mapping[int, int],
     values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
+    platform: str = "windows",
 ) -> tuple[Control, ...]:
     """The sheet's form controls, in the VML part's order.
 
     ``order`` gives each control's place in the drawing part (by its VML shape's number), where
     it has an entry there; ``values`` gives the cached values of a range of this sheet by row and
-    column (1-based), for items and linked cells. A control whose
+    column (1-based), for items and linked cells. A VML anchor becomes a two-cell anchor, its
+    pixels at the size Excel gives them on ``platform`` (``PIXEL_EMU``). A control whose
     properties part is present takes its state from it; one of VML only takes its linked
     cell's value over its stored state.
     """
@@ -59,7 +65,11 @@ def read_controls(
             continue
         number = _number(shape.id)
         entry = entries.get(number) if number is not None else None
-        found.append(_control(kind, shape, entry, order.get(number or -1), values))
+        found.append(
+            _control(
+                kind, shape, entry, order.get(number or -1), values, PIXEL_EMU.get(platform, 9525)
+            )
+        )
     return tuple(found)
 
 
@@ -75,6 +85,7 @@ def _control(
     entry: Any,
     order: int | None,
     values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
+    pixel: int,
 ) -> Control:
     fields: dict[str, str] = {}
     multi = ""
@@ -103,7 +114,9 @@ def _control(
     selected = tuple(n for n in _numbers(multi) if n > 0) or ((sel,) if sel else ())
     runs = tuple((r.text, r.face, r.size, _rgb(r.color), r.bold, r.italic) for r in shape.text)
     text = "".join(r[0] for r in runs) or None
-    anchor = entry.anchor if entry is not None and entry.anchor is not None else shape.anchor
+    anchor = entry.anchor if entry is not None and entry.anchor is not None else None
+    if anchor is None:
+        anchor = _anchor(shape.anchor, pixel)
     return Control(
         kind=kind,
         name=entry.name if entry is not None else None,
@@ -124,6 +137,18 @@ def _control(
         _dx=props.dx if props is not None else None,
         _order=order,
     )  # fmt: skip
+
+
+def _anchor(found: tuple[int, ...] | None, pixel: int) -> xlio.Anchor | None:
+    """A VML anchor's eight numbers as the two-cell anchor they are, its pixels ``pixel`` EMU."""
+    if found is None or len(found) != 8:
+        return None
+    c0, dx0, r0, dy0, c1, dx1, r1, dy1 = found
+    return xlio.Anchor(
+        "twoCell",
+        from_=xlio.Marker(c0, dx0 * pixel, r0, dy0 * pixel),
+        to=xlio.Marker(c1, dx1 * pixel, r1, dy1 * pixel),
+    )
 
 
 def _linked(

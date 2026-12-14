@@ -19,7 +19,10 @@ columns by 10 rows, the control from the region's second column and row:
   entry's anchor disagrees with the VML anchor;
 - ``lists``: list boxes from the form the suite writes to the one Excel saves (``x:LCT``, the
   values ``Val`` to ``Dx``, a properties part and an entry in the drawing part, as in a list box
-  Excel saved), and a button and a check box between two rectangles in the drawing part's order.
+  Excel saved), and a button and a check box between two rectangles in the drawing part's order;
+- ``made``: the list box and drop-down Excel itself added by script
+  (``capture/excel_made_controls.py``, ``tests/files/excel_controls.xlsx``), their parts as
+  Excel saved them moved into the window's workbook: one region holds both.
 
 Each region is kept whole: every row of device pixels, run-length encoded (``FFFFFF*12``), so
 that what a control looks like can be read from the capture again without Excel. ``read``
@@ -48,7 +51,7 @@ OUTPUT = ROOT / "tests" / "captures" / "controls.tsv.gz"
 ZOOMS = (100,)
 MARKERS = ("A1", "AJ48")
 COLUMNS = ("window", "case", "region", "start", "row", "colors")
-WINDOWS = ("kinds", "values", "props", "lists")
+WINDOWS = ("kinds", "values", "props", "lists", "made")
 LINKS = "AN"
 """The column of the linked cells, past the measured area."""
 ITEMS = ("one", "two", "three", "four", "five")
@@ -330,10 +333,13 @@ def _cases() -> list[Case]:
     add(q, "check between two rectangles", "Checkbox", "<x:Checked>1</x:Checked>",
         size=(2, 0, 3, 0), props={"objectType": "CheckBox", "checked": "Checked",
                                   "lockText": "1"}, drawn=True, between=True)  # fmt: skip
+    add("made", "list box and drop-down Excel made", "List")
     return found
 
 
 CASES = tuple(_cases())
+MADE = ROOT / "tests" / "files" / "excel_controls.xlsx"
+"""The workbook of the window ``made``, as Excel saved it."""
 
 BETWEEN = ("C00000", "2E75B6")
 """The rectangles around a control in the drawing part's order: the one before it, then the one
@@ -460,7 +466,7 @@ def fill(window: str) -> Callable[[Any], list[str]]:
             if case.link is not None:
                 ws[f"{LINKS}{k + 1}"] = case.link
         for n, item in enumerate(ITEMS, 1):
-            ws[f"AO{n}"] = item
+            ws[f"{'D' if window == 'made' else 'AO'}{n}"] = item  # Excel's controls list D1:D5
         for row in hidden_rows(window):
             ws.row_dimensions[row].hidden = True
         return measured(window)
@@ -474,11 +480,49 @@ def measured(window: str) -> list[str]:
 
 def postprocess(window: str) -> Callable[[Path], None]:
     def edit(path: Path) -> None:
+        if window == "made":
+            _transplant(path)
+            return
         if any(c.drawn for c in _of(window)):
             _add_drawing(path, window)
         add_controls(path, window)
 
     return edit
+
+
+def _transplant(path: Path) -> None:
+    """Excel's saved controls (``MADE``) moved into a saved workbook, part for part as Excel
+    wrote them: the VML, the drawing part, the properties parts, and the sheet's ``<drawing>``,
+    ``<legacyDrawing>`` and ``<controls>`` with their relationships; the workbook's own cells
+    (the items, the capture's markers) kept."""
+    with zipfile.ZipFile(MADE) as made:
+        parts = {n: made.read(n) for n in made.namelist()
+                 if n.startswith(("xl/drawings/", "xl/ctrlProps/"))}  # fmt: skip
+        rels = made.read("xl/worksheets/_rels/sheet1.xml.rels")
+        sheet = made.read("xl/worksheets/sheet1.xml").decode("utf-8")
+        types = made.read("[Content_Types].xml").decode("utf-8")
+    tail = sheet[sheet.index("<drawing ") : sheet.rindex("</worksheet>")]
+    added = "".join(re.findall(r"<(?:Default Extension=\"vml\"|Override PartName=\"/xl/"
+                               r"(?:drawings|ctrlProps)/)[^>]*/>", types))  # fmt: skip
+    with zipfile.ZipFile(path) as archive:
+        items = [(info, archive.read(info.filename)) for info in archive.infolist()]
+    if any(info.filename in parts for info, _ in items):
+        raise ValueError("the workbook has drawings already")
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in items:
+            if info.filename == "xl/worksheets/sheet1.xml":
+                text = xmlform.standard_form(data.decode("utf-8"))
+                for prefix, uri in (("r", _R), ("xdr", _XDR), ("x14", _X14)):
+                    if f'xmlns:{prefix}="' not in text.split(">", 2)[0] + text.split(">", 2)[1]:
+                        text = text.replace("<worksheet ", f'<worksheet xmlns:{prefix}="{uri}" ', 1)
+                at = text.rindex("</worksheet>")
+                data = (text[:at] + tail + text[at:]).encode("utf-8")
+            elif info.filename == "[Content_Types].xml":
+                data = data.decode("utf-8").replace("</Types>", added + "</Types>").encode()
+            archive.writestr(info, data)
+        archive.writestr("xl/worksheets/_rels/sheet1.xml.rels", rels)
+        for name, data in parts.items():
+            archive.writestr(name, data)
 
 
 def _drawn_entry(k: int, case: Case) -> str:

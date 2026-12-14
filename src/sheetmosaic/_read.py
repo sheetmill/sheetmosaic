@@ -526,7 +526,11 @@ class Book:
                     if shown
                     else ((), (), {})
                 )
-                controls = read_controls(source, order, _range_values(source)) if shown else ()
+                controls = (
+                    read_controls(source, order, _range_values(source), self._platform.name)
+                    if shown
+                    else ()
+                )
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()

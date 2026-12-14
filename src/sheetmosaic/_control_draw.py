@@ -42,9 +42,10 @@ ARROWS = 16
 """A drop-down's arrow button and a list box's or scroll bar's track, in control pixels across."""
 LIST_TRACK = {"mac": 16, "windows": 22}
 """A list box's scroll track, in control pixels across: on Windows 22 for a list of VML only
-(whatever its VML ``Dx``), its properties part's ``dx`` and a pixel where it has one (its items
-are not drawn: on both
-platforms Excel draws none, in every form the capture holds, its own saved form among them)."""
+(whatever its VML ``Dx``), its properties part's ``dx`` and a pixel where it has one. Its
+items are not drawn: the suite's list boxes show none on either platform, while one Excel added
+by script shows its items in a flat frame (captured, ``controls``' window ``made``); which of its
+fields makes the difference is not captured yet."""
 ITEM_FONT = {"mac": ("Helvetica", 12.0), "windows": ("Tahoma", 8.0)}
 """The font a drop-down shows its item in (approximated: the captures show a small sans serif on
 Windows and a larger one on the Mac)."""

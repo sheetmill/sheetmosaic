@@ -41,6 +41,8 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
     "control": "only on a sheet with form controls, which All has none of; tests/test_controls.py",
+    "control.cut": "only with a control reaching past the range; tests/test_controls.py",
+    "control.outside": "only with a control past the range; tests/test_controls.py",
     "print.area_unusable": "only with render(print_area=True); tests/test_view_drawn.py",
     "format.refused": "tests/test_layout.py and tests/test_cli.py",
     "value.unshowable": "tests/test_layout.py",
@@ -498,6 +500,11 @@ def test_a_plain_xlsxwriter_workbook_gives_no_notice(tmp_path, name):
     assert sheetmosaic.notices(path, name) == ()
 
 
+EXPECTED_IN_FILES = {"excel_controls.xlsx": {"drawing.other"}}
+"""Reader notices an Excel-saved fixture is meant to give: Excel for Mac wrote the drop-down it
+added by script as a VML v:rect, which xlio does not read, so it is reported."""
+
+
 @pytest.mark.parametrize("name", backend_names())
 def test_workbooks_saved_by_excel_give_no_reader_notice(name):
     files = sorted(FILES.glob("*.xlsx"))
@@ -507,7 +514,10 @@ def test_workbooks_saved_by_excel_give_no_reader_notice(name):
             assert book.notices == ()
             for sheet_name in book.sheet_names:
                 found = sheetmosaic.notices(book.sheet(sheet_name), name)
-                assert [n for n in found if n.output is None] == [], path.name
+                expected = EXPECTED_IN_FILES.get(path.name, set())
+                assert [
+                    n.code for n in found if n.output is None and n.code not in expected
+                ] == [], path.name
 
 
 # The used-not-present rules.

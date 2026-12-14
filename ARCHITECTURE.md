@@ -2370,8 +2370,10 @@ shape that names its VML shape (`a14:compatExt`): the reader takes that for the 
 in the drawing's order and reads no shape from it (`_read_pictures.control_entry`).
 
 The `excel` layout places each control with the drawing's objects (`RenderedSheet.controls`,
-`ControlDraw`, and in `RenderedSheet.objects`): by its entry's anchor as a picture is placed,
-else by its VML anchor as a note box is; a control with an entry in the drawing part takes its
+`ControlDraw`, and in `RenderedSheet.objects`), by its anchor as a picture is placed: its
+entry's, else its VML anchor as the two-cell anchor it is, a pixel 1 pt on the Mac and 0.75 on
+Windows (`Control.anchor`); one the range cuts or leaves out is reported (`control.cut`,
+`control.outside`); a control with an entry in the drawing part takes its
 place in the drawing's order (captured on both platforms, `controls`: a button between two
 rectangles draws over the first and under the second), one of VML only goes after every drawing
 object (unverified). Its look is resolved into parts (`ControlPart`, filled paths in points from
@@ -2381,7 +2383,11 @@ on the Mac, 0.75 on Windows), in which most of a control measures the same on bo
 box's square of 13 pixels, 5 in, its caption 22 in; an option button's ring of 12; a drop-down's
 field with a sunken edge and an arrow button as wide as the field is tall; a list box's sunken
 top and left edges and its scroll track (22 pixels on Windows, or its properties part's `dx` and
-one), without its items, which Excel draws in none of the captured forms; a spinner's two arrow
+one), without its items: the suite's list boxes, as VML only or with Excel's saved fields and
+properties part, show none on either platform, but one Excel itself added by script shows its
+items, its selection highlighted, in a flat frame (`made`, `tests/files/excel_controls.xlsx`):
+which of its fields makes the difference is not captured yet, and the layout draws every list
+box without items meanwhile (a known deviation, the case `made` named); a spinner's two arrow
 buttons; a group box's frame on its box, broken under its caption. The Mac draws check boxes and
 option buttons flat and black where Windows sinks them, and scroll bars with arrows and a dotted
 track where Windows draws a flat track and a thumb. Measured by region colors

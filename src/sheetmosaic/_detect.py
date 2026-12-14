@@ -372,7 +372,7 @@ def sheet_notices(
     vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
     if vml is not None and context.objects:
         target_vml = vml.target_part or ""
-        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes))
+        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes, sheet))
     if sheet.background is not None:
         at("picture", lambda: _report(collector, "picture.background"))
     for item in sheet.unparsed:
@@ -582,7 +582,7 @@ def _xfrm(item: ET.Element, name: str, x: str, y: str) -> tuple[float, float] | 
     return None
 
 
-def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:
+def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int, sheet: Any = None) -> None:
     """Form controls of a legacy (VML) drawing the reader does not read, as ``drawing.other``.
 
     An edit box, a dialog's frame; notes are reported from the comments part, and the controls
@@ -598,7 +598,15 @@ def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None
     except KeyError:
         return
     read = {k.encode() for k in CONTROL_KINDS}
-    others = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note" and kind not in read)
+    found = [kind for kind in _OBJECT_TYPE.findall(data) if kind != b"Note"]
+    others = sum(1 for kind in found if kind not in read)
+    # a control of a kind the reader reads, in a VML element xlio does not read (Excel for Mac
+    # writes a drop-down it adds by script as a v:rect): counted, so that none goes unreported
+    vml = getattr(sheet, "legacy_drawing", None) if sheet is not None else None
+    taken = sum(
+        1 for v in (vml.shapes if vml is not None else ()) if v.object_type in CONTROL_KINDS
+    )
+    others += max(sum(1 for kind in found if kind in read) - taken, 0)
     if others:
         _report(collector, "drawing.other", count=others)
 

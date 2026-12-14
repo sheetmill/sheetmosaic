@@ -33,7 +33,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`controls`). A control's entry in the drawing part is no longer read as a hidden shape.
   The `excel` layout places and resolves them (`RenderedSheet.controls`, `ControlDraw`,
   `ControlPart`), in the drawing's z-order (`RenderedSheet.objects`), as Excel draws them on
-  each platform, and HTML draws them. The census counts them as `control`, which is now drawn
+  each platform, and HTML draws them; one the range cuts or leaves out is reported
+  (`control.cut`, `control.outside`). The census counts them as `control`, which is now drawn
   in HTML and left out by the other outputs; a VML control the reader does not read (an edit
   box, a dialog's frame) is reported as `drawing.other`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
