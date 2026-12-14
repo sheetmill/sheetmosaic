@@ -1256,3 +1256,25 @@ def test_no_mode_allocates_or_fails_by_an_odd_control_number(tmp_path, field):
                 on_notice="ignore",
             )
             assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
+# --- pivot tables
+
+
+@pytest.mark.parametrize(
+    ("pattern", "replacement"),
+    [
+        pytest.param(r'<location ref="[^"]*"', '<location ref="A1:XFD1048576"', id="whole sheet"),
+        pytest.param(r'firstDataRow="\d+"', 'firstDataRow="999999"', id="data row past it"),
+        pytest.param(r'firstHeaderRow="\d+"', 'firstHeaderRow="99999999"', id="header past it"),
+    ],
+)
+@bounded
+def test_a_pivot_table_cannot_ask_for_a_huge_map_of_its_cells(tmp_path, pattern, replacement):
+    suite = pytest.importorskip("capture.pivot_styles")
+    path = suite.build(tmp_path)[0]
+    part = "xl/pivotTables/pivotTable1.xml"
+    rewrite(path, part, lambda t: re.sub(pattern, replacement, t, count=1))
+    sheet = sheetmosaic.read(path, sheet="Sheet", ref="A1:Z40")
+    # the crafted table paints nothing; the other seven of the window are styled
+    assert len(sheet._pivots) == len(suite.WINDOWS["presets_1"]) - 1

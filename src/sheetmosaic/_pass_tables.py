@@ -17,6 +17,7 @@ table's bold changes text widths and spill. The screen suite ``tables`` captures
 from __future__ import annotations
 
 import itertools
+from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
 from sheetmosaic._dxf import stack
@@ -41,7 +42,7 @@ def tables_pass(draft: Draft) -> None:
     """Fill ``draft.display_styles`` for the cells the sheet's tables style."""
     sheet = draft.sheet
     ref = sheet.ref
-    if ref is None or not sheet.tables:
+    if ref is None or not (sheet.tables or sheet._pivots):
         return
     from sheetmosaic._layout import _column_hidden as column_hidden
     from sheetmosaic._layout import _row_hidden as row_hidden
@@ -60,7 +61,77 @@ def tables_pass(draft: Draft) -> None:
             if element is None:
                 continue
             _paint(element.format, region, ref, formats, above, left)
+    for pivot in sheet._pivots:
+        for name in _order(pivot.cells.values()):
+            for region in _rectangles([p for p, kinds in pivot.cells.items() if name in kinds]):
+                cleared = pivot.cleared.get(name, frozenset())
+                _paint(pivot.formats[name], region, ref, formats, above, left, cleared)
     draft.display_styles.update(_stacked(sheet, ref, formats, above, left))
+
+
+def _order(stacks: Iterable[tuple[str, ...]]) -> list[str]:
+    """The element types of a pivot table in one order that keeps each cell's, lowest first.
+
+    xlio gives each cell its elements lowest first (``PivotCellRegion.elements``); every pair a
+    cell orders is kept, and two types no cell holds together stack in ECMA-376's order of
+    table style elements (``PIVOT_ORDER``), but for the last column and the grand total row,
+    which stack over every other as they do in the cells that hold them: where two regions meet,
+    the later one's side wins (capture ``pivot_styles``, tabular form: a row subheading's line
+    over its subtotal line's, the grand total line's over the last subtotal line's).
+    """
+    after: dict[str, set[str]] = {}
+    for kinds in stacks:
+        for k, kind in enumerate(kinds):
+            after.setdefault(kind, set()).update(kinds[k + 1 :])
+    rank = {kind: k for k, kind in enumerate(PIVOT_ORDER)}
+    rank |= {"lastColumn": len(rank), "totalRow": len(rank) + 1}  # over the rest (xlio's regions)
+    placed: list[str] = []
+    waiting = sorted(after, key=lambda kind: rank.get(kind, len(rank)))
+    while waiting:
+        free = next(
+            (k for k in waiting if not any(k in after[o] for o in waiting if o != k)), waiting[0]
+        )
+        placed.append(free)
+        waiting.remove(free)
+    return placed
+
+
+PIVOT_ORDER = (
+    "wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn", "firstRowStripe",
+    "secondRowStripe", "firstColumnStripe", "secondColumnStripe", "firstHeaderCell",
+    "lastHeaderCell", "firstTotalCell", "lastTotalCell", "firstSubtotalColumn",
+    "secondSubtotalColumn", "thirdSubtotalColumn", "firstSubtotalRow", "secondSubtotalRow",
+    "thirdSubtotalRow", "blankRow", "firstColumnSubheading", "secondColumnSubheading",
+    "thirdColumnSubheading", "firstRowSubheading", "secondRowSubheading", "thirdRowSubheading",
+    "pageFieldLabels", "pageFieldValues",
+)  # fmt: skip
+"""ECMA-376's table style element types in its order (Part 1, §18.18.80)."""
+
+
+def _rectangles(cells: list[Position]) -> list[CellRange]:
+    """The cells as rectangles.
+
+    Each row's runs of adjacent cells; a run continues the rectangle above it where the row
+    above holds a run of the same columns.
+    """
+    runs: dict[int, list[tuple[int, int]]] = {}
+    for row, column in sorted(cells):
+        spans = runs.setdefault(row, [])
+        if spans and spans[-1][1] == column - 1:
+            spans[-1] = (spans[-1][0], column)
+        else:
+            spans.append((column, column))
+    tops: dict[tuple[int, int], tuple[int, int]] = {}  # a run's columns to its first and last row
+    found: list[CellRange] = []
+    for row in sorted(runs):
+        for span in runs[row]:
+            top, last = tops.get(span, (row, row - 1))
+            if last != row - 1:
+                found.append(CellRange(top, span[0], last, span[1]))
+                top = row
+            tops[span] = (top, row)
+    found.extend(CellRange(top, a, last, b) for (a, b), (top, last) in tops.items())
+    return found
 
 
 def _style_of(table: Table, sheet: Sheet) -> TableStyle | None:
@@ -151,8 +222,12 @@ def _paint(
     formats: dict[Position, list[DifferentialFormat]],
     above: dict[Position, Side],
     left: dict[Position, Side],
+    cleared: frozenset[str] = frozenset(),
 ) -> None:
-    """Lay one element's format over its region, clipped to the range read."""
+    """Lay one element's format over its region, clipped to the range read.
+
+    A side named in ``cleared`` takes away the line an earlier element drew there.
+    """
     rows = range(max(region.min_row, ref.min_row), min(region.max_row, ref.max_row) + 1)
     columns = range(max(region.min_col, ref.min_col), min(region.max_col, ref.max_col) + 1)
     sides = any(
@@ -174,6 +249,15 @@ def _paint(
         for column in columns:
             if paints:
                 formats.setdefault((row, column), []).append(found)
+            if cleared:
+                for name, lines, at in (
+                    ("top" if row == region.min_row else "horizontal", above, (row, column)),
+                    ("bottom" if row == region.max_row else "horizontal", above, (row + 1, column)),
+                    ("left" if column == region.min_col else "vertical", left, (row, column)),
+                    ("right" if column == region.max_col else "vertical", left, (row, column + 1)),
+                ):
+                    if name in cleared:
+                        lines.pop(at, None)
             if not sides:
                 continue
             top = found.top if row == region.min_row else found.horizontal

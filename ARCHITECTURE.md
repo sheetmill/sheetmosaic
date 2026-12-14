@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, not drawn yet: §11), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -1906,6 +1906,29 @@ table is reported under the codes of what it draws (`fill`, `font.bold`, `font.c
 `border`). HTML draws all of it; rich draws the bold and approximates the fills and colors;
 text, Markdown, CSV and TSV report them. There is no `table` notice: a table's filter buttons
 are `filter.buttons` (§4.19).
+
+**Pivot tables.** A pivot table's style is painted the same way, in the same pass
+(`_pass_tables`), from xlio's map of the table as stored (`PivotTable.regions`: each cell of its
+location and page fields, the style's elements that cover it, lowest first) and its style, the
+workbook's own or one of Excel's 84 presets, read as a table style's (`_read_tables.read_pivots`,
+kept privately on the sheet as `_pivot_model.PivotPaint`). Each element's cells are split into
+rectangles, each a region whose outer sides draw on its outline and whose inner sides draw
+between its cells; the elements are laid in one order that keeps every cell's, and two that no
+cell holds together stack in ECMA-376's order of table style elements, but for the last column
+and the grand total row, which stack over every other: where two regions meet, the later one's
+side wins (`pivot_styles`, tabular form: a row subheading's line over its subtotal line's, the
+grand total line's over the last subtotal line's). A side an element sets to no line
+(`style="none"`) takes away the line an element below drew there (a header row's `none`
+verticals over the whole table's). Against `pivot_styles` (eight tables in each of four windows,
+both platforms identical): every cell's fill, font color and bold and every edge no text
+crosses as Excel draws them, but where xlio's map leaves out an element beneath the top one:
+the header rows (`headerRow` beneath `firstHeaderCell` and the column subheading), the label
+column (`firstColumn` down the whole of it) and the grand total column's header (no column
+subheading), counted as known deviations in `tests/test_suite_pivot_styles.py`. A table is
+mapped only when its location is a range no larger than the range read or a million cells and
+its header rows and label columns lie inside it; otherwise it paints nothing. A pivot's own
+formats (`<formats>`, pivot areas) and conditional formats are not applied yet, and its field
+buttons are not drawn.
 
 ### 4.21 Conditional formats
 
@@ -3539,8 +3562,8 @@ are read.
 ## 11. Roadmap
 
 1. **The next feature groups** (§1): the print settings not yet drawn (titles, headers and
-   footers); then pivot tables. Their parts come from xlio; those it does not read yet (pivot
-   tables) are on its list. Within the groups drawn: Excel 2010 data bars with lengths other than
+   footers); then the rest of pivot tables (their own formats, field buttons). Their parts come
+   from xlio. Within the groups drawn: Excel 2010 data bars with lengths other than
    0 and 100 (§4.21), and pictures' outlines and pictures inside groups (§4.22).
 2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by

@@ -72,7 +72,7 @@ from sheetmosaic._read_links import report as report_links
 from sheetmosaic._read_outline import read_outline, with_levels
 from sheetmosaic._read_pictures import read_drawing
 from sheetmosaic._read_sparklines import read_sparklines
-from sheetmosaic._read_tables import read_tables
+from sheetmosaic._read_tables import read_pivots, read_tables
 from sheetmosaic._read_view import sheet_view
 from sheetmosaic._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
 from sheetmosaic._runs_model import TextSpan
@@ -510,6 +510,7 @@ class Book:
                 tables, table_styles = read_tables(
                     source, ref, self._book.styles.table_style, self._context
                 )
+                pivots = read_pivots(source, ref, self._book.styles.table_style, self._context)
                 conditional = read_conditional(source, ref, self._context)
                 sparklines, unread = read_sparklines(
                     source, lambda other: self._data_sheet(source, other), self._xlio_color
@@ -548,6 +549,7 @@ class Book:
         columns = _columns(structure, ref, self._normal_digit)
         rows, columns, outline = read_outline(structure, ref, _rows(structure, ref), columns, notes)
         return Sheet(
+            _pivots=pivots,
             _conversions=self._conversions,
             name=name,
             state=listed.state,
@@ -592,7 +594,7 @@ class Book:
             table_styles=table_styles,
             notices=notes.notices(),
             max_cells=self._limits.max_cells,
-            _normal_color=MappingProxyType(dict(self._normal_color)) if tables else {},
+            _normal_color=MappingProxyType(dict(self._normal_color)) if tables or pivots else {},
             _lead_columns=_columns(structure, _before_columns(ref), self._normal_digit)
             if comments
             else (),

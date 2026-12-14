@@ -28,6 +28,7 @@ if TYPE_CHECKING:
     from sheetmosaic._filter_model import AutoFilter
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import Conversions, Picture
+    from sheetmosaic._pivot_model import PivotPaint
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
     from sheetmosaic._shape_model import Shape
@@ -469,6 +470,9 @@ class Sheet:
     runs of alike rows (first, last, the row), as ``_outer_columns``."""
     _conversions: Conversions | None = field(default=None, repr=False, compare=False)
     """The book's ``picture_converter`` and what it gave (``_picture_model.Conversions``)."""
+    _pivots: tuple[PivotPaint, ...] = field(default=(), repr=False, compare=False)
+    """The sheet's pivot tables that touch ``ref``, as their styles paint their cells
+    (``_pivot_model.PivotPaint``, §4.20)."""
 
     @property
     def warnings(self) -> tuple[str, ...]:
