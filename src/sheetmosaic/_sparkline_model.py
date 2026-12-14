@@ -120,7 +120,8 @@ class SparklineDraw:
         line_width: The lines' width in points.
         bars: A column or win/loss sparkline's bars.
         markers: A line's markers, drawn over it.
-        axis: The horizontal axis: its height and color, or ``None``.
+        axis: The horizontal axis, a device pixel thick: its height, its left and right ends and
+            its color; or ``None``.
     """
 
     cell: tuple[int, int]
@@ -133,4 +134,4 @@ class SparklineDraw:
     line_width: float = 0.75
     bars: tuple[SparklineBar, ...] = ()
     markers: tuple[SparklineMarker, ...] = ()
-    axis: tuple[float, str] | None = None
+    axis: tuple[float, float, float, str] | None = None

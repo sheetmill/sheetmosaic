@@ -21,7 +21,8 @@ pixels:
 - Markers are squares of 4 device pixels (3 points) on their points; the highlighted points take
   their colors (negative, first, last, high, low, the later over the earlier), on a column its
   bar. A line is at least a device pixel wide.
-- The axis is a line at 0, where the scale spans 0, across the plot area.
+- The axis is a line at 0, where the scale spans 0, from the plot area's left edge to a device
+  pixel past its right edge (captured on both platforms).
 """
 
 from __future__ import annotations
@@ -173,7 +174,7 @@ def _draw(
     axis = None
     if group.display_x_axis and (group.type == "stacked" or low <= 0 <= high):
         level = top + height / 2 if group.type == "stacked" else y(0.0)
-        axis = (level, group.color_axis or BLACK)
+        axis = (level, left, left + width + pixel, group.color_axis or BLACK)
     return SparklineDraw(
         cell, left, top, width, height, series, tuple(lines), max(group.line_weight, pixel),
         tuple(bars), tuple(markers), axis,

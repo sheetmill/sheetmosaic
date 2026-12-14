@@ -19,7 +19,8 @@ points. Groups of cases:
 
 A group sharing its scale has a second sparkline in the cell right of its case's, not measured.
 
-Measured per case, inside its cell's gridlines: for each role, the bounding box of the pixels
+Measured per case, inside its cell's gridlines (a role from two pixels up): for each role, the
+bounding box of the pixels
 that blend the paper with its color at least a third of the way (an anti-aliased line's edge
 counts), in points from the cell's top-left corner, and their count in square
 points (``<role>_box``, ``<role>_area``); and the series' extent in each column of device
@@ -65,6 +66,9 @@ DATA = {
 URI = "{05C60535-1F16-4fd2-B633-F4F36F0B64E0}"
 X14 = "http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"
 XM = "http://schemas.microsoft.com/office/excel/2006/main"
+STRAY = 2
+"""The fewest pixels a role is counted from: a lone pixel is an anti-aliased edge of another
+color (a pink marker's edge nearest purple), where no role Excel draws is that small."""
 BLEND = 1 / 3
 """How far from the paper to a role's color a pixel counts for the role."""
 COLUMNS = ("group", "case", "cell", "width", "height", *(
@@ -218,15 +222,19 @@ def run() -> None:
 
 def _role(pixel: tuple[int, ...], colors: dict[str, tuple[int, ...]]) -> str | None:
     """The role whose color the pixel is a blend of with the paper, at least a third of the way
-    (an anti-aliased line's edge is such a blend), within 16 of the blend; else ``None``."""
-    best, share = None, BLEND
+    (an anti-aliased line's edge is such a blend), within 16 of the blend; else ``None``.
+
+    Of the roles it could blend, the nearest blend: an anti-aliased edge of one color can come
+    within 16 of a lighter blend of another (a pink marker's edge of purple).
+    """
+    best, near = None, 16**2 + 1
     for role, color in colors.items():
         towards = [c - 255 for c in color]
         length = sum(v * v for v in towards)
         t = sum((p - 255) * v for p, v in zip(pixel, towards, strict=False)) / length
         miss = sum((p - (255 + t * v)) ** 2 for p, v in zip(pixel, towards, strict=False))
-        if t >= share and miss <= 16**2:
-            best, share = role, t
+        if t >= BLEND and miss < near:
+            best, near = role, miss
     return best
 
 
@@ -256,7 +264,7 @@ def measure(cap: Any) -> list[dict[str, str]]:
             "width": pt(right - left), "height": pt(bottom - top),
         }  # fmt: skip
         for role, pixels in found.items():
-            if pixels:
+            if len(pixels) >= STRAY:
                 xs, ys = [p[0] for p in pixels], [p[1] for p in pixels]
                 record[f"{role}_box"] = (
                     f"{pt(min(xs))},{pt(min(ys))},{pt(max(xs) + 1)},{pt(max(ys) + 1)}"

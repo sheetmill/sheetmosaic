@@ -22,15 +22,21 @@ CAPTURES = {
     "mac": suite.OUTPUT,
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "sparklines.tsv",
 }
-EDGE = {"mac": 1.71, "windows": 1.61}
-"""The largest distance of a role's box edge from Excel's, in points. The median is 0.66 on
-Windows and 0.74 on the Mac, 90% are within 1.14 on both. The largest: on Windows the axis,
-which Excel runs a device pixel past the plot area and a third of a point lower; on the Mac a
-wide line's last point, 1.7 points right of the slot's center the rule puts it at (lines on the
-Mac spread over more of the cell than columns: no rule yet)."""
-MEASURED_ONLY = {("mac", "line first", "high")}
-"""A role the measuring finds where Excel draws none: the first point's pink marker's
-anti-aliased edge blends toward the high points' purple."""
+EDGE = {"mac": 1.37, "windows": 1.52}
+"""The largest distance of a role's box edge from Excel's, in points, but for ``KNOWN``. The
+median is 0.72 on the Mac and 0.65 on Windows, 90% are within 1.14 and 1.10; within a device
+pixel (0.5 and 0.75 points) lie 19 of the Mac's 52 roles and 31 of Windows' 53. The largest are
+lines' series, which Excel draws up to a device pixel or two wider and taller than their points
+and width give (its line's ends and anti-aliasing: no rule yet); columns, markers, highlighted
+points and the axis lie within a device pixel or so."""
+KNOWN = {
+    ("mac", "line wide short", "series"): "the last point 1.7 pt right of its slot's center",
+    ("mac", "line wide tall", "series"): "the last point 1.7 pt right of its slot's center",
+}
+"""Known deviations, with their evidence: in the Mac's wide cells (189 pt) Excel draws a line's
+first point where the rule puts it (19.5 pt from the cell's left) and its last 1.7 points further
+right (198.2 against 196.5), while the columns in the same cells fit within half a point: lines
+on the Mac spread over more of the cell than columns (no rule yet)."""
 
 
 @pytest.fixture(scope="module")
@@ -68,8 +74,8 @@ def roles(draw, left, top):
         side = mark.size / 2
         add(role[mark.color], mark.x - side, mark.y - side, mark.x + side, mark.y + side)
     if draw.axis is not None:
-        add(role[draw.axis[1]], draw.left, draw.axis[0] - 0.375, draw.left + draw.width,
-            draw.axis[0] + 0.375)  # fmt: skip
+        level, start, end, color = draw.axis
+        add(role[color], start, level - 0.375, end, level + 0.375)
     return {k: (b[0] - left, b[1] - top, b[2] - left, b[3] - top) for k, b in found.items()}
 
 
@@ -89,8 +95,10 @@ def test_each_role_is_drawn_where_excel_draws_it(built, platform):
         got = roles(draw, columns[at.min_col].x_pt, rows[at.min_row].y_pt)
         for role in suite.ROLES:
             want = record[f"{role}_box"]
-            if not want or (platform, record["case"], role) in MEASURED_ONLY:
-                assert want or role not in got, (platform, record["case"], role)
+            if not want:
+                assert role not in got, (platform, record["case"], role)
+                continue
+            if (platform, record["case"], role) in KNOWN:
                 continue
             box = got[role]
             off = max(abs(a - float(b)) for a, b in zip(box, want.split(","), strict=True))

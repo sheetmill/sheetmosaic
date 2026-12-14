@@ -2247,12 +2247,15 @@ scale runs from the minimum at the bottom to the maximum at the top (the points'
 group's, or the file's custom values); a column grows from 0 where the scale spans 0, else from
 the extreme nearest 0, which still shows a bar of a device pixel; a win/loss bar fills the upper
 or the lower half; `gap` breaks a line, `zero` takes 0, `span` joins the points; markers are
-squares of 4 device pixels, the highlighted points in their colors; the axis is a line at 0. On
-the Mac (`sparklines`) the same rules hold in points but for the top margin, 5 of its device
-pixels (2.5 points). Each role's box lies within 1.61 points of Excel's on Windows (median
-0.66) and 1.71 on the Mac (median 0.74); the largest are the axis, which Excel runs a device
-pixel past the plot area, and a wide line's last point on the Mac, which Excel draws 1.7 points
-further right (no rule yet). HTML draws the sparklines in one SVG under the drawn objects; the
+squares of 4 device pixels, the highlighted points in their colors; the axis is a line at 0
+from the plot area's left edge to a device pixel past its right edge. On the Mac (`sparklines`)
+the same rules hold in points but for the top margin, 5 of its device pixels (2.5 points). Each
+role's box lies within 1.51 points of Excel's on Windows (median 0.66; 31 of 53 within a device
+pixel) and 1.37 on the Mac (median 0.72; 19 of 52 within a device pixel); the largest are lines,
+which Excel draws up to a device pixel or two larger than their points and width give (no rule
+yet). Known deviation: in the Mac's wide cells Excel draws a line's last point 1.7 points
+further right than its slot's center, its first where the rule puts it, while the columns fit
+(lines on the Mac spread wider than columns; no rule yet). HTML draws the sparklines in one SVG under the drawn objects; the
 other outputs draw none and report each sheet's count as `sparkline`. A sparkline in a cell
 past the range laid out is not drawn.
 

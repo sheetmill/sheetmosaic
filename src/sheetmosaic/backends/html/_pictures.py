@@ -125,10 +125,10 @@ def _sparklines(
         ):
             continue
         if draw.axis is not None:
-            level, color = draw.axis
+            level, start, end, color = draw.axis
             parts.append(
-                f'<line x1="{_px(draw.left * scale)}" y1="{_px(level * scale)}" '
-                f'x2="{_px((draw.left + draw.width) * scale)}" y2="{_px(level * scale)}" '
+                f'<line x1="{_px(start * scale)}" y1="{_px(level * scale)}" '
+                f'x2="{_px(end * scale)}" y2="{_px(level * scale)}" '
                 f'stroke="#{color}" stroke-width="{_px(scale * 0.75)}"/>'
             )
         parts.extend(
