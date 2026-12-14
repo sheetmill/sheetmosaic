@@ -1913,20 +1913,17 @@ location and page fields, the style's elements that cover it, lowest first) and 
 workbook's own or one of Excel's 84 presets, read as a table style's (`_read_tables.read_pivots`,
 kept privately on the sheet as `_pivot_model.PivotPaint`). Each element's cells are split into
 rectangles, each a region whose outer sides draw on its outline and whose inner sides draw
-between its cells; the elements are laid in one order that keeps every cell's, and two that no
-cell holds together stack in ECMA-376's order of table style elements, but for the last column
-and the grand total row, which stack over every other: where two regions meet, the later one's
-side wins (`pivot_styles`, tabular form: a row subheading's line over its subtotal line's, the
-grand total line's over the last subtotal line's). A side an element sets to no line
-(`style="none"`) takes away the line an element below drew there (a header row's `none`
-verticals over the whole table's). Against `pivot_styles` (eight tables in each of four windows,
-both platforms identical): every cell's fill, font color and bold and every edge no text
-crosses as Excel draws them, but where xlio's map leaves out an element beneath the top one:
-the header rows (`headerRow` beneath `firstHeaderCell` and the column subheading), the label
-column (`firstColumn` down the whole of it) and the grand total column's header (no column
-subheading), counted as known deviations in `tests/test_suite_pivot_styles.py`. A table is
-mapped only when its location is a range no larger than the range read or a million cells and
-its header rows and label columns lie inside it; otherwise it paints nothing. A pivot table's
+between its cells; the elements are laid in xlio's order (`PivotCellRegion.ORDER`, captured on
+Windows), which differs from ECMA-376's in three places (column stripes under row stripes,
+stripes under `firstColumn` and `headerRow`, `firstColumn` under `headerRow`): where two
+regions meet, the later one's side wins. A side an element sets to no line (`style="none"`)
+takes away the line an element below drew there (a header row's `none` verticals over the
+whole table's). Against `pivot_styles` (eight tables in each of four windows, both platforms
+identical): every cell's fill, font color and bold and every edge no text crosses as Excel
+draws them. xlio maps no further than the lines a table stores and refuses header offsets past
+its location (a table it refuses paints nothing); what its stored lines one way times the other
+could still ask for is bounded here: no larger than the range read or a million cells
+(`_read_tables._mapped`), else the table paints nothing. A pivot table's
 own formats (`<formats>`, pivot areas) are laid into its cells' styles by a refresh, and Excel
 shows the cells' styles on opening, whatever the formats say, on both platforms
 (`pivot_formats`: a format filling the values red, which no cell carries, draws no red; a value

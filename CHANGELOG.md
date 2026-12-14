@@ -21,9 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as drawn (`slicer`, `timeline`).
 - Pivot tables are drawn in their style, the workbook's own or one of Excel's 84 presets: each
   cell's fill, font and lines from the elements that cover it, as xlio maps the table
-  (`PivotTable.regions`), stacked as Excel stacks them (`pivot_styles`, both platforms). Where
-  xlio's map leaves out an element beneath the top one (the header rows, the label column) the
-  cell is drawn without it. A pivot table's own formats show through its cells' styles, as
+  (`PivotTable.regions`), stacked as Excel stacks them (`pivot_styles`, both platforms: every
+  cell and edge as Excel draws it). A pivot table's own formats show through its cells' styles, as
   Excel shows them on opening (`pivot_formats`).
 - Shapes on the drawing layer: `Sheet.shapes` (`Shape`), placed by the `excel` layout in one
   z-order with the pictures (`RenderedSheet.objects`, `RenderedSheet.shapes`, `ShapeDraw`) and

@@ -20,6 +20,8 @@ import itertools
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
+import xlio
+
 from sheetmosaic._dxf import stack
 from sheetmosaic._fill_border_model import Borders, Side
 from sheetmosaic._model import CellRange, CellStyle, Sheet
@@ -70,42 +72,16 @@ def tables_pass(draft: Draft) -> None:
 
 
 def _order(stacks: Iterable[tuple[str, ...]]) -> list[str]:
-    """The element types of a pivot table in one order that keeps each cell's, lowest first.
+    """The element types a pivot table's cells hold, in the order Excel stacks them.
 
-    xlio gives each cell its elements lowest first (``PivotCellRegion.elements``); every pair a
-    cell orders is kept, and two types no cell holds together stack in ECMA-376's order of
-    table style elements (``PIVOT_ORDER``), but for the last column and the grand total row,
-    which stack over every other as they do in the cells that hold them: where two regions meet,
-    the later one's side wins (capture ``pivot_styles``, tabular form: a row subheading's line
-    over its subtotal line's, the grand total line's over the last subtotal line's).
+    Lowest first, in xlio's order (``PivotCellRegion.ORDER``, captured on Windows), which
+    differs from ECMA-376's (column stripes under row stripes, stripes under ``firstColumn``
+    and ``headerRow``, ``firstColumn`` under ``headerRow``). A type xlio does not order goes
+    last.
     """
-    after: dict[str, set[str]] = {}
-    for kinds in stacks:
-        for k, kind in enumerate(kinds):
-            after.setdefault(kind, set()).update(kinds[k + 1 :])
-    rank = {kind: k for k, kind in enumerate(PIVOT_ORDER)}
-    rank |= {"lastColumn": len(rank), "totalRow": len(rank) + 1}  # over the rest (xlio's regions)
-    placed: list[str] = []
-    waiting = sorted(after, key=lambda kind: rank.get(kind, len(rank)))
-    while waiting:
-        free = next(
-            (k for k in waiting if not any(k in after[o] for o in waiting if o != k)), waiting[0]
-        )
-        placed.append(free)
-        waiting.remove(free)
-    return placed
-
-
-PIVOT_ORDER = (
-    "wholeTable", "headerRow", "totalRow", "firstColumn", "lastColumn", "firstRowStripe",
-    "secondRowStripe", "firstColumnStripe", "secondColumnStripe", "firstHeaderCell",
-    "lastHeaderCell", "firstTotalCell", "lastTotalCell", "firstSubtotalColumn",
-    "secondSubtotalColumn", "thirdSubtotalColumn", "firstSubtotalRow", "secondSubtotalRow",
-    "thirdSubtotalRow", "blankRow", "firstColumnSubheading", "secondColumnSubheading",
-    "thirdColumnSubheading", "firstRowSubheading", "secondRowSubheading", "thirdRowSubheading",
-    "pageFieldLabels", "pageFieldValues",
-)  # fmt: skip
-"""ECMA-376's table style element types in its order (Part 1, §18.18.80)."""
+    found = {kind for kinds in stacks for kind in kinds}
+    rank: dict[str, int] = {kind: k for k, kind in enumerate(xlio.PivotCellRegion.ORDER)}
+    return sorted(found, key=lambda kind: (rank.get(kind, len(rank)), kind))
 
 
 def _rectangles(cells: list[Position]) -> list[CellRange]:

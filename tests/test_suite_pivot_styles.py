@@ -62,37 +62,8 @@ WIDTH = {
 GRIDLINE = {"mac": "D4D4D4", "windows": "E0E0E0"}
 TOLERANCE = 8
 """Per channel, as ``tests/test_table_captures.py``."""
-_HEADERS = (
-    "the region map gives a header row's row-label cell firstHeaderCell and the column subheading "
-    "row firstColumnSubheading with no headerRow beneath them, where Excel draws headerRow "
-    "across both header rows; and firstColumn only on an item's line, where Excel draws it down "
-    "the whole label column (fill, font and lines)"
-)
-_TOTAL_COLUMN = (
-    "and the column subheading over the grand total column's header, where Excel draws none "
-    "(the line below it)"
-)
-KNOWN: dict[tuple[str, str], tuple[int, str]] = {
-    ("presets_1", "fill"): (25, _HEADERS),
-    ("presets_1", "font_color"): (11, _HEADERS),
-    ("presets_1", "bold"): (28, _HEADERS),
-    ("presets_1", "edge"): (43, f"{_HEADERS}, {_TOTAL_COLUMN}"),
-    ("presets_2", "fill"): (28, _HEADERS),
-    ("presets_2", "font_color"): (20, _HEADERS),
-    ("presets_2", "bold"): (20, _HEADERS),
-    ("presets_2", "edge"): (33, _HEADERS),
-    ("forms", "fill"): (29, _HEADERS),
-    ("forms", "font_color"): (19, _HEADERS),
-    ("forms", "bold"): (29, _HEADERS),
-    ("forms", "edge"): (30, _HEADERS),
-    ("flags", "fill"): (16, _HEADERS),
-    ("flags", "font_color"): (8, _HEADERS),
-    ("flags", "bold"): (16, _HEADERS),
-    ("flags", "edge"): (16, _HEADERS),
-}
-"""Known deviations, the same on both platforms: (window, property) to (count, reason). Each
-lies in xlio's region map (``PivotTable.regions``), which this capture shows to leave out
-elements beneath the top one."""
+KNOWN: dict[tuple[str, str], tuple[int, str]] = {}
+"""Known deviations, the same on both platforms: (window, property) to (count, reason)."""
 
 
 def _hex(rgb):
@@ -198,6 +169,5 @@ def test_every_pivot_table_cell_is_displayed_as_excel_displays_it(platform, buil
     REPORT[f"pivot_styles ({platform})"] = (
         f"pivot_styles, Excel for {'Mac' if platform == 'mac' else 'Windows'}: {count['fill']} "
         f"cells' fill, font color and bold and {count['edge']} edges compared, "
-        f"{sum(counts.values())} known deviations, each where xlio's region map leaves out an "
-        "element beneath the top one"
+        f"{sum(counts.values())} known deviations"
     )

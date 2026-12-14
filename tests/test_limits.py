@@ -1261,20 +1261,37 @@ def test_no_mode_allocates_or_fails_by_an_odd_control_number(tmp_path, field):
 # --- pivot tables
 
 
+_LINES = "<i><x/></i>" * 1200
+"""1,200 stored lines: as many row lines and column lines ask for a map of 1.44 million cells."""
+
+
 @pytest.mark.parametrize(
-    ("pattern", "replacement"),
+    ("pattern", "replacement", "painted"),
     [
-        pytest.param(r'<location ref="[^"]*"', '<location ref="A1:XFD1048576"', id="whole sheet"),
-        pytest.param(r'firstDataRow="\d+"', 'firstDataRow="999999"', id="data row past it"),
-        pytest.param(r'firstHeaderRow="\d+"', 'firstHeaderRow="99999999"', id="header past it"),
+        # xlio maps no further than the stored lines: the table is painted, bounded
+        pytest.param(
+            r'<location ref="[^"]*"', '<location ref="A1:XFD1048576"', 8, id="whole sheet"
+        ),
+        pytest.param(r'firstDataRow="\d+"', 'firstDataRow="999999"', 7, id="data row past it"),
+        pytest.param(r'firstHeaderRow="\d+"', 'firstHeaderRow="99999999"', 8, id="header past it"),
+        pytest.param(
+            r'<location ref="[^"]*"(.*?)<rowItems[^>]*>.*?</rowItems>(.*?)'
+            r"<colItems[^>]*>.*?</colItems>",
+            rf'<location ref="A1:XFD1048576"\1<rowItems count="1200">{_LINES}</rowItems>\2'
+            rf'<colItems count="1200">{_LINES}</colItems>',
+            7,
+            id="many lines",
+        ),
     ],
 )
 @bounded
-def test_a_pivot_table_cannot_ask_for_a_huge_map_of_its_cells(tmp_path, pattern, replacement):
+def test_a_pivot_table_cannot_ask_for_a_huge_map_of_its_cells(
+    tmp_path, pattern, replacement, painted
+):
     suite = pytest.importorskip("capture.pivot_styles")
     path = suite.build(tmp_path)[0]
     part = "xl/pivotTables/pivotTable1.xml"
-    rewrite(path, part, lambda t: re.sub(pattern, replacement, t, count=1))
+    rewrite(path, part, lambda t: re.sub(pattern, replacement, t, count=1, flags=re.S))
     sheet = sheetmosaic.read(path, sheet="Sheet", ref="A1:Z40")
-    # the crafted table paints nothing; the other seven of the window are styled
-    assert len(sheet._pivots) == len(suite.WINDOWS["presets_1"]) - 1
+    # a crafted table paints nothing, or no more than its stored lines; the window's others do
+    assert len(sheet._pivots) == painted

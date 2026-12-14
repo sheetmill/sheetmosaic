@@ -89,7 +89,10 @@ def read_pivots(
             continue
         if not _mapped(table, ref):
             continue
-        regions = table.regions()
+        try:
+            regions = table.regions()
+        except ValueError:  # header offsets past its location: a file at odds with itself
+            continue
         cells = {
             position: kinds
             for position, region in regions.items()
@@ -105,15 +108,17 @@ def read_pivots(
 
 
 REGION_CELLS = 1 << 20
-"""The cells of a pivot table's location mapped whatever the range read: one full column. A
-larger location is mapped only when the range read is as large."""
+"""The cells of a pivot table mapped whatever the range read: one full column. A larger map is
+made only when the range read is as large."""
 
 
 def _mapped(table: Any, ref: CellRange) -> bool:
     """Whether the table's cells are mapped (``PivotTable.regions``, a record a cell).
 
-    Mapped: a location that is a range no larger than ``ref`` or ``REGION_CELLS``, whose header
-    rows and label columns lie inside it.
+    xlio maps no further than the lines the table stores (its header rows and row lines, its
+    label columns and column lines) and refuses header offsets past its location; what that
+    leaves, the stored lines one way times the other, is bounded here: no larger than ``ref``
+    or ``REGION_CELLS``.
     """
     location = table.location
     try:
@@ -121,15 +126,10 @@ def _mapped(table: Any, ref: CellRange) -> bool:
     except (TypeError, ValueError):
         return False
     rows, columns = box.max_row - box.min_row + 1, box.max_col - box.min_col + 1
+    tall = min(rows, max(location.first_data_row + len(table.row_items), 1))
+    wide = min(columns, location.first_data_column + max(len(table.column_items), 1))
     area = (ref.max_row - ref.min_row + 1) * (ref.max_col - ref.min_col + 1)
-    if rows * columns > max(area, REGION_CELLS):
-        return False
-    offsets = (location.first_header_row, location.first_data_row, location.first_data_column)
-    return all(isinstance(v, int) for v in offsets) and (
-        0 <= location.first_header_row < rows
-        and 0 <= location.first_data_row < rows
-        and 0 <= location.first_data_column < columns
-    )
+    return bool(tall * wide <= max(area, REGION_CELLS))
 
 
 def _cleared(dxf: Any) -> frozenset[str]:
