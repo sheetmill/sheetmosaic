@@ -358,9 +358,9 @@ def _named(objects: tuple[Drawn, ...]) -> list[Drawn]:
     return found
 
 
-def colors() -> dict[str, tuple[int, int, int]]:
+def colors(cases: tuple[Case, ...] = CASES) -> dict[str, tuple[int, int, int]]:
     """Each object's color, by name (members too; groups get none)."""
-    names = [o.name for case in CASES for o in _named(case.objects) if not isinstance(o, Group)]
+    names = [o.name for case in cases for o in _named(case.objects) if not isinstance(o, Group)]
     if len(names) > len(COLORS) or len(set(names)) != len(names):
         raise ValueError("every object needs a color of its own and a name of its own")
     return dict(zip(names, COLORS, strict=False))
@@ -375,15 +375,15 @@ def _colored(obj: Drawn, shade: dict[str, tuple[int, int, int]]) -> Drawn:
     return replace(obj, image=png(4, 4, (rgb,)))
 
 
-def objects() -> list[Drawn]:
+def objects(cases: tuple[Case, ...] = CASES) -> list[Drawn]:
     """Every case's objects, in z-order, in their colors."""
-    shade = colors()
-    return [_colored(obj, shade) for case in CASES for obj in case.objects]
+    shade = colors(cases)
+    return [_colored(obj, shade) for case in cases for obj in case.objects]
 
 
-def measured() -> list[str]:
+def measured(cases: tuple[Case, ...] = CASES) -> list[str]:
     """Every cell whose geometry the measuring reads: A1 and each region's corners."""
-    return ["A1", *dict.fromkeys(cell for case in CASES for cell in case.region)]
+    return ["A1", *dict.fromkeys(cell for case in cases for cell in case.region)]
 
 
 def fill(ws: Any) -> list[str]:
@@ -393,11 +393,11 @@ def fill(ws: Any) -> list[str]:
     return measured()
 
 
-def postprocess(window: str) -> Callable[[Path], None]:
+def postprocess(window: str, cases: tuple[Case, ...] = CASES) -> Callable[[Path], None]:
     """The edit that adds the drawing and sets the workbook's ``showObjects``."""
 
     def edit(path: Path) -> None:
-        add_pictures(path, objects())
+        add_pictures(path, objects(cases))
         if window == "all":
             return
         with zipfile.ZipFile(path) as archive:
@@ -448,16 +448,16 @@ def run() -> None:
     write()
 
 
-def measure(cap: Any, window: str) -> list[dict[str, str]]:
+def measure(cap: Any, window: str, cases: tuple[Case, ...] = CASES) -> list[dict[str, str]]:
     """A window's records: one an object, its case's ink on each."""
     from capture.picture_place import _gridline
 
     origin = cap.geometry["A1"]
     scale = cap.grid.scale_x or cap.grid.scale
-    shade = colors()
+    shade = colors(cases)
     known = list(shade.values())
     records = []
-    for case in CASES:
+    for case in cases:
         first, last = case.region
         left, top = _gridline(cap, first)
         right, bottom = round(cap.edge(last, "right")), round(cap.edge(last, "bottom"))

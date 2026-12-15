@@ -98,6 +98,7 @@ Groups:
 - ``controls``: the screen suite ``controls``' three windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
+- ``group_nesting``: the screen suite ``group_nesting``'s window, as ``drawing_layers``'.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
 - ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
 - ``empty_styles``: the screen suite ``empty_styles``'s window, as ``cf_bars``'; the gray is
@@ -146,6 +147,7 @@ from capture import (
     empty_styles,
     fills,
     font_cut,
+    group_nesting,
     merge_rows,
     note_boxes,
     note_marks,
@@ -222,6 +224,7 @@ GROUPS = {
     "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
+    "group_nesting": ("group_nesting",),
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
@@ -332,6 +335,10 @@ PURPOSES = {
     "drawing_layers": "sheetmosaic capture group drawing_layers: window pictures at zoom 100 of "
     "shapes, pictures and groups overlapping in z-order, under each anchor kind, hidden, grouped, "
     "turned and flipped, in three workbooks, one for each showObjects (suite drawing_layers)",
+    "group_nesting": "sheetmosaic capture group group_nesting: a window picture at zoom 100 of "
+    "groups nested up to three deep, turned, flipped and scaled at each level, a member turned in "
+    "a group scaled unevenly, a child space off zero and a picture in a turned group (suite "
+    "group_nesting)",
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
@@ -594,6 +601,20 @@ WINDOWS_OF = {
             postprocess=drawing_layers.postprocess(window),
         )
         for window in drawing_layers.WINDOWS
+    ),
+    "group_nesting": (
+        Window(
+            "group_nesting",
+            group_nesting.fill,
+            (*group_nesting.measured_layers(group_nesting.CASES), "AM1"),
+            group_nesting.MARKERS,
+            group_nesting.ZOOMS,
+            group_nesting.measure,
+            group_nesting.COLUMNS,
+            "AM1",  # above AM2: no object reaches column AM
+            name="group_nesting",
+            postprocess=group_nesting.postprocess,
+        ),
     ),
     "cf_package": tuple(
         Window(
