@@ -116,3 +116,15 @@ def test_excel_refuses_a_custom_timeline_style_of_the_timelines_own_elements():
             refused = [r for r in rows if r.startswith("timelines_items\t")]
             assert refused, path
             assert all("\trefused: " in r for r in refused), path
+
+
+def test_excel_opens_a_custom_timeline_style_saved_as_excel_saves_it():
+    """The same styles with the timeline's own elements in ``x15:dxfs`` (window
+    ``timelines_saved``): Excel opens the workbook and draws them on both platforms."""
+    import gzip
+
+    for path in TIMELINES.values():
+        with gzip.open(path, "rt", encoding="utf-8") as lines:
+            rows = [r for r in lines.read().splitlines() if r.startswith("timelines_saved\t")]
+        assert rows, path
+        assert not any("\trefused: " in r for r in rows), path

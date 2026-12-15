@@ -69,7 +69,7 @@ def test_a_custom_style_s_part_not_drawn_is_reported(books, tmp_path):
     slicers.write_bytes(books[0].read_bytes())
     timelines.write_bytes(books[1].read_bytes())
     hovered = {"Mine": {"hoveredSelectedItemWithData": _dxf(fill="FF0000")}}
-    blocks = {"Mine": {"selectedTimeBlock": _dxf(fill="FF0000")}}
+    blocks = {"Mine": {"selectedTimeBlock": _dxf(fill="FF0000", border="000000")}}  # a border
     rewrite(slicers, "xl/styles.xml", lambda t: style_xml(t, "slicers", hovered))
     rewrite(timelines, "xl/styles.xml", lambda t: style_xml(t, "timelines", blocks, saved=True))
     rewrite(slicers, "xl/slicers/slicer1.xml", lambda t: t.replace("SlicerStyleLight1", "Mine", 1))
@@ -77,6 +77,53 @@ def test_a_custom_style_s_part_not_drawn_is_reported(books, tmp_path):
             lambda t: t.replace("TimeSlicerStyleLight1", "Mine", 1))  # fmt: skip
     assert "slicer.style" in _codes(sheetmosaic.read(slicers, sheet="Sheet").layout("excel"))
     assert "timeline.style" in _codes(sheetmosaic.read(timelines, sheet="Sheet").layout("excel"))
+
+
+def _in_style(books, tmp_path, elements):
+    from capture.slicer_styles import style_xml
+
+    path = tmp_path / "t.xlsx"
+    path.write_bytes(books[1].read_bytes())
+    rewrite(path, "xl/styles.xml",
+            lambda t: style_xml(t, "timelines", {"Mine": elements}, saved=True))  # fmt: skip
+    # T3, at months: a selection of several periods, with gaps between them
+    rewrite(path, "xl/timelines/timeline1.xml",
+            lambda t: t.replace('level="2" selectionLevel="2" style="TimeSlicerStyleLight1"',
+                                'level="2" selectionLevel="2" style="Mine"'))  # fmt: skip
+    return sheetmosaic.read(path, sheet="Sheet").layout("excel")
+
+
+def test_a_custom_timeline_style_s_own_elements_are_drawn_unreported(books, tmp_path):
+    from capture.slicer_styles import _dxf
+
+    laid = _in_style(books, tmp_path, {
+        "selectedTimeBlock": _dxf(fill="FFC000"), "unselectedTimeBlock": _dxf(fill="DDEBF7"),
+        "selectedTimeBlockSpace": _dxf(fill="FFE699"), "selectionLabel": _dxf(font="C00000"),
+        "timeLevel": _dxf(font="0070C0", bold=True),
+    })  # fmt: skip
+    assert "timeline.style" not in _codes(laid)
+    [draw] = [d for d in laid.timelines if d.timeline.style == "Mine"]
+    fills = [p.fill.color for p in draw.parts if p.fill is not None]
+    assert {"FFC000", "DDEBF7", "FFE699"} <= set(fills)
+    picked = [p for p in draw.parts if getattr(p.fill, "color", None) == "FFC000"]
+    spaces = [p for p in draw.parts if getattr(p.fill, "color", None) == "FFE699"]
+    assert len(picked) == 1
+    # a space after every chosen tile, the last one's too, each inside or at the selection's end
+    xs = [v for c, vs in picked[0].path if c != "close" for v in vs[0::2]]
+    for space in spaces:
+        x = min(v for c, vs in space.path if c != "close" for v in vs[0::2])
+        assert min(xs) < x <= max(xs) + 0.5
+    assert max(xs) <= max(v for c, vs in spaces[-1].path if c != "close" for v in vs[0::2])
+    label, level = draw.text[-2:]
+    assert (label.color, level.color, level.font.bold) == ("C00000", "0070C0", True)
+
+
+def test_an_unset_block_draws_nothing_of_its_own(books, tmp_path):
+    from capture.slicer_styles import _dxf
+
+    laid = _in_style(books, tmp_path, {"selectedTimeBlock": _dxf(fill="FF0000")})
+    [draw] = [d for d in laid.timelines if d.timeline.style == "Mine"]
+    assert [p.fill.color for p in draw.parts if p.fill is not None] == ["FF0000"]
 
 
 def test_a_style_no_one_defines_is_drawn_as_excel_draws_it_unreported(books, tmp_path):

@@ -2594,11 +2594,20 @@ button's element gives its fill, border and text (`_slicer_draw.custom_style`,
 `_timeline_draw._custom`). A style name neither the workbook nor Excel defines draws a slicer
 with its frame, header line and every button's border in accent 1, every button white with its
 text in text 1 whatever its state (`_slicer_draw.MISSING`), and a timeline in Excel's default
-style. Excel refuses to open a workbook whose custom style holds a list of elements that is
-present and empty, and one whose custom timeline style sets the timeline's own elements (its
-labels and blocks) as [MS-XLSX] describes them, on both platforms; what such a style sets is
-not drawn and reported (`timeline.style`), as are a slicer style's hovered buttons (never shown
-on opening), underlines, strikethrough, sizes and fills other than solid (`slicer.style`).
+style. A custom timeline style's own elements are saved in a list of formats of their own
+(`x15:dxfs`, numbered from the style's last element to its first, which xlio reads); as captured
+on both platforms (`slicer_styles`' window `timelines_saved`): the selected blocks take their
+element's fill, solid, in place of the built-in gradient, the unselected blocks theirs, and the
+gap after each selected block (the last one's too) the selected blocks' space's, where the gaps
+between unselected blocks show the whole's fill; the selection label and the level name take
+their elements' font color, bold and italic (`_timeline_draw.ELEMENTS`). Excel refuses to open a
+workbook whose custom style holds a list of elements that is present and empty, and one whose
+custom timeline style sets the timeline's own elements as [MS-XLSX] describes them (in the slicer
+styles' list), on both platforms. Not drawn and reported (`timeline.style`): a border or a font
+on a block, a fill on a label, and the period labels' fonts (the labels themselves are not
+drawn, `timeline.parts`); a slicer style's hovered buttons (never shown on opening), and in
+either kind underlines, strikethrough, sizes and fills other than solid (`slicer.style`,
+`timeline.style`).
 
 ## 5. Reading
 

@@ -15,10 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   HTML in Excel's fourteen built-in slicer and twelve built-in timeline styles, as Excel draws
   them on each platform (`slicers`, `timelines`), and in the workbook's own styles: the whole's
   fill and border, the header's band and caption, each button's fill, border and text, what a
-  style leaves unset drawing nothing of its own (`slicer_styles`, both platforms). A slicer's
-  header buttons, a timeline's scroll position, period labels and menus, and what a custom style
-  sets that is not drawn (a hovered button, a timeline's own elements) are approximated and
-  reported (`slicer.header`, `timeline.parts`, `slicer.style`, `timeline.style`); a slicer or timeline
+  style leaves unset drawing nothing of its own, and a custom timeline style's own elements (its
+  selected and unselected blocks, the space after each selected block, the selection label's and
+  the level name's fonts), read from the list Excel saves them in (`slicer_styles`, both
+  platforms). A slicer's header buttons, a timeline's scroll position, period labels and menus,
+  and what a custom style sets that is not drawn (a hovered button, a block's border, a period
+  label's font) are approximated and reported (`slicer.header`, `timeline.parts`, `slicer.style`, `timeline.style`); a slicer or timeline
   that cannot be read is reported (`slicer.unread`, `timeline.unread`). The census counts them
   as drawn (`slicer`, `timeline`); the box a timeline's file holds for applications without
   timelines, which Excel does not draw, is no longer counted as a shape not shown
