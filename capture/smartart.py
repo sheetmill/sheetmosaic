@@ -93,6 +93,14 @@ def fill(ws: Any) -> list[str]:
     return [CONTROL, *(cell for case in CASES for cell in case.region)]
 
 
+def span() -> list[str]:
+    """Every cell from A1 to the control cell's column and the last marker's row: the cells whose
+    geometry the measure may need (each diagram's anchor), as the job reads its whole span."""
+    last_column, _ = _split(CONTROL)
+    _, last_row = _split(MARKERS[1])
+    return [_name(c, r) for r in range(last_row + 1) for c in range(last_column + 1)]
+
+
 def postprocess(path: Path) -> None:
     """On the Mac: the workbook Excel for Windows saved (``MADE``) in place of the built one."""
     path.write_bytes(MADE.read_bytes())
@@ -362,7 +370,7 @@ def run() -> None:
 
     if not MADE.exists():
         raise SystemExit(f"{MADE} is missing: Excel for Windows makes it (capture job smartart)")
-    capture(fill, cells=fill(None), out=BUILD_DIR, markers=MARKERS, zooms=ZOOMS,
+    capture(fill, cells=span(), out=BUILD_DIR, markers=MARKERS, zooms=ZOOMS,
             name="smartart", postprocess=postprocess)  # fmt: skip
     write()
 
