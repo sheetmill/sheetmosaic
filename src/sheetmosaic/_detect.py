@@ -574,7 +574,7 @@ def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> Non
             code = "drawing.chart"
         elif uri.endswith("/slicer") or uri.endswith("/timeslicer"):
             code = None  # read (Sheet.slicers, Sheet.timelines)
-        elif uri.endswith("/diagram") and any(_local(c)[0] == "relIds" for c in data or ()):
+        elif uri.endswith("/diagram") and _has_ids(data):
             code = None  # its saved drawing's shapes read, else counted from xlio's objects
         else:
             code = "drawing.other"
@@ -590,6 +590,11 @@ def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> Non
         code = "drawing.other"
     if code:
         counts[code] = counts.get(code, 0) + 1
+
+
+def _has_ids(data: ET.Element | None) -> bool:
+    """Whether a diagram's graphic data names its parts (``dgm:relIds``)."""
+    return data is not None and any(_local(c)[0] == "relIds" for c in data)
 
 
 def _xfrm(item: ET.Element, name: str, x: str, y: str) -> tuple[float, float] | None:
