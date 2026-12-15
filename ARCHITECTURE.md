@@ -2108,9 +2108,11 @@ drawn (a two-cell anchor of no size, or one wholly in hidden rows or columns); a
 at its corner at its own size (from the next visible row or column where its cell is hidden); an
 absolute one at its position from the sheet's corner, whatever is hidden; `editAs` changes nothing
 on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
-on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a box's
-top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
-median of each), its sides at the layout's on both; the layout
+on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a row's
+top being the first pixel row of the gridline above it (where Excel draws the row's fill and a
+shape anchored at the row's top: xlformat's CAPTURING item 159; the Mac's gridline is two device
+pixels, Windows' one), a box's edges lie at the layout's on both platforms (the median of each),
+a quarter-point offset on the Mac a quarter point below; the layout
 keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
 range extends the range, as spilled text does (`range_edge`, §4.1): empty columns and rows
 (`RenderedRow.added`) at the file's sizes, the defaults where it states none and none for a
@@ -2306,8 +2308,8 @@ the page.
 
 Measured as the capture measures Excel's window (`tests/shape_raster.py` draws each region in
 device pixels, gridlines included, since a light shadow over a gridline reads as shadow), each
-role's box lies within 0.97 pt of Excel's on the Mac (median 0.46: the Mac's device pixel up and
-left, as for pictures) and 0.84 on Windows (median 0.03), its area within 7% (median 0.1%).
+role's box lies within 0.97 pt of Excel's on the Mac (median 0.05) and 0.84 on Windows (median
+0.03), its area within 7% (median 0.1%).
 Known deviations: on Windows a line with an end draws about a sixth of a device pixel wider
 along its length (its area 6% over), and the open arrow's lower arm reaches two device pixels
 lower; a thin outline that is curved or turned covers up to 31% less or 12% more area, as the
