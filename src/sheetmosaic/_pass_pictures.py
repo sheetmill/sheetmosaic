@@ -420,7 +420,10 @@ def _member(
     outermost group; the member's own frame for a group inside it), and its center is flipped and
     turned about the group's center as the group is; its turn and flips compose with the
     group's. As captured on Windows (``windows/drawing_layers``: a group turned 90 degrees fills
-    its anchor's box, a flip mirrors the members' places). The box returned is the one whose
+    its anchor's box, a flip mirrors the members' places). A group inside a group turned 45 to 135
+    or 225 to 315 degrees takes its parent's scales swapped (points per unit of child space
+    across and down), as a turned object's anchor holds its box swapped (captured on both
+    platforms, ``group_nesting``). The box returned is the one whose
     frame (``frame``) is the member's.
     """
     left, top, width, height = box
@@ -430,7 +433,7 @@ def _member(
     cx, cy = left + width / 2, top + height / 2
     outer: Orientation = (groups[0][1] % 360, groups[0][2], groups[0][3])
     w, h = (height, width) if _swapped(outer[0]) else (width, height)
-    for k, (fraction, *_) in enumerate(groups):
+    for k, (fraction, *_, aspect) in enumerate(groups):
         fx, fy, fw, fh = fraction
         # the child's center in the group's frame, unturned, from the frame's center
         dx, dy = (fx + fw / 2 - 0.5) * w, (fy + fh / 2 - 0.5) * h
@@ -443,8 +446,13 @@ def _member(
             cx + dx * math.cos(turn) - dy * math.sin(turn),
             cy + dx * math.sin(turn) + dy * math.cos(turn),
         )
-        w, h = fw * w, fh * h
         inner = groups[k + 1] if k + 1 < len(groups) else None
+        if inner is not None and _swapped(inner[1] % 360) and w > 0 and h > 0:
+            # a group turned a quarter takes its parent's scales swapped, as an anchor's box is
+            ratio = h / w * aspect
+            w, h = fw * w * ratio, fh * h / ratio
+        else:
+            w, h = fw * w, fh * h
         outer = _compose(outer, (inner[1], inner[2], inner[3]) if inner else own)
     if _swapped(outer[0]):
         w, h = h, w

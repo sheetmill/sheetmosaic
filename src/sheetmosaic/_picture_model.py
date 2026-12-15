@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 import xlio
 
-_GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool]
+_GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool, float]
 """As ``_shape_model.GroupLevel`` (a model module imports no other)."""
 
 

@@ -24,21 +24,16 @@ CAPTURES = {
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "group_nesting.tsv",
 }
 EDGE = 1.2
-"""The largest distance of a member's box edge from Excel's, in points. On Windows the median is
-0.27 and 90% are within 0.78; the largest, 1.13, are the edges of members turned 20 to 30
-degrees, which Excel anti-aliases over a pixel more than the layout's box."""
+"""The largest distance of a member's box edge from Excel's, in points. The largest, 1.13 on both
+platforms, are edges of members turned 20 to 30 degrees, which Excel anti-aliases over a pixel
+more than the layout's box, and on the Mac the members of groups three deep."""
 AREA = 0.09
-"""The largest share by which a member's area differs. On Windows the median is 1.7% and 90% are
-within 4.3%; the largest, 8.6%, is a member turned in a group scaled unevenly."""
-KNOWN = {
-    "turned in turned: member",
-    "turned 90 twice: member",
-    "picture in a turned group: picture",
-}
-"""Known deviations: a member of a turned group inside another group, which Excel places up to 36
-points from where the layout composes the two groups' turns (no rule yet; the layout's
-composition holds for a member of one turned group, ``drawing_layers``, and for flips at every
-level here)."""
+"""The largest share by which a member's area differs; the largest, 8.6% on Windows, is a member
+turned in a group scaled unevenly."""
+OUTLIERS = {("mac", "scaled both ways: member"): (3.0, 0.36)}
+"""Beyond the tolerances, each with its own bounds (edge, area): on the Mac a member of a group
+scaled unevenly inside a group scaled the other way draws 7 points tall where Windows and the
+layout give it 9.4 (no rule yet)."""
 
 
 @pytest.fixture(scope="module")
@@ -60,22 +55,20 @@ def captured(platform):
 def test_each_member_shows_where_excel_shows_it(built, platform):
     rows = captured(platform)
     rendered = sheetmosaic.read(built, platform=platform, ref="A1:AN40").layout("excel")
-    edges, areas, known = [], [], 0
+    edges, areas, outliers = [], [], 0
     for row in rows:
         got = shown(rendered, _region(rendered, row["region"])).get(row["object"])
         assert got is not None, (platform, row["object"])
         near = [abs(got[i] - float(row[c])) for i, c in enumerate(suite.COLUMNS[6:10])]
         share = abs(got[4] - float(row["area"])) / float(row["area"])
-        if row["object"] in KNOWN:
-            assert max(near) > EDGE, ("a known deviation now holds", row["object"])
-            known += 1
-            continue
-        assert max(near) <= EDGE, (platform, row["object"], near)
-        assert share <= AREA, (platform, row["object"], share)
+        edge, area = OUTLIERS.get((platform, row["object"]), (EDGE, AREA))
+        outliers += (platform, row["object"]) in OUTLIERS
+        assert max(near) <= edge, (platform, row["object"], near)
+        assert share <= area, (platform, row["object"], share)
         edges += near
         areas.append(share)
     REPORT[f"group_nesting ({platform})"] = (
         f"group_nesting, Excel for {'Mac' if platform == 'mac' else 'Windows'}: {len(areas)} "
         f"members of nested groups where Excel shows them, edges within {max(edges):.2f} pt "
-        f"(median {statistics.median(edges):.2f}); {known} known deviations"
+        f"(median {statistics.median(edges):.2f}); {outliers} named outliers"
     )

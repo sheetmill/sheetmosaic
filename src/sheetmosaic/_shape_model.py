@@ -11,10 +11,10 @@ if TYPE_CHECKING:
     from sheetmosaic._model import Font
     from sheetmosaic._rendered import TextRun
 
-GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool]
+GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool, float]
 """One group an object lies in, from the outermost: the object's (or the inner group's) frame as
-fractions of the group's box (xlio's ``DrawingObject.frame``), and the group's rotation and
-flips."""
+fractions of the group's box (xlio's ``DrawingObject.frame``), the group's rotation and flips,
+and its child space's width over its height (``chExt``; 1 where it has none)."""
 
 
 @dataclass(frozen=True, slots=True)

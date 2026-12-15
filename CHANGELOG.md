@@ -71,7 +71,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   in HTML and left out by the other outputs; a VML control the reader does not read (an edit
   box, a dialog's frame) is reported as `drawing.other`.
 - Pictures and shapes inside groups are drawn, placed in their group's box as its turn and flips
-  place them (`PictureDraw` and `ShapeDraw` carry the `rotation`, `flip_h` and `flip_v` drawn).
+  place them (`PictureDraw` and `ShapeDraw` carry the `rotation`, `flip_h` and `flip_v` drawn),
+  groups inside groups too, at any depth, a group turned a quarter inside another taking its
+  parent's scales swapped as Excel does (`group_nesting`, both platforms).
   A group's member without a frame of its own is reported (`drawing.picture`, `drawing.shape`).
 - Sparklines: `Sheet.sparkline_groups` (`SparklineGroup`), their data read from their own sheet or
   another worksheet of the book, laid out in their cells by the `excel` layout

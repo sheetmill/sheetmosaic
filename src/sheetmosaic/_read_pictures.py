@@ -56,10 +56,11 @@ def read_drawing(
             level = groups
             hidden = group_hidden or item.hidden
             inner = []
+            aspect = _child_aspect(item.element)
             for member in item.children:
                 if member.frame is None:
                     continue
-                frame = (member.frame, item.rotation, item.flip_h, item.flip_v)
+                frame = (member.frame, item.rotation, item.flip_h, item.flip_v, aspect)
                 inner.append((member, (*level, frame), hidden))
             todo.extend(reversed(inner))
             continue
@@ -74,6 +75,24 @@ def read_drawing(
             continue
         order += 1
     return tuple(pictures), tuple(shapes), controls
+
+
+def _child_aspect(element: Any) -> float:
+    """A group's child space's width over its height (``a:chExt``), 1 where it gives none."""
+    properties = (
+        next((c for c in element if _local(c) == "grpSpPr"), None) if element is not None else None
+    )
+    xfrm = (
+        next((c for c in properties if _local(c) == "xfrm"), None)
+        if properties is not None
+        else None
+    )
+    extent = next((c for c in xfrm if _local(c) == "chExt"), None) if xfrm is not None else None
+    try:
+        cx, cy = int(extent.get("cx", "")), int(extent.get("cy", ""))  # type: ignore[union-attr]
+    except (AttributeError, ValueError):
+        return 1.0
+    return cx / cy if cx > 0 and cy > 0 else 1.0
 
 
 def control_entry(item: xlio.DrawingObject) -> int | None:
