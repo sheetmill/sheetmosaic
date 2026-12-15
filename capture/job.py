@@ -99,6 +99,10 @@ Groups:
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``group_nesting``: the screen suite ``group_nesting``'s window, as ``drawing_layers``'.
+- ``smartart``: the screen suite ``smartart``'s window: its six diagrams inserted
+  (``add_smartart``), the workbook saved as a copy and the copy opened in its place before the
+  view; ``read`` keeps the copy as ``tests/files/excel_smartart.xlsx`` (without the personal
+  items Excel saves), then measures the picture against it.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
 - ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
 - ``empty_styles``: the screen suite ``empty_styles``'s window, as ``cf_bars``'; the gray is
@@ -169,6 +173,7 @@ from capture import (
     shape_theme,
     slicer_styles,
     slicers,
+    smartart,
     sparkline_reach,
     sparklines,
     stored_rows,
@@ -225,6 +230,7 @@ GROUPS = {
     "picture_zoom": ("picture_zoom",),
     "drawing_layers": ("drawing_layers",),
     "group_nesting": ("group_nesting",),
+    "smartart": ("smartart",),
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
@@ -335,6 +341,10 @@ PURPOSES = {
     "drawing_layers": "sheetmosaic capture group drawing_layers: window pictures at zoom 100 of "
     "shapes, pictures and groups overlapping in z-order, under each anchor kind, hidden, grouped, "
     "turned and flipped, in three workbooks, one for each showObjects (suite drawing_layers)",
+    "smartart": "sheetmosaic capture group smartart: a window picture at zoom 100 of six SmartArt "
+    "diagrams Excel inserts (Basic Block List, Basic Process, Basic Cycle, Organization Chart, "
+    "Basic Venn, Alternating Picture Blocks), from the copy Excel saved and reopened "
+    "(suite smartart)",
     "group_nesting": "sheetmosaic capture group group_nesting: a window picture at zoom 100 of "
     "groups nested up to three deep, turned, flipped and scaled at each level, a member turned in "
     "a group scaled unevenly, a child space off zero and a picture in a turned group (suite "
@@ -419,6 +429,8 @@ class Window:
     refused: Callable[[str], dict[str, str]] | None = None
     """The record of a window whose workbook Excel refuses, from Excel's message; without it a
     refusal ends the read."""
+    setup: Callable[[], list[dict[str, Any]]] | None = None
+    """Steps between ``open`` and the first view: what only Excel can add to the workbook."""
 
     @property
     def stem(self) -> str:
@@ -601,6 +613,20 @@ WINDOWS_OF = {
             postprocess=drawing_layers.postprocess(window),
         )
         for window in drawing_layers.WINDOWS
+    ),
+    "smartart": (
+        Window(
+            "smartart",
+            smartart.fill,
+            tuple(smartart.fill(None)),
+            smartart.MARKERS,
+            smartart.ZOOMS,
+            smartart.measure,
+            smartart.COLUMNS,
+            smartart.CONTROL,
+            name="smartart",
+            setup=smartart.steps,
+        ),
     ),
     "group_nesting": (
         Window(
@@ -1023,6 +1049,7 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
     park = {"op": "view", "sheet": SHEET, "select": f"{SHEET}!{PARK}"}
     steps: list[dict[str, Any]] = [
         {"op": "open"},
+        *(window.setup() if window.setup is not None else ()),
         {**park, "zoom": window.zooms[0], "scroll_row": 1, "scroll_column": 1},
         {"op": "read", "id": "geometry", "range": span,
          "props": ["left", "top", "width", "height", "text"]},
@@ -1361,6 +1388,16 @@ def _saved_rows_workbooks(files: Path) -> list[dict[str, Any]]:
             ],
         }
     ]
+
+
+def _keep_smartart(result: Path) -> None:
+    """The copy Excel saved (the result's artifacts) kept as ``smartart.MADE``, scrubbed."""
+    from capture.excel_saved import scrub
+
+    copies = sorted(result.rglob(smartart.SAVED))
+    if len(copies) != 1:
+        raise ValueError(f"expected one {smartart.SAVED} in {result}, found {len(copies)}")
+    scrub(copies[0], smartart.MADE)
 
 
 def _read_saved_rows(
@@ -1824,6 +1861,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
         else:
+            if group == "smartart":
+                _keep_smartart(result)
             written = _read_windows(group, outcome, manifest_doc, result, folder)
         shutil.copyfile(job / "job.json", folder / f"{group}.job.json")
         return written
