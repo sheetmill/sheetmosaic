@@ -184,7 +184,8 @@ def _extent(frame: Any) -> tuple[float, float] | None:
         return None
     for node in element.iter():
         if node.tag.endswith("}ext") and node.get("cx") and node.get("cy"):
-            return float(node.get("cx")), float(node.get("cy"))
+            size = float(node.get("cx")), float(node.get("cy"))
+            return size if size[0] > 0 and size[1] > 0 else None  # Excel saves zero in a sheet
     return None
 
 
@@ -239,17 +240,20 @@ def measure(cap: Any) -> list[dict[str, str]]:
                 records.append(record)
                 continue
             later = [b for _, b in shapes[k + 1 :] if b is not None]
-            seed = _seed(cap, box, later, px)
-            if seed is None:
+            seeds = _seeds(cap, box, later, px)
+            if not seeds:
                 record["fill"] = "covered"
                 records.append(record)
                 continue
-            color = cap.image.pixel(*seed)
+            color = cap.image.pixel(*seeds[0])
             record["fill"] = "".join(f"{c:02X}" for c in color)
             if not _far(color, paper, 24):
                 records.append(record)  # no fill: nothing to bound
                 continue
-            pixels = _component(cap, seed, color, start, bound)
+            pixels: list[tuple[int, int]] = []
+            for seed in seeds:  # a seed in a letter's counter adds no more than the counter
+                if seed not in pixels:
+                    pixels += _component(cap, seed, color, start, bound)
             xs = [p[0] for p in pixels]
             ys = [p[1] for p in pixels]
             left, top, right, bottom = min(xs), min(ys), max(xs) + 1, max(ys) + 1
@@ -257,6 +261,9 @@ def measure(cap: Any) -> list[dict[str, str]]:
                           right=pt(right, gx, x0), bottom=pt(bottom, gy, y0))  # fmt: skip
             inside = set(pixels)
             lines = []
+            if not _has_text(shape):
+                records.append(record)
+                continue
             for band_top, band_bottom in _bands(cap, color, inside, (left, top, right, bottom)):
                 found = [x for y in range(band_top, band_bottom) for x in range(left, right)
                          if (x, y) not in inside and _far(cap.image.pixel(x, y), color, 100)
@@ -270,8 +277,13 @@ def measure(cap: Any) -> list[dict[str, str]]:
     return records
 
 
-def _seed(cap: Any, box: tuple[float, float, float, float], later: list, px: Any) -> Any:
-    """A pixel well inside the shape that no later shape's box covers, nearest its middle."""
+def _has_text(shape: Any) -> bool:
+    body = shape.shape.text if shape.shape is not None else None
+    return body is not None and any(run.text.strip() for p in body.paragraphs for run in p.runs)
+
+
+def _seeds(cap: Any, box: tuple[float, float, float, float], later: list, px: Any) -> list:
+    """Pixels well inside the shape that no later shape's box covers, of its fill's color."""
     left, top, width, height = box
     points = []
     for i in range(1, 10):
@@ -281,16 +293,22 @@ def _seed(cap: Any, box: tuple[float, float, float, float], later: list, px: Any
                 continue
             points.append((abs(i - 5) + abs(j - 5), x, y))
     if not points:
-        return None
-    # the middle of a shape holds its text: take the point nearest the middle whose 3x3
-    # neighbourhood is one color (paper or fill, not ink)
+        return []
+    # the points whose neighbourhood is one color (not text's ink, not an edge); the shape's
+    # fill is the color most of them show (an empty picture placeholder's icon shows white in
+    # the middle); the seeds are the points of that color, the nearest the middle first
+    plain = []
     for _, x, y in sorted(points):
         cx, cy = px(x, y)
         around = {cap.image.pixel(cx + a, cy + b) for a in (-2, 0, 2) for b in (-2, 0, 2)}
         if len(around) == 1:
-            return cx, cy
-    _, x, y = min(points)
-    return px(x, y)
+            plain.append(((cx, cy), around.pop()))
+    if not plain:
+        _, x, y = min(points)
+        return [px(x, y)]
+    colors = [color for _, color in plain]
+    common = max(set(colors), key=colors.count)
+    return [at for at, color in plain if color == common]
 
 
 def _component(cap: Any, seed: tuple[int, int], color: Any, start: Any, bound: Any) -> list:
