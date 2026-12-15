@@ -28,15 +28,16 @@ CAPTURES = {
 }
 SCALE = {"mac": 2.0, "windows": 4 / 3}
 """Device pixels a point at zoom 100: the Mac's display is 2x, Windows' 96 dpi."""
-GRID = {"mac": ("D4D4D4", 2, 1), "windows": ("E0E0E0", 1, 0)}
-"""The gridlines' color, width in device pixels and pixels before the edge, as the captures'
-pictures show them (the Mac's two straddle it): a light shadow over a gridline reads as shadow,
-so they are drawn under the objects."""
+GRID = {"mac": ("D4D4D4", 2, 1, 0), "windows": ("E0E0E0", 1, 0, 0)}
+"""The gridlines' color, width in device pixels and pixels before a column's and a row's edge,
+as the captures' pictures show them: a row's top is the first pixel row of the gridline above
+it (xlformat's CAPTURING item 159), the Mac's two pixel columns straddle a column's edge as the
+captures measure it: a light shadow over a gridline reads as shadow, so they are drawn under the
+objects."""
 EDGE = {"mac": 0.97, "windows": 0.84}
 """The largest distance of a role's box edge from Excel's, in points. On the Mac the median is
-0.46 and 90% are within 0.49: Excel for Mac draws objects a device pixel up and left of the
-layout's box (as pictures, §4.22); the largest, 0.96, are the ends of the diagonal lines, one
-device pixel more. On Windows the median is 0.03 and 90% are within 0.08; the largest, 0.83, is
+0.05 and 90% are within 0.47 (a device pixel); the largest, 0.92, are the ends of the diagonal
+lines. On Windows the median is 0.03 and 90% are within 0.08; the largest, 0.83, is
 the ellipse's fill, a device pixel short at its right."""
 AREA = 0.07
 """The largest share by which a role's area differs from Excel's. The median is 0.1% on both

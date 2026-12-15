@@ -11,8 +11,7 @@ Lines are laid out by each face's line height and first baseline (xlformat's
 lines in one font at single spacing is placed by one call from the top of its first line; a line
 whose font or spacing differs from the line before, or that follows a paragraph's space, starts a
 new run at its laid-out place (``drawing_baselines`` takes one font and a count), and a line of
-several fonts is placed in its tallest. The baselines are moved into this repository's screen
-frame (``FRAME``). Text that is turned stays where the layout puts it.
+several fonts is placed in its tallest. Text that is turned stays where the layout puts it.
 
 Where xlformat has no measurement the layout falls back and says why (``shape.text``):
 
@@ -45,13 +44,6 @@ from sheetmosaic._shape_model import (
 )
 from sheetmosaic._wrap import wrap
 
-FRAME = {"mac": 0.5, "windows": 0.75}
-"""How far below xlformat's ``drawing_baselines`` the screen captures of this repository find a
-shape's baselines, in points: one device pixel on each platform. xlformat measures a line from
-the first ink row of a rectangle at the text box's top, these captures from the gridline's own
-pixel (``shape_text``); shifted by it, every level line of ``shape_text`` lies within 0.06
-points of the ink at the 90th percentile on Windows and 0.53 on the Mac. Where the frames part is
-an open question between the two packages; the rule itself is xlformat's."""
 FALLBACKS = {
     "kerning": "kerning not measured in the face: measured unkerned",
     "face": "a face without measurements in shapes: measured as Calibri",
@@ -254,9 +246,8 @@ def _on_screen(
         unscaled = first.first if first.single else _first(first.font, platform)
         top = center + tops[k] + first.first - unscaled
         placed = xlformat.drawing_baselines(first.font, end - k, platform=platform, top=top)
-        shift = FRAME.get(platform.name, FRAME["windows"]) - center
         for line, baseline in zip(lines[k:end], placed, strict=True):
-            line.baseline = baseline + shift
+            line.baseline = baseline - center
         k = end
 
 

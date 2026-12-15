@@ -29,11 +29,12 @@ CAPTURES = {
 STEP = 0.5
 """The grid an object's frame is drawn on, in points: the Mac's device pixel."""
 EDGE = {"mac": 1.01, "windows": 0.76}
-"""The largest distance of a box's edge from Excel's, in points. On the Mac the median is half a
-point and 90% are within a point: Excel for Mac draws a box a device pixel above the layout's
-(§4.22), and the grid adds half a point; the largest, 1.005, are the narrow shapes turned 60 and
-150 degrees, whose anti-aliased corners the measuring counts in part. On Windows the median is 0,
-90% are within half a point and the largest is a device pixel (0.75)."""
+"""The largest distance of a box's edge from Excel's, in points. On the Mac the median is 0 and
+90% are within half a point (its device pixel, the grid it draws a frame on); the largest, 1.0,
+are the narrow shapes turned 60 and 150 degrees, whose anti-aliased corners the measuring counts
+in part. On Windows the median is 0, 90% are within 0.32 and the largest is a device pixel
+(0.75). Measured from a row's top as the sheet places it, the first pixel row of the gridline
+above it (§4.22)."""
 AREA = 0.06
 """The largest share by which an object's area differs from Excel's: the median is 0 on both
 platforms and 90% are within 3%; the largest, 5.85% on Windows, is the narrow shape turned 60

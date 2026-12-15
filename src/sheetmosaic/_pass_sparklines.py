@@ -5,7 +5,7 @@ Only the ``excel`` mode draws them, in points, as Excel draws them on Windows (c
 pixels:
 
 - The plot area is the cell less 3 device pixels left, right and bottom and 5 at the top (2.25
-  and 3.75 points on Windows; on the Mac 2.25 points and 5 of its pixels, 2.5 points). Its
+  and 3.75 points on Windows; on the Mac 2.25 points and 6 of its pixels, 3 points). Its
   width is cut into one equal slot a point; a line's point lies at its slot's center, a bar is
   0.745 of its slot wide, centered (fitted: 19 to 20 pixels of a 27-pixel slot, 29 to 30 of 41,
   7 to 8 of 11).
@@ -41,9 +41,10 @@ if TYPE_CHECKING:
     from sheetmosaic._layout import Draft
     from sheetmosaic._rendered import RenderedSheet
 
-INSET = {"windows": (2.25, 3.75, 2.25, 2.25), "mac": (2.25, 2.5, 2.25, 2.25)}
+INSET = {"windows": (2.25, 3.75, 2.25, 2.25), "mac": (2.25, 3.0, 2.25, 2.25)}
 """The plot area's margins in the cell, left, top, right and bottom, in points: on Windows 3, 5,
-3 and 3 device pixels; on the Mac the same in points but for the top, 5 of its device pixels."""
+3 and 3 device pixels; on the Mac the same in points but for the top, 6 of its device pixels
+(a row's top measured from the first pixel row of its gridline, xlformat's CAPTURING item 159)."""
 BAR = 0.745
 """A bar's width as a share of its slot."""
 MARKER = 3.0

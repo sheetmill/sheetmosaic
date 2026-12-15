@@ -28,8 +28,8 @@ CAPTURES = {
 EDGE = {"mac": 1.0, "windows": 0.9}
 """The largest distance of a filled shape's edge from Excel's, in points, by platform. On Windows
 the median is 0.47 and 90% are within 0.81 (Excel snaps each edge to a device pixel, 0.75); on
-the Mac the median is 0.45 (a device pixel above or left, as the Mac draws a box) and the
-largest 0.92, at a turned arrow's anti-aliased edge. Beyond the bound, ``OUTLIERS``."""
+the Mac the median is 0.19, 90% are within 0.58 and the largest is 0.95, a turned arrow's
+anti-aliased edge. Beyond the bound, ``OUTLIERS``."""
 BASELINE = {"mac": 1.5, "windows": 0.75}
 """The largest distance of a line's baseline from the bottom of its capitals' ink, in points.
 SmartArt's text is spaced at 90% of a line (``spacing``, approximated and reported): on Windows

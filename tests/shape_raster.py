@@ -48,12 +48,20 @@ class Canvas:
                 self.pixels[y][x] = tuple(o + (c - o) * a for o, c in zip(old, rgb, strict=True))
 
     def grid(
-        self, xs: Iterable[float], ys: Iterable[float], color: str, pixels: int, before: int = 0
+        self,
+        xs: Iterable[float],
+        ys: Iterable[float],
+        color: str,
+        pixels: int,
+        before: int = 0,
+        before_rows: int | None = None,
     ) -> None:
         """Gridlines ``pixels`` wide from each edge at ``xs`` and ``ys`` (points).
 
-        They lie under what is drawn after, ``before`` of their pixels before the edge.
+        They lie under what is drawn after, ``before`` of their pixels before a column's edge and
+        ``before_rows`` (``before`` where not given) before a row's.
         """
+        rows_before = before if before_rows is None else before_rows
         rgb = tuple(float(int(color[k : k + 2], 16)) for k in (0, 2, 4))
         for x in xs:
             for i in range(round(x * self.scale) - before, round(x * self.scale) - before + pixels):
@@ -61,7 +69,8 @@ class Canvas:
                     if 0 <= i - self.left < self.width:
                         self.pixels[j][i - self.left] = rgb
         for y in ys:
-            for j in range(round(y * self.scale) - before, round(y * self.scale) - before + pixels):
+            for j in range(round(y * self.scale) - rows_before,
+                           round(y * self.scale) - rows_before + pixels):  # fmt: skip
                 if 0 <= j - self.top < self.height:
                     self.pixels[j - self.top] = [rgb] * self.width
 

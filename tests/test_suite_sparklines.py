@@ -24,8 +24,8 @@ CAPTURES = {
 }
 EDGE = {"mac": 1.37, "windows": 1.52}
 """The largest distance of a role's box edge from Excel's, in points, but for ``KNOWN``. The
-median is 0.72 on the Mac and 0.65 on Windows, 90% are within 1.14 and 1.10; within a device
-pixel (0.5 and 0.75 points) lie 19 of the Mac's 52 roles and 31 of Windows' 53. The largest are
+median is 0.67 on the Mac and 0.65 on Windows, 90% are within 1.14 and 1.10; within a device
+pixel (0.5 and 0.75 points) lie 21 of the Mac's 52 roles and 31 of Windows' 53. The largest are
 lines' series, which Excel draws up to a device pixel or two wider and taller than their points
 and width give (its line's ends and anti-aliasing: no rule yet); columns, markers, highlighted
 points and the axis lie within a device pixel or so."""

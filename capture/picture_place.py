@@ -186,7 +186,15 @@ def run() -> None:
 
 def _gridline(cap: Any, cell: str) -> tuple[int, int]:
     """The pixel column and row of ``cell``'s left and top gridlines on screen: the gridline
-    pixels nearest the located grid's estimate, which can be a unit off down the sheet."""
+    pixel nearest the located grid's estimate (which can be a unit off down the sheet) across,
+    and the first pixel row of the gridline down.
+
+    A row's top on the sheet is the first pixel row of the gridline above it: a filled rectangle
+    anchored there starts on that row, as the row's fill does, on both platforms (the Mac's
+    gridline is two device pixels, Windows' one; xlformat's CAPTURING item 159). Across, the
+    column the estimate is nearest is kept, the second of the Mac's two (no capture in this
+    repository places a column's left edge on either).
+    """
     from capture.screen.ink import nearest
 
     gray = {"grid": cap.gridline}
@@ -195,9 +203,10 @@ def _gridline(cap: Any, cell: str) -> tuple[int, int]:
     down = round(cap.edge(cell, "cy"))
     xs = [i for i in range(x - 4, x + 5) if nearest(cap.image.pixel(i, down), gray, 20) == "grid"]
     ys = [j for j in range(y - 4, y + 5) if nearest(cap.image.pixel(across, j), gray, 20) == "grid"]
-    return (min(xs, key=lambda i: abs(i - x)) if xs else x), (
-        min(ys, key=lambda j: abs(j - y)) if ys else y
-    )
+    row = min(ys, key=lambda j: abs(j - y)) if ys else y
+    while ys and row - 1 in ys:  # up to the gridline's first pixel row
+        row -= 1
+    return (min(xs, key=lambda i: abs(i - x)) if xs else x), row
 
 
 def measure(cap: Any) -> list[dict[str, str]]:

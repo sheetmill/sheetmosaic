@@ -2334,14 +2334,15 @@ the text box's top, middle or bottom and spills out unless the text is clipped, 
 text box (of nine lines Excel shows six whole ones and none of the seventh, whose top lies below
 the bottom inset). At zoom 100 each level line is drawn where xlformat's `drawing_baselines`
 puts it on the screen, the one copy of the rule: the text box's top to the nearest device pixel,
-then each baseline floored to the line grid (a whole point on the Mac, a pixel on Windows), so
+then each baseline on the line grid's nearest step (a whole point on the Mac, a pixel on Windows), so
 that over nine lines of Calibri 11 the Mac's lines are 14 and 13 points apart in turn and
 Windows' 13.5 with one 12.75, as captured. A run of lines in one font at single spacing is one
 call from the top of its first line; a line after a change of font or spacing, or after a
 paragraph's space, starts a run at its laid-out place, `drawing_baselines` taking one font and a
-count. The screen captures of this repository find the baselines one device pixel lower than
-xlformat's, which measures from a rectangle's first ink row where they measure from the
-gridline's pixel: the layout moves them by it (`_shape_text.FRAME`). `normAutofit` scales each
+count. Its `top` is in the sheet's frame, where a row's top is the first pixel row of the
+gridline above it (where Excel draws the row's fill and a shape anchored at the row's top, on
+both platforms; xlformat's CAPTURING item 159), the frame this repository's captures measure
+from (§4.22, `picture_place`). `normAutofit` scales each
 size by its font scale to the nearest half point (14 points at 62.5% draw as 9; a half or a whole
 point is not captured in this repository yet) and each line by its spacing reduction, the first
 baseline with it. As captured on both platforms (`shape_text`, 30 cases each: every anchor and
@@ -2375,7 +2376,7 @@ Venn and Alternating Picture Blocks, as Excel for Windows saves them,
 shape's edges within 0.9 points of the layout's (median 0.47) but the process's arrowheads'
 points, 1.14; Excel for Mac, whose wider columns make the frame wider (264 points against 240),
 lays each diagram out again for its frame, drawing a cycle, an org chart, a Venn diagram and
-picture blocks at their size and centered, within 0.92 points of the layout (median 0.38), and
+picture blocks at their size and centered, within 0.95 points of the layout (median 0.19), and
 stretching a list or a process across the frame (shapes 1.1 times as wide and spread), which the
 layout does not do. Text is spaced at 90% of a line (`spacing`, reported): baselines within 0.71
 points on Windows, 1.46 on the Mac. A diagram without a saved drawing, or a frame without its
@@ -2480,9 +2481,9 @@ the extreme nearest 0, which still shows a bar of a device pixel; a win/loss bar
 or the lower half; `gap` breaks a line, `zero` takes 0, `span` joins the points; markers are
 squares of 4 device pixels, the highlighted points in their colors; the axis is a line at 0
 from the plot area's left edge to a device pixel past its right edge. On the Mac (`sparklines`)
-the same rules hold in points but for the top margin, 5 of its device pixels (2.5 points). Each
+the same rules hold in points but for the top margin, 6 of its device pixels (3 points). Each
 role's box lies within 1.51 points of Excel's on Windows (median 0.66; 31 of 53 within a device
-pixel) and 1.37 on the Mac (median 0.72; 19 of 52 within a device pixel); the largest are lines,
+pixel) and 1.37 on the Mac (median 0.67; 21 of 52 within a device pixel); the largest are lines,
 which Excel draws up to a device pixel or two larger than their points and width give (no rule
 yet). Known deviation: in the Mac's wide cells Excel draws a line's last point 1.7 points
 further right than its slot's center, its first where the rule puts it, while the columns fit

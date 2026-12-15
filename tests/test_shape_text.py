@@ -4,6 +4,7 @@ drawn in HTML; where xlformat has no measurement, approximated and reported (``s
 import math
 
 import pytest
+import xlformat
 
 import sheetmosaic
 from sheetmosaic._wrap import wrap
@@ -66,8 +67,10 @@ def test_a_shape_with_text_is_drawn_and_its_lines_placed(tmp_path):
     assert (run.text, run.font.name, run.font.size, run.color) == ("HELLO WORLD", "Calibri", 11.0,
                                                                    "1F4E79")  # fmt: skip
     assert line.x == pytest.approx(-w / 2 + 7.2)
-    # the first baseline 10.33 pt below the inset, on the Mac down to a whole point of the sheet
-    assert draw.top + draw.height / 2 + line.baseline == math.floor(15 + 3.6 + 10.3323)
+    # the first baseline where xlformat's rule draws it on the Mac's screen, from the inset's top
+    placed = xlformat.drawing_baselines(xlformat.Font("Calibri", 11.0), 1, platform="mac",
+                                        top=15 + 3.6)  # fmt: skip
+    assert draw.top + draw.height / 2 + line.baseline == pytest.approx(placed[0])
     page = sheetmosaic.render(sheetmosaic.read(path).layout("excel"), "html")
     assert ">HELLO WORLD</text>" in page
 
