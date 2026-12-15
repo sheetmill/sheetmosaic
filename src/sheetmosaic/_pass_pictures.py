@@ -34,7 +34,7 @@ from sheetmosaic._read_pictures import Loader
 from sheetmosaic._rows import row_height
 from sheetmosaic._shape_draw import codes as shape_codes
 from sheetmosaic._shape_draw import resolve
-from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw
+from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw, ShapeTextDraw, ShapeTextLine
 from sheetmosaic._shape_text import FALLBACKS, lay_out
 from sheetmosaic._slicer_draw import resolve as resolve_slicer
 from sheetmosaic._slicer_model import Slicer, SlicerDraw, Timeline, TimelineDraw
@@ -212,7 +212,10 @@ def pictures_pass(draft: Draft) -> None:
                             detail=item.name)  # fmt: skip
             placed.append(TimelineDraw(item, *box, parts, text))
             continue
-        place = _member(box, item._groups, item.rotation, item.flip_h, item.flip_v)
+        groups = item._groups
+        if isinstance(item, Shape) and item._diagram is not None:
+            groups = (*groups, _in_frame(item._diagram, item._drawing_extent, box))
+        place = _member(box, groups, item.rotation, item.flip_h, item.flip_v)
         if isinstance(item, Picture):
             found_image = _unwrapped(item, conversions, platform)
             if found_image is None:
@@ -229,7 +232,7 @@ def pictures_pass(draft: Draft) -> None:
             if item._body is not None:
                 level = place[4] % 360 == 0
                 center = place[1] + place[3] / 2 if level else None
-                shape_text, reasons = lay_out(item._body, w, h, sheet.platform, center)
+                shape_text, reasons = _text(item, w, h, center, sheet.platform)
                 for reason in sorted(reasons):
                     draft.notes.add("shape.text", "approximated", "not_implemented",
                                     detail=FALLBACKS[reason],
@@ -244,6 +247,61 @@ def pictures_pass(draft: Draft) -> None:
     draft.extra["slicers"] = tuple(d for d in placed if isinstance(d, SlicerDraw))
     draft.extra["timelines"] = tuple(d for d in placed if isinstance(d, TimelineDraw))
     draft.extra["objects"] = tuple(placed)
+
+
+def _in_frame(
+    found: tuple[float, float, float, float],
+    extent: tuple[float, float, float, float] | None,
+    box: tuple[float, ...],
+) -> GroupLevel:
+    """A diagram's shape as a member of its frame, its box as fractions of the frame's box.
+
+    The box is in points from the frame's top left, at its saved size, the saved drawing
+    centered in the frame. Excel for Windows draws the saved drawing as saved, centered in a
+    frame of the size it was saved for; Excel for Mac, whose columns are wider, lays the diagram
+    out again for its own frame: a cycle, an org chart, a Venn diagram and picture blocks at
+    their size, centered, as here; a list or a process stretched across the wider frame, which
+    the layout does not do (captured, ``smartart``).
+    """
+    left, top, width, height = found
+    w, h = box[2] or 1.0, box[3] or 1.0
+    if extent is not None:
+        left += w / 2 - (extent[0] + extent[2]) / 2
+        top += h / 2 - (extent[1] + extent[3]) / 2
+    return (left / w, top / h, width / w, height / h), 0.0, False, False, 1.0
+
+
+def _text(
+    item: Shape, w: float, h: float, center: float | None, platform: xlformat.Platform
+) -> tuple[ShapeTextDraw, frozenset[str]]:
+    """A shape's text laid out in its box, or a diagram's shape's in its own text box.
+
+    A diagram's shape keeps its text's box apart from its own (``dsp:txXfrm``): the text is
+    laid out there, then moved by the text box's center's offset from the shape's in the shape's
+    own frame (``center`` the shape's center's distance below the range's top, ``None`` for
+    turned text).
+    """
+    assert item._body is not None
+    if item._text_box is None or item._diagram is None:
+        return lay_out(item._body, w, h, platform, center)
+    tx, ty, tw, th = item._text_box
+    sx, sy, sw, sh = item._diagram
+    dx, dy = tx + tw / 2 - (sx + sw / 2), ty + th / 2 - (sy + sh / 2)
+    found, reasons = lay_out(item._body, tw, th, platform, None if center is None else center + dy)
+    return _moved(found, dx, dy), reasons
+
+
+def _moved(text: ShapeTextDraw, dx: float, dy: float) -> ShapeTextDraw:
+    """The text's frame moved by ``dx``, ``dy`` points in its own frame."""
+    lines = []
+    for line in text.lines:
+        runs = tuple(
+            dataclasses.replace(run, x=run.x + dx, y=run.y + dy,
+                    clip=(run.clip[0] + dx, run.clip[1] + dy, run.clip[2] + dx, run.clip[3] + dy))
+            for run in line.runs
+        )  # fmt: skip
+        lines.append(ShapeTextLine(line.x + dx, line.baseline + dy, runs))
+    return dataclasses.replace(text, left=text.left + dx, top=text.top + dy, lines=tuple(lines))
 
 
 def _key(picture: Picture) -> object:

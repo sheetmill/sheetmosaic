@@ -80,8 +80,8 @@ def color(
     (toward black and white), ``alpha`` the opacity. Each captured on both platforms
     (``shape_theme``), as is the last step: a channel exactly half way between two levels takes
     the lower (text 1, black, lightened 50% is ``7F7F7F``). A color the layout cannot resolve
-    (a preset or HSL color, another modifier, a slot the theme lacks) is left as it is, so that
-    the shape is reported.
+    (a preset or HSL color, another modifier, a ``hueOff`` or ``alphaOff`` other than zero, a slot
+    the theme lacks) is left as it is, so that the shape is reported.
     """
     if found is None:
         return None
@@ -110,6 +110,8 @@ def color(
             return found
         if name == "alpha":
             alpha = max(0.0, min(value, 1.0))
+        elif name in _NO_OFFSET and value == 0:
+            continue  # SmartArt's saved colors carry them at zero (capture smartart)
         elif name in _STEPS:
             channels = [max(0.0, min(c, 1.0)) for c in _STEPS[name](channels, value)]
         else:
@@ -117,6 +119,11 @@ def color(
     hexed = "".join(f"{math.ceil(c * 255 - 0.5):02X}" for c in channels)
     modifiers = (("alpha", str(round(alpha * 100000))),) if alpha < 1 else ()
     return xlio.DrawingColor("srgbClr", hexed, None, modifiers)
+
+
+_NO_OFFSET = frozenset({"hueOff", "alphaOff"})
+"""Modifiers taken only at zero, which changes nothing; another value is not captured in this
+repository yet, and the color is left unresolved (the shape reported)."""
 
 
 def _alpha(found: xlio.DrawingColor) -> float:

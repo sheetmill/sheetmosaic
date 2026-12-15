@@ -1189,6 +1189,43 @@ def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
             assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
 
 
+# A SmartArt diagram's numbers, in the drawing Excel saved for it (tests/files/excel_smartart.xlsx):
+# a shape's offset and size, its text's box, and a point of a connector's own geometry.
+ODD_DIAGRAM_FIELDS = {
+    "shape offset": ("xl/diagrams/drawing1.xml", '<a:off x="1047750"', '<a:off x="{}"'),
+    "shape size": ("xl/diagrams/drawing1.xml", '<a:ext cx="952499"', '<a:ext cx="{}"'),
+    "text box": ("xl/diagrams/drawing1.xml", '<dsp:txXfrm><a:off x="1047750"',
+                 '<dsp:txXfrm><a:off x="{}"'),
+    "geometry point": ("xl/diagrams/drawing4.xml", '<a:pt x="0" y="456120"',
+                       '<a:pt x="0" y="{}"'),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("field", ODD_DIAGRAM_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_diagram_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.smartart import MADE
+
+    path = tmp_path / "smartart.xlsx"
+    plain = MADE.read_bytes()
+    part, old, new = ODD_DIAGRAM_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        rewrite(path, part, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
 # A note's numbers: its anchor's cells and pixel offsets, and its style's lengths without one.
 ODD_NOTE_FIELDS = {
     "anchor column": ("<x:Anchor>3,", "<x:Anchor>{},"),

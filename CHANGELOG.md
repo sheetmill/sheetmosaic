@@ -57,7 +57,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   0.03 on the Mac and 0.02 on Windows). Kerning in a face not measured, a face without
   measurements in shapes, line spacing other than single and justified text are approximated and
   reported (`shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
-  is reported as `shape.cut` or `shape.outside`.
+  is reported as `shape.cut` or `shape.outside`. A shape of its own geometry (`a:custGeom`) is
+  drawn from its paths as a preset is, where it was reported (`drawing.shape`).
+- SmartArt diagrams are drawn from the drawing Excel saves beside a diagram's data: each of its
+  shapes is a `Shape` in `Sheet.shapes`, placed in the diagram's frame at its saved size, its text
+  laid out in its own text box (`smartart`: Basic Block List, Basic Process, Basic Cycle,
+  Organization Chart, Basic Venn and Alternating Picture Blocks as Excel for Windows saves them,
+  on both platforms). A diagram without a saved drawing is reported as before (`drawing.other`).
 - Form controls: `Sheet.controls` (`Control`), each with the state Excel shows as the sheet
   opens: from its properties part where it has one, else from its VML copy with its linked
   cell's value over it, placed by its `<controls>` entry's anchor over its VML anchor

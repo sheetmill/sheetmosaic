@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import xlio
 
@@ -77,6 +77,24 @@ class Shape:
     """It lies in a hidden group."""
     _body: ShapeBody | None = field(default=None, compare=False, repr=False)
     """Its text as the layout draws it, fonts and colors resolved, or ``None`` without text."""
+    _custom: Any = field(default=None, compare=False, repr=False)
+    """Its own geometry (``a:custGeom``) in a preset's form (``_preset_geometry.custom``), or
+    ``None``: drawn in place of ``geometry``."""
+    _diagram: tuple[float, float, float, float] | None = field(
+        default=None, compare=False, repr=False
+    )
+    """For a shape of a SmartArt diagram's saved drawing: its box (left, top, width, height) in
+    points from the diagram frame's top left; ``None`` for any other shape."""
+    _drawing_extent: tuple[float, float, float, float] | None = field(
+        default=None, compare=False, repr=False
+    )
+    """For a diagram's shape, the extent of its whole saved drawing (left, top, right, bottom), as
+    ``_diagram`` gives a box: the layout centers the drawing in the frame."""
+    _text_box: tuple[float, float, float, float] | None = field(
+        default=None, compare=False, repr=False
+    )
+    """For a diagram's shape, its text's box (``dsp:txXfrm``) as ``_diagram`` gives its box, or
+    ``None``: its text is laid out there, not in the shape's box."""
 
 
 @dataclass(frozen=True, slots=True)

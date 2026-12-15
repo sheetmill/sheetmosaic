@@ -835,7 +835,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme` and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -2359,6 +2359,27 @@ paragraphs (drawn left-aligned), neither captured. Italic and bold lines place a
 xlformat measures them. The layout is zoom 100's,
 for shapes as for cells. HTML draws each run as SVG text at its place, fitted to its measured
 width, clipped to the text box when the shape cuts its text.
+
+A shape of its own geometry (`a:custGeom`) is drawn as a preset is: its guides and paths are
+evaluated by the same code (`_preset_geometry.custom`), a path without a size of its own having
+its points in the shape's units (EMU). A SmartArt diagram (a graphic frame of `dgm:relIds`) is
+drawn from the drawing Excel saves beside its data (`dsp:drawing`, read by xlio as the frame's
+`Diagram`): each of its shapes is a `Shape` (`_read_pictures.diagram_shapes`), carrying the
+frame's anchor, its box at its saved size in points from the frame's top left
+(`Shape._diagram`), its text in its own text box (`dsp:txXfrm`, `Shape._text_box`), the whole
+drawing centered in the frame (`_pass_pictures._in_frame`). Its colors carry SmartArt's color
+offsets, taken at zero only (`hueOff`, `alphaOff`; another value is reported, `drawing.shape`).
+As captured (`smartart`, Basic Block List, Basic Process, Basic Cycle, Organization Chart, Basic
+Venn and Alternating Picture Blocks, as Excel for Windows saves them,
+`tests/test_suite_smartart.py`): Excel for Windows draws the saved drawing as saved, every filled
+shape's edges within 0.9 points of the layout's (median 0.47) but the process's arrowheads'
+points, 1.14; Excel for Mac, whose wider columns make the frame wider (264 points against 240),
+lays each diagram out again for its frame, drawing a cycle, an org chart, a Venn diagram and
+picture blocks at their size and centered, within 0.92 points of the layout (median 0.38), and
+stretching a list or a process across the frame (shapes 1.1 times as wide and spread), which the
+layout does not do. Text is spaced at 90% of a line (`spacing`, reported): baselines within 0.71
+points on Windows, 1.46 on the Mac. A diagram without a saved drawing, or a frame without its
+parts' ids, is reported (`drawing.other`).
 
 ### 4.23 Notes and threaded comments
 

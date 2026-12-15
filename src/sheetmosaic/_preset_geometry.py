@@ -21,6 +21,7 @@ import math
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 import xlio.presets
 
@@ -59,17 +60,85 @@ def known(name: str) -> bool:
     return xlio.presets.shape(name) is not None
 
 
+def custom(element: Any) -> xlio.presets.PresetShape | None:
+    """A shape's own geometry (``a:custGeom``) in a preset's form, ``None`` where it has no path.
+
+    A shape's own geometry is written as a preset is defined (ECMA-376 Part 1, 20.1.9.8): its
+    adjust values, guides and paths, each path's points in its own coordinate space (``w``,
+    ``h``) or, in a path without one, in the shape's own units (EMU), which are taken here to
+    points as :func:`paths` evaluates guides (a point's coordinates and an arc's radii; a
+    number inside a guide's formula is not). :func:`paths` evaluates it as it evaluates a
+    preset.
+    """
+    parts = {_local(c): c for c in element}
+
+    def guides(name: str) -> tuple[tuple[str, str], ...]:
+        found = parts.get(name)
+        return tuple((g.get("name", ""), g.get("fmla", "")) for g in (found if found is not None
+                     else ()) if _local(g) == "gd")  # fmt: skip
+
+    def command(found: Any, emu: bool) -> tuple[str, tuple[str, ...]]:
+        def length(token: str) -> str:
+            if not emu:
+                return token
+            try:
+                return repr(float(token) / 12700)
+            except ValueError:
+                return token  # a guide's name
+
+        name = _local(found)
+        if name == "arcTo":
+            radii = tuple(length(found.get(k, "")) for k in ("wR", "hR"))
+            return name, (*radii, *(found.get(k, "") for k in ("stAng", "swAng")))
+        points = [p for p in found if _local(p) == "pt"]
+        return name, tuple(length(v) for p in points for v in (p.get("x", ""), p.get("y", "")))
+
+    def number(text: str | None) -> int | None:
+        try:
+            return int(text) if text is not None else None
+        except ValueError:
+            return None
+
+    found = []
+    for path in parts.get("pathLst", ()):
+        if _local(path) != "path":
+            continue
+        stroke = path.get("stroke")
+        width, height = number(path.get("w")), number(path.get("h"))
+        emu = not width or not height
+        found.append(
+            xlio.presets.PresetPath(
+                None if emu else width, None if emu else height, path.get("fill"),
+                None if stroke is None else stroke not in ("0", "false"), None,
+                tuple(command(c, emu) for c in path),
+            )
+        )  # fmt: skip
+    if not found:
+        return None
+    return xlio.presets.PresetShape("custom", guides("avLst"), guides("gdLst"), paths=tuple(found))
+
+
+def _local(element: Any) -> str:
+    return str(element.tag).rpartition("}")[2]
+
+
 def paths(
-    name: str, w: float, h: float, adjustments: tuple[tuple[str, str | None], ...] = ()
+    name: str | xlio.presets.PresetShape,
+    w: float,
+    h: float,
+    adjustments: tuple[tuple[str, str | None], ...] = (),
 ) -> tuple[PresetPathDraw, ...]:
     """The preset's paths in a box of ``w`` by ``h`` points, with the shape's own adjust values.
+
+    ``name`` is a preset's name, or a shape's own geometry (:func:`custom`).
 
     Raises:
         GeometryError: An unknown preset, or a guide that is not a finite number.
     """
-    preset = xlio.presets.shape(name)
+    preset = xlio.presets.shape(name) if isinstance(name, str) else name
     if preset is None:
         raise GeometryError(f"no preset {name!r}")
+    name = preset.name
     try:
         guides = _guides(preset, w, h, adjustments)
         found = tuple(_path(p, guides, w, h) for p in preset.paths)

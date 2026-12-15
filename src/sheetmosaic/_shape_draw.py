@@ -88,7 +88,8 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
 
     ``found`` is the shape's fill, outline and effects with its theme style applied and its
     colors resolved (``_shape_theme.styled``). Drawn: a preset Ecma defines whose guides evaluate
-    with the shape's adjust values (``_preset_geometry``), with or without text, whose style
+    with the shape's adjust values (``_preset_geometry``), or a geometry of its own written as a
+    preset is (``a:custGeom``, evaluated the same way), with or without text, whose style
     references
     the theme holds, whose fill
     is none, solid, a gradient or a pattern and whose outline is none or one of those fills with
@@ -101,8 +102,6 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
     if shape is None or item.kind not in ("shape", "connector") or not found.known:
         return False
     if not _evaluates(shape):
-        return False
-    if shape.custom_geometry is not None:
         return False
     if found.fill is None or not _fill_drawn(found.fill):
         return False
@@ -123,11 +122,15 @@ def drawable(item: xlio.DrawingObject, found: Styled) -> bool:
 
 
 def _evaluates(shape: Any) -> bool:
-    """Whether the preset is Ecma's and evaluates with the shape's adjust values."""
-    from sheetmosaic._preset_geometry import GeometryError, known, paths
+    """Whether the preset is Ecma's, or the shape's own geometry has a path, and evaluates."""
+    from sheetmosaic._preset_geometry import GeometryError, custom, known, paths
 
-    name = shape.geometry
-    if not name or not known(name):
+    name: Any = shape.geometry
+    if shape.custom_geometry is not None:
+        name = custom(shape.custom_geometry)
+        if name is None:
+            return False
+    elif not name or not known(name):
         return False
     try:
         paths(name, 100.0, 100.0, tuple(shape.adjustments))
@@ -379,7 +382,7 @@ def resolve(shape: Shape, width_pt: float, height_pt: float, platform: str) -> R
 
     out.parts = tuple(
         PathDraw(found.path, _shaded(fill, found.fill), line if found.stroke else None)
-        for found in paths(geometry, width_pt, height_pt, shape._adjustments)
+        for found in paths(shape._custom or geometry, width_pt, height_pt, shape._adjustments)
     )
     out.shadow = shadow
     _effects(shape, out)

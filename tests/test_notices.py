@@ -515,8 +515,9 @@ def test_a_plain_xlsxwriter_workbook_gives_no_notice(tmp_path, name):
     assert sheetmosaic.notices(path, name) == ()
 
 
-EXPECTED_IN_FILES: dict[str, set[str]] = {}
-"""Reader notices an Excel-saved fixture is meant to give: none."""
+EXPECTED_IN_FILES: dict[str, set[str]] = {"excel_smartart.xlsx": {"shape.text"}}
+"""Notices an Excel-saved fixture is meant to give: SmartArt's text is spaced at 90% of a line
+(``spacing``, not captured), else none."""
 
 
 @pytest.mark.parametrize("name", backend_names())

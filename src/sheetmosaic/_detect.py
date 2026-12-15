@@ -23,7 +23,7 @@ from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
 from sheetmosaic._read_controls import KINDS as CONTROL_KINDS
-from sheetmosaic._read_pictures import undrawn_shapes
+from sheetmosaic._read_pictures import undrawn_shapes, unread_diagrams
 from sheetmosaic._shape_theme import NO_THEME, ShapeTheme
 from sheetmosaic._style import Code
 
@@ -548,6 +548,9 @@ def _drawing(
     shapes = undrawn_shapes(sheet.drawing, theme)  # as the reader reads them, through xlio
     if shapes:
         counts["drawing.shape"] = shapes
+    diagrams = unread_diagrams(sheet.drawing)
+    if diagrams:
+        counts["drawing.other"] = counts.get("drawing.other", 0) + diagrams
     for code, count in counts.items():
         _report(collector, code, count=count)
 
@@ -571,6 +574,8 @@ def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> Non
             code = "drawing.chart"
         elif uri.endswith("/slicer") or uri.endswith("/timeslicer"):
             code = None  # read (Sheet.slicers, Sheet.timelines)
+        elif uri.endswith("/diagram") and any(_local(c)[0] == "relIds" for c in data or ()):
+            code = None  # its saved drawing's shapes read, else counted from xlio's objects
         else:
             code = "drawing.other"
     elif local in ("sp", "cxnSp"):

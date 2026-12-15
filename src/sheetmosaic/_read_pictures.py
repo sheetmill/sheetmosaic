@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 
 import xlio
 
 from sheetmosaic._picture_model import Image, Picture
+from sheetmosaic._preset_geometry import custom
 from sheetmosaic._read_shape_text import body
 from sheetmosaic._shape_draw import drawable
 from sheetmosaic._shape_model import GroupLevel, Shape
@@ -64,6 +66,15 @@ def read_drawing(
                 inner.append((member, (*level, frame), hidden))
             todo.extend(reversed(inner))
             continue
+        if item.diagram is not None:
+            members = diagram_shapes(item)
+            extent = _extent([box for _, box, _ in members])
+            for member, box, text_box in members:
+                shape = _shape(member, order, groups, group_hidden or item.hidden, theme)
+                shapes.append(replace(shape, _diagram=box, _text_box=text_box,
+                                      _drawing_extent=extent))  # fmt: skip
+                order += 1
+            continue
         if item.kind == "picture" and item.picture is not None:
             found = _picture(item, item.picture, parts, closed, order, groups, group_hidden)
             pictures.append(found)
@@ -75,6 +86,53 @@ def read_drawing(
             continue
         order += 1
     return tuple(pictures), tuple(shapes), controls
+
+
+Box = tuple[float, float, float, float]
+
+
+def diagram_shapes(item: xlio.DrawingObject) -> list[tuple[xlio.DrawingObject, Box, Box | None]]:
+    """A SmartArt diagram's saved shapes (``dsp:sp``), each as a shape in the diagram's frame.
+
+    Excel saves a diagram drawn beside its data (``dsp:drawing``) and draws it as saved
+    (captured on both platforms, ``smartart``). Each shape carries the frame's anchor, with its
+    box and its text's box (``dsp:txXfrm``) in points from the frame's top left. A shape whose
+    box is not given is left out.
+    """
+    if item.diagram is None:
+        return []
+    return [
+        (xlio.DrawingObject(anchor=item.anchor, kind="shape", id=found.id, name=found.name,
+                            hidden=item.hidden, rotation=found.rotation, flip_h=found.flip_h,
+                            flip_v=found.flip_v, shape=found.shape, element=found.source),
+         _points(found.box), _points(found.text_box) if found.text_box is not None else None)
+        for found in item.diagram.shapes
+        if found.box is not None and found.shape is not None
+    ]  # fmt: skip
+
+
+def _extent(boxes: list[Box]) -> Box | None:
+    """The extent of boxes (left, top, right, bottom), or ``None`` for none."""
+    if not boxes:
+        return None
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes))  # fmt: skip
+
+
+def _points(box: tuple[int, int, int, int]) -> Box:
+    left, top, width, height = box
+    return left / 12700, top / 12700, width / 12700, height / 12700
+
+
+def unread_diagrams(drawing: xlio.Drawing | None) -> int:
+    """SmartArt diagrams without a saved drawing to draw (``drawing.other``), groups searched."""
+    count = 0
+    todo = list(drawing.objects) if drawing is not None else []
+    while todo:
+        item = todo.pop()
+        todo.extend(item.children)
+        count += item.diagram is not None and not diagram_shapes(item)
+    return count
 
 
 def _child_aspect(element: Any) -> float:
@@ -172,7 +230,9 @@ def _shape(
         _groups=groups,
         _group_hidden=group_hidden,
         _body=body(found.text, found.style, theme) if found is not None else None,
-    )
+        _custom=(custom(found.custom_geometry)
+                 if found is not None and found.custom_geometry is not None else None),
+    )  # fmt: skip
 
 
 def _text(body: Any) -> str | None:
@@ -207,6 +267,8 @@ def undrawn_shapes(drawing: xlio.Drawing | None, theme: ShapeTheme = NO_THEME) -
         item, placed = todo.pop()
         if item.kind == "group":
             todo.extend((member, placed and member.frame is not None) for member in item.children)
+        elif item.diagram is not None:
+            todo.extend((member, placed) for member, _, _ in diagram_shapes(item))
         elif item.kind in ("shape", "connector") and control_entry(item) is None:
             count += not _placeholder(item) and not (placed and drawable(item, styled(item, theme)))
     return count

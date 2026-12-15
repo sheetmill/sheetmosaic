@@ -185,30 +185,26 @@ def _frame_box(cap: Any, frame: Any) -> tuple[float, float, float, float]:
     return left, top, width / EMU, height / EMU
 
 
-def _extent(frame: Any) -> tuple[float, float] | None:
-    """The frame's own size in EMU (``xdr:xfrm`` ``a:ext``), which the saved drawing fills."""
-    element = frame.element
-    if element is None:
-        return None
-    for node in element.iter():
-        if node.tag.endswith("}ext") and node.get("cx") and node.get("cy"):
-            size = float(node.get("cx")), float(node.get("cy"))
-            return size if size[0] > 0 and size[1] > 0 else None  # Excel saves zero in a sheet
-    return None
-
-
 def _boxes(cap: Any, frame: Any) -> list[tuple[Any, tuple[float, float, float, float] | None]]:
-    """Each saved shape and its box in sheet points (the saved drawing scaled to the frame)."""
+    """Each saved shape and its box in sheet points: the saved drawing at its size, centered in
+    the frame (Excel for Windows draws it so; Excel for Mac lays it out again for its wider
+    frame, centering most layouts at their size, which the seeds then still find)."""
     left, top, width, height = _frame_box(cap, frame)
-    extent = _extent(frame) or (width * EMU, height * EMU)
-    sx, sy = width / (extent[0] / EMU), height / (extent[1] / EMU)
+    boxes = [s.box for s in frame.diagram.shapes if s.box is not None]
+    if boxes:
+        x0 = min(b[0] for b in boxes) / EMU
+        x1 = max(b[0] + b[2] for b in boxes) / EMU
+        y0 = min(b[1] for b in boxes) / EMU
+        y1 = max(b[1] + b[3] for b in boxes) / EMU
+        left += width / 2 - (x0 + x1) / 2
+        top += height / 2 - (y0 + y1) / 2
     out = []
     for shape in frame.diagram.shapes:
         if shape.box is None:
             out.append((shape, None))
             continue
         x, y, w, h = (v / EMU for v in shape.box)
-        out.append((shape, (left + x * sx, top + y * sy, w * sx, h * sy)))
+        out.append((shape, (left + x, top + y, w, h)))
     return out
 
 
@@ -248,6 +244,10 @@ def measure(cap: Any) -> list[dict[str, str]]:
                 records.append(record)
                 continue
             later = [b for _, b in shapes[k + 1 :] if b is not None]
+            if _bare(shape):
+                record["fill"] = "none"  # nothing of its own to bound (a connector)
+                records.append(record)
+                continue
             seeds = _seeds(cap, box, later, px)
             if not seeds:
                 record["fill"] = "covered"
@@ -285,6 +285,12 @@ def measure(cap: Any) -> list[dict[str, str]]:
     return records
 
 
+def _bare(shape: Any) -> bool:
+    """A saved shape with no fill of its own (``noFill``): a connector, an outline."""
+    fill = shape.shape.fill if shape.shape is not None else None
+    return fill is not None and fill.kind == "noFill"
+
+
 def _has_text(shape: Any) -> bool:
     body = shape.shape.text if shape.shape is not None else None
     return body is not None and any(run.text.strip() for p in body.paragraphs for run in p.runs)
@@ -302,16 +308,20 @@ def _seeds(cap: Any, box: tuple[float, float, float, float], later: list, px: An
             points.append((abs(i - 5) + abs(j - 5), x, y))
     if not points:
         return []
-    # the points whose neighbourhood is one color (not text's ink, not an edge); the shape's
-    # fill is the color most of them show (an empty picture placeholder's icon shows white in
-    # the middle); the seeds are the points of that color, the nearest the middle first
+    # the points whose neighbourhood is one color (not text's ink, not an edge) and neither the
+    # paper nor a gridline (a turned arrow leaves much of its box bare); the shape's fill is the
+    # color most of them show (an empty picture placeholder's icon shows white in the middle);
+    # the seeds are the points of that color, the nearest the middle first
+    bare = [(255, 255, 255), *([cap.gridline] if cap.gridline else [])]
     plain = []
     for _, x, y in sorted(points):
         cx, cy = px(x, y)
         around = {cap.image.pixel(cx + a, cy + b) for a in (-2, 0, 2) for b in (-2, 0, 2)}
         if len(around) == 1:
-            plain.append(((cx, cy), around.pop()))
-    if not plain:
+            color = around.pop()
+            if all(_far(color, c, 24) for c in bare):
+                plain.append(((cx, cy), color))
+    if not plain:  # no fill shows: the middle's color is recorded, with no box
         _, x, y = min(points)
         return [px(x, y)]
     colors = [color for _, color in plain]
@@ -320,7 +330,15 @@ def _seeds(cap: Any, box: tuple[float, float, float, float], later: list, px: An
 
 
 def _component(cap: Any, seed: tuple[int, int], color: Any, start: Any, bound: Any) -> list:
-    """The pixels near ``color`` connected to ``seed`` (4-connected), within the region."""
+    """The pixels near ``color`` connected to ``seed`` (4-connected), within the region: nearer
+    the color than the gridline's gray (a light fill would follow the Mac's gridlines)."""
+    gray = cap.gridline or (255, 255, 255)
+
+    def near(rgb: tuple[int, int, int]) -> bool:
+        own = sum((p - q) ** 2 for p, q in zip(rgb, color, strict=True))
+        grid = sum((p - q) ** 2 for p, q in zip(rgb, gray, strict=True))
+        return own <= 40**2 and own < grid
+
     seen = {seed}
     queue = deque([seed])
     out = []
@@ -331,7 +349,7 @@ def _component(cap: Any, seed: tuple[int, int], color: Any, start: Any, bound: A
             if (nx, ny) in seen or not (start[0] <= nx < bound[0] and start[1] <= ny < bound[1]):
                 continue
             seen.add((nx, ny))
-            if not _far(cap.image.pixel(nx, ny), color, 40):
+            if near(cap.image.pixel(nx, ny)):
                 queue.append((nx, ny))
     return out
 
