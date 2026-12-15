@@ -374,6 +374,7 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/slicers` | 5,120 | as the Mac's `slicers`, by the job of the same name (gzipped) |
 | `windows/timelines` | 3,200 | as the Mac's `timelines`, by the job of the same name (gzipped) |
 | `windows/group_nesting` | 16 | as the Mac's `group_nesting`, by the job of the same name |
+| `windows/smartart` | 34 | route C, the screen, zoom 100, by the job of the same name: six SmartArt diagrams Excel for Windows inserts (Basic Block List, Basic Process, Basic Cycle, Organization Chart, Basic Venn, Alternating Picture Blocks), saved as a copy and the copy reopened (`tests/files/excel_smartart.xlsx`); each shape of Excel's saved drawing measured as the box of its fill's color and its text's lines of ink |
 | `windows/slicer_styles` | 2,560 | as the Mac's `slicer_styles`, by the job of the same name (gzipped) |
 | `windows/timeline_styles` | 641 | as the Mac's `timeline_styles`, by the job `slicer_styles` (gzipped) |
 | `windows/preset_shapes` | 69,440 | as the Mac's `preset_shapes`, by the job of the same name (gzipped) |
