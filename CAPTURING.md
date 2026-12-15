@@ -375,7 +375,7 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/slicers` | 5,120 | as the Mac's `slicers`, by the job of the same name (gzipped) |
 | `windows/timelines` | 3,200 | as the Mac's `timelines`, by the job of the same name (gzipped) |
 | `windows/group_nesting` | 16 | as the Mac's `group_nesting`, by the job of the same name |
-| `windows/smartart` | 34 | as the Mac's `smartart`, by the job of the same name, which inserts the diagrams (`add_smartart`), saves a copy and reopens it before the view; the copy, without the personal items Excel saves, is `tests/files/excel_smartart.xlsx` |
+| `windows/smartart` | 34 | as the Mac's `smartart`, by the job of the same name, which inserts the diagrams (`add_smartart` of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/dda138fddfd5e341e7f3853ac60876f0c3386413/docs/capture-jobs.md)), saves a copy and reopens it before the view; the copy, without the personal items Excel saves, is `tests/files/excel_smartart.xlsx` |
 | `windows/slicer_styles` | 2,560 | as the Mac's `slicer_styles`, by the job of the same name (gzipped) |
 | `windows/timeline_styles` | 961 | as the Mac's `timeline_styles`, by the job `slicer_styles` (gzipped) |
 | `windows/preset_shapes` | 69,440 | as the Mac's `preset_shapes`, by the job of the same name (gzipped) |
