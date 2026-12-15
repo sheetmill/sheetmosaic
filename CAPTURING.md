@@ -372,6 +372,7 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/pivot_formats` | 50 | as the Mac's `pivot_formats`, by the job of the same name (gzipped) |
 | `windows/slicers` | 5,120 | as the Mac's `slicers`, by the job of the same name (gzipped) |
 | `windows/timelines` | 3,200 | as the Mac's `timelines`, by the job of the same name (gzipped) |
+| `windows/group_nesting` | 16 | route C on Windows (a Mac capture is still to come): groups nested up to three deep, turned, flipped and scaled at each level, a member turned in a group scaled unevenly, an inner group whose child space starts away from zero and a picture in a turned inner group; measured as `drawing_layers` |
 | `windows/slicer_styles` | 2,560 | as the Mac's `slicer_styles`, by the job of the same name (gzipped) |
 | `windows/timeline_styles` | 641 | as the Mac's `timeline_styles`, by the job `slicer_styles` (gzipped) |
 | `windows/preset_shapes` | 69,440 | as the Mac's `preset_shapes`, by the job of the same name (gzipped) |

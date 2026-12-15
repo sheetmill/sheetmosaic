@@ -2207,7 +2207,11 @@ is, and its own turn and flips compose with the group's (a single flip mirrors a
 it); the group's own offset and size count for nothing, and a child extent twice its size halves
 its members (`_pass_pictures._member`; captured on both platforms, `drawing_layers`, each
 object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
-a member's its groups' too.
+a member's its groups' too. Nested groups compose so on Windows (`windows/group_nesting`:
+groups three deep, flips and uneven scaling at each level, a child space away from zero), every
+member within 1.2 pt of Excel's but a member of a turned group inside another group, which
+Excel places up to 36 pt elsewhere (no rule yet: a known deviation in
+`tests/test_suite_group_nesting.py`).
 
 The layout draws a shape of any preset Ecma defines whose guides evaluate, with its text
 (`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and not placed, and
