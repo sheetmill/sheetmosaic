@@ -71,7 +71,7 @@ def test_a_custom_style_s_part_not_drawn_is_reported(books, tmp_path):
     hovered = {"Mine": {"hoveredSelectedItemWithData": _dxf(fill="FF0000")}}
     blocks = {"Mine": {"selectedTimeBlock": _dxf(fill="FF0000")}}
     rewrite(slicers, "xl/styles.xml", lambda t: style_xml(t, "slicers", hovered))
-    rewrite(timelines, "xl/styles.xml", lambda t: style_xml(t, "timelines", blocks))
+    rewrite(timelines, "xl/styles.xml", lambda t: style_xml(t, "timelines", blocks, saved=True))
     rewrite(slicers, "xl/slicers/slicer1.xml", lambda t: t.replace("SlicerStyleLight1", "Mine", 1))
     rewrite(timelines, "xl/timelines/timeline1.xml",
             lambda t: t.replace("TimeSlicerStyleLight1", "Mine", 1))  # fmt: skip

@@ -88,20 +88,29 @@ def test_wrapped_lines_break_where_the_words_end_not_their_spaces():
 @pytest.mark.parametrize(
     ("body", "reason"),
     [
-        (_body(_p(_run('ITALIC', extra=' i=\"1\"'))), "italic"),
         (_body(_p(_run('AVATAR', 1400, 'Courier New', ' kern=\"1200\"'))), "kerning"),
         (_body(_p(_run("SPACED"),
                   properties='<a:pPr><a:lnSpc><a:spcPct val="150000"/></a:lnSpc></a:pPr>')),
          "spacing"),
         (_body(_p(_run("JUSTIFIED"), properties='<a:pPr algn="just"/>')), "justify"),
     ],
-    ids=["italic", "kerning", "spacing", "justify"],
+    ids=["kerning", "spacing", "justify"],
 )  # fmt: skip
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_each_fallback_is_drawn_and_reported(tmp_path, body, reason, platform):
     draw, reported = _laid(_book(tmp_path, body), platform)
     assert draw.text.lines
     assert reported == {("shape.text", reason)}
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_italic_lines_are_placed_as_regular_without_a_fallback(tmp_path, platform):
+    italic = _laid(_book(tmp_path, _body(_p(_run("ITALIC", extra=' i="1"')))), platform)
+    upright = _laid(_book(tmp_path, _body(_p(_run("ITALIC")))), platform)
+    assert italic[1] == set()
+    assert [line.baseline for line in italic[0].text.lines] == [
+        line.baseline for line in upright[0].text.lines
+    ]
 
 
 def test_a_face_without_widths_in_shapes_is_measured_as_calibri_and_reported(tmp_path):

@@ -16,6 +16,9 @@ the extension's ``x14:dxfs``). Windows:
 - ``timelines``: ``TIMELINE_STYLES`` that set only the whole, only the header, or nothing;
 - ``timelines_items``: those that set the timeline's own elements (its labels and blocks), all
   or one. Written as [MS-XLSX] describes them, Excel refuses the workbook on both platforms;
+- ``timelines_saved``: the same styles written as Excel saves them (``saved``): the timeline
+  style's formats in an extension of their own (``x15:dxfs``), numbered in the reverse of the
+  order of its elements;
 - ``slicers_missing``, ``timelines_missing``: one slicer or timeline naming a style the workbook
   does not hold, in a workbook of no custom styles;
 - ``slicers_headless``: slicers in built-in styles, in one and two columns, their headers hidden
@@ -53,7 +56,7 @@ SUITES = {"slicers": "slicer_styles", "timelines": "timeline_styles"}
 ZOOMS = (100,)
 MARKERS = preset_shapes.MARKERS
 WINDOWS = ("slicers", "timelines", "timelines_items", "slicers_missing", "timelines_missing",
-           "slicers_headless")  # fmt: skip
+           "slicers_headless", "timelines_saved")  # fmt: skip
 
 
 def _dxf(fill: str = "", font: str = "", bold: bool = False, italic: bool = False,
@@ -117,6 +120,7 @@ ITEMS = {
     "slicers": tuple((name, 1) for name in SLICER_STYLES),
     "timelines": (("Header", 2), ("Whole", 2), ("Nothing", 2)),
     "timelines_items": (("Every", 2), ("Chosen", 2)),
+    "timelines_saved": (("Every", 2), ("Chosen", 2)),
     "slicers_missing": ((MISSING, 1),),
     "timelines_missing": ((MISSING, 2),),
     "slicers_headless": (
@@ -128,16 +132,35 @@ ITEMS = {
 """Each window's (style, columns) or (style, level: 2 is months)."""
 
 
-def style_xml(text: str, kind: str, styles: dict[str, dict[str, str]] | None = None) -> str:
-    """``styles.xml`` with ``kind``'s custom styles (or ``styles``), as Excel saves them."""
+TIMELINE_DXFS = "{A0A4C193-F2C1-4fcb-8827-314CF55A85BB}"
+"""The extension of a timeline style's formats (``x15:dxfs``), as Excel saves one."""
+
+
+def style_xml(
+    text: str, kind: str, styles: dict[str, dict[str, str]] | None = None, saved: bool = False
+) -> str:
+    """``styles.xml`` with ``kind``'s custom styles (or ``styles``).
+
+    Slicer styles as Excel saves them; a timeline style's own elements in the slicer styles'
+    ``x14:dxfs`` as [MS-XLSX] describes them, or with ``saved`` in ``x15:dxfs`` as Excel saves
+    them, each style's formats numbered from its last element to its first.
+    """
     if styles is None:
         styles = SLICER_STYLES if kind == "slicers" else TIMELINE_STYLES
     table_dxfs: list[str] = []
     ext_dxfs: list[str] = []
     tables, own = [], []
+    own_dxfs: list[str] = []  # timelines with saved: x15:dxfs
     for name, elements in styles.items():
         table = []
         items = []
+        if saved and kind == "timelines":
+            mine = [(e, d) for e, d in elements.items() if e not in TABLE_ELEMENTS]
+            base = len(own_dxfs)
+            own_dxfs += [d for _, d in reversed(mine)]
+            items = [f'<x15:timelineStyleElement type="{e}" dxfId="{base + len(mine) - 1 - k}"/>'
+                     for k, (e, _) in enumerate(mine)]  # fmt: skip
+            elements = {e: d for e, d in elements.items() if e in TABLE_ELEMENTS}
         for element, dxf in elements.items():
             if element in TABLE_ELEMENTS:
                 table.append(f'<tableStyleElement type="{element}" dxfId="{len(table_dxfs)}"/>')
@@ -170,6 +193,9 @@ def style_xml(text: str, kind: str, styles: dict[str, dict[str, str]] | None = N
                        f'<x14:slicerStyles defaultSlicerStyle="SlicerStyleLight1">{"".join(own)}'
                        "</x14:slicerStyles></ext>")  # fmt: skip
     else:
+        if own_dxfs:
+            listed = f'<x15:dxfs count="{len(own_dxfs)}">{"".join(own_dxfs)}</x15:dxfs>'
+            extensions += f'<ext uri="{TIMELINE_DXFS}" xmlns:x15="{x15}">{listed}</ext>'
         extensions += (f'<ext uri="{{9260A510-F301-46a8-8635-F512D64BE5F5}}" xmlns:x15="{x15}">'
                        f'<x15:timelineStyles defaultTimelineStyle="TimeSlicerStyleLight1">'
                        f'{"".join(own)}</x15:timelineStyles></ext>')  # fmt: skip
@@ -211,7 +237,8 @@ def postprocess(window: str) -> Any:
             for info in source.infolist():
                 part = source.read(info.filename)
                 if info.filename == "xl/styles.xml":
-                    part = style_xml(part.decode(), kind, styles).encode()
+                    part = style_xml(part.decode(), kind, styles, window == "timelines_saved")
+                    part = part.encode()
                 target.writestr(info, part)
         path.write_bytes(out.getvalue())
 

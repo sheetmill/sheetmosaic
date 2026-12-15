@@ -23,26 +23,31 @@ CAPTURES = {
     "mac": suite.OUTPUT,
     "windows": suite.ROOT / "tests" / "captures" / "windows" / "shape_text.tsv",
 }
-BASELINE = 1.0
-"""The largest distance of a baseline from Excel's, in points. The median is 0.03 on the Mac
-and 0.02 on Windows; 90% are within 0.52 on both. A line anchored at the bottom lies 0.45 points
-(Mac) and 0.71 (Windows) below the ink, Excel raising it more than its line height does (no rule
-yet). Beyond the bound, named in ``OUTLIERS``."""
+BASELINE = {"mac": 0.55, "windows": 0.1}
+"""The largest distance of a baseline from Excel's, in points, by platform. The median is 0.03 on
+the Mac and 0.02 on Windows; 90% are within 0.53 on the Mac (a device pixel: Times New Roman 14's
+and Courier New 14's lines, among others, a pixel above the ink) and 0.06 on Windows. Beyond the
+bound, named in ``OUTLIERS``."""
 EDGE = 1.6
 """The largest distance of a line's ink from its advances' ends, along the line, in points: a
 capital's side bearing, up to 1.4 points at 14 points (median 0.55 on the Mac, 0.33 on Windows).
 A word is wider than that, so a line that ends within it breaks where Excel breaks it."""
 OUTLIERS = {
-    ("mac", "Courier New 14"): 1.6,
-    ("mac", "Calibri 14"): 1.1,
-    ("mac", "vertical 270"): 1.1,
+    ("mac", "shrunk"): 1.0,
+    ("mac", "vertical 270"): 1.0,
+    ("windows", "clipped"): 0.8,
+    ("windows", "spilling"): 0.8,
+    ("windows", "shrunk"): 0.8,
+    ("windows", "vertical"): 0.4,
+    ("windows", "vertical 270"): 0.55,
 }
-"""Cases with a baseline beyond ``BASELINE`` or at it, each with its own bound. On the Mac
-Courier New 14's second line lies 1.53 points above the ink and Calibri 14's third 1.04, where
-Excel draws them a point lower than the line heights carry them (no rule yet; xlformat's own
-two-line table has rows a point off at these sizes); text turned 270 degrees lies 1.0 point
-right of the ink, the layout not putting turned text on the screen's grid (no capture of where
-Excel puts it)."""
+"""Cases with a baseline beyond ``BASELINE``, each with its own bound. ``shrunk``'s lines are
+spaced by ``normAutofit``'s reduction, which xlformat's ``drawing_baselines`` does not take: each
+is placed alone from where the layout puts its top (a point low on the Mac, a pixel high on
+Windows for one line). Text turned 90 or 270 degrees is not put on the screen's grid (no capture of
+where Excel puts it): up to a point off. On Windows the sixth of the long text's lines (``clipped``,
+``spilling``) lies a pixel above the ink, one of the grid steps by which the rule itself misses a
+few of xlformat's captured baselines."""
 
 
 @pytest.fixture(scope="module")
@@ -107,7 +112,7 @@ def test_shape_text_breaks_and_places_lines_where_excel_does(built, platform):
         [draw] = [s for s in shapes if s.shape.name.rsplit(" ", 1)[0] == row["case"]]
         got, want = drawn_lines(draw), ink_lines(row)
         assert len(got) == len(want), (row["case"], got, want)
-        bound = OUTLIERS.get((platform, row["case"]), BASELINE)
+        bound = OUTLIERS.get((platform, row["case"]), BASELINE[platform])
         outliers += (platform, row["case"]) in OUTLIERS
         for (base, start, end), (ink_base, ink_start, ink_end) in zip(got, want, strict=True):
             baselines.append(abs(base - ink_base))

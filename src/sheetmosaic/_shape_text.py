@@ -5,27 +5,25 @@ glyph's unrounded advance at the run's size, kerned from the run's ``kern`` size
 with the cells' routine (``_wrap.wrap``), the space at a break taking no room. Captured on both
 platforms (``shape_text``): every wrapped case breaks where Excel breaks it.
 
-Lines are placed by each face's line height and first baseline as laid out, in proportion to the
-size: xlformat's ``layout_baseline_from_top``, and its ``layout_line_pitch`` over the 1.0097 by
-which a box fitted to its text is stored larger than the text (``FITTED``). Line ``k``'s baseline
-lies the first baseline and ``k`` line heights below the top of the block of lines, then on the
-screen's grid at zoom 100: down to a whole point on the Mac, up to a whole pixel (0.75 points) on
-Windows. Over a text of nine lines the lines are thus 14 and 13 points apart in turn on the Mac,
-and 13.5 points with a 12.75 among them on Windows, as captured; a pitch of xlformat's zoom-100
-table, taken from two lines, would drift a point every three lines.
+Lines are laid out by each face's line height and first baseline (xlformat's
+``layout_line_pitch`` and ``layout_baseline_from_top``), and drawn where xlformat's
+``drawing_baselines`` puts them on the screen at zoom 100: the rule is xlformat's alone. A run of
+lines in one font at single spacing is placed by one call from the top of its first line; a line
+whose font or spacing differs from the line before, or that follows a paragraph's space, starts a
+new run at its laid-out place (``drawing_baselines`` takes one font and a count), and a line of
+several fonts is placed in its tallest. The baselines are moved into this repository's screen
+frame (``FRAME``). Text that is turned stays where the layout puts it.
 
 Where xlformat has no measurement the layout falls back and says why (``shape.text``):
 
-- ``italic``: italic lines are not measured; they take the regular style's, as bold lines do.
-- ``kerning``: kerning is measured in four faces; another face's text is measured unkerned.
+- ``kerning``: kerning is measured in six faces; another face's text is measured unkerned.
 - ``face``: a face xlformat does not measure in shapes is measured as Calibri, and a face
   whose lines it lacks takes Calibri's.
 - ``spacing``, ``justify``: line spacing other than single, and justified paragraphs, are not
   captured; the lines are spaced and aligned as :func:`lay_out` describes.
 
-A size off xlformat's table of lines on Windows (whole and half points from 1 to 72) needs no
-fallback: the layout values are the face's constants times the size, taken from its 11 points.
-Nor does the zoom: the layout is zoom 100's for shapes as for cells (an output scales it).
+Italic and bold lines place as regular ones, as xlformat measures them. The zoom needs no
+fallback: the layout is zoom 100's for shapes as for cells (an output scales it).
 """
 
 from __future__ import annotations
@@ -47,15 +45,14 @@ from sheetmosaic._shape_model import (
 )
 from sheetmosaic._wrap import wrap
 
-FITTED = 1.0097
-"""How much larger than its text Excel stores a box fitted to it, on both platforms, as xlformat
-measures it; its ``layout_line_pitch`` is such a box's height a line. Over the nine lines of
-``shape_text`` the lines lie that pitch over this apart on both platforms."""
-GRID = {"mac": (1.0, math.floor), "windows": (0.75, math.ceil)}
-"""Where each platform's screen puts a line's baseline at zoom 100: the grid in points and the
-way to it (captured, ``shape_text``)."""
+FRAME = {"mac": 0.5, "windows": 0.75}
+"""How far below xlformat's ``drawing_baselines`` the screen captures of this repository find a
+shape's baselines, in points: one device pixel on each platform. xlformat measures a line from
+the first ink row of a rectangle at the text box's top, these captures from the gridline's own
+pixel (``shape_text``); shifted by it, every level line of ``shape_text`` lies within 0.06
+points of the ink at the 90th percentile on Windows and 0.53 on the Mac. Where the frames part is
+an open question between the two packages; the rule itself is xlformat's."""
 FALLBACKS = {
-    "italic": "italic lines placed as the regular style's",
     "kerning": "kerning not measured in the face: measured unkerned",
     "face": "a face without measurements in shapes: measured as Calibri",
     "spacing": "line spacing other than single: not captured",
@@ -108,47 +105,39 @@ def _width(
 @lru_cache(maxsize=4096)
 def line_place(
     face: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
-) -> tuple[float, float, frozenset[str]]:
-    """A font's line height and first baseline as laid out, and the fallbacks taken.
+) -> tuple[float, float, xlformat.Font, frozenset[str]]:
+    """A font's line height and first baseline as laid out, its lines' font and the fallbacks.
 
-    xlformat's layout values (``vertical_metrics``, ``"drawing"``), the pitch over ``FITTED``.
-    They are the face's constants times the size, so the face's at 11 points are taken in
-    proportion to the size: every size is placed, Windows' off its table of whole and half points
-    from 1 to 72 too, without a fallback.
+    The font is the one its lines are drawn in. xlformat's layout values (``vertical_metrics``,
+    ``"drawing"``); a face without lines takes Calibri's (``face``).
     """
-    reasons = {"italic"} if italic else set()
-    found = _vertical(face, bold, platform)
-    if found is None:
-        reasons.add("face")
-        found = _vertical("Calibri", bold, platform)
-    pitch, first = found if found is not None else (1.2207 * 11, 0.9393 * 11)
-    ratio = size / 11.0
-    return pitch / FITTED * ratio, first * ratio, frozenset(reasons)
-
-
-@lru_cache(maxsize=256)
-def _vertical(face: str, bold: bool, platform: xlformat.Platform) -> tuple[float, float] | None:
-    """A face's layout pitch and first baseline at 11 points; ``None`` where xlformat has none."""
+    font = xlformat.Font(face, size, bold, italic)
     try:
-        found = xlformat.vertical_metrics(
-            xlformat.Font(face, 11.0, bold, False), platform=platform, layout="drawing"
-        )
+        found = xlformat.vertical_metrics(font, platform=platform, layout="drawing")
+        reasons: frozenset[str] = frozenset()
     except LookupError:
-        return None
-    if found.layout_line_pitch is None or found.layout_baseline_from_top is None:
-        return None
-    return found.layout_line_pitch, found.layout_baseline_from_top
+        font = xlformat.Font("Calibri", size, bold, italic)
+        found = xlformat.vertical_metrics(font, platform=platform, layout="drawing")
+        reasons = frozenset({"face"})
+    assert found.layout_line_pitch is not None
+    assert found.layout_baseline_from_top is not None
+    return found.layout_line_pitch, found.layout_baseline_from_top, font, reasons
 
 
 class _Line:
-    __slots__ = ("align", "baseline", "first", "pieces", "pitch", "width")
+    __slots__ = ("align", "baseline", "first", "font", "pieces", "pitch", "single", "width")
 
     def __init__(
-        self, pieces: list[tuple[str, Font, float]], pitch: float, first: float, align: str
+        self,
+        pieces: list[tuple[str, Font, float]],
+        placed: tuple[float, float, float],
+        font: xlformat.Font,
+        align: str,
     ) -> None:
         self.pieces = pieces
-        self.pitch = pitch
-        self.first = first
+        self.pitch, self.first, factor = placed
+        self.single = factor == 1.0
+        self.font = font
         self.align = align
         self.width = sum(w for _, _, w in pieces)
         self.baseline = 0.0
@@ -164,8 +153,8 @@ def lay_out(
     """A shape's text laid out in a box ``width`` by ``height`` points, and the fallbacks taken.
 
     ``center`` is the box's center's distance below the rendered range's top in points, for
-    level text, whose baselines then go to the screen's grid (``GRID``); ``None`` for text
-    that is turned, whose baselines stay where the layout puts them.
+    level text, whose baselines then go where xlformat's ``drawing_baselines`` draws them;
+    ``None`` for text that is turned, whose baselines stay where the layout puts them.
 
     The text box is the shape's box less its insets, turned for vertical text. Each paragraph's
     words wrap to the box's width (``wrap="square"``) as :func:`~sheetmosaic._wrap.wrap` breaks
@@ -212,14 +201,14 @@ def lay_out(
         y = (inner_top + inner_bottom - block) / 2
     else:
         y = inner_top
-    unit, to_grid = GRID.get(platform.name, GRID["windows"])
-    snapped = center is not None and turn % 360 == 0
+    tops = []
     for line, gap in zip(lines, gaps, strict=True):
         y += gap
+        tops.append(y)
         line.baseline = y + line.first
-        if snapped and center is not None:
-            line.baseline = to_grid(round((center + line.baseline) / unit, 6)) * unit - center
         y += line.pitch
+    if center is not None and turn % 360 == 0:
+        _on_screen(lines, gaps, tops, center, platform)
     inner = (left + left_in, inner_top, width / 2 - right_in, inner_bottom)
     clip = _clip(lines, left + left_in, room, inner, found)
     drawn = [_drawn(line, left + left_in, room, clip) for line in lines]
@@ -235,6 +224,44 @@ def lay_out(
         ),
         frozenset(reasons),
     )
+
+
+def _on_screen(
+    lines: list[_Line],
+    gaps: list[float],
+    tops: list[float],
+    center: float,
+    platform: xlformat.Platform,
+) -> None:
+    """Each line's baseline where the screen draws it at zoom 100, in runs one call places.
+
+    The baselines are xlformat's ``drawing_baselines``'. A run is lines in one font at single
+    spacing with no space between them; a line that starts a run is placed from its laid-out
+    top, its first baseline as laid out (a spaced line's scaled one) carried by moving that top.
+    """
+    k = 0
+    while k < len(lines):
+        first = lines[k]
+        end = k + 1
+        while (
+            end < len(lines)
+            and first.single
+            and lines[end].single
+            and lines[end].font == first.font
+            and not gaps[end]
+        ):
+            end += 1
+        unscaled = first.first if first.single else _first(first.font, platform)
+        top = center + tops[k] + first.first - unscaled
+        placed = xlformat.drawing_baselines(first.font, end - k, platform=platform, top=top)
+        shift = FRAME.get(platform.name, FRAME["windows"]) - center
+        for line, baseline in zip(lines[k:end], placed, strict=True):
+            line.baseline = baseline + shift
+        k = end
+
+
+def _first(font: xlformat.Font, platform: xlformat.Platform) -> float:
+    return line_place(font.name, font.size, font.bold, font.italic, platform)[1]
 
 
 def _amount(found: tuple[float, bool], pitch: float) -> float:
@@ -286,15 +313,19 @@ def _paragraph(
         parts = [(t.replace("\n", ""), p) for t, p in cut(a, b)]
         parts = [(t, p) for t, p in parts if t]
         fonts = [p.font for _, p in parts] or [_font_at(pieces, starts, a, paragraph)]
-        pitch, first = 0.0, 0.0
+        pitch, first, tallest = 0.0, 0.0, None
         for font in fonts:
             face, _ = _measured(font.name, font.bold, font.italic, platform)
-            p, f, why = line_place(face, shrunk(font.size, scale), font.bold, font.italic, platform)
+            p, f, drawn_in, why = line_place(face, shrunk(font.size, scale), font.bold,
+                                             font.italic, platform)  # fmt: skip
             reasons |= why
+            if tallest is None or p > pitch:
+                tallest = drawn_in
             pitch, first = max(pitch, p), max(first, f)
-        pitch, first = _spaced(pitch, first, paragraph.spacing, found.spacing_reduction, reasons)
+        assert tallest is not None
+        placed = _spaced(pitch, first, paragraph.spacing, found.spacing_reduction, reasons)
         drawn = [(t, _scaled(p.font, scale), measure(p, t)) for t, p in parts]
-        out.append(_Line(drawn, pitch, first, paragraph.align))
+        out.append(_Line(drawn, placed, tallest, paragraph.align))
     return out
 
 
@@ -333,8 +364,8 @@ def _spaced(
     spacing: tuple[float, bool] | None,
     reduction: float,
     reasons: set[str],
-) -> tuple[float, float]:
-    """A line's height and first baseline under its paragraph's line spacing and the reduction.
+) -> tuple[float, float, float]:
+    """A line's height, first baseline and scale under its paragraph's spacing and the reduction.
 
     A share scales both, as ``normAutofit``'s reduction does (captured, ``shape_text``'s
     ``shrunk``); spacing in points sets the height and scales the baseline with it.
@@ -349,7 +380,7 @@ def _spaced(
             factor = value
             reasons.add("spacing")
     factor *= 1 - reduction
-    return pitch * factor, first * factor
+    return pitch * factor, first * factor, factor
 
 
 def _clip(

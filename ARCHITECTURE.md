@@ -2327,32 +2327,36 @@ the shape's box less its insets (7.2 points at the sides and 3.6 above and below
 Each paragraph's words wrap to its width with the cells' routine (`_wrap.wrap`, §4.7), measured
 as Excel lays out text in shapes: xlformat's `text_width(..., layout="drawing")`, each glyph's
 advance unrounded at the run's size and kerned from its `kern` size up, and the space at a break
-taking no room, where a cell counts it. A line is placed by its largest font's layout values in
-proportion to the size (xlformat's `vertical_metrics(..., layout="drawing")`: the first baseline
-`layout_baseline_from_top`, and the line height `layout_line_pitch` over the 1.0097 by which a
-box fitted to its text is stored larger than the text, `_shape_text.FITTED`); the block of lines
-sits at the text box's top, middle or bottom and spills out unless the text is clipped, then cut
-at the text box (of nine lines Excel shows six whole ones and none of the seventh, whose top lies
-below the bottom inset). At zoom 100 each level line's baseline goes to the screen's grid in the
-sheet: down to a whole point on the Mac, up to a whole pixel on Windows (`_shape_text.GRID`), so
+taking no room, where a cell counts it. A line is laid out by its tallest font's layout values
+(xlformat's `vertical_metrics(..., layout="drawing")`: the first baseline
+`layout_baseline_from_top` and the line height `layout_line_pitch`); the block of lines sits at
+the text box's top, middle or bottom and spills out unless the text is clipped, then cut at the
+text box (of nine lines Excel shows six whole ones and none of the seventh, whose top lies below
+the bottom inset). At zoom 100 each level line is drawn where xlformat's `drawing_baselines`
+puts it on the screen, the one copy of the rule: the text box's top to the nearest device pixel,
+then each baseline floored to the line grid (a whole point on the Mac, a pixel on Windows), so
 that over nine lines of Calibri 11 the Mac's lines are 14 and 13 points apart in turn and
-Windows' 13.5 with one 12.75, as captured; the pitch of xlformat's zoom-100 table, taken from two
-lines, would drift a point every three. `normAutofit` scales each size by its font scale to the
-nearest half point (14 points at 62.5% draw as 9; a half or a whole point is not captured in this
-repository yet) and each line by its spacing reduction, the first baseline with it. As captured
-on both platforms (`shape_text`, 30 cases each: every anchor and alignment, insets of 0, text
-wrapped, unwrapped, clipped, spilling, in two paragraphs, turned, fitted and shrunk, and five
-faces at 9 and 14 points, `tests/test_suite_shape_text.py`): every line breaks where Excel
-breaks it, its ends within 1.4 points of the ink (a capital's side bearing), its baseline within
-1.0 point (median 0.03 on the Mac, 0.02 on Windows), but for three named on the Mac (Courier New
-and Calibri at 14 points, a line a point lower in Excel; text turned 270 degrees, which the layout
-does not put on the grid). A line anchored at the bottom lies 0.45 points (Mac) and 0.71
-(Windows) below Excel's (no rule yet). Approximated and reported (`shape.text`, with the
-fallback in the notice's `context`): italic lines, placed as the regular style's; kerning in a
-face xlformat has not measured it in, measured unkerned; a face without measurements in shapes,
-measured as Calibri; line spacing other than single, and justified paragraphs (drawn
-left-aligned), neither captured. A size off xlformat's table of Windows' lines needs no
-fallback: the layout values are the face's constants times the size. The layout is zoom 100's,
+Windows' 13.5 with one 12.75, as captured. A run of lines in one font at single spacing is one
+call from the top of its first line; a line after a change of font or spacing, or after a
+paragraph's space, starts a run at its laid-out place, `drawing_baselines` taking one font and a
+count. The screen captures of this repository find the baselines one device pixel lower than
+xlformat's, which measures from a rectangle's first ink row where they measure from the
+gridline's pixel: the layout moves them by it (`_shape_text.FRAME`). `normAutofit` scales each
+size by its font scale to the nearest half point (14 points at 62.5% draw as 9; a half or a whole
+point is not captured in this repository yet) and each line by its spacing reduction, the first
+baseline with it. As captured on both platforms (`shape_text`, 30 cases each: every anchor and
+alignment, insets of 0, text wrapped, unwrapped, clipped, spilling, in two paragraphs, turned,
+fitted and shrunk, and five faces at 9 and 14 points, `tests/test_suite_shape_text.py`): every
+line breaks where Excel breaks it, its ends within 1.4 points of the ink (a capital's side
+bearing), its baseline within a device pixel on the Mac (median 0.03) and 0.1 points on Windows
+(median 0.02), but for named cases: the shrunk text, whose spaced lines `drawing_baselines` does
+not take (up to a point off); text turned 90 or 270 degrees, which the layout does not put on the
+grid (up to a point); and on Windows one line of the nine-line text, a pixel above, a miss of
+the rule itself. Approximated and reported (`shape.text`, with the fallback in the notice's
+`context`): kerning in a face xlformat has not measured it in, measured unkerned; a face without
+measurements in shapes, measured as Calibri; line spacing other than single, and justified
+paragraphs (drawn left-aligned), neither captured. Italic and bold lines place as regular, as
+xlformat measures them. The layout is zoom 100's,
 for shapes as for cells. HTML draws each run as SVG text at its place, fitted to its measured
 width, clipped to the text box when the shape cuts its text.
 

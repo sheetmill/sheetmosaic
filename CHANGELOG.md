@@ -52,10 +52,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   outline undefined is reported as before (`drawing.shape`). A shape's text is read
   (`Shape.text`) and drawn: `ShapeDraw.text` (`ShapeTextDraw`, its lines `ShapeTextLine` of
   `TextRun`s), its words wrapped and its lines placed as Excel lays out text in shapes on each
-  platform, measured by xlformat's drawing layout (`shape_text`: every line breaks where Excel
-  breaks it, baselines within a point, median 0.03). Italic lines, kerning in a face not
-  measured, a face without measurements in shapes, line spacing other than single and justified
-  text are approximated and reported (`shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
+  platform, measured by xlformat's drawing layout and drawn where its `drawing_baselines` puts
+  them (`shape_text`: every line breaks where Excel breaks it, baselines within a point, median
+  0.03 on the Mac and 0.02 on Windows). Kerning in a face not measured, a face without
+  measurements in shapes, line spacing other than single and justified text are approximated and
+  reported (`shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
   is reported as `shape.cut` or `shape.outside`.
 - Form controls: `Sheet.controls` (`Control`), each with the state Excel shows as the sheet
   opens: from its properties part where it has one, else from its VML copy with its linked
