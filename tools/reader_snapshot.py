@@ -20,13 +20,17 @@ held and how many differing values sit on sheets that have them.
     python tools/reader_snapshot.py sweep src list.txt b.jsonl --workers 6
     python tools/reader_snapshot.py diff a.jsonl b.jsonl
 
-``sweep SRC LIST OUT [--workers N] [--chunk C] [--limit GIB] [--seconds S]`` cuts LIST into
-chunks of C files (default 100) and runs ``snap`` on N of them at a time (default 4), each in
-a child process with ``PYTHONPATH=SRC``, so each version is read from its own source tree, and
-each under ``tests/watchdog.py``, which kills a chunk past GIB GiB (default 4) or S seconds (no
-limit by default); a new chunk starts as one ends, and the output joins them in LIST's order.
-Set N so that N times a worker's peak (its largest workbook's) stays well under the machine's
-memory. Each read is bounded by ``max_cells`` (2,000,000)
+``sweep SRC LIST OUT [--workers N] [--chunk C] [--limit GIB] [--seconds S] [--order TIMES]
+[--budget B]`` cuts LIST into chunks of C files (default 100) and runs ``snap`` on N of them at
+a time (default 4), each in a child process with ``PYTHONPATH=SRC``, so each version is read
+from its own source tree, and each under ``tests/watchdog.py``, which kills a chunk past GIB GiB
+(default 4) or S seconds (no limit by default); a new chunk starts as one ends, and the output
+holds each workbook's records at its place in LIST. ``OUT``'s ``.times.tsv`` (``a.jsonl`` gives
+``a.times.tsv``) holds each workbook's seconds and path: given to the next sweep as TIMES, it
+takes the workbooks longest first, one past B seconds (default 20) in a chunk of its own and the
+others packed up to B seconds, so that a slow workbook holds no others behind it; the output is
+the same file in any order. Set N so that N times a worker's peak (its largest workbook's) stays
+well under the machine's memory. Each read is bounded by ``max_cells`` (2,000,000)
 besides. ``snap LIST OUT [START STOP]`` snapshots lines START to STOP of LIST; ``diff A B
 [EXAMPLES] [--known FILE]`` prints how many records differ in each field, with a few examples of
 each, then every record of B that raises, by error type (``raises``), and exits 1 if a crash, an
@@ -261,16 +265,26 @@ def _volatile(path: str) -> dict[str, int]:
     return found
 
 
-def snap(listing: str, out: str, start: int = 0, stop: int | None = None) -> None:
-    """Append the records of lines ``start`` to ``stop`` of ``listing`` to ``out``."""
+def snap(
+    listing: str, out: str, start: int = 0, stop: int | None = None, index: str | None = None
+) -> None:
+    """Append the records of lines ``start`` to ``stop`` of ``listing`` to ``out``.
+
+    With ``index``, each workbook's count of records and its seconds go to that file, one line
+    each once its records are written (``sweep`` places the records and keeps the times).
+    """
+    import time
+
     import sheetmosaic
 
     _hold_still()
 
     limits = sheetmosaic.ReadLimits(max_cells=MAX_CELLS)
     paths = [p for p in Path(listing).read_text().split("\n") if p][start:stop]
+    counted = open(index, "a", encoding="utf-8") if index else None  # noqa: SIM115
     with open(out, "a", encoding="utf-8") as handle:
         for path in paths:
+            started, written = time.perf_counter(), handle.tell()
             warnings.simplefilter("ignore")
             random.seed(0)
             try:
@@ -298,6 +312,18 @@ def snap(listing: str, out: str, start: int = 0, stop: int | None = None) -> Non
                 failure = f"{type(error).__name__}: {str(error)[:120]}"
                 handle.write(json.dumps({"file": path, "error": failure}) + "\n")
             handle.flush()
+            if counted:
+                lines = _count_lines(out, written)
+                counted.write(f"{lines}\t{time.perf_counter() - started:.3f}\n")
+                counted.flush()
+    if counted:
+        counted.close()
+
+
+def _count_lines(path: str, offset: int) -> int:
+    with open(path, "rb") as handle:
+        handle.seek(offset)
+        return handle.read().count(b"\n")
 
 
 def sweep(
@@ -308,44 +334,111 @@ def sweep(
     chunk: int = 100,
     limit_gib: float = 4.0,
     seconds: float = float("inf"),
+    order: str | None = None,
+    budget: float = 20.0,
 ) -> None:
     """Snapshot ``listing`` with the sheetmosaic under ``source``, ``workers`` chunks at a time.
 
-    The list is cut into chunks of ``chunk`` files, each snapshotted by ``snap`` in a child
-    process under ``tests/watchdog.py`` (killed past ``limit_gib`` GiB, or past ``seconds``), and
-    the next chunk starts as one ends, so a slow workbook holds one worker, not a share of the
-    list. The output joins the chunks in the list's order.
+    The list is cut into chunks, each snapshotted by ``snap`` in a child process under
+    ``tests/watchdog.py`` (killed past ``limit_gib`` GiB, or past ``seconds``), and the next
+    chunk starts as one ends. Without ``order``, a chunk is ``chunk`` files in the list's order.
+    With ``order`` (a times file, below), the workbooks it times are taken longest first: one
+    past ``budget`` seconds is a chunk of its own, the others are packed up to ``budget`` seconds
+    and ``chunk`` files, and the chunks start longest first, so that a slow workbook holds no
+    others behind it; the workbooks it does not time follow, ``chunk`` at a time in the list's
+    order. Either way the output holds each workbook's records at its place in the list, the
+    same file whatever the order, and ``OUT``'s ``.times.tsv`` beside it holds each workbook's
+    seconds and path in the list's order: the next sweep's ``order``.
     """
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from concurrent.futures import ThreadPoolExecutor
 
     from tests.watchdog import GIB, run
 
-    count = sum(1 for line in Path(listing).read_text().split("\n") if line)
-    starts = range(0, count, chunk)
-    parts = [f"{out}.{k}" for k in range(len(starts))]
+    paths = [line for line in Path(listing).read_text().split("\n") if line]
+    count = len(paths)
+    if order is None:
+        chunks = [list(range(s, min(s + chunk, count))) for s in range(0, count, chunk)]
+    else:
+        chunks = _packed(paths, _times(order), chunk, budget)
+    parts = [f"{out}.{k}" for k in range(len(chunks))]
     for part in parts:
-        Path(part).unlink(missing_ok=True)
+        for suffix in ("", ".list", ".index"):
+            Path(part + suffix).unlink(missing_ok=True)
     os.environ["PYTHONPATH"] = os.path.abspath(source)  # the children read this sheetmosaic
 
     def one(k: int) -> str | None:
-        start = starts[k]
-        command = [sys.executable, os.path.abspath(__file__), "snap", os.path.abspath(listing),
-                   os.path.abspath(parts[k]), str(start), str(start + chunk)]  # fmt: skip
+        Path(parts[k] + ".list").write_text("".join(paths[i] + "\n" for i in chunks[k]))
+        command = [sys.executable, os.path.abspath(__file__), "snap",
+                   os.path.abspath(parts[k] + ".list"), os.path.abspath(parts[k]),
+                   "--index", os.path.abspath(parts[k] + ".index")]  # fmt: skip
         result = run(command, limit=int(limit_gib * GIB), seconds=seconds, capture=True)
         if result.killed or result.returncode:
-            return f"files {start} to {start + chunk}: {result.killed or result.returncode}"
+            why, at = result.killed or result.returncode, chunks[k]
+            if at == list(range(at[0], at[-1] + 1)):
+                return f"files {at[0]} to {at[-1] + 1}: {why}"
+            return f"files {', '.join(map(str, at))} of the list: {why}"
         return None
 
     with ThreadPoolExecutor(workers) as pool:
-        failures = [f for f in pool.map(one, range(len(starts))) if f]
+        failures = [f for f in pool.map(one, range(len(chunks))) if f]
+    placed: list[list[str]] = [[] for _ in paths]
+    spent: list[str | None] = [None] * count
+    for k, part in enumerate(parts):
+        lines = (
+            Path(part).read_text(encoding="utf-8").splitlines(True) if Path(part).exists() else []
+        )
+        index = Path(part + ".index")
+        rows = index.read_text().split("\n")[:-1] if index.exists() else []
+        at = 0
+        for i, row in zip(chunks[k], rows, strict=False):
+            took, used = row.split("\t")
+            placed[i] = lines[at : at + int(took)]
+            spent[i] = used
+            at += int(took)
+        if at < len(lines):  # a workbook the chunk did not finish: its records so far
+            placed[chunks[k][len(rows)]] = lines[at:]
+        for suffix in ("", ".list", ".index"):
+            Path(part + suffix).unlink(missing_ok=True)
     with open(out, "w", encoding="utf-8") as joined:
-        for part in parts:
-            if Path(part).exists():
-                joined.write(Path(part).read_text(encoding="utf-8"))
-                Path(part).unlink()
+        for lines in placed:
+            joined.writelines(lines)
+    times = Path(out).with_suffix(".times.tsv")
+    times.write_text("".join(f"{t}\t{p}\n" for t, p in zip(spent, paths, strict=True) if t))
     if failures:
         raise SystemExit("chunks failed: " + "; ".join(failures))
+
+
+def _times(path: str) -> dict[str, float]:
+    """A times file: one ``seconds<TAB>path`` line a workbook, as ``sweep`` writes it."""
+    found: dict[str, float] = {}
+    for line in Path(path).read_text(encoding="utf-8").split("\n"):
+        if line:
+            seconds, name = line.split("\t", 1)
+            found[name] = max(found.get(name, 0.0), float(seconds))
+    return found
+
+
+def _packed(
+    paths: list[str], times: dict[str, float], chunk: int, budget: float
+) -> list[list[int]]:
+    """The chunks, longest first, as ``sweep`` describes them: positions in ``paths``."""
+    timed = sorted((i for i, p in enumerate(paths) if p in times), key=lambda i: -times[paths[i]])
+    chunks: list[list[int]] = []
+    current: list[int] = []
+    load = 0.0
+    for i in timed:
+        cost = times[paths[i]]
+        if current and (load + cost > budget or len(current) == chunk):
+            chunks.append(current)
+            current, load = [], 0.0
+        current.append(i)
+        load += cost
+    if current:
+        chunks.append(current)
+    rest = [i for i, p in enumerate(paths) if p not in times]
+    chunks += [rest[s : s + chunk] for s in range(0, len(rest), chunk)]
+    return chunks
 
 
 def _load(path: str) -> dict[tuple[str, str | None, bool], dict[str, Any]]:
@@ -467,8 +560,15 @@ def sample(
 def main(argv: list[str]) -> None:
     """The command line: ``snap``, ``sweep``, ``diff`` or ``sample``."""
     if len(argv) >= 3 and argv[0] == "snap":
-        bounds = [int(v) for v in argv[3:5]]
-        snap(argv[1], argv[2], *bounds)
+        rest, index = argv[3:], None
+        if "--index" in rest:
+            at = rest.index("--index")
+            index = rest[at + 1]
+            rest = rest[:at] + rest[at + 2 :]
+        bounds = [int(v) for v in rest[:2]]
+        start = bounds[0] if bounds else 0
+        stop = bounds[1] if len(bounds) > 1 else None
+        snap(argv[1], argv[2], start, stop, index=index)
     elif len(argv) >= 4 and argv[0] == "sweep":
         options = dict(zip(argv[4::2], argv[5::2], strict=False))
         sweep(
@@ -479,6 +579,8 @@ def main(argv: list[str]) -> None:
             chunk=int(options.get("--chunk", 100)),
             limit_gib=float(options.get("--limit", 4.0)),
             seconds=float(options.get("--seconds", "inf")),
+            order=options.get("--order"),
+            budget=float(options.get("--budget", 20.0)),
         )
     elif len(argv) >= 3 and argv[0] == "diff":
         rest = argv[3:]

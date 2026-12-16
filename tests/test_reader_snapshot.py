@@ -112,6 +112,39 @@ def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
     assert not list(tmp_path.glob("out.jsonl.*"))
 
 
+def test_a_sweep_in_the_times_order_writes_the_same_records(tmp_path, monkeypatch):
+    # The times put the list's last workbook first and leave one untimed: the records come out
+    # at their places in the list all the same, and the sweep's times follow the list.
+    monkeypatch.setenv("PYTHONPATH", "")
+    paths = []
+    for k in range(4):
+        (tmp_path / str(k)).mkdir()
+        paths.append(str(_book(tmp_path / str(k))))
+    paths.insert(2, str(tmp_path / "missing.xlsx"))  # a refusal: one record, an error
+    listing = tmp_path / "list.txt"
+    listing.write_text("\n".join(paths) + "\n")
+    plain, ordered = tmp_path / "plain.jsonl", tmp_path / "ordered.jsonl"
+    reader_snapshot.sweep(str(ROOT / "src"), str(listing), str(plain), workers=2, chunk=2)
+    order = tmp_path / "order.tsv"
+    order.write_text("".join(f"{k}\t{p}\n" for k, p in enumerate(paths[:4], start=1)))
+    reader_snapshot.sweep(
+        str(ROOT / "src"), str(listing), str(ordered), workers=2, chunk=2, order=str(order),
+        budget=2.5,
+    )  # fmt: skip
+    assert ordered.read_bytes() == plain.read_bytes()
+    times = (tmp_path / "ordered.times.tsv").read_text().splitlines()
+    assert [line.split("\t")[1] for line in times] == paths
+    assert not list(tmp_path.glob("ordered.jsonl.*"))
+
+
+def test_the_slowest_workbooks_go_first_and_one_past_the_budget_alone():
+    paths = [f"{name}.xlsx" for name in "abcdefg"]
+    times = {"a.xlsx": 1.0, "b.xlsx": 30.0, "c.xlsx": 2.0, "d.xlsx": 5.0, "e.xlsx": 4.0}
+    chunks = reader_snapshot._packed(paths, times, chunk=2, budget=10.0)
+    # b alone (past the budget); d and e (9 s); c and a; then f and g, untimed, in the list's order
+    assert chunks == [[1], [3, 4], [2, 0], [5, 6]]
+
+
 def test_holding_the_clock_still_computes_today_on_the_fixed_day(tmp_path):
     # In a child: the pin patches xlrecalc's modules and sheetmosaic's clock for the process. The
     # clock sheetmosaic gives xlrecalc's Loader must pass its check under the pin, or every
