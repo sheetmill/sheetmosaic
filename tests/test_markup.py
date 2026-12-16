@@ -1023,9 +1023,18 @@ def test_each_source_reaches_the_output_as_expected(build, tmp_path):
         assert text
 
 
+@pytest.fixture(scope="module")
+def _built():
+    return {}
+
+
 @pytest.fixture(params=SOURCES, ids=lambda f: f.__name__)
-def source(request, tmp_path):
-    return request.param(tmp_path)
+def source(request, _built, tmp_path_factory):
+    """Each source's workbook, built once for the module: the tests that take it only read it."""
+    build = request.param
+    if build not in _built:
+        _built[build] = build(tmp_path_factory.mktemp(build.__name__))
+    return _built[build]
 
 
 @pytest.mark.parametrize("layout", LAYOUTS.values(), ids=LAYOUTS.keys())
