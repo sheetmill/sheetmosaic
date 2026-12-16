@@ -12,9 +12,9 @@ license-files = ["LICENSE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
-  "xlformat>=0.16,<1",
-  "xlio==0.9.*",
-  "xlrecalc>=0.17,<1",
+  "xlformat>=0.17,<1",
+  "xlio==0.10.*",
+  "xlrecalc>=0.18,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [
@@ -135,9 +135,3 @@ filterwarnings = [
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
   "ignore::sheetmosaic.NotShownWarning",
 ]
-
-[tool.uv.sources]
-# xlio's and xlformat's unreleased mains, for the drawing readers and text in
-# shapes; main pins PyPI.
-xlio = { path = "../xlio" }
-xlformat = { path = "../xlformat" }
