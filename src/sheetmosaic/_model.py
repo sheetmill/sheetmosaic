@@ -502,9 +502,13 @@ class Sheet:
         Raises:
             IndexError: the position is outside ``ref``.
         """
-        if self.ref is None or (row, column) not in self.ref:
-            raise IndexError(f"({row}, {column}) is outside {self.ref}")
-        return self.cells[row - self.ref.min_row][column - self.ref.min_col]
+        ref = self.ref
+        # CellRange.__contains__'s test, inline: this runs for every cell of every layout.
+        if ref is None or not (
+            ref.min_row <= row <= ref.max_row and ref.min_col <= column <= ref.max_col
+        ):
+            raise IndexError(f"({row}, {column}) is outside {ref}")
+        return self.cells[row - ref.min_row][column - ref.min_col]
 
     def layout(
         self,
