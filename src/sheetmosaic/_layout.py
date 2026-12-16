@@ -10,6 +10,7 @@ differ from Excel, the comments say so.
 from __future__ import annotations
 
 import bisect
+import math
 import re
 import textwrap
 from collections.abc import Callable
@@ -562,6 +563,11 @@ class _Fonts:
         return hit[1]
 
 
+_MEMO_SIZE = 1 << 16
+"""Formatted results a ``_Formatter`` keeps before it starts again: most cells of a sheet repeat
+another's value, format and font (two thirds of the calls in a sample of the corpus)."""
+
+
 class _Formatter:
     """Formats cells through xlformat; warns once per refused format and per failing format."""
 
@@ -580,6 +586,7 @@ class _Formatter:
         self._notes = notes
         self._fonts = fonts
         self._sheet = sheet
+        self._memo: dict[tuple[object, ...], xlformat.FormattedCell] = {}
 
     def show(
         self, cell: Cell, width: int | None = None, column_width: float | None = None
@@ -635,6 +642,38 @@ class _Formatter:
         return _Shown(formatted.text, formatted.full_text, formatted.overflow, align, color)
 
     def _format(
+        self,
+        value: object,
+        fmt: str,
+        width: int | None,
+        column_width: float | None,
+        font: xlformat.Font,
+        normal: xlformat.Font,
+    ) -> xlformat.FormattedCell:
+        """``xlformat.format_cell``, remembered: it depends on its arguments alone.
+
+        The key holds the value's class, so ``True``, ``1`` and ``1.0`` (equal in Python) are
+        told apart; a negative zero (equal to zero), a zero column width (whose sign the key
+        would lose too) and a value that cannot be hashed are not remembered. Only results are
+        kept: a call that raises raises again.
+        """
+        if column_width == 0.0 or (
+            isinstance(value, float) and value == 0.0 and math.copysign(1.0, value) < 0
+        ):
+            return self._format_now(value, fmt, width, column_width, font, normal)
+        key = (value.__class__, value, fmt, width, column_width, font, normal)
+        try:
+            found = self._memo.get(key)
+        except TypeError:  # a value that cannot be hashed
+            return self._format_now(value, fmt, width, column_width, font, normal)
+        if found is None:
+            found = self._format_now(value, fmt, width, column_width, font, normal)
+            if len(self._memo) >= _MEMO_SIZE:
+                self._memo.clear()
+            self._memo[key] = found
+        return found
+
+    def _format_now(
         self,
         value: object,
         fmt: str,

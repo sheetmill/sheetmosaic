@@ -619,3 +619,15 @@ def test_an_empty_cell_keeps_its_own_alignment(tmp_path):
     for mode in ("excel", "characters", "none"):
         (row,) = sheet.layout(mode).rows
         assert [c.align for c in row.cells[:4]] == ["center", "right", "left", "left"], mode
+
+
+@pytest.mark.parametrize("mode", ["excel", "characters"])
+def test_equal_values_of_other_kinds_are_formatted_each_as_its_own(tmp_path, mode):
+    # Python holds True == 1 == 1.0; a layout remembers formatted results, and must not show a
+    # number as a boolean it formatted before with the same format and font, or the reverse.
+    wb = openpyxl.Workbook()
+    for row, value in enumerate([True, 1, 1.5, False, 0, True], start=1):
+        wb.active.cell(row, 1, value)
+    sheet = sheetmosaic.read(save(wb, tmp_path / "kinds.xlsx"))
+    shown = [row.cells[0].text for row in sheet.layout(mode).rows]
+    assert shown == ["TRUE", "1", "1.5", "FALSE", "0", "TRUE"]

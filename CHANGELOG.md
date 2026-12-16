@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Faster layouts: a layout formats each distinct value, number format, width and font once and
+  reuses the result for the cells that repeat it (two thirds of the cells in a sample of real
+  workbooks), and looking a cell up in a sheet tests its position directly. What a layout
+  shows is unchanged.
+
 ## [0.12.0] - 2026-12-16
 
 Requires `xlrecalc>=0.18,<1`, `xlio==0.10.*` and `xlformat>=0.17,<1`.
