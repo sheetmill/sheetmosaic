@@ -920,7 +920,17 @@ class Book:
             except Exception as error:  # a cell xlrecalc fails on keeps its value
                 return error
 
-        taken = iter([read(row, column) for row, column in places()])
+        # In one pass (xlrecalc's values_at: the values reading the cells in turn gives, in the
+        # same order); a cell read one by one ran a pass of its own. Should the pass raise, the
+        # cells are read one by one, so that each failing cell keeps its own error.
+        wanted = list(places())
+        try:
+            computed: list[object] = list(
+                engine.values_at([xlrecalc.CellRef(name, row, column) for row, column in wanted])
+            )
+        except Exception:
+            computed = [read(row, column) for row, column in wanted]
+        taken = iter(computed)
 
         def value(row: int, column: int, formula: bool) -> tuple[CellValue, CellKind] | None:
             """The engine's value, or ``None`` where the file's value stays (and is reported)."""

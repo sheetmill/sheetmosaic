@@ -12,6 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reuses the result for the cells that repeat it (two thirds of the cells in a sample of real
   workbooks), and looking a cell up in a sheet tests its position directly. What a layout
   shows is unchanged.
+- Faster reading of workbooks whose formulas are computed on opening: the values of a sheet's
+  formula cells are read from xlrecalc in one pass (`Workbook.values_at`) instead of one pass
+  for each cell, which on a workbook of many formulas over long chains took most of the time
+  (one of the corpus's workbooks read in about a tenth of the time). The values are the same,
+  in the same order; should the pass fail, the cells are read one by one as before.
 
 ## [0.12.0] - 2026-12-16
 

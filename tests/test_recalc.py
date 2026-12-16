@@ -275,6 +275,7 @@ def test_a_failure_inside_xlrecalc_keeps_the_value(tmp_path, monkeypatch):
     def fail(self, ref):
         raise RuntimeError("inside")
 
+    monkeypatch.setattr(xlrecalc.Workbook, "values_at", lambda self, refs: fail(self, refs))
     monkeypatch.setattr(xlrecalc.Workbook, "value", fail)
     sheet = sheetmosaic.read(book(tmp_path, row(1, A1, STALE), by_excel=False), platform="mac")
     assert sheet.cell(1, 2).value == 99
@@ -282,8 +283,20 @@ def test_a_failure_inside_xlrecalc_keeps_the_value(tmp_path, monkeypatch):
     assert "an error inside xlrecalc (RuntimeError)" in notice.message
 
 
+def test_a_failure_reading_the_cells_together_reads_them_one_by_one(tmp_path, monkeypatch):
+    # The values are read in one pass; should it raise, each cell is read on its own, and only
+    # a cell that fails then keeps its value.
+    def fail(self, refs):
+        raise RuntimeError("inside")
+
+    monkeypatch.setattr(xlrecalc.Workbook, "values_at", fail)
+    sheet = sheetmosaic.read(book(tmp_path, row(1, A1, STALE), by_excel=False), platform="mac")
+    assert sheet.cell(1, 2).value == 6
+    assert not notices(sheet)
+
+
 def test_a_value_sheetmosaic_does_not_show_keeps_the_cached_one(tmp_path, monkeypatch):
-    monkeypatch.setattr(xlrecalc.Workbook, "value", lambda self, ref: [[1]])
+    monkeypatch.setattr(xlrecalc.Workbook, "values_at", lambda self, refs: [[[1]] for _ in refs])
     sheet = sheetmosaic.read(book(tmp_path, row(1, A1, STALE), by_excel=False), platform="mac")
     assert sheet.cell(1, 2).value == 99
     (notice,) = notices(sheet)
@@ -540,24 +553,27 @@ def test_the_engine_computes_cell_by_cell_without_a_whole_recalculation(tmp_path
     assert runs == []
 
 
-def test_every_value_is_read_before_any_status(tmp_path, monkeypatch):
-    # xlrecalc's report passes then run once for the range, not once a cell.
+def test_every_value_is_read_in_one_pass_before_any_status(tmp_path, monkeypatch):
+    # xlrecalc's report passes then run once for the range, not once a cell, and the values'
+    # stale precedents are evaluated in one pass.
     calls = []
-    value, status = xlrecalc.Workbook.value, xlrecalc.Workbook.status
+    values_at, status = xlrecalc.Workbook.values_at, xlrecalc.Workbook.status
 
-    def counted_value(self, ref):
-        calls.append("value")
-        return value(self, ref)
+    def counted_values(self, refs):
+        refs = list(refs)
+        calls.append(f"values_at {len(refs)}")
+        return values_at(self, refs)
 
     def counted_status(self, ref):
         calls.append("status")
         return status(self, ref)
 
-    monkeypatch.setattr(xlrecalc.Workbook, "value", counted_value)
+    monkeypatch.setattr(xlrecalc.Workbook, "values_at", counted_values)
     monkeypatch.setattr(xlrecalc.Workbook, "status", counted_status)
     cells = [A1, *(f'<c r="{c}1"><f>A1*2</f><v>0</v></c>' for c in "BCD")]
-    sheetmosaic.read(book(tmp_path, row(1, *cells), by_excel=False), platform="mac")
-    assert calls == ["value"] * 3 + ["status"] * 3
+    sheet = sheetmosaic.read(book(tmp_path, row(1, *cells), by_excel=False), platform="mac")
+    assert calls == ["values_at 3"] + ["status"] * 3
+    assert [sheet.cell(1, c).value for c in (2, 3, 4)] == [4, 4, 4]
 
 
 def test_a_failure_to_build_the_engine_keeps_every_cached_value(tmp_path, monkeypatch):
