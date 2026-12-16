@@ -2112,7 +2112,7 @@ absolute one at its position from the sheet's corner, whatever is hidden; `editA
 on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
 on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a row's
 top being the first pixel row of the gridline above it (where Excel draws the row's fill and a
-shape anchored at the row's top: xlformat's CAPTURING item 159; the Mac's gridline is two device
+shape anchored at the row's top: xlformat's [CAPTURING item 159](https://github.com/sheetmill/xlformat/blob/650b885f94aaa909006900c245e386fa16bb6901/CAPTURING.md); the Mac's gridline is two device
 pixels, Windows' one), a box's edges lie at the layout's on both platforms (the median of each),
 a quarter-point offset on the Mac a quarter point below; the layout
 keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
