@@ -21,6 +21,7 @@ from sheetmosaic._pass_buttons import presence as buttons_presence
 from sheetmosaic._pass_notes import presence as notes_presence
 from sheetmosaic._pass_outline import presence as outline_presence
 from sheetmosaic._pass_pictures import presence as pictures_presence
+from sheetmosaic._pass_sparklines import presence as sparklines_presence
 
 if TYPE_CHECKING:
     from sheetmosaic._rendered import RenderedSheet
@@ -126,6 +127,7 @@ def census(
         "outline": outline_presence(rendered),
         "filter.buttons": buttons_presence(rendered),
         **pictures_presence(rendered),
+        "sparkline": sparklines_presence(rendered),
     }
     for code, count in sheet_level.items():
         if count:

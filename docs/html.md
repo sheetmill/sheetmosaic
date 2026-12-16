@@ -139,6 +139,12 @@ an API change.
 | `sm-notices` | the `<details>` list of notices, when the backend's `notices` option asks for it |
 | `sm-pictures` | the layer of pictures over the cells |
 | `sm-picture`, `sm-placeholder` | a picture's box: an `<img>`, or a `<div>` around a cropped, turned or flipped picture's frame (`sm-frame`) and image (`sm-image`); a box with `sm-placeholder` stands for a picture the page cannot draw |
+| `sm-shape` | a shape's box, around its inline SVG |
+| `sm-draw` | the SVG that draws a shape, a form control, a slicer or a timeline |
+| `sm-shade`, `sm-glow`, `sm-reflection` | a shape's shadow, glow and reflection, each an SVG beside its drawing |
+| `sm-control` | a form control's box |
+| `sm-slicer`, `sm-timeline` | a slicer's or a timeline's box |
+| `sm-sparklines` | the SVG of the sheet's sparklines, under the drawn objects |
 | `sm-notes` | the layer of notes and threaded comments, over the pictures |
 | `sm-mark` | a note's or a thread's mark in its cell's corner |
 | `sm-note-box`, `sm-note-line` | a note's box, and the line from its cell to the box |
@@ -163,8 +169,16 @@ draws them on the sheet's platform. The icons are sheetmosaic's own artwork in E
 Pictures are drawn over the cells, in z-order, each an `<img>` with the picture's alt text and its
 image as a `data:` URI in the page (the SVG version where the file has one), cut at the edge of the
 range. A cropped, turned or flipped picture is an image inside a frame, turned and flipped with CSS.
-The page fetches nothing: a linked picture, an EMF, WMF or TIFF image, or an image that cannot be
-read is an empty box (`sm-placeholder`), and reported.
+An EMF that only wraps a bitmap, as most metafile pictures in older workbooks do, is drawn as that
+bitmap, a PNG in the page, where the metafile draws it. The page fetches nothing: a linked
+picture, any other EMF, a WMF or TIFF image, or an image that cannot be read is an empty box
+(`sm-placeholder`), and reported.
+
+Shapes, form controls, slicers and timelines are drawn in the same layer and z-order as the
+pictures, each as inline SVG in its box (`sm-shape`, `sm-control`, `sm-slicer`, `sm-timeline`):
+a shape's outline, fill, line, text, shadow, glow and reflection, a control in the state Excel
+shows on opening, a slicer's buttons and a timeline's period blocks in their style. Sparklines
+are one SVG under the drawn objects (`sm-sparklines`).
 
 Notes and threaded comments are drawn when the sheet is laid out with them
 (`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its

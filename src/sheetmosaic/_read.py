@@ -59,21 +59,25 @@ from sheetmosaic._package import (
     worksheet_parts,
 )
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
-from sheetmosaic._picture_model import Image, Picture
+from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
 from sheetmosaic._platform import PlatformLike, font_face, regional
 from sheetmosaic._platform import resolve as resolve_platform
 from sheetmosaic._read_comments import read_comments
 from sheetmosaic._read_conditional import read_conditional
+from sheetmosaic._read_controls import read_controls
 from sheetmosaic._read_filters import read_autofilters
 from sheetmosaic._read_links import Found as Links
 from sheetmosaic._read_links import add_formula, cell_links, with_elements, with_formulas
 from sheetmosaic._read_links import report as report_links
 from sheetmosaic._read_outline import read_outline, with_levels
-from sheetmosaic._read_pictures import read_pictures
-from sheetmosaic._read_tables import read_tables
+from sheetmosaic._read_pictures import read_drawing
+from sheetmosaic._read_slicers import read_slicers
+from sheetmosaic._read_sparklines import read_sparklines
+from sheetmosaic._read_tables import read_pivots, read_tables
 from sheetmosaic._read_view import sheet_view
 from sheetmosaic._recalc import KEPT, Recalc, RecalcOnLoadArg, recalc_mode, shown, why_not
 from sheetmosaic._runs_model import TextSpan
+from sheetmosaic._shape_theme import shape_theme
 from sheetmosaic._sheets import (
     ListedSheet,
     NotAWorksheetError,
@@ -175,7 +179,11 @@ class Book:
         recalc_on_load: RecalcOnLoadArg = "excel",
         platform: PlatformLike = None,
         regional_settings: xlformat.RegionalSettings | None = None,
+        picture_converter: PictureConverter | None = None,
     ) -> None:
+        if picture_converter is not None and not callable(picture_converter):
+            raise TypeError("picture_converter must be a function or None")
+        self._conversions = Conversions(picture_converter)
         self._platform = resolve_platform(platform)
         self._regional = regional(regional_settings, self._platform)
         self._limits = limits or ReadLimits()
@@ -206,6 +214,7 @@ class Book:
             self._palette: Sequence[str] = workbook_palette(custom)
             self._own_palette = tuple(self._palette) if custom else None
             self._theme_fonts = xlio_theme_fonts(self._book.theme)
+            self._shapes_theme = shape_theme(self._book.theme)
             self._normal_font = self._read_normal_font()
             self._normal_digit = _normal_digit(self._normal_font, self._platform)
             self._info = workbook_info(self._book.parts)
@@ -484,6 +493,9 @@ class Book:
             with self._xlio_errors():
                 # Notes outside the used range, on empty cells, are the sheet's too: only a range
                 # the caller gives leaves them out.
+                # Excel for Mac shows no object under showObjects="none"; Excel for Windows
+                # shows every object under every showObjects (captured, drawing_layers).
+                shown = self._info.show_objects != "none" or self._platform.name != "mac"
                 sheet_notices(
                     notes,
                     self._book.parts,
@@ -492,16 +504,41 @@ class Book:
                     name,
                     ref if given else None,
                     self._limits.max_vml_bytes,
+                    objects=shown,
+                    theme=self._shapes_theme,
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
                     source, ref, self._book.styles.table_style, self._context
                 )
+                pivots = read_pivots(source, ref, self._book.styles.table_style, self._context)
                 conditional = read_conditional(source, ref, self._context)
-                pictures = (
-                    read_pictures(source, self._book.parts, lambda: self._handle.closed)
-                    if self._info.show_objects != "none"  # Excel hides every object
+                sparklines, unread = read_sparklines(
+                    source, lambda other: self._data_sheet(source, other), self._xlio_color
+                )
+                if unread:
+                    notes.add(
+                        "sparkline.data",
+                        "omitted",
+                        "not_implemented",
+                        count=unread,
+                        detail="sparklines whose data could not be read: another workbook, a "
+                        "name, a missing sheet or a range of more than one row or column",
+                    )
+                pictures, shapes, order = (
+                    read_drawing(
+                        source, self._book.parts, lambda: self._handle.closed, self._shapes_theme
+                    )
+                    if shown
+                    else ((), (), {})
+                )
+                controls = (
+                    read_controls(source, order, _range_values(source), self._platform.name)
+                    if shown
                     else ()
+                )
+                slicers, timelines = (
+                    read_slicers(self._book, source, notes, self._context) if shown else ((), ())
                 )
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
@@ -516,6 +553,8 @@ class Book:
         columns = _columns(structure, ref, self._normal_digit)
         rows, columns, outline = read_outline(structure, ref, _rows(structure, ref), columns, notes)
         return Sheet(
+            _pivots=pivots,
+            _conversions=self._conversions,
             name=name,
             state=listed.state,
             ref=ref,
@@ -551,16 +590,25 @@ class Book:
             tables=tables,
             conditional_formats=conditional,
             pictures=pictures,
+            shapes=shapes,
+            controls=controls,
+            slicers=slicers,
+            timelines=timelines,
+            sparkline_groups=sparklines,
             comments=comments,
             threaded_comments=threads,
             table_styles=table_styles,
             notices=notes.notices(),
             max_cells=self._limits.max_cells,
-            _normal_color=MappingProxyType(dict(self._normal_color)) if tables else {},
+            _normal_color=MappingProxyType(dict(self._normal_color)) if tables or pivots else {},
             _lead_columns=_columns(structure, _before_columns(ref), self._normal_digit)
             if comments
             else (),
             _lead_rows=_row_runs(structure, ref) if comments else (),
+            _outer_columns=_column_runs(structure, ref, self._normal_digit),
+            _outer_rows=_row_runs(structure, ref, outside=True)
+            if pictures or shapes or sparklines or comments or threads
+            else (),
             _autofit_heights=MappingProxyType(
                 {
                     row: height
@@ -1156,6 +1204,29 @@ class Book:
             return "FFFFFF"
         return self._color(stated)
 
+    def _xlio_color(self, color: Any) -> str | None:
+        """An ``xlio.Color`` as ``RRGGBB`` or ``None``, resolved as a font's color is."""
+        if color is None or getattr(color, "auto", False):
+            return None
+        if color.rgb is not None:
+            kind, value = "rgb", color.rgb
+        elif color.theme is not None:
+            kind, value = "theme", color.theme
+        elif color.indexed is not None:
+            kind, value = "indexed", color.indexed
+        else:
+            return None
+        return resolve(kind, value, color.tint or 0.0, self._theme, self._palette)
+
+    def _data_sheet(self, source: Any, name: str | None) -> Any:
+        """The xlio worksheet a sparkline's data range names (``None``: ``source``), or ``None``."""
+        if name is None:
+            return source
+        if self._info.kinds.get(name, "worksheet") != "worksheet" or name not in self.sheet_names:
+            return None
+        book = self._book
+        return book.sheet(name) if book is not None else None
+
     def _color(self, color: Any) -> str | None:
         """A :class:`StatedColor` (or an object of its shape) as ``RRGGBB`` or ``None``."""
         if color is None:
@@ -1236,6 +1307,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
     recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> Book:
     """Open a workbook to read several sheets with one load.
 
@@ -1260,11 +1332,20 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
             from xlformat. Column widths, built-in formats and text measure as that Excel's.
         regional_settings: The viewer's regional settings, an ``xlformat.RegionalSettings``
             imported from xlformat; by default the platform's en-US settings.
+        picture_converter: The caller's function that draws a picture a browser does not
+            draw (an EMF that is more than one bitmap, a WMF, a TIFF). It is given the picture
+            as a :class:`~sheetmosaic.ConvertiblePicture` and returns the image to draw as
+            an :class:`~sheetmosaic.Image` (PNG, JPEG, GIF, BMP or SVG), or ``None`` to keep
+            the empty box. It is called once an image part a book, when a sheet is laid out in
+            ``excel`` mode, and only for what sheetmosaic does not draw itself; its image is
+            reported as approximated (``picture.converted``), and what it raises or returns
+            that cannot be drawn keeps the empty box and is reported
+            (``picture.converter_error``).
 
     Raises:
         OSError: A path that cannot be opened.
         ValueError: ``recalc_on_load`` is not one of the three, or ``platform`` names another.
-        TypeError: ``platform`` or ``regional_settings`` is not of a type it takes.
+        TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file exceeds ``limits``.
         PackageError: The file is not a readable xlsx workbook, or it is refused.
 
@@ -1277,6 +1358,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
         recalc_on_load=recalc_on_load,
         platform=platform,
         regional_settings=regional_settings,
+        picture_converter=picture_converter,
     )
 
 
@@ -1289,6 +1371,7 @@ def read(
     recalc_on_load: RecalcOnLoadArg = "excel",
     platform: PlatformLike = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> Sheet:
     """Read one sheet of a workbook.
 
@@ -1305,6 +1388,8 @@ def read(
         platform: Which Excel the sheet is shown as, as :func:`open` takes it (``"windows"`` by
             default, ``"mac"``, or an ``xlformat.Platform`` imported from xlformat).
         regional_settings: The viewer's regional settings, as :func:`open` takes them.
+        picture_converter: Draws the pictures a browser does not draw, as :func:`open` takes
+            it.
 
     Raises:
         OSError: A path that cannot be opened.
@@ -1312,7 +1397,7 @@ def read(
         NotAWorksheetError: The sheet is a chartsheet or a dialog sheet (a :class:`ValueError`).
         ValueError: ``ref`` is not a range, ``recalc_on_load`` not one of the three, or
             ``platform`` names another.
-        TypeError: ``platform`` or ``regional_settings`` is not of a type it takes.
+        TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file, or the range, exceeds ``limits``.
         PackageError: The file is not a readable xlsx workbook, or it is refused.
     """
@@ -1322,6 +1407,7 @@ def read(
         recalc_on_load=recalc_on_load,
         platform=platform,
         regional_settings=regional_settings,
+        picture_converter=picture_converter,
     ) as book:
         found = book.sheet(sheet, ref=ref)
         if not found.pictures:
@@ -1385,6 +1471,27 @@ def _rows(structure: Structure, ref: CellRange | None) -> tuple[Row, ...]:
     return tuple(result)
 
 
+def _column_runs(
+    structure: Structure, ref: CellRange | None, digit: float
+) -> tuple[tuple[int, int, Column], ...]:
+    """The columns outside ``ref`` the file states (``<cols>``), as runs: first, last, the column.
+
+    Each ``<col>`` span less the part inside ``ref``, in the file's order; the layout gives a
+    column no run names the sheet's default width (``_excel.outer_column``).
+    """
+    runs: list[tuple[int, int, Column]] = []
+    for spec in structure.columns:
+        column = Column(spec.min, width_at_digit(spec, digit), spec.hidden)
+        if ref is None or spec.max < ref.min_col or spec.min > ref.max_col:
+            runs.append((spec.min, spec.max, column))
+            continue
+        if spec.min < ref.min_col:
+            runs.append((spec.min, ref.min_col - 1, column))
+        if spec.max > ref.max_col:
+            runs.append((ref.max_col + 1, spec.max, column))
+    return tuple(runs)
+
+
 def _before_columns(ref: CellRange | None) -> CellRange | None:
     """The columns before ``ref`` (in its first row), or ``None`` when it starts at column A."""
     if ref is None or ref.min_col == 1:
@@ -1392,17 +1499,31 @@ def _before_columns(ref: CellRange | None) -> CellRange | None:
     return CellRange(ref.min_row, 1, ref.min_row, ref.min_col - 1)
 
 
-def _row_runs(structure: Structure, ref: CellRange | None) -> tuple[tuple[int, int, Row], ...]:
+def _row_runs(
+    structure: Structure, ref: CellRange | None, outside: bool = False
+) -> tuple[tuple[int, int, Row], ...]:
     """The rows before ``ref`` the file states, as runs of alike rows: first, last and the row.
 
     A row the file does not state is a default row. Runs keep a long table above the range one
-    entry, so a note's box can be placed from the sheet's corner (§4.23) at little cost.
+    entry, so a note's box can be placed from the sheet's corner (§4.23) at little cost. With
+    ``outside``, the rows after ``ref`` too, and every row the file states when ``ref`` is
+    ``None`` (the columns and rows the layout adds past the range, §4.22).
     """
-    if ref is None or ref.min_row == 1:
+    if outside:
+
+        def wanted(i: int) -> bool:
+            return ref is None or not ref.min_row <= i <= ref.max_row
+
+    elif ref is None or ref.min_row == 1:
         return ()
+    else:
+        first = ref.min_row
+
+        def wanted(i: int) -> bool:
+            return i < first
+
     stated = sorted(
-        {i for i in structure.rows if i < ref.min_row}
-        | {i for i in structure.listed_rows if i < ref.min_row}
+        {i for i in structure.rows if wanted(i)} | {i for i in structure.listed_rows if wanted(i)}
     )
     runs: list[tuple[int, int, Row]] = []
     for index in stated:
@@ -1477,3 +1598,12 @@ class _Formulas:
                 return
             filled = inside
         self.arrays.append((row, column, filled))
+
+
+def _range_values(source: Any) -> Any:
+    """A function giving a range's cached values on ``source`` by row and column."""
+
+    def values(area: CellRange) -> dict[tuple[int, int], Any]:
+        return {(c.row, c.column): c.value for c in source.cells(str(area))}
+
+    return values

@@ -36,9 +36,11 @@ CLI views a file and serves a folder of workbooks as HTML.
   (fonts, fills, borders, alignment, rich-text runs), hyperlinks, outlines, theme fonts and the
   workbook palette, gridline colors and headings, sheet kinds, states and tab colors, rotated and
   stacked text, the zoom, frozen panes, hidden zeros, the print area and manual page breaks
-  (§4.18), filter and sort buttons (§4.19), table styles (§4.20), conditional formatting (§4.21),
-  pictures (§4.22), notes and threaded comments (§4.23). In scope and not built yet: the other
-  sheet-view parts, the other print settings, pivot tables; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
+  (§4.18), filter and sort buttons (§4.19), table and pivot table styles (§4.20), conditional
+  formatting (§4.21), pictures, shapes and their text, groups and SmartArt diagrams (§4.22), notes
+  and threaded comments (§4.23), sparklines (§4.24), form controls (§4.25), slicers and timelines
+  (§4.26). In scope and not built yet: the other sheet-view parts, the other print settings, pivot
+  tables' field buttons and conditional formats; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
 
 ## 2. Pipeline
 
@@ -437,7 +439,9 @@ element states something Excel draws differently from its default:
 - `autoFilter` counts with a `ref`, `conditionalFormatting` with a `cfRule`, `tableParts` with a
   `tablePart`, page breaks only manual ones, outline symbols only while the file shows them, a pane
   only when split (a frozen pane is drawn, §4.18), a tab color other than automatic; drawings,
-  embedded objects and controls are not reported under `workbookPr showObjects="none"`;
+  embedded objects and controls are not reported under `workbookPr showObjects="none"` on the
+  Mac, where Excel shows none of them, and are on Windows, where Excel shows every object under
+  every `showObjects` (captured, `drawing_layers` and `windows/drawing_layers`);
 - a linked picture (`r:link` without `r:embed`) is reported as `unsafe`: Excel fetches the linked
   file on open, and sheetmosaic never fetches;
 - conditional formatting's sheet extension URI is compared as Excel compares it, exactly
@@ -580,11 +584,12 @@ it is cut at the merge's edge. **A center-across run spills like centered text**
 area to both sides, a blocked side cut.
 
 **Past the edge of the range**, spilled text runs on into empty columns that the layout adds at
-the default width and marks `added` (`range_edge="extend"`, the default; the alternatives are in
+the file's widths (the default width where the file gives none; a column the file hides is not
+added) and marks `added` (`range_edge="extend"`, the default; the alternatives are in
 §9). Columns are added only past the used range, where the sheet is known to be empty; where an
 explicit `ref` cuts through the data, the spill is clipped at the edge, because the cells beyond
 it were not read. A picture reaching past the range extends it the same way, by columns and
-rows (`RenderedRow.added`, at the default height; §4.22).
+rows (`RenderedRow.added`, at the file's heights; §4.22).
 
 Layout computes spill in the mode's units: points with xlformat's glyph measure in `excel` mode
 (§3.6), characters in `characters` mode.
@@ -832,7 +837,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content` and `picture_zoom` (§4.22), `note_marks` and `note_boxes` (§4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -871,7 +876,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_zoom`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures and notes, the same as on the Mac but for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`, `windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and `windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -1904,6 +1909,30 @@ table is reported under the codes of what it draws (`fill`, `font.bold`, `font.c
 text, Markdown, CSV and TSV report them. There is no `table` notice: a table's filter buttons
 are `filter.buttons` (§4.19).
 
+**Pivot tables.** A pivot table's style is painted the same way, in the same pass
+(`_pass_tables`), from xlio's map of the table as stored (`PivotTable.regions`: each cell of its
+location and page fields, the style's elements that cover it, lowest first) and its style, the
+workbook's own or one of Excel's 84 presets, read as a table style's (`_read_tables.read_pivots`,
+kept privately on the sheet as `_pivot_model.PivotPaint`). Each element's cells are split into
+rectangles, each a region whose outer sides draw on its outline and whose inner sides draw
+between its cells; the elements are laid in xlio's order (`PivotCellRegion.ORDER`, captured on
+Windows), which differs from ECMA-376's in three places (column stripes under row stripes,
+stripes under `firstColumn` and `headerRow`, `firstColumn` under `headerRow`): where two
+regions meet, the later one's side wins. A side an element sets to no line (`style="none"`)
+takes away the line an element below drew there (a header row's `none` verticals over the
+whole table's). Against `pivot_styles` (eight tables in each of four windows, both platforms
+identical): every cell's fill, font color and bold and every edge no text crosses as Excel
+draws them. xlio maps no further than the lines a table stores and refuses header offsets past
+its location (a table it refuses paints nothing); what its stored lines one way times the other
+could still ask for is bounded here: no larger than the range read or a million cells
+(`_read_tables._mapped`), else the table paints nothing. A pivot table's
+own formats (`<formats>`, pivot areas) are laid into its cells' styles by a refresh, and Excel
+shows the cells' styles on opening, whatever the formats say, on both platforms
+(`pivot_formats`: a format filling the values red, which no cell carries, draws no red; a value
+cell with a green fill of its own draws green): the layout reads the cells' styles and leaves
+the formats out. A pivot table's conditional formats are not applied yet, and its field buttons
+are not drawn.
+
 ### 4.21 Conditional formats
 
 The reader gives a sheet's rules as `Sheet.conditional_formats`: each `ConditionalRule` with its
@@ -2058,15 +2087,19 @@ explained yet).
 
 `Sheet.pictures` holds the sheet's pictures (`xdr:pic` objects of its drawing) in z-order, each a
 `Picture` whose fields take xlio's names (`xlio.DrawingObject`, `xlio.Picture`), its anchor
-xlio's own `Anchor` in EMU as written (`_read_pictures`). Charts, shapes and the drawing's other
-objects are reported, not read. A picture's image (`Image`: the part's content type and bytes,
+xlio's own `Anchor` in EMU as written (`_read_pictures`), and `Sheet.shapes` its shapes and
+connectors (`xdr:sp`, `xdr:cxnSp`), each a `Shape` with xlio's names; a group's members are
+read in its place, each carrying the group's anchor. Charts and the drawing's other objects are
+reported, not read, and so is a group's member without a frame (no `a:xfrm` of its own, or a
+group of no child extent: `drawing.picture`, `drawing.shape`). A picture's image (`Image`: the part's content type and bytes,
 and an SVG version's bytes where there is one) is read on demand from the open book
 (`Book.image`), since only an output that draws pictures needs it; `sheetmosaic.read`, which closes
 the book before it returns, reads the images of the sheet it returns first. The bytes are bounded
 by `ReadLimits.max_part_bytes` (an image is a part) and `max_total_bytes`, so pictures need no
-limit of their own. A linked picture's target is given, never followed. A workbook that hides
-its objects (`showObjects="none"`) has no pictures, as the reader treats its other objects there
-(§3.7).
+limit of their own. A linked picture's target is given, never followed. Under
+`showObjects="none"` Excel for Mac shows no object and Excel for Windows every object, as under
+`all`; under `placeholders` both draw every object as under `all` (captured, `drawing_layers`
+and its Windows twin): read for the Mac, a workbook that hides its objects has none (§3.7).
 
 The `excel` layout places the pictures the range shows (`_pass_pictures`, `RenderedSheet.pictures`
 of `PictureDraw`: the picture and its box in points from the range's corner), as Excel places them
@@ -2077,19 +2110,28 @@ drawn (a two-cell anchor of no size, or one wholly in hidden rows or columns); a
 at its corner at its own size (from the next visible row or column where its cell is hidden); an
 absolute one at its position from the sheet's corner, whatever is hidden; `editAs` changes nothing
 on loading; a hidden picture is not drawn. Excel snaps each edge to a device pixel (half a point
-on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a box's
-top and bottom lie a device pixel above the layout's on the Mac and at them on Windows (the
-median of each), its sides at the layout's on both; the layout
+on the Mac, three quarters on Windows); measured against the cells' gridlines on screen, a row's
+top being the first pixel row of the gridline above it (where Excel draws the row's fill and a
+shape anchored at the row's top: xlformat's CAPTURING item 159; the Mac's gridline is two device
+pixels, Windows' one), a box's edges lie at the layout's on both platforms (the median of each),
+a quarter-point offset on the Mac a quarter point below; the layout
 keeps exact points, and an output snaps them to its own pixels. A picture reaching past the used
-range extends the range, as spilled text does (`range_edge`, §4.1): empty columns at the default
-width and empty rows at the default height (`RenderedRow.added`) are added as far as the picture
-reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's place over
-the range's sizes and the default ones beyond, clamped to the sheet's grid), at most
+range extends the range, as spilled text does (`range_edge`, §4.1): empty columns and rows
+(`RenderedRow.added`) at the file's sizes, the defaults where it states none and none for a
+column or row it hides (`_layout.outer_column`, `_layout.outer_row`), are added as far as the
+picture reaches (`_pass_pictures.reach`, walking a one-cell picture's size and an absolute one's
+place over the range's sizes and the file's beyond, clamped to the sheet's grid), at most
 `_excel.PICTURE_CELLS` empty cells, so that a picture anchored far from the data costs nothing.
 Where a given range cuts through the data, or past that bound, a corner past the range lies on
-the columns and rows beyond it at their default sizes, the picture is drawn as far as the range's
+the columns and rows beyond it at the file's sizes, the picture is drawn as far as the range's
 edge and reported `picture.cut`; one wholly outside it (or an absolute one in a range that does not
-start at A1) is reported `picture.outside`. A picture scales with the sheet's zoom on both
+start at A1) is reported `picture.outside`. On a sheet of no value the range laid out is the
+cells its objects reach (pictures, drawn shapes, sparklines, and notes under `notes=`), from A1
+when one is placed absolutely, every column and row of it added; past the bound its objects are
+reported `picture.outside` or `shape.outside`. Captured on both platforms: Excel draws a
+sparkline there (`sparkline_reach`), and pictures and rectangles on a sheet of no value and past
+a sheet's values over a wide column, a tall row and a hidden column where the layout places them
+(`objects_reach`: each box within the `drawing_layers` tolerances). A picture scales with the sheet's zoom on both
 platforms (`picture_zoom`): at zoom 200 each edge lies where it does at 100 in sheet points, within
 a device pixel of the layout's box, so an output draws the box at its own zoom (HTML's `zoom`).
 
@@ -2120,13 +2162,229 @@ moved and stretched by the crop, turned by a CSS transform (`rotate` after `scal
 as CSS applies the last function first); a test reads the frames back from the page and finds each
 quadrant within the captures' tolerance. A picture's outline is not drawn yet: xlio gives it raw,
 and it is reported (`picture.line`) unless it is an `a:ln` of `a:noFill` (what Excel draws for an
-`a:ln` without a fill, or for a style's `lnRef`, is unverified). What a browser cannot draw is an empty box of the
-picture's size: a linked picture, never fetched (`picture.linked`, refused as `unsafe`), an EMF,
-WMF or TIFF image (`picture.format`), an image part missing or a book closed before rendering
-(`picture.unread`). These are census features (§3.7), told without reading an image (the book's
-loader knows whether the book is closed and whether there is an SVG version), so that the census
-reads no image; the other outputs draw no pictures and report each sheet's count as `picture`.
-Pictures inside a group are not read yet: the reader reports them (`drawing.picture`).
+`a:ln` without a fill, or for a style's `lnRef`, is unverified). Most metafile pictures in older
+workbooks are not drawings but one bitmap wrapped in an EMF: a single `EMR_STRETCHDIBITS` copying
+the bitmap (`SRCCOPY`), every other record state. The `excel` layout unwraps such an EMF
+(`_metafile`): a bounded walk of its records follows the mapping (the mapping mode, window and
+viewport origins and extents, their scaling, the world transform, saved and restored states) and
+the clip (clip rectangles, clip regions of one rectangle) to where the bitmap lies on the
+metafile's reference device; the bitmap (1, 4, 8, 16, 24 or 32 bits a pixel, RLE4 or RLE8) is
+decoded to a PNG of the part shown, cut at whole pixels of the bitmap at the clip and at the
+frame; and its place in the frame (`rclFrame`, which Excel maps onto the picture's box) becomes a
+crop of that PNG, composed with the picture's own crop (`PictureDraw._crop`), so that it is drawn
+by the frames of cropped pictures. As captured on both platforms (`picture_metafile`, beside the
+same bitmap as a PNG): every bitmap form draws alike; the frame, not the header's bounds, is
+what fills the box; the bitmap's place in it, its mirroring, the clip rectangle and region and
+the source rectangle hold; what lies past the frame is cut; each color within 2 pt of where the
+layout puts it (Excel blends an EMF's bitmap over more pixels than a PNG's). Each mapping record
+taken alone (the groups `mapping` and `mapping more`) draws as the layout follows it on Windows;
+Excel for Mac leaves out the records that scale the window's and the viewport's extents
+(`EMR_SCALEWINDOWEXTEX`, `EMR_SCALEVIEWPORTEXTEX`), so that the mapping many such files use, a
+viewport scaled to its size, draws there at another size, and the layout leaves them out under
+`platform="mac"`. Each image part
+is unwrapped once a book. A picture still not drawn is given to the caller's converter where there
+is one (`picture_converter=` on `read`, `open` and `render`; `ConvertiblePicture` in, an `Image`
+or `None` out), once an image part a book (`_picture_model.Conversions`, which the book's sheets
+share), at the largest box the sheet first laid out draws it in; its image is checked by its bytes
+(PNG, JPEG, GIF, BMP, or an SVG declared and holding an `<svg` element) and drawn through the same
+frame as a picture's own (`PictureDraw.image`, `PictureDraw.crop`, the crop always resolved),
+reported as approximated (`picture.converted`); a converter that raises or gives anything else
+leaves the empty box, reported (`picture.converter_error`), never raised through the layout. Any other EMF (a
+record that draws, a second bitmap, another raster operation, EMF+ records, a mapping turned by
+the world transform, a clip region of several rectangles, a malformed record) is refused by
+reason and stays a placeholder; the file's counts, offsets and sizes are checked against its
+bytes and the bitmap is bounded at 16 million pixels before anything is decoded. What a browser
+cannot draw is an empty box of the picture's size: a linked picture, never fetched
+(`picture.linked`, refused as `unsafe`), any other EMF, a WMF or TIFF image (`picture.format`), an
+image part missing or a book closed before rendering (`picture.unread`). These are census
+features (§3.7), told without reading an image but an EMF's, which the layout unwraps (the book's
+loader knows whether the book is closed and whether there is an SVG version); the other outputs draw no pictures and report each sheet's count as `picture`.
+Shapes are placed as pictures are, in one z-order with them: the file's order, across pictures
+and shapes and across anchor kinds, each object over the ones before (`RenderedSheet.objects`,
+of `PictureDraw` and `ShapeDraw`; `RenderedSheet.shapes` the shapes alone). A turned shape's
+frame is swapped as a picture's is (60 and 90 degrees swapped, 30 and 150 not). A hidden
+shape, a hidden group and a group's hidden member draw nothing. A group's member lies at its
+frame's fractions of its group's frame (xlio's `DrawingObject.frame`): the outermost group's
+frame is its anchor's box, swapped as a turned picture's is, so that a group turned 90 degrees
+fills its box; a member's center is flipped and turned about its group's center as the group
+is, and its own turn and flips compose with the group's (a single flip mirrors a turn inside
+it); the group's own offset and size count for nothing, and a child extent twice its size halves
+its members (`_pass_pictures._member`; captured on both platforms, `drawing_layers`, each
+object's box and visible area). A draw's `rotation`, `flip_h` and `flip_v` are those drawn,
+a member's its groups' too. Nested groups compose so, and a group inside a group turned 45 to 135
+or 225 to 315 degrees takes its parent's scales swapped (points per unit of child space across
+and down), as a turned object's anchor holds its box swapped: so a member of a group turned 90
+degrees in a group drawn wider than its child space keeps its place (captured on both platforms,
+`group_nesting`: groups three deep, turns, flips and uneven scaling at each level, a child space
+away from zero; every member within 1.2 pt of Excel's, `tests/test_suite_group_nesting.py`). The
+parent's child space enters by its width over its height, which no capture varies under a
+turned inner group (unverified). On the Mac a member of a group scaled unevenly inside a group
+scaled the other way draws shorter than on Windows and in the layout (a named outlier, no rule
+yet).
+
+The layout draws a shape of any preset Ecma defines whose guides evaluate, with its text
+(`_shape_draw.drawable`); any other shape is reported (`drawing.shape`) and not placed, and
+so is one whose fill or outline neither the file nor its theme style names (Excel's defaults
+for either are not captured here), a style reference the theme lacks, a custom dash, a compound
+or inside outline, or a color the reader does not resolve: a preset, HSL or scRGB color, a
+modifier other than those below, or a slot the theme lacks.
+
+A shape's theme style (`xdr:style`) and its colors are resolved as the sheet is read
+(`_shape_theme.styled`), as captured on both platforms (`shape_theme`: Office 2007's theme, the
+current Office format scheme, and that scheme with other accents; colors along three lines
+through each case, `tests/test_suite_shape_theme.py`). What the shape's own properties leave
+out, its style gives: the fill its `fillRef` names in the theme's format scheme (counted from 1,
+from 1001 in the background fills; 0 is none), the line its `lnRef` names with each of the
+shape's own outline settings over it (a width of its own keeps the style's color), and the
+effects its `effectRef` names unless the shape lists effects of its own, an empty list included;
+a style's placeholder color (`phClr`) is the reference's color, the style's modifiers applied
+after the reference's. A scheme color is the theme's (text 1 dark 1, background 1 light 1, as
+the default color map has them), a system color its last color; then the modifiers in the
+file's order: `lumMod`, `lumOff`, `satMod` and `satOff` in HSL, the saturation not capped until
+the color is back in RGB (the 2007 theme's accent 6 doubled is FF8D00), `shade` and `tint`
+toward black and white in linear RGB (accent 1 shaded 15% is 1C334E, the default rectangle's
+outline), `alpha` the opacity; a channel exactly half way between two levels takes the lower
+(text 1 lightened 50% is 7F7F7F) (`_shape_theme.color`). Excel for Mac draws a diagonal connector
+about a device pixel below and right of where Excel for Windows and the layout draw it (the
+suite's default line; its color and width match). The reader keeps the resolved records on the
+shape, privately; the layout resolves them into the draw
+(`_shape_draw.resolve`): `ShapeDraw.parts`, each a `PathDraw` (a path, its fill and its line),
+back to front, the only description of what a shape draws. Every preset is drawn from Ecma's
+definition, which xlio ships (`_preset_geometry`: its guides evaluated for the box and the
+shape's adjust values, each path a part, in points from the box's center before the flips and
+the turn, arcs as cubic curves), with its fill (a `Paint`: `RRGGBB` and an opacity from `alpha`),
+its line (`LineDraw`) and `ShadowDraw`; a line and a straight connector take no fill. A path
+starts where Ecma's does; where a dash starts on an ellipse or a rounded rectangle is unverified
+(no capture in this repository yet: the shape suites dash only a rectangle). A path whose
+definition gives a fill mode takes the fill darkened or lightened by it, channel by channel in
+sRGB, rounded to the nearest level (`_shape_draw.SHADES`): `darken` keeps 153/255 of each channel
+(0.6), `darkenLess` 205/255, `lighten` moves it 102/255 of the way to white (0.4), `lightenLess`
+50/255; a path of no fill draws none, and one not stroked no line; the effects take the parts'
+silhouette. As captured on both platforms (`preset_shapes`, gridlines shown, each box measured
+from the gridline beside it): every preset's outline within half a device pixel of Excel's
+(median 0.02 on the Mac, 0.05 on Windows), its box where the layout places it once Excel has
+snapped each edge to a device pixel (each window's median within 0.01 device pixel on both:
+a shape lands where a picture does across, and on the layout's top and bottom on the Mac too),
+and every face of six shaded presets in eight fills, a theme accent among them, exactly the
+layout's color; a callout whose only stroked path is its leader is not measured (the leader
+lies past the region the suite keeps). As captured on
+both platforms (`shape_core` and its Windows twin, each role in a color of its own): an outline
+is centered on the path and drawn in whole device pixels of the platform, at least one (on
+Windows 0.25, 0.75 and 1 pt draw one, 1.5 pt two, 3 pt four; on the Mac 0.25 pt one, 0.75 and 1
+pt two), which `LineDraw.width` holds; its ends are flat and its corners round where the file
+names neither; a preset dash is its dashes and gaps in widths of the drawn line, as Ecma
+defines them (`dash` 4 and 3, `sysDot` 1 and 1, `lgDashDot` 8, 3, 1 and 3); an arrowhead is 2, 3
+or 5 widths of the drawn line across and along (`sm`, `med`, `lg`), a triangle's or stealth
+arrow's tip on the line's end, a diamond or oval centered on it, an open arrow's two mitered
+strokes reaching it (`_shape_draw.ends`, which every output calls, also stops the stroke half a
+head short of a triangle's or stealth arrow's tip); a closed shape draws no ends. An outer
+shadow is the shape's fill and outline in its color, moved its distance along its direction
+(clockwise from the right, not turned with the shape) and blurred by a Gaussian whose standard
+deviation is 0.30 of the blur radius on the Mac and 0.42 on Windows, under the shape. A
+half-opaque fill blends with what lies under it.
+
+Gradients and effects, as captured on both platforms (`shape_effects`: colors along three lines
+through each case, 24 cases each within a mean error of 0.54 levels of 255 and no sample off by
+more than 32, `tests/test_suite_shape_effects.py`): a gradient fill (`GradientDraw`) is linear at
+`a:lin`'s angle, from the box's corner furthest back along it to the one furthest on, the angle
+stretched with the box under `scaled`, or a circle or rectangle about the center
+(`a:path` with even `a:fillToRect` insets), the circle reaching the farthest corner; a gradient
+of two colors moves each channel along Excel's curve, `1 - u^1.86` from its higher end (black to
+white is BABABA at its middle on both platforms, not 808080), so the layout gives it as 33 stops
+along the curve, and one of three colors or more blends them evenly (`_shape_draw.gradient`). A
+glow (`GlowDraw`), at every size the capture holds (5 to 30 pt), is the shape's silhouette blurred by a Gaussian of 0.4 of its radius, the
+coverage multiplied by 4 and capped, in its color, under the shape; an inner shadow (the second
+`ShadowDraw`) darkens the side its direction points to: the shape's outside moved against it,
+blurred by half the radius, kept inside the shape, over the fill; a reflection (`ReflectionDraw`)
+is the shape mirrored about its frame's bottom, its gap below, blurred by half the radius, faded
+from its start opacity to its end opacity at its end share of the height. The same on both
+platforms. Approximated and reported: a path gradient whose focus is off the center (drawn about
+it as about the center) or of the `shape` kind, and a gradient outline (its middle color)
+(`shape.gradient`); a pattern fill, its two colors half and half (`shape.pattern`); a
+soft edge and any other effect, a reflection other than Excel's own, a shadow's scale or skew,
+and 3-D, not drawn (`shape.effect`). What the shadow and the effects do under a turned shape, and
+the head size on a line under a device pixel, are unverified (no capture in this repository
+yet). HTML draws a gradient as an SVG gradient (a rectangle's as four triangles from the focus),
+a glow, an inner shadow and a reflection with SVG filters, a mask and a clip, each id unique on
+the page.
+
+Measured as the capture measures Excel's window (`tests/shape_raster.py` draws each region in
+device pixels, gridlines included, since a light shadow over a gridline reads as shadow), each
+role's box lies within 0.97 pt of Excel's on the Mac (median 0.05) and 0.84 on Windows (median
+0.03), its area within 7% (median 0.1%).
+Known deviations: on Windows a line with an end draws about a sixth of a device pixel wider
+along its length (its area 6% over), and the open arrow's lower arm reaches two device pixels
+lower; a thin outline that is curved or turned covers up to 31% less or 12% more area, as the
+platforms anti-alias it (`tests/test_suite_shape_core.py` names each). The HTML output draws a
+shape as an inline SVG over its box, after the objects under it (`backends/html/_pictures.py`):
+its path flipped and turned about the box's center, filled and stroked as the draw says, its
+ends from `ends`, and its shadow as a second SVG under it, moved and blurred by a CSS filter;
+the other outputs draw no shapes and report each sheet's count as `shape`.
+
+A shape's text is read with its fonts resolved (`_read_shape_text`: a run's own properties, its
+paragraph's defaults, the list style's level, the style's `fontRef` for the theme's headings or
+body face and the text color, then the theme's body face at 11 points in text 1) and laid out by
+`_shape_text.lay_out` into `ShapeDraw.text` (`ShapeTextDraw`, its lines `ShapeTextLine`, each
+of `TextRun`s), in a frame whose origin is the box's center, turned with the shape and by the
+text's own rotation (90 degrees for `vert`, 270 for `vert270`) and never flipped. The text box is
+the shape's box less its insets (7.2 points at the sides and 3.6 above and below by default).
+Each paragraph's words wrap to its width with the cells' routine (`_wrap.wrap`, §4.7), measured
+as Excel lays out text in shapes: xlformat's `text_width(..., layout="drawing")`, each glyph's
+advance unrounded at the run's size and kerned from its `kern` size up, and the space at a break
+taking no room, where a cell counts it. A line is laid out by its tallest font's layout values
+(xlformat's `vertical_metrics(..., layout="drawing")`: the first baseline
+`layout_baseline_from_top` and the line height `layout_line_pitch`); the block of lines sits at
+the text box's top, middle or bottom and spills out unless the text is clipped, then cut at the
+text box (of nine lines Excel shows six whole ones and none of the seventh, whose top lies below
+the bottom inset). At zoom 100 each level line is drawn where xlformat's `drawing_baselines`
+puts it on the screen, the one copy of the rule: the text box's top to the nearest device pixel,
+then each baseline on the line grid's nearest step (a whole point on the Mac, a pixel on Windows), so
+that over nine lines of Calibri 11 the Mac's lines are 14 and 13 points apart in turn and
+Windows' 13.5 with one 12.75, as captured. A run of lines in one font at single spacing is one
+call from the top of its first line; a line after a change of font or spacing, or after a
+paragraph's space, starts a run at its laid-out place, `drawing_baselines` taking one font and a
+count. Its `top` is in the sheet's frame, where a row's top is the first pixel row of the
+gridline above it (where Excel draws the row's fill and a shape anchored at the row's top, on
+both platforms; xlformat's CAPTURING item 159), the frame this repository's captures measure
+from (§4.22, `picture_place`). `normAutofit` scales each
+size by its font scale to the nearest half point (14 points at 62.5% draw as 9; a half or a whole
+point is not captured in this repository yet) and each line by its spacing reduction, the first
+baseline with it. As captured on both platforms (`shape_text`, 30 cases each: every anchor and
+alignment, insets of 0, text wrapped, unwrapped, clipped, spilling, in two paragraphs, turned,
+fitted and shrunk, and five faces at 9 and 14 points, `tests/test_suite_shape_text.py`): every
+line breaks where Excel breaks it, its ends within 1.4 points of the ink (a capital's side
+bearing), its baseline within a device pixel on the Mac (median 0.03) and 0.1 points on Windows
+(median 0.02), but for named cases: the shrunk text, whose spaced lines `drawing_baselines` does
+not take (up to a point off); text turned 90 or 270 degrees, which the layout does not put on the
+grid (up to a point); and on Windows one line of the nine-line text, a pixel above, a miss of
+the rule itself. Approximated and reported (`shape.text`, with the fallback in the notice's
+`context`): kerning in a face xlformat has not measured it in, measured unkerned; a face without
+measurements in shapes, measured as Calibri; line spacing other than single, and justified
+paragraphs (drawn left-aligned), neither captured. Italic and bold lines place as regular, as
+xlformat measures them. The layout is zoom 100's,
+for shapes as for cells. HTML draws each run as SVG text at its place, fitted to its measured
+width, clipped to the text box when the shape cuts its text.
+
+A shape of its own geometry (`a:custGeom`) is drawn as a preset is: its guides and paths are
+evaluated by the same code (`_preset_geometry.custom`), a path without a size of its own having
+its points in the shape's units (EMU). A SmartArt diagram (a graphic frame of `dgm:relIds`) is
+drawn from the drawing Excel saves beside its data (`dsp:drawing`, read by xlio as the frame's
+`Diagram`): each of its shapes is a `Shape` (`_read_pictures.diagram_shapes`), carrying the
+frame's anchor, its box at its saved size in points from the frame's top left
+(`Shape._diagram`), its text in its own text box (`dsp:txXfrm`, `Shape._text_box`), the whole
+drawing centered in the frame (`_pass_pictures._in_frame`). Its colors carry SmartArt's color
+offsets, taken at zero only (`hueOff`, `alphaOff`; another value is reported, `drawing.shape`).
+As captured (`smartart`, Basic Block List, Basic Process, Basic Cycle, Organization Chart, Basic
+Venn and Alternating Picture Blocks, as Excel for Windows saves them,
+`tests/test_suite_smartart.py`): Excel for Windows draws the saved drawing as saved, every filled
+shape's edges within 0.9 points of the layout's (median 0.47) but the process's arrowheads'
+points, 1.14; Excel for Mac, whose wider columns make the frame wider (264 points against 240),
+lays each diagram out again for its frame, drawing a cycle, an org chart, a Venn diagram and
+picture blocks at their size and centered, within 0.95 points of the layout (median 0.19), and
+stretching a list or a process across the frame (shapes 1.1 times as wide and spread), which the
+layout does not do. Text is spaced at 90% of a line (`spacing`, reported): baselines within 0.71
+points on Windows, 1.46 on the Mac. A diagram without a saved drawing, or a frame without its
+parts' ids, is reported (`drawing.other`).
 
 ### 4.23 Notes and threaded comments
 
@@ -2204,6 +2462,156 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
   shrinks the box by the row. Excel's look is a `FFFFE1` fill inside a black line with a shadow
   to the right and below; a custom fill, line and run colors draw as written, and no shadow when
   it is off. A line runs from the cell to the box.
+
+### 4.24 Sparklines
+
+`Sheet.sparkline_groups` holds the sheet's sparkline groups (Excel 2010's `x14:sparklineGroups`)
+in file order, each a `SparklineGroup` with xlio's field names, its colors `RRGGBB` resolved as a
+font's are; each sparkline's data range is read while the book is open, from its own sheet or
+another worksheet of the book (`_read_sparklines`), a cell that holds no number an empty point;
+a range in another workbook, a name, a missing sheet, more than one row or column or more than
+16,384 cells is not read, and is reported (`sparkline.data`).
+
+The `excel` layout places each sparkline whose cell the range shows (`_pass_sparklines`,
+`RenderedSheet.sparklines` of `SparklineDraw`: the plot area, a line's polylines, a column's or
+win/loss sparkline's bars, the markers and the axis, resolved, so that an output draws and never
+derives). As captured on Windows (`windows/sparklines`, each role in a color of its own): the
+plot area is the cell less 3 device pixels left, right and bottom and 5 at the top; its width is
+cut into one slot a point, a line's point at its slot's center, a bar 0.745 of its slot wide; the
+scale runs from the minimum at the bottom to the maximum at the top (the points' own, the
+group's, or the file's custom values); a column grows from 0 where the scale spans 0, else from
+the extreme nearest 0, which still shows a bar of a device pixel; a win/loss bar fills the upper
+or the lower half; `gap` breaks a line, `zero` takes 0, `span` joins the points; markers are
+squares of 4 device pixels, the highlighted points in their colors; the axis is a line at 0
+from the plot area's left edge to a device pixel past its right edge. On the Mac (`sparklines`)
+the same rules hold in points but for the top margin, 6 of its device pixels (3 points). Each
+role's box lies within 1.51 points of Excel's on Windows (median 0.66; 31 of 53 within a device
+pixel) and 1.37 on the Mac (median 0.67; 21 of 52 within a device pixel); the largest are lines,
+which Excel draws up to a device pixel or two larger than their points and width give (no rule
+yet). Known deviation: in the Mac's wide cells Excel draws a line's last point 1.7 points
+further right than its slot's center, its first where the rule puts it, while the columns fit
+(lines on the Mac spread wider than columns; no rule yet). HTML draws the sparklines in one SVG under the drawn objects; the
+other outputs draw none and report each sheet's count as `sparkline`. Excel draws a sparkline
+wherever its cell is, past the sheet's values too (captured on both platforms,
+`sparkline_reach`): the range laid out extends to a sparkline's cell past the used range, as for
+a picture (§4.22); on a sheet holding no value, the range laid out is the cells its objects
+reach, the sparkline's cell here.
+
+### 4.25 Form controls
+
+A sheet's form controls are read from xlio's VML shapes (`x:ClientData`) and the sheet's
+`<controls>` entries with their properties parts (`Sheet.controls`, `Control`;
+`_read_controls.read_controls`): buttons, check boxes, option buttons, drop-downs, list boxes,
+spinners, scroll bars, group boxes and labels; an edit box or a dialog sheet's frame is
+reported (`drawing.other`). Excel keeps a control twice, and what it shows was captured on both
+platforms (`controls` and `windows/controls`, each case's region whole): where a control has a
+properties part, its state comes from there and not from the VML copy, and its place from the
+`<controls>` entry's anchor and not from `x:Anchor`; a control of VML only shows its linked
+cell's value over its stored state (a check box's `TRUE` or `FALSE`, a drop-down's item number;
+a scroll bar's value on Windows, the Mac's short track settling nothing), while one with a
+properties part shows its stored state whatever its linked cell holds, but for a list box, whose
+linked cell's item is selected over its stored selection either way (captured on Windows,
+`items_more`). A drop-down's or list
+box's items are the text of its range's first column, on the same sheet. A control over a
+hidden row shrinks with the rows. Excel saves each control in the drawing part too, as a hidden
+shape that names its VML shape (`a14:compatExt`): the reader takes that for the control's place
+in the drawing's order and reads no shape from it (`_read_pictures.control_entry`).
+
+The `excel` layout places each control with the drawing's objects (`RenderedSheet.controls`,
+`ControlDraw`, and in `RenderedSheet.objects`), by its anchor as a picture is placed: its
+entry's, else its VML anchor as the two-cell anchor it is, a pixel 1 pt on the Mac and 0.75 on
+Windows (`Control.anchor`); one the range cuts or leaves out is reported (`control.cut`,
+`control.outside`); a control with an entry in the drawing part takes its
+place in the drawing's order (captured on both platforms, `controls`: a button between two
+rectangles draws over the first and under the second), one of VML only goes after every drawing
+object (unverified). Its look is resolved into parts (`PathDraw`, filled paths in points from
+the box's corner) and runs of text, in control pixels, the unit of a VML anchor's offsets (1 pt
+on the Mac, 0.75 on Windows), in which most of a control measures the same on both platforms
+(`_control_draw`): a button's face with a shadow two pixels wide on its right and bottom; a check
+box's square of 13 pixels, 5 in, its caption 22 in; an option button's ring of 12; a drop-down's
+field with a sunken edge and an arrow button as wide as the field is tall; a list box's sunken
+top and left edges, or a flat black frame where its properties part says `noThreeD` (its VML
+`NoThreeD2` where it has no properties part), and its scroll track (22 pixels on Windows, or its
+properties part's `dx` and one; under a flat frame inside it, a pixel narrower, and set in a
+pixel each side on Windows where every item fits); and its lines, as captured on both platforms
+(`controls`' windows `items` and `items_more`, each a list box Excel added, `made`, with one
+field changed): the VML's `Page` is the count of lines shown, which share the box's height less
+a control pixel equally, so that a list of `Page` 0 shows no items whatever its properties
+part's `page` says, and `Max` changes nothing; the first line shown is the item after its value
+(`val`, the items scrolled past); a selected line is filled to the track (`0078D4` with white
+text on Windows, on the Mac the system's highlight color, `AAD0B9` in the
+capture's settings) and its text placed from the
+line's top (8.5 pt down on Windows in Tahoma 8, 13.5 on the Mac, approximated); a spinner's two arrow
+buttons; a group box's frame on its box, broken under its caption. The Mac draws check boxes and
+option buttons flat and black where Windows sinks them, and scroll bars with arrows and a dotted
+track where Windows draws a flat track and a thumb. Measured by region colors
+(`tests/test_suite_controls.py`): the face, shadow and dark shadow pixels' counts within 14% of
+the capture's and their box within two device pixels, the outliers named (a scroll bar across,
+the Mac's short scroll bars, Windows' option rings, which Excel draws without antialiasing). The
+caption's and the item's text is placed approximately (the item's font approximated: Tahoma 8
+on Windows, Helvetica 12 on the Mac).
+
+### 4.26 Slicers and timelines
+
+xlio reads each slicer and timeline (`Sheet.slicers` of `Slicer`, `Sheet.timelines` of
+`Timeline`; `_read_slicers`), its cache and the frame the drawing draws it in, by name. Excel
+shows a slicer's item states and their order as its cache stores them (an item without data is
+not moved last on opening), and a timeline's selection as its cache stores it (captured on both
+platforms, `slicers` and `timelines`); a slicer's buttons take their texts from its field in the
+pivot cache of a table it filters. What cannot be read so is reported (`slicer.unread`,
+`timeline.unread`). The `excel` layout places each in z-order with the pictures, shapes and
+controls (`RenderedSheet.slicers` of `SlicerDraw`, `RenderedSheet.timelines` of `TimelineDraw`,
+both in `RenderedSheet.objects`) and resolves its parts as the sheet's platform draws them.
+
+Excel's built-in slicer and timeline styles are in no standard document; their colors are
+captured under the theme openpyxl writes (`_slicer_draw.STYLES`, `_timeline_draw.STYLES`): the
+Light and Dark styles each take one accent, at tints or as it is, with a few fixed grays; one
+slicer style and every timeline's selection shade in vertical gradients along Excel's curve.
+A slicer: a frame and a header line in the style's color, its buttons in its columns, each a
+rounded rectangle with a border in its state's color (none in the Dark styles), 21 pt apart at
+Excel's own button height, from 23 pt down on the Mac and 24.25 pt on Windows
+(`_slicer_draw.GEOMETRY`). A timeline: a frame, a header line, the strip of periods with the
+selection shaded over the days it covers (at years and quarters over its share of a period),
+its caption, the selection's label and the level's name (`_timeline_draw.GEOMETRY`). Against the
+captures on both platforms, every sampled point of a slicer's lines and buttons and of a
+timeline's frame, line and strip is Excel's color within a device pixel. Approximated and
+reported: a slicer's header buttons (`slicer.header`); a timeline's scroll position (Excel's
+rule is not known: as captured at Excel's own width), its period labels, its level menu and
+clear-filter button (`timeline.parts`); fonts and text places are approximated and not measured.
+Without a header the buttons move up 18 points on Windows and 17 on the Mac (captured,
+`slicer_styles`' window `slicers_headless`).
+
+A style the workbook defines is saved by Excel in two parts of one name: a table style of
+neither tables nor pivot tables holding its whole and its header (`wholeTable`, `headerRow`),
+and the extension's slicer or timeline style holding the rest, its formats in the extension's
+list (`_read_slicers.custom`). As captured on both platforms (`slicer_styles`: slicers in styles
+setting every element, one, none, only the header, only the whole, only the buttons' borders,
+and timelines likewise, `tests/test_suite_slicer_styles.py`): what an element leaves unset draws
+nothing of its own, neither a frame, a fill, a border nor a timeline's period blocks and
+selection, its text in text 1, a slicer on white and a timeline clear, the sheet's gridlines
+showing through it; the whole's fill is the background and its border the frame (a timeline's
+blended toward white on the Mac, as its built-in styles' are), the header's line and each
+button's border where the button's own element gives none (a medium border two widths of a
+thin one); the header's fill is a band across the top under the
+caption, which takes the header's font color and styles and is bold only where they say so; a
+button's element gives its fill, border and text (`_slicer_draw.custom_style`,
+`_timeline_draw._custom`). A style name neither the workbook nor Excel defines draws a slicer
+with its frame, header line and every button's border in accent 1, every button white with its
+text in text 1 whatever its state (`_slicer_draw.MISSING`), and a timeline in Excel's default
+style. A custom timeline style's own elements are saved in a list of formats of their own
+(`x15:dxfs`, numbered from the style's last element to its first, which xlio reads); as captured
+on both platforms (`slicer_styles`' window `timelines_saved`): the selected blocks take their
+element's fill, solid, in place of the built-in gradient, the unselected blocks theirs, and the
+gap after each selected block (the last one's too) the selected blocks' space's, where the gaps
+between unselected blocks show the whole's fill; the selection label and the level name take
+their elements' font color, bold and italic (`_timeline_draw.ELEMENTS`). Excel refuses to open a
+workbook whose custom style holds a list of elements that is present and empty, and one whose
+custom timeline style sets the timeline's own elements as [MS-XLSX] describes them (in the slicer
+styles' list), on both platforms. Not drawn and reported (`timeline.style`): a border or a font
+on a block, a fill on a label, and the period labels' fonts (the labels themselves are not
+drawn, `timeline.parts`); a slicer style's hovered buttons (never shown on opening), and in
+either kind underlines, strikethrough, sizes and fills other than solid (`slicer.style`,
+`timeline.style`).
 
 ## 5. Reading
 
@@ -3078,7 +3486,7 @@ with one right answer are not listed: Excel's behavior is the only rendering (hi
 crossed whatever they hold, three Normal-font spaces per indent level, a merge's text at the bottom by default).
 
 **Spill at the edge of the range** (`range_edge`; §4.1). Default `"extend"`: empty
-columns at the default width past the used range, marked `added`, and for a picture empty
+columns at the file's widths past the used range, marked `added`, and for a picture empty
 columns and rows (§4.22). One option for text and objects reaching past the edge, hence its
 general name.
 - *Alternatives:* `"margin"` (a borderless overflow margin past the last column, not a column);
@@ -3287,16 +3695,18 @@ are read.
   `pytest.importorskip`. Doc examples are doctests.
 - **Latest openpyxl:** one CI job upgrades openpyxl, which builds the test workbooks, to the
   newest release before testing.
-- **Real-world files:** workbooks saved by Excel for Mac under `tests/files/` (none yet from
-  Excel for Windows or LibreOffice), a few KB each. The first, `excel_formulas.xlsx`, holds Excel's own cached
+- **Real-world files:** workbooks saved by Excel under `tests/files/`, by Excel for Mac
+  (`excel_formulas.xlsx`, `excel_controls.xlsx`, a few KB each) and by Excel for Windows
+  (`excel_smartart.xlsx`, 52 KB; none yet from LibreOffice). The first, `excel_formulas.xlsx`, holds Excel's own cached
   formula results (§4.8).
 
 ## 11. Roadmap
 
 1. **The next feature groups** (§1): the print settings not yet drawn (titles, headers and
-   footers); then pivot tables. Their parts come from xlio; those it does not read yet (pivot
-   tables) are on its list. Within the groups drawn: Excel 2010 data bars with lengths other than
-   0 and 100 (§4.21), and pictures' outlines and pictures inside groups (§4.22).
+   footers); then the rest of pivot tables (field buttons, conditional formats, §4.20). Their
+   parts come from xlio. Within the groups drawn: Excel 2010 data bars with lengths other than
+   0 and 100 (§4.21), pictures' outlines and text in shapes other than one font at single
+   spacing (§4.22).
 2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by
    default (most Excel users have it), with Excel for Mac kept. Parity comes before a beta: every rule captured on the Mac is captured on Windows too,

@@ -131,43 +131,6 @@ def line_metrics(fonts: list[Font], lines: int) -> tuple[float, float, float]:
     return pitch + extra, above, below + extra
 
 
-def wrap(text: str, budget: float, width: Callable[[int, int], float]) -> list[tuple[int, int]]:
-    """Lines of ``text`` broken at spaces to fit ``budget`` points, as offsets into ``text``.
-
-    ``width(start, end)`` measures a part of the text. Explicit line breaks are kept; a word
-    wider than the budget is broken between characters. A word joins a line only if the line
-    fits with the space after the word, when one follows: Excel keeps that space on the line
-    (captured, ``text_style`` groups ``wrap`` and ``lone``, ``ARCHITECTURE.md`` §4.7). A space
-    at a break is not drawn, and neither are spaces that would start a line.
-    """
-    lines: list[tuple[int, int]] = []
-    position = 0
-    for paragraph in text.split("\n"):
-        start = end = position  # the line so far is text[start:end]; empty when equal
-        offset = position
-        words = paragraph.split(" ")
-        last = len(words) - 1
-        for k, word in enumerate(words):
-            word_start, word_end = offset, offset + len(word)
-            offset = word_end + 1
-            after = word_end + (k < last)  # with the space that follows, if any
-            if end > start and width(start, after) > budget:
-                lines.append((start, end))
-                start = word_start
-            elif end == start:
-                start = word_start
-            end = word_end
-            while end - start > 1 and width(start, end) > budget:
-                cut = end - start - 1
-                while cut > 1 and width(start, start + cut) > budget:
-                    cut -= 1
-                lines.append((start, start + cut))
-                start += cut
-        lines.append((start, end))
-        position += len(paragraph) + 1
-    return lines
-
-
 def fitted_height(text: Text, lines: list[tuple[int, int]]) -> float:
     """The height a fitted row gives the text's lines: each its largest run's.
 

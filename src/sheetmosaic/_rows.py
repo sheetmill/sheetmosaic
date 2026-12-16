@@ -130,7 +130,9 @@ def _windows_face(
         height = 0.75 * round(mac[0] / 0.75)
         bottom = 0.75 * round(mac[2] / 0.75)
         ascent, inset = height - bottom, bottom
-    else:
+    else:  # a cell's layout has every screen value (only a drawing's leaves them None)
+        assert found.baseline_from_top is not None
+        assert found.baseline_from_bottom is not None
         height, ascent = found.font_height, found.baseline_from_top
         bottom, inset = found.baseline_from_bottom, found.line_inset
     extra = 0.0

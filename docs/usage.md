@@ -237,18 +237,39 @@ draws.
 In `excel` mode, {attr}`RenderedSheet.pictures <sheetmosaic.RenderedSheet.pictures>` places each
 picture as a {class}`~sheetmosaic.PictureDraw`: its box in points from the range's corner, where
 Excel places it on the sheet's platform. A picture that reaches past the used range extends it, as
-spilled text does: the layout adds empty columns and rows at the default sizes as far as the
-picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedRow.added>`), up to
+spilled text does: the layout adds empty columns and rows, at the sizes the file gives them or
+else the default ones, as far as the picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedRow.added>`), up to
 100,000 empty cells. A range you give that cuts through the data cuts the picture at its edge
 (`picture.cut`), and a picture wholly outside it is not drawn (`picture.outside`).
 
 The HTML output draws each picture over the cells as an `<img>` whose image is a `data:` URI in the
 page, the SVG version where the file has one, with the picture's alt text. Crop, rotation and flips
 are drawn as Excel draws them, and pictures scale with the zoom. A picture's outline is not drawn
-yet (`picture.line`). A linked picture is never fetched (`picture.linked`), and an EMF, WMF or TIFF
-image (`picture.format`) or an image that cannot be read (`picture.unread`, such as a sheet whose
-book was closed before rendering) is drawn as an empty box. The other outputs have no pictures and
-report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none.
+yet (`picture.line`). An EMF that only wraps a bitmap is drawn as that bitmap. A linked picture is
+never fetched (`picture.linked`), and any other EMF, a WMF or TIFF image (`picture.format`) or an
+image that cannot be read (`picture.unread`, such as a sheet whose book was closed before
+rendering) is drawn as an empty box. A picture a browser does not draw can be drawn by a function
+of your own, `picture_converter=` on `read`, `open`, `render` and `notices`: it receives a
+{class}`~sheetmosaic.ConvertiblePicture` (the image's bytes and type, the largest size in points it
+is drawn at, its part) and returns an {class}`~sheetmosaic.Image` (PNG, JPEG, GIF, BMP or SVG) or
+`None`. sheetmosaic runs no program of its own: the converter may run LibreOffice or Inkscape. It
+is called once an image part a book, only for what sheetmosaic does not draw itself (an EMF that
+wraps a bitmap is drawn without it); its pictures are reported as approximated
+(`picture.converted`), and what it raises or returns that cannot be drawn keeps the empty box and
+is reported (`picture.converter_error`). The other outputs have no pictures and
+report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none on
+the Mac, as Excel for Mac does; Excel for Windows, and so the layout for Windows, draws every object
+whatever `showObjects` says.
+
+## Shapes, controls, sparklines, slicers and timelines
+
+The `excel` layout places a sheet's other drawn objects with its pictures, in one z-order
+({attr}`RenderedSheet.objects <sheetmosaic.RenderedSheet.objects>`): shapes and text boxes with their
+text, groups and SmartArt diagrams ({attr}`RenderedSheet.shapes <sheetmosaic.RenderedSheet.shapes>`),
+form controls in the state Excel shows on opening (`RenderedSheet.controls`), slicers and timelines
+in their styles (`RenderedSheet.slicers`, `RenderedSheet.timelines`), and sparklines in their cells
+(`RenderedSheet.sparklines`). HTML draws them as inline SVG; the other outputs leave them out and
+report them, and what a drawn object holds that the layout does not draw is reported too.
 
 ## Notes and threaded comments
 

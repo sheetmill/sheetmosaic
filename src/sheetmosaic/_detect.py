@@ -22,6 +22,9 @@ import xlio
 from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
 from sheetmosaic._package import LimitError
+from sheetmosaic._read_controls import KINDS as CONTROL_KINDS
+from sheetmosaic._read_pictures import undrawn_shapes, unread_diagrams
+from sheetmosaic._shape_theme import NO_THEME, ShapeTheme
 from sheetmosaic._style import Code
 
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
@@ -47,15 +50,13 @@ CODES: dict[str, tuple[Outcome, Reason, str]] = {
     "view.page_layout": ("approximated", "not_implemented", "drawn as the Normal view"),
     "view.panes": ("omitted", "not_implemented", ""),
     "cf": ("omitted", "not_implemented", ""),
-    "sparkline": ("omitted", "not_implemented", ""),
-    "slicer": ("omitted", "not_implemented", ""),
-    "timeline": ("omitted", "not_implemented", ""),
+    "slicer.unread": ("omitted", "not_implemented", "its part could not be read"),
+    "timeline.unread": ("omitted", "not_implemented", "its part could not be read"),
     "drawing.picture": ("omitted", "not_implemented", ""),
     "drawing.chart": ("omitted", "not_implemented", ""),
     "drawing.shape": ("omitted", "not_implemented", ""),
     "drawing.other": ("omitted", "not_implemented", ""),
     "drawing.ole": ("omitted", "not_implemented", ""),
-    "control": ("omitted", "not_implemented", ""),
     "picture.background": ("omitted", "not_implemented", ""),
     "sheet.tab_color": (
         "omitted",
@@ -121,10 +122,11 @@ Normal view draws neither, so a sheet with them is shown as Excel shows it (§4.
 # none of them, as Excel 16.115 read none of its extensions even under their exact URIs.
 _CF_URI = "{78C0D931-6437-407d-A8EE-F0AAD7539E65}"
 _URIS_ANY_CASE: dict[str, str | None] = {
-    "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": "sparkline",
-    "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": "slicer",
-    "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": "slicer",
-    "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": "timeline",
+    "{05C60535-1F16-4FD2-B633-F4F36F0B64E0}": None,  # read and drawn (Sheet.sparkline_groups)
+    # read and drawn (Sheet.slicers, Sheet.timelines): an entry whose part is missing is reported
+    "{A8765BA9-456A-4DAB-B4F3-ACF838C121DE}": "slicer.unread",
+    "{3A4CF648-6AED-40F4-86FF-DC5316D8AED3}": "slicer.unread",
+    "{7E03D99C-DC04-49D9-9315-930204A7B6E9}": "timeline.unread",
     # These draw nothing on the sheet (validation, protected ranges, ignored errors) or are
     # drawn through the drawing part (web extensions).
     "{CCE6A557-97BC-4B89-ADB6-D9C93CAAB3DF}": None,
@@ -233,7 +235,8 @@ class SheetContext:
     parts: xlio.Parts
     rels: dict[str, tuple[str, str, bool]]
     objects: bool
-    """Whether the workbook shows objects (``showObjects`` is not ``none``)."""
+    """Whether the sheet shows its objects: Excel for Mac shows none under ``showObjects="none"``,
+    Excel for Windows shows them under every ``showObjects`` (captured, ``drawing_layers``)."""
 
 
 Rule = Callable[[SheetContext, ET.Element], None]
@@ -316,6 +319,8 @@ def sheet_notices(
     name: str,
     ref: CellRange | None,
     max_vml_bytes: int,
+    objects: bool = True,
+    theme: ShapeTheme = NO_THEME,
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
@@ -330,7 +335,7 @@ def sheet_notices(
         collector,
         parts,
         {rid: (kind, target, external) for rid, kind, target, external in _related(parts, part)},
-        info.show_objects != "none",
+        objects,
     )
     steps: list[tuple[int, Callable[[], None]]] = []
 
@@ -364,11 +369,11 @@ def sheet_notices(
     drawing = next((r for r in related if r.type.endswith("/drawing")), None)
     if drawing is not None and context.objects:
         target = drawing.target_part or ""
-        at("drawing", lambda: _drawing(collector, parts, target))
+        at("drawing", lambda: _drawing(collector, parts, target, sheet, theme))
     vml = next((r for r in related if r.type.endswith("/vmlDrawing") and r.id not in hf), None)
     if vml is not None and context.objects:
         target_vml = vml.target_part or ""
-        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes))
+        at("legacyDrawing", lambda: _vml(collector, parts, target_vml, max_vml_bytes, sheet))
     if sheet.background is not None:
         at("picture", lambda: _report(collector, "picture.background"))
     for item in sheet.unparsed:
@@ -386,7 +391,7 @@ def sheet_notices(
                 at(local, unknown(local, local))
     if sheet.extensions:
         elements = [e.element for e in sheet.extensions]
-        at("extLst", lambda: _extensions(collector, elements))
+        at("extLst", lambda: _extensions(context, elements))
     for _, step in sorted(steps, key=lambda s: s[0]):
         step()
 
@@ -424,16 +429,17 @@ def _unknown_rules(collector: Collector, rules: Iterable[ET.Element]) -> None:
 
 @rule("oleObjects", "controls")
 def _embedded(context: SheetContext, child: ET.Element) -> None:
-    local = _local(child)[0]
-    item, code = ("oleObject", "drawing.ole") if local == "oleObjects" else ("control", "control")
-    count = sum(1 for e in child.iter() if _local(e)[0] == item)
+    """Embedded objects; form controls are read (``Sheet.controls``) and counted by the census."""
+    if _local(child)[0] != "oleObjects":
+        return
+    count = sum(1 for e in child.iter() if _local(e)[0] == "oleObject")
     if count and context.objects:
-        _report(context.collector, code, count=count)
+        _report(context.collector, "drawing.ole", count=count)
 
 
 @rule("extLst")
 def _extension_list(context: SheetContext, child: ET.Element) -> None:
-    _extensions(context.collector, child)
+    _extensions(context, child)
 
 
 def _report(
@@ -490,7 +496,8 @@ def _view(collector: Collector, view: ET.Element) -> None:
             _report(collector, "view.panes", context={"state": state})
 
 
-def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
+def _extensions(context: SheetContext, ext_list: Iterable[ET.Element]) -> None:
+    collector = context.collector
     for ext in ext_list:
         if _local(ext)[0] != "ext":
             continue
@@ -501,13 +508,35 @@ def _extensions(collector: Collector, ext_list: Iterable[ET.Element]) -> None:
             continue  # Excel ignores the extension unless its URI matches exactly (captured)
         elif uri.upper() in _URIS_ANY_CASE:
             code = _URIS_ANY_CASE[uri.upper()]
-            if code is not None:
+            if code in ("slicer.unread", "timeline.unread"):
+                unread = _unread_views(context, ext)
+                if unread:
+                    _report(collector, code, count=unread)
+            elif code is not None:
                 _report(collector, code)
         else:
             _report(collector, "sheet.unknown_extension", detail=uri, context={"uri": uri})
 
 
-def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
+def _unread_views(context: SheetContext, ext: ET.Element) -> int:
+    """The slicers or timelines an extension lists whose part the reader cannot reach.
+
+    An entry whose relationship leads to no part counts, and one where the extension lists none.
+    """
+    entries = [e for e in ext.iter() if _local(e)[0] in ("slicer", "timelineRef")]
+    if not entries:
+        return 1
+    missing = 0
+    for entry in entries:
+        found = context.rels.get(entry.get(f"{{{_REL}}}id", ""))
+        if found is None or found[2] or found[1] not in context.parts:
+            missing += 1
+    return missing
+
+
+def _drawing(
+    collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.Sheet, theme: ShapeTheme
+) -> None:
     try:
         root = ET.fromstring(parts.read(part))
     except (KeyError, ET.ParseError):
@@ -515,39 +544,81 @@ def _drawing(collector: Collector, parts: xlio.Parts, part: str) -> None:
     counts: dict[str, int] = {}
     for anchor in root:
         for item in _children(list(anchor)):
-            _drawn(item, counts, grouped=False)
+            _drawn(item, counts)
+    shapes = undrawn_shapes(sheet.drawing, theme)  # as the reader reads them, through xlio
+    if shapes:
+        counts["drawing.shape"] = shapes
+    diagrams = unread_diagrams(sheet.drawing)
+    if diagrams:
+        counts["drawing.other"] = counts.get("drawing.other", 0) + diagrams
     for code, count in counts.items():
         _report(collector, code, count=count)
 
 
-def _drawn(item: ET.Element, counts: dict[str, int], *, grouped: bool) -> None:
-    """Count a drawn object's code; a picture outside a group is read (``Sheet.pictures``)."""
+def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> None:
+    """Count a drawn object's code, if the reader does not read and place it.
+
+    A picture is read and placed (``Sheet.pictures``), in a group too; but not a group's member
+    without a frame (``placed`` false: no ``a:xfrm`` of its own, or a group of no child
+    extent), which is reported. Shapes and connectors are counted from xlio's objects, as the
+    reader reads them (``_read_pictures.undrawn_shapes``).
+    """
     local = _local(item)[0]
     code = None
     if local == "pic":
-        code = "drawing.picture" if grouped else None
+        code = None if placed else "drawing.picture"
     elif local == "graphicFrame":
         data = item.find(f".//{{{_DRAWING}}}graphicData")
         uri = data.get("uri", "") if data is not None else ""
         if uri.endswith("/chart") or "chartex" in uri:
             code = "drawing.chart"
         elif uri.endswith("/slicer") or uri.endswith("/timeslicer"):
-            code = None  # reported through the sheet's extension list
+            code = None  # read (Sheet.slicers, Sheet.timelines)
+        elif uri.endswith("/diagram") and _has_ids(data):
+            code = None  # its saved drawing's shapes read, else counted from xlio's objects
         else:
             code = "drawing.other"
     elif local in ("sp", "cxnSp"):
-        code = "drawing.shape"
+        code = None  # counted from xlio's objects
     elif local == "grpSp":
+        extent = _xfrm(item, "chExt", "cx", "cy")
+        spread = extent is not None and extent[0] > 0 and extent[1] > 0
         for child in _children(list(item)):
-            _drawn(child, counts, grouped=True)
+            framed = _xfrm(child, "ext", "cx", "cy") is not None
+            _drawn(child, counts, placed and spread and framed)
     elif local in ("contentPart",):
         code = "drawing.other"
     if code:
         counts[code] = counts.get(code, 0) + 1
 
 
-def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None:
-    """Form controls in a legacy (VML) drawing; notes are reported from the comments part.
+def _has_ids(data: ET.Element | None) -> bool:
+    """Whether a diagram's graphic data names its parts (``dgm:relIds``)."""
+    return data is not None and any(_local(c)[0] == "relIds" for c in data)
+
+
+def _xfrm(item: ET.Element, name: str, x: str, y: str) -> tuple[float, float] | None:
+    """The ``name`` child (``ext``, ``chExt``) of an object's own ``a:xfrm``, else ``None``."""
+    for properties in item:
+        if _local(properties)[0] not in ("spPr", "grpSpPr"):
+            continue
+        for xfrm in properties:
+            if _local(xfrm)[0] != "xfrm":
+                continue
+            for child in xfrm:
+                if _local(child)[0] == name:
+                    try:
+                        return float(child.get(x, "")), float(child.get(y, ""))
+                    except ValueError:
+                        return None
+    return None
+
+
+def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int, sheet: Any = None) -> None:
+    """Form controls of a legacy (VML) drawing the reader does not read, as ``drawing.other``.
+
+    An edit box, a dialog's frame; notes are reported from the comments part, and the controls
+    read are counted by the census (``control``).
 
     VML is often not well-formed XML, so it is searched, not parsed. A part over ``limit``
     bytes is refused before it is read, as xlio refuses it when it reads notes' boxes.
@@ -558,9 +629,18 @@ def _vml(collector: Collector, parts: xlio.Parts, part: str, limit: int) -> None
         data = parts.read(part)
     except KeyError:
         return
-    controls = sum(1 for kind in _OBJECT_TYPE.findall(data) if kind != b"Note")
-    if controls:
-        _report(collector, "control", count=controls)
+    read = {k.encode() for k in CONTROL_KINDS}
+    found = [kind for kind in _OBJECT_TYPE.findall(data) if kind != b"Note"]
+    others = sum(1 for kind in found if kind not in read)
+    # a control of a kind the reader reads, in a VML element xlio does not read (Excel for Mac
+    # writes a drop-down it adds by script as a v:rect): counted, so that none goes unreported
+    vml = getattr(sheet, "legacy_drawing", None) if sheet is not None else None
+    taken = sum(
+        1 for v in (vml.shapes if vml is not None else ()) if v.object_type in CONTROL_KINDS
+    )
+    others += max(sum(1 for kind in found if kind in read) - taken, 0)
+    if others:
+        _report(collector, "drawing.other", count=others)
 
 
 def _children(elements: Iterable[ET.Element]) -> Iterator[ET.Element]:

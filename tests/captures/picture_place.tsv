@@ -4,7 +4,7 @@
 # channel: Current
 # macos: 26.6.2
 # appearance: dark
-# date: 2026-11-29
+# date: 2026-12-15
 # settling: still 0.4 s, give up 8 s, audit off
 # geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
 # display_scale: 2.000
@@ -14,27 +14,27 @@
 # suite: picture_place
 group	case	region	color	left	top	right	bottom
 anchors	two-cell on corners	B2:G8	E6194B	106	29	212	74
-anchors	two-cell with offsets	G2:L8	3CB44B	381	33.5	497	80.5
-anchors	one-cell	L2:Q8	0082C8	641	32.5	731	72.5
-anchors	absolute	Q2:W9	F58230	950	49.5	1010	79.5
-anchors	offset past its cell	B10:H17	911EB4	159	164.5	265	224.5
-anchors	offset 0.25 pt	H10:H12	46C8C8	371.5	150	381.5	160
-anchors	offset 0.5 pt	I10:I12	D2B400	424.5	150	434.5	160
-anchors	offset 0.75 pt	J10:J12	008080	478	150.5	488	160.5
-anchors	offset 1 pt	K10:K12	AA6E28	531	150.5	541	160.5
-anchors	fractional-width columns	L10:P16	800000	636	149.5	774	194.5
+anchors	two-cell with offsets	G2:L8	3CB44B	381	34	497	81
+anchors	one-cell	L2:Q8	0082C8	641	33	731	73
+anchors	absolute	Q2:W9	F58230	950	50	1010	80
+anchors	offset past its cell	B10:H17	911EB4	159	165	265	225
+anchors	offset 0.25 pt	H10:H12	46C8C8	371.5	150.5	381.5	160.5
+anchors	offset 0.5 pt	I10:I12	D2B400	424.5	150.5	434.5	160.5
+anchors	offset 0.75 pt	J10:J12	008080	478	151	488	161
+anchors	offset 1 pt	K10:K12	AA6E28	531	151	541	161
+anchors	fractional-width columns	L10:P16	800000	636	150	774	195
 anchors	from equal to to	Q10:S14	000080				
-anchors	editAs absolute	T10:X16	808000	1082	149.5	1188	194.5
-hidden_rows	two-cell spanning	B18:G25	5A00A0	106	284.5	212	314.5
-hidden_rows	two-cell starting in	G18:L25	B47800	371	299.5	477	329.5
-hidden_rows	two-cell ending in	L18:Q25	003C8C	636	284.5	774	299.5
+anchors	editAs absolute	T10:X16	808000	1082	150	1188	195
+hidden_rows	two-cell spanning	B18:G25	5A00A0	106	285	212	315
+hidden_rows	two-cell starting in	G18:L25	B47800	371	300	477	330
+hidden_rows	two-cell ending in	L18:Q25	003C8C	636	285	774	300
 hidden_rows	two-cell wholly in	Q18:V25	A00028				
-hidden_rows	one-cell spanning	B26:G33	00AA6E	106	389.5	166	434.5
-hidden_rows	one-cell starting in	G26:L33	288CDC	371	404.5	431	439.5
-hidden_rows	one-cell wholly in	L26:Q33	DC3C00	636	404.5	696	409.5
-hidden_rows	absolute over it	Q26:W34	00643C	1000	409.5	1060	454.5
-hidden_columns	two-cell spanning	AA2:AG8	5A00A0	1506	29.5	1559	74.5
-hidden_columns	two-cell starting in	AA9:AG14	B47800	1559	134.5	1612	179.5
-hidden_columns	two-cell ending in	AA15:AG20	003C8C	1453	224.5	1559	269.5
+hidden_rows	one-cell spanning	B26:G33	00AA6E	106	390	166	435
+hidden_rows	one-cell starting in	G26:L33	288CDC	371	405	431	440
+hidden_rows	one-cell wholly in	L26:Q33	DC3C00	636	405	696	410
+hidden_rows	absolute over it	Q26:W34	00643C	1000	410	1060	455
+hidden_columns	two-cell spanning	AA2:AG8	5A00A0	1506	30	1559	75
+hidden_columns	two-cell starting in	AA9:AG14	B47800	1559	135	1612	180
+hidden_columns	two-cell ending in	AA15:AG20	003C8C	1453	225	1559	270
 hidden_columns	two-cell wholly in	AA22:AG26	A00028				
 hidden_columns	one-cell starting in	AA27:AG33	288CDC	1559	390	1619	425

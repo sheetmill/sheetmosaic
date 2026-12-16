@@ -1,6 +1,7 @@
 import importlib.util
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -56,9 +57,26 @@ def pytest_sessionstart(session: pytest.Session) -> None:
     watch_session()
 
 
+def pytest_sessionfinish(session: pytest.Session) -> None:
+    """Under pytest-xdist, hand this worker's capture lines to the controller, which prints them."""
+    workeroutput = getattr(session.config, "workeroutput", None)
+    if workeroutput is not None:
+        workeroutput["captures"] = dict(REPORT)
+
+
+@pytest.hookimpl(optionalhook=True)
+def pytest_testnodedown(node: Any, error: object) -> None:
+    """Collect a pytest-xdist worker's capture lines (``pytest_sessionfinish``)."""
+    REPORT.update(getattr(node, "workeroutput", {}).get("captures", {}))
+
+
 def pytest_terminal_summary(terminalreporter: pytest.TerminalReporter) -> None:
-    """Report the rows compared with Excel and the known deviations, on every run."""
+    """Report the rows compared with Excel and the known deviations, on every run.
+
+    The lines come in the order of their keys, so a run spread over workers prints them as a
+    serial run does.
+    """
     if REPORT:
         terminalreporter.section("captures")
-        for line in REPORT.values():
+        for _, line in sorted(REPORT.items()):
             terminalreporter.write_line(line)

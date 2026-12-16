@@ -54,7 +54,7 @@ optional `rich` extra and a run against the newest release of openpyxl (which bu
 on the uv route.
 
 ```bash
-pytest                                   # unit tests and the doc examples
+pytest -n auto --dist loadscope          # unit tests and the doc examples, on every core
 ruff check .
 ruff format --check .
 mypy

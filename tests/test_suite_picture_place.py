@@ -101,11 +101,12 @@ KNOWN = {("mac", "two-cell on corners"): MARKER}
 def test_the_layout_places_every_picture_where_excel_draws_it(built, platform):
     # The layout keeps exact points; Excel snaps to device pixels. Captured less laid out, over
     # the boxes besides KNOWN (21 on the Mac, 22 on Windows): left and right edges 0 at the
-    # median, within a quarter point; top and bottom edges a device pixel above at the median
-    # on the Mac (-0.5, from -0.5 to 0) and at the layout's on Windows (0, from -0.75 to +0.25:
-    # the size snapped apart from the corner).
+    # median, within a quarter point; top and bottom edges at the layout's at the median on both
+    # platforms, measured from a row's top as the sheet places it (the first pixel row of its
+    # gridline): on the Mac from 0 to +0.25 (the offsets of a quarter point snapped down), on
+    # Windows from -0.75 to +0.25 (the size snapped apart from the corner).
     across = 0.25
-    low, high = {"mac": (-0.5, 0.0), "windows": (-0.75, 0.25)}[platform]
+    low, high = {"mac": (0.0, 0.25), "windows": (-0.75, 0.25)}[platform]
     captured = _captured(platform)
     rendered = sheetmosaic.read(built, platform=platform, ref="A1:AH36").layout("excel")
     placed = {p.picture.name: p for p in rendered.pictures}

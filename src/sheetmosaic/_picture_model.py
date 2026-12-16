@@ -7,6 +7,9 @@ from dataclasses import dataclass, field
 
 import xlio
 
+_GroupLevel = tuple[tuple[float, float, float, float], float, bool, bool, float]
+"""As ``_shape_model.GroupLevel`` (a model module imports no other)."""
+
 
 @dataclass(frozen=True, slots=True)
 class Image:
@@ -22,6 +25,46 @@ class Image:
     media_type: str | None
     data: bytes = field(repr=False)
     svg: bytes | None = field(default=None, repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class ConvertiblePicture:
+    """An image a browser does not draw, as a ``picture_converter`` receives it.
+
+    Attributes:
+        data: The image part's bytes.
+        media_type: Its content type as the package states it (``image/x-emf``,
+            ``image/x-wmf``, ``image/tiff``), as ``Image.media_type`` says it.
+        width: The largest width in points the image part is drawn at on the first sheet that
+            asks for it: the converter is called once an image part a book, so a part another
+            sheet draws larger is drawn from this one (a converter that returns SVG scales
+            without loss).
+        height: The largest height in points it is drawn at there, with ``width``.
+        part: The image part's name in the package (``xl/media/image1.emf``), or ``None``.
+    """
+
+    data: bytes = field(repr=False)
+    media_type: str
+    width: float
+    height: float
+    part: str | None = None
+
+
+PictureConverter = Callable[[ConvertiblePicture], Image | None]
+"""A caller's converter: the image to draw (PNG, JPEG, GIF, BMP or SVG), or ``None``."""
+
+
+class Conversions:
+    """A book's converter and what it gave, an image part once (``Sheet._conversions``)."""
+
+    __slots__ = ("converter", "done", "unwrapped")
+
+    def __init__(self, converter: PictureConverter | None) -> None:
+        self.converter = converter
+        self.done: dict[object, tuple[Image | None, str]] = {}
+        """An image part's converted image and where it comes from (``PictureDraw._source``)."""
+        self.unwrapped: dict[object, tuple[Image, tuple[float, float, float, float]] | None] = {}
+        """An image part's unwrapped bitmap and its place in the frame, or ``None``."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,6 +111,12 @@ class Picture:
     """Reads the image from the open book (``Book.image``)."""
     _lined: bool = field(default=False, compare=False, repr=False)
     """Whether the picture has an outline (``a:ln`` or a style's ``lnRef``), not drawn yet."""
+    _order: int = field(default=0, compare=False, repr=False)
+    """Its place in the drawing's z-order, among pictures and shapes."""
+    _groups: tuple[_GroupLevel, ...] = field(default=(), compare=False, repr=False)
+    """The groups it lies in, from the outermost (``_shape_model.GroupLevel``)."""
+    _group_hidden: bool = field(default=False, compare=False, repr=False)
+    """It lies in a hidden group."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,6 +134,16 @@ class PictureDraw:
         top: The box's top edge.
         width: The box's width; a rotated picture turns about the box's center.
         height: The box's height.
+        rotation: The clockwise rotation drawn, in degrees: the picture's own, and for a member
+            of a group, its groups' too.
+        flip_h: Mirrored horizontally as drawn: its own flip and its groups'.
+        flip_v: Mirrored vertically as drawn.
+        image: The image drawn in place of the picture's own, or ``None`` to draw its own:
+            the bitmap an EMF wraps, unwrapped by the layout, or what the caller's
+            ``picture_converter`` gave for an image a browser does not draw.
+        crop: The crop drawn (as ``Picture.crop``): the picture's own, or for an
+            unwrapped bitmap the crop that draws it where the metafile draws it in its frame;
+            ``None`` for none.
     """
 
     picture: Picture
@@ -92,3 +151,11 @@ class PictureDraw:
     top: float
     width: float
     height: float
+    rotation: float = 0.0
+    flip_h: bool = False
+    flip_v: bool = False
+    image: Image | None = field(default=None, compare=False, repr=False)
+    crop: tuple[float, float, float, float] | None = None
+    _source: str = field(default="own", compare=False, repr=False)
+    """Where ``image`` comes from: ``own`` (none), ``unwrapped`` (``_metafile``), ``converted``
+    (the caller's converter), or ``refused`` (the converter failed: none)."""

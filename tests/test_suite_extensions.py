@@ -45,10 +45,11 @@ def test_every_group_builds_and_reads_back_as_built(tmp_path):
             assert f'<ext uri="{uri}"' in xml, group
         assert extensions.IGNORED in xml
         codes = {n.code for n in sheetmosaic.notices(path, "html")}
-        # what sheetmosaic takes each extension for: the sparkline reported, the rest silent,
-        # nothing reported as unknown while sheetmosaic matches the URI
+        # what sheetmosaic takes each extension for: the sparkline read (it has no data here, so
+        # nothing is drawn), the rest silent, nothing reported as unknown while sheetmosaic
+        # matches the URI
         took = extensions.expected(group)
-        assert ("sparkline" in codes) == took.get("sparkline", False), group
+        assert "sparkline" not in codes, group
         assert ("sheet.unknown_extension" in codes) == (not all(took.values())), group
 
 

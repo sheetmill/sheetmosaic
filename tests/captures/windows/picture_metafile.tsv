@@ -1,0 +1,158 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: picture_metafile.job.json
+# job_id: sheetmosaic-20261213-232612-picture-metafile
+# captured: 2026-12-14; method: capture_window (capture job)
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"picture_metafile.xlsx": {"bytes": 15362, "sha256": "d41d7f2adeb742fe372a45be3317a7b1c7b3cc0c423330b655e0a8ef398bf8d7"}}, "job_id": "sheetmosaic-20261213-232612-picture-metafile", "manifest_sha256": "09969fca6f878cb59572440f953ae5709b91603b5f0c0226d071bd7c6fb3c704", "runner_version": "0.1.109"}
+# zooms: 100
+# gridline: E0E0E0 (measured: H1's bottom edge)
+# suite: picture_metafile
+group	case	region	ink	left	top	right	bottom	cx	cy	pixels	median
+formats	png	B2:E8	FF0000	96	44.25	131.25	61.5	113.625	52.875	1081	
+formats	png	B2:E8	00A000	132.75	44.25	168	61.5	150.375	52.875	1081	
+formats	png	B2:E8	0000FF	96	63	131.25	80.25	113.625	71.625	1081	
+formats	png	B2:E8	FFC000	132.75	63	168	80.25	150.375	71.625	1081	
+formats	png	B2:E8	ink	96	44.25	168	80.25	132	62.25	4608	805400
+formats	24 bits	F2:I8	FF0000	288	45	321.75	60.75	304.875	52.875	945	
+formats	24 bits	F2:I8	00A000	323.25	45	359.25	61.5	341.25	53.25	1056	
+formats	24 bits	F2:I8	0000FF	288	62.25	321.75	80.25	304.875	71.25	1080	
+formats	24 bits	F2:I8	FFC000	323.25	62.25	359.25	80.25	341.25	71.25	1152	
+formats	24 bits	F2:I8	ink	288	45	359.25	81	323.625	62.992	4558	94A000
+formats	8 bits	J2:M8	FF0000	480	45	513.75	60.75	496.875	52.875	945	
+formats	8 bits	J2:M8	00A000	515.25	45	551.25	61.5	533.25	53.25	1056	
+formats	8 bits	J2:M8	0000FF	480	62.25	513.75	80.25	496.875	71.25	1080	
+formats	8 bits	J2:M8	FFC000	515.25	62.25	551.25	80.25	533.25	71.25	1152	
+formats	8 bits	J2:M8	ink	480	45	551.25	81	515.625	62.992	4558	94A000
+formats	4 bits	N2:Q8	FF0000	672	45	705.75	60.75	688.875	52.875	945	
+formats	4 bits	N2:Q8	00A000	707.25	45	743.25	61.5	725.25	53.25	1056	
+formats	4 bits	N2:Q8	0000FF	672	62.25	705.75	80.25	688.875	71.25	1080	
+formats	4 bits	N2:Q8	FFC000	707.25	62.25	743.25	80.25	725.25	71.25	1152	
+formats	4 bits	N2:Q8	ink	672	45	743.25	81	707.625	62.992	4558	94A000
+formats	1 bit	R2:U8	FF0000	864	45	897.75	80.25	880.875	62.625	2115	
+formats	1 bit	R2:U8	0000FF	899.25	45	935.25	80.25	917.25	62.625	2256	
+formats	1 bit	R2:U8	ink	864	45	935.25	81	899.625	62.996	4559	6B00FF
+formats	RLE8	V2:Y8	FF0000	1056	45	1089.75	60.75	1072.88	52.875	945	
+formats	RLE8	V2:Y8	00A000	1091.25	45	1127.25	61.5	1109.25	53.25	1056	
+formats	RLE8	V2:Y8	0000FF	1056	62.25	1089.75	80.25	1072.88	71.25	1080	
+formats	RLE8	V2:Y8	FFC000	1091.25	62.25	1127.25	80.25	1109.25	71.25	1152	
+formats	RLE8	V2:Y8	ink	1056	45	1127.25	81	1091.62	62.992	4558	94A000
+place	32 bits	B9:E15	FF0000	96	150	129.75	165.75	112.875	157.875	945	
+place	32 bits	B9:E15	00A000	131.25	150	167.25	166.5	149.25	158.25	1056	
+place	32 bits	B9:E15	0000FF	96	167.25	129.75	185.25	112.875	176.25	1080	
+place	32 bits	B9:E15	FFC000	131.25	167.25	167.25	185.25	149.25	176.25	1152	
+place	32 bits	B9:E15	ink	96	150	167.25	186	131.625	167.992	4558	94A000
+place	top-left quarter	F9:I15	FF0000	288	150	305.25	158.25	296.625	154.125	253	
+place	top-left quarter	F9:I15	00A000	306	150	323.25	158.25	314.625	154.125	253	
+place	top-left quarter	F9:I15	0000FF	288	159	305.25	167.25	296.625	163.125	253	
+place	top-left quarter	F9:I15	FFC000	306	159	323.25	167.25	314.625	163.125	253	
+place	top-left quarter	F9:I15	ink	288	150	324	168	306	159	1152	C7A000
+place	middle half	J9:M15	FF0000	498	159	514.5	166.5	506.25	162.75	220	
+place	middle half	J9:M15	00A000	515.25	159	533.25	167.25	524.25	163.125	264	
+place	middle half	J9:M15	0000FF	498	167.25	514.5	176.25	506.25	171.75	264	
+place	middle half	J9:M15	FFC000	515.25	167.25	533.25	176.25	524.25	171.75	288	
+place	middle half	J9:M15	ink	497.25	159	534	177	515.625	167.985	1174	CEA000
+place	bounds unlike the frame	N9:Q15	FF0000	672	150	705.75	165.75	688.875	157.875	945	
+place	bounds unlike the frame	N9:Q15	00A000	707.25	150	743.25	166.5	725.25	158.25	1056	
+place	bounds unlike the frame	N9:Q15	0000FF	672	167.25	705.75	185.25	688.875	176.25	1080	
+place	bounds unlike the frame	N9:Q15	FFC000	707.25	167.25	743.25	185.25	725.25	176.25	1152	
+place	bounds unlike the frame	N9:Q15	ink	672	150	743.25	186	707.625	167.992	4558	94A000
+place	past the right edge	R9:U15	FF0000	864	150	915	165.75	889.5	157.875	1428	
+place	past the right edge	R9:U15	00A000	917.25	150	936	166.5	926.625	158.25	550	
+place	past the right edge	R9:U15	0000FF	864	167.25	915	185.25	889.5	176.25	1632	
+place	past the right edge	R9:U15	FFC000	917.25	167.25	936	185.25	926.625	176.25	600	
+place	past the right edge	R9:U15	ink	864	150	936	186	899.989	167.989	4605	7D0000
+place	mirrored	V9:Y15	FF0000	1093.5	150	1127.25	165.75	1110.38	157.875	945	
+place	mirrored	V9:Y15	00A000	1056	150	1092	166.5	1074	158.25	1056	
+place	mirrored	V9:Y15	0000FF	1093.5	167.25	1127.25	185.25	1110.38	176.25	1080	
+place	mirrored	V9:Y15	FFC000	1056	167.25	1092	185.25	1074	176.25	1152	
+place	mirrored	V9:Y15	ink	1056	150	1127.25	186	1091.62	167.992	4558	93A000
+clip	clip rectangle, left half	B16:E22	FF0000	96	255	129.75	270.75	112.875	262.875	945	
+clip	clip rectangle, left half	B16:E22	00A000							0	
+clip	clip rectangle, left half	B16:E22	0000FF	96	272.25	129.75	290.25	112.875	281.25	1080	
+clip	clip rectangle, left half	B16:E22	FFC000							0	
+clip	clip rectangle, left half	B16:E22	ink	96	255	131.25	290.25	113.625	272.625	2209	6B0091
+clip	clip region, top half	F16:I22	FF0000	288	255	321.75	270.75	304.875	262.875	945	
+clip	clip region, top half	F16:I22	00A000	323.25	255	359.25	271.5	341.25	263.25	1056	
+clip	clip region, top half	F16:I22	0000FF							0	
+clip	clip region, top half	F16:I22	FFC000							0	
+clip	clip region, top half	F16:I22	ink	288	255	359.25	272.25	323.625	263.625	2185	6EA000
+clip	source, right half	J16:M22	FF0000							0	
+clip	source, right half	J16:M22	00A000	480	255	551.25	271.5	515.625	263.25	2090	
+clip	source, right half	J16:M22	0000FF							0	
+clip	source, right half	J16:M22	FFC000	480	272.25	551.25	290.25	515.625	281.25	2280	
+clip	source, right half	J16:M22	ink	480	255	551.25	291	515.625	273	4560	FDC000
+clip	80 by 40 shrunk	N16:Q22	FF0000	672	255	706.5	271.5	689.25	263.25	1012	
+clip	80 by 40 shrunk	N16:Q22	00A000	707.25	255	743.25	272.25	725.25	263.625	1104	
+clip	80 by 40 shrunk	N16:Q22	0000FF	672	272.25	706.5	290.25	689.25	281.25	1104	
+clip	80 by 40 shrunk	N16:Q22	FFC000	707.25	272.25	743.25	290.25	725.25	281.25	1152	
+clip	80 by 40 shrunk	N16:Q22	ink	672	255	743.25	291	707.625	272.996	4559	D5A000
+clip	20 by 10 stretched	R16:U22	FF0000	864	255	896.25	269.25	880.125	262.125	817	
+clip	20 by 10 stretched	R16:U22	00A000	899.25	255	935.25	270	917.25	262.5	960	
+clip	20 by 10 stretched	R16:U22	0000FF	864	272.25	896.25	290.25	880.125	281.25	1032	
+clip	20 by 10 stretched	R16:U22	FFC000	899.25	272.25	935.25	290.25	917.25	281.25	1152	
+clip	20 by 10 stretched	R16:U22	ink	864	255	935.25	291	899.627	272.985	4556	94A000
+clip	mapped as most files	V16:Y22	FF0000	1056	255	1089.75	270.75	1072.88	262.875	945	
+clip	mapped as most files	V16:Y22	00A000	1091.25	255	1127.25	271.5	1109.25	263.25	1056	
+clip	mapped as most files	V16:Y22	0000FF	1056	272.25	1089.75	290.25	1072.88	281.25	1080	
+clip	mapped as most files	V16:Y22	FFC000	1091.25	272.25	1127.25	290.25	1109.25	281.25	1152	
+clip	mapped as most files	V16:Y22	ink	1056	255	1127.25	291	1091.62	272.992	4558	94A000
+mapping	anisotropic	B23:E29	FF0000	96	360	129.75	375.75	112.875	367.875	945	
+mapping	anisotropic	B23:E29	00A000	131.25	360	167.25	376.5	149.25	368.25	1056	
+mapping	anisotropic	B23:E29	0000FF	96	377.25	129.75	395.25	112.875	386.25	1080	
+mapping	anisotropic	B23:E29	FFC000	131.25	377.25	167.25	395.25	149.25	386.25	1152	
+mapping	anisotropic	B23:E29	ink	96	360	167.25	396	131.625	377.992	4558	94A000
+mapping	viewport scaled	F23:I29	FF0000	288	360	321.75	375.75	304.875	367.875	945	
+mapping	viewport scaled	F23:I29	00A000	323.25	360	359.25	376.5	341.25	368.25	1056	
+mapping	viewport scaled	F23:I29	0000FF	288	377.25	321.75	395.25	304.875	386.25	1080	
+mapping	viewport scaled	F23:I29	FFC000	323.25	377.25	359.25	395.25	341.25	386.25	1152	
+mapping	viewport scaled	F23:I29	ink	288	360	359.25	396	323.625	377.992	4558	94A000
+mapping	window scaled	J23:M29	FF0000	480	360	513.75	375.75	496.875	367.875	945	
+mapping	window scaled	J23:M29	00A000	515.25	360	551.25	376.5	533.25	368.25	1056	
+mapping	window scaled	J23:M29	0000FF	480	377.25	513.75	395.25	496.875	386.25	1080	
+mapping	window scaled	J23:M29	FFC000	515.25	377.25	551.25	395.25	533.25	386.25	1152	
+mapping	window scaled	J23:M29	ink	480	360	551.25	396	515.625	377.992	4558	94A000
+mapping	isotropic	N23:Q29	FF0000	672	360	705.75	375.75	688.875	367.875	945	
+mapping	isotropic	N23:Q29	00A000	707.25	360	743.25	376.5	725.25	368.25	1056	
+mapping	isotropic	N23:Q29	0000FF	672	377.25	705.75	395.25	688.875	386.25	1080	
+mapping	isotropic	N23:Q29	FFC000	707.25	377.25	743.25	395.25	725.25	386.25	1152	
+mapping	isotropic	N23:Q29	ink	672	360	743.25	396	707.625	377.992	4558	94A000
+mapping	high metric	R23:U29	FF0000	864	360	897.75	375.75	880.875	367.875	945	
+mapping	high metric	R23:U29	00A000	899.25	360	935.25	376.5	917.25	368.25	1056	
+mapping	high metric	R23:U29	0000FF	864	377.25	897.75	395.25	880.875	386.25	1080	
+mapping	high metric	R23:U29	FFC000	899.25	377.25	935.25	395.25	917.25	386.25	1152	
+mapping	high metric	R23:U29	ink	864	360	935.25	396	899.625	377.992	4558	94A000
+mapping	world scaled	V23:Y29	FF0000	1056	360	1089.75	375.75	1072.88	367.875	945	
+mapping	world scaled	V23:Y29	00A000	1091.25	360	1127.25	376.5	1109.25	368.25	1056	
+mapping	world scaled	V23:Y29	0000FF	1056	377.25	1089.75	395.25	1072.88	386.25	1080	
+mapping	world scaled	V23:Y29	FFC000	1091.25	377.25	1127.25	395.25	1109.25	386.25	1152	
+mapping	world scaled	V23:Y29	ink	1056	360	1127.25	396	1091.62	377.992	4558	94A000
+mapping more	window origin	B30:E36	FF0000	96	465	129.75	480.75	112.875	472.875	945	
+mapping more	window origin	B30:E36	00A000	131.25	465	167.25	481.5	149.25	473.25	1056	
+mapping more	window origin	B30:E36	0000FF	96	482.25	129.75	500.25	112.875	491.25	1080	
+mapping more	window origin	B30:E36	FFC000	131.25	482.25	167.25	500.25	149.25	491.25	1152	
+mapping more	window origin	B30:E36	ink	96	465	167.25	501	131.625	482.992	4558	94A000
+mapping more	viewport origin	F30:I36	FF0000	288	465	321.75	480.75	304.875	472.875	945	
+mapping more	viewport origin	F30:I36	00A000	323.25	465	359.25	481.5	341.25	473.25	1056	
+mapping more	viewport origin	F30:I36	0000FF	288	482.25	321.75	500.25	304.875	491.25	1080	
+mapping more	viewport origin	F30:I36	FFC000	323.25	482.25	359.25	500.25	341.25	491.25	1152	
+mapping more	viewport origin	F30:I36	ink	288	465	359.25	501	323.625	482.992	4558	94A000
+mapping more	saved state	J30:M36	FF0000	480	465	513.75	480.75	496.875	472.875	945	
+mapping more	saved state	J30:M36	00A000	515.25	465	551.25	481.5	533.25	473.25	1056	
+mapping more	saved state	J30:M36	0000FF	480	482.25	513.75	500.25	496.875	491.25	1080	
+mapping more	saved state	J30:M36	FFC000	515.25	482.25	551.25	500.25	533.25	491.25	1152	
+mapping more	saved state	J30:M36	ink	480	465	551.25	501	515.625	482.992	4558	94A000
+mapping more	comment	N30:Q36	FF0000	672	465	705.75	480.75	688.875	472.875	945	
+mapping more	comment	N30:Q36	00A000	707.25	465	743.25	481.5	725.25	473.25	1056	
+mapping more	comment	N30:Q36	0000FF	672	482.25	705.75	500.25	688.875	491.25	1080	
+mapping more	comment	N30:Q36	FFC000	707.25	482.25	743.25	500.25	725.25	491.25	1152	
+mapping more	comment	N30:Q36	ink	672	465	743.25	501	707.625	482.992	4558	94A000
+mapping more	viewport scaled in a saved state	R30:U36	FF0000	864	465	897.75	480.75	880.875	472.875	945	
+mapping more	viewport scaled in a saved state	R30:U36	00A000	899.25	465	935.25	481.5	917.25	473.25	1056	
+mapping more	viewport scaled in a saved state	R30:U36	0000FF	864	482.25	897.75	500.25	880.875	491.25	1080	
+mapping more	viewport scaled in a saved state	R30:U36	FFC000	899.25	482.25	935.25	500.25	917.25	491.25	1152	
+mapping more	viewport scaled in a saved state	R30:U36	ink	864	465	935.25	501	899.625	482.992	4558	94A000
+mapping more	viewport halved	V30:Y36	FF0000	1056	465	1089.75	480.75	1072.88	472.875	945	
+mapping more	viewport halved	V30:Y36	00A000	1091.25	465	1127.25	481.5	1109.25	473.25	1056	
+mapping more	viewport halved	V30:Y36	0000FF	1056	482.25	1089.75	500.25	1072.88	491.25	1080	
+mapping more	viewport halved	V30:Y36	FFC000	1091.25	482.25	1127.25	500.25	1109.25	491.25	1152	
+mapping more	viewport halved	V30:Y36	ink	1056	465	1127.25	501	1091.62	482.992	4558	94A000

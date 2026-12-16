@@ -1,0 +1,31 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-14
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: group_nesting
+window	group	case	object	region	color	left	top	right	bottom	area	ink_left	ink_top	ink_right	ink_bottom
+all	nesting	three deep	three deep: outer member	B2:H10	E6194B	158.551	45.015	206.574	68.026	1105.07	53	15	53.5	16
+all	nesting	three deep	three deep: middle member	B2:H10	3CB44B	205.574	96.039	239.59	120.051	816.79	53	15	53.5	16
+all	nesting	three deep	three deep: inner member	B2:H10	0082C8	283.612	78.03	317.628	96.039	612.59	53	15	53.5	16
+all	nesting	turned in turned	turned in turned: member	J2:P10	F58230	667.592	69.526	719.617	105.044	1123.59	667.092	69.526	719.617	105.044
+all	nesting	flips in a turn	flips in a turn: outer member	R2:X10	911EB4	998.547	49.517	1047.57	95.039	1172.63	998.547	49.016	1098.1	105.544
+all	nesting	flips in a turn	flips in a turn: inner member	R2:X10	46C8C8	1053.57	58.021	1097.6	105.044	918.64	998.547	49.016	1098.1	105.544
+all	nesting	turned 90 twice	turned 90 twice: member	Z2:AF10	D2B400	1470.57	64.024	1518.59	102.042	1825.77				
+all	nesting	turned 90 twice	turned 90 twice: outer member	Z2:AF10	008080	1430.55	45.015	1478.57	60.022	720.7				
+all	nesting	scaled both ways	scaled both ways: member	B12:H20	AA6E28	158.551	195.015	178.561	202.018	140.14	158.551	202.018	178.561	202.518
+all	nesting	turned in a stretch	turned in a stretch: member	J12:P20	800000	679.098	187.011	724.62	218.026	408.65	678.598	186.51	725.12	218.526
+all	nesting	child space off zero	child space off zero: member	R12:X20	000080	1095.59	210.022	1133.61	255.044	1711.66				
+all	nesting	picture in a turned group	picture in a turned group: shape	Z12:AF20	808000	1430.55	195.015	1494.58	225.029	1921.86	1485.58	238.536	1556.61	294.563
+all	nesting	picture in a turned group	picture in a turned group: picture	Z12:AF20	FF5A00	1486.08	238.536	1556.61	294.062	1718.91	1485.58	238.536	1556.61	294.563
+all	nesting	flipped both, member turned	flipped both, member turned: member	B22:H30	005AFF	168.556	366.025	228.085	421.552	1764.96	168.056	365.524	228.585	422.052
+all	nesting	flipped both, member turned	flipped both, member turned: corner	B22:H30	64A000	285.613	405.044	317.628	420.051	480.46	168.056	365.524	228.585	422.052
+all	nesting	turned 150 three deep	turned 150 three deep: member	J22:P30	C80064	647.082	386.535	700.608	440.061	1463.67	646.082	386.535	701.108	440.561

@@ -8,7 +8,7 @@ rendered cells. Number formats are applied by
 [xlformat](https://github.com/sheetmill/xlformat), whose output is tested against text captured
 from Excel for Mac and Excel for Windows.
 
-The package was published as `sheetpeek` up to 0.9.0.
+The package was published as `sheetpeek` up to 0.9.1; the archived repository [sheetmill/sheetpeek](https://github.com/sheetmill/sheetpeek) keeps the Release pages of 0.1.0 to 0.9.1.
 
 Documentation: <https://sheetmosaic.readthedocs.io>.
 
@@ -81,7 +81,9 @@ the fixed-width layout in a terminal with fonts, colors and fills (the optional 
 
 Conditional formatting shows in every output that can show the cell's style: rules marking
 cells, color scales, and in HTML data bars and icon sets as Excel draws them. HTML draws a sheet's
-pictures, cropped, turned and flipped as in Excel, from `data:` URIs in the page. Notes and
+pictures, cropped, turned and flipped as in Excel, from `data:` URIs in the page, and its shapes
+(with their text), SmartArt diagrams, form controls, sparklines, slicers and timelines, each where
+Excel draws it on the sheet's platform. Notes and
 threaded comments are left out unless asked for: `Sheet.layout(notes=...)` lays both out, a note's
 mark and box drawn in HTML, the notes and threads listed after the table in text, `rich` and
 Markdown. Whatever an output leaves out is reported, never dropped silently.

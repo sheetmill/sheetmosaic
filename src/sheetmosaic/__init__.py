@@ -17,6 +17,7 @@ from sheetmosaic._conditional_model import (
     IconDraw,
     IconSet,
 )
+from sheetmosaic._control_model import Control, ControlDraw
 from sheetmosaic._fill_border_model import (
     Borders,
     BorderStyle,
@@ -63,7 +64,13 @@ from sheetmosaic._notices import (
 )
 from sheetmosaic._outline_model import Outline, OutlineMark, OutlineMarkKind, RenderedOutline
 from sheetmosaic._package import LimitError, PackageError, ReadLimits
-from sheetmosaic._picture_model import Image, Picture, PictureDraw
+from sheetmosaic._picture_model import (
+    ConvertiblePicture,
+    Image,
+    Picture,
+    PictureConverter,
+    PictureDraw,
+)
 from sheetmosaic._read import Book, open, read  # noqa: A004 - sheetmosaic.open, like gzip.open
 from sheetmosaic._rendered import (
     Alignment,
@@ -78,7 +85,37 @@ from sheetmosaic._rendered import (
     TextRun,
 )
 from sheetmosaic._runs_model import TextSpan
+from sheetmosaic._shape_model import (
+    GlowDraw,
+    GradientDraw,
+    GradientStopDraw,
+    LineDraw,
+    LineEndDraw,
+    Paint,
+    PathCommand,
+    PathDraw,
+    ReflectionDraw,
+    ShadowDraw,
+    Shape,
+    ShapeDraw,
+    ShapeTextDraw,
+    ShapeTextLine,
+)
 from sheetmosaic._sheets import NotAWorksheetError, SheetInfo
+from sheetmosaic._slicer_model import (
+    Slicer,
+    SlicerDraw,
+    SlicerItem,
+    Timeline,
+    TimelineDraw,
+    TimelineLevel,
+)
+from sheetmosaic._sparkline_model import (
+    SparklineBar,
+    SparklineDraw,
+    SparklineGroup,
+    SparklineMarker,
+)
 from sheetmosaic._table_model import (
     DifferentialFormat,
     Table,
@@ -113,6 +150,9 @@ __all__ = [
     "Column",
     "Comment",
     "ConditionalRule",
+    "Control",
+    "ControlDraw",
+    "ConvertiblePicture",
     "DataBar",
     "DataBarDraw",
     "Diagonal",
@@ -123,13 +163,18 @@ __all__ = [
     "FilterColumn",
     "Font",
     "Gap",
+    "GlowDraw",
     "Gradient",
+    "GradientDraw",
+    "GradientStopDraw",
     "HorizontalAlignment",
     "Hyperlink",
     "IconDraw",
     "IconSet",
     "Image",
     "LimitError",
+    "LineDraw",
+    "LineEndDraw",
     "LinkSource",
     "Mode",
     "NotAWorksheetError",
@@ -141,14 +186,19 @@ __all__ = [
     "OutlineMark",
     "OutlineMarkKind",
     "PackageError",
+    "Paint",
+    "PathCommand",
+    "PathDraw",
     "Pattern",
     "PatternKind",
     "Picture",
+    "PictureConverter",
     "PictureDraw",
     "Presence",
     "RangeEdge",
     "ReadLimits",
     "Reason",
+    "ReflectionDraw",
     "RenderedBorders",
     "RenderedCell",
     "RenderedColumn",
@@ -156,14 +206,26 @@ __all__ = [
     "RenderedRow",
     "RenderedSheet",
     "Row",
+    "ShadowDraw",
+    "Shape",
+    "ShapeDraw",
+    "ShapeTextDraw",
+    "ShapeTextLine",
     "Sheet",
     "SheetInfo",
     "SheetState",
     "SheetView",
     "Side",
     "SlantedBorders",
+    "Slicer",
+    "SlicerDraw",
+    "SlicerItem",
     "SortBy",
     "SortCondition",
+    "SparklineBar",
+    "SparklineDraw",
+    "SparklineGroup",
+    "SparklineMarker",
     "SpillEdge",
     "Support",
     "Table",
@@ -175,6 +237,9 @@ __all__ = [
     "TextRun",
     "TextSpan",
     "ThreadedComment",
+    "Timeline",
+    "TimelineDraw",
+    "TimelineLevel",
     "VerticalAlignment",
     "__version__",
     "notices",

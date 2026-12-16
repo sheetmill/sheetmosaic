@@ -20,6 +20,7 @@ import xlformat
 from sheetmosaic._model import CellRange, Sheet
 from sheetmosaic._notices import Notice, Reason, deliver, merge
 from sheetmosaic._package import ReadLimits
+from sheetmosaic._picture_model import PictureConverter
 from sheetmosaic._rendered import Mode, RenderedSheet
 from sheetmosaic.backends.delimited import DelimitedBackend
 from sheetmosaic.backends.html import HTMLBackend
@@ -92,6 +93,7 @@ def render(
     print_area: bool = False,
     platform: str | xlformat.Platform | None = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> str | None:
     """Render a sheet with a backend.
 
@@ -117,6 +119,8 @@ def render(
             :func:`~sheetmosaic.read` takes it. A sheet is shown as the platform it was read with.
         regional_settings: The viewer's regional settings, when ``source`` is a workbook, as
             :func:`~sheetmosaic.read` takes them.
+        picture_converter: Draws the pictures a browser does not draw, when ``source`` is a
+            workbook, as :func:`~sheetmosaic.read` takes it.
         on_notice: Called with each notice, ``"ignore"``, or ``None`` for one warning.
         print_area: Show the sheet's print area instead of its used range, as Excel prints it:
             each of its ranges as a block of its own, in the file's order, a range of whole
@@ -134,7 +138,7 @@ def render(
             with.
     """
     backend = get_backend(to)
-    reading = _reading(source, limits, platform, regional_settings)
+    reading = _reading(source, limits, platform, regional_settings, picture_converter)
     if print_area:
         blocks, problem = _print_area(source, backend, sheet, ref, reading)
     else:
@@ -199,6 +203,7 @@ def notices(
     limits: ReadLimits | None = None,
     platform: str | xlformat.Platform | None = None,
     regional_settings: xlformat.RegionalSettings | None = None,
+    picture_converter: PictureConverter | None = None,
 ) -> tuple[Notice, ...]:
     """What a render of ``source`` to ``to`` would leave out or approximate, without rendering.
 
@@ -213,9 +218,11 @@ def notices(
         limits: What reading may cost, when ``source`` is a workbook.
         platform: Which Excel to show it as, as for :func:`render`.
         regional_settings: The viewer's regional settings, as for :func:`render`.
+        picture_converter: Draws the pictures a browser does not draw, as for :func:`render`:
+            what a render with it would report.
     """
     backend = get_backend(to)
-    reading = _reading(source, limits, platform, regional_settings)
+    reading = _reading(source, limits, platform, regional_settings, picture_converter)
     return _all_notices(_laid_out(source, backend, sheet, ref, reading), backend)
 
 
@@ -224,11 +231,13 @@ def _reading(
     limits: ReadLimits | None,
     platform: str | xlformat.Platform | None,
     regional_settings: xlformat.RegionalSettings | None,
+    picture_converter: PictureConverter | None = None,
 ) -> dict[str, Any]:
     """The options to read ``source`` with; a sheet keeps the platform it was read with.
 
     Raises:
-        ValueError: ``platform`` or ``regional_settings`` other than a given sheet's.
+        ValueError: ``platform`` or ``regional_settings`` other than a given sheet's, or a
+            ``picture_converter`` for a sheet already read.
     """
     from sheetmosaic._platform import regional, resolve
 
@@ -240,12 +249,16 @@ def _reading(
                 "a sheet is shown as the platform it was read with: pass platform= and "
                 "regional_settings= to read()"
             )
+        if picture_converter is not None:
+            raise ValueError("a sheet's pictures are converted as it was read: pass "
+                             "picture_converter= to read()")  # fmt: skip
         return {}
     chosen = resolve(platform)
     return {
         "limits": limits,
         "platform": chosen,
         "regional_settings": regional(regional_settings, chosen),
+        "picture_converter": picture_converter,
     }
 
 

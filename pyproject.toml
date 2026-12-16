@@ -53,6 +53,7 @@ dev = [
   "rich>=13",
   "markdown-it-py[linkify]>=3",  # renders the Markdown backend's output in tests/test_markup.py
   "xlsxwriter>=3",  # a second, independent writer of test workbooks (tests/test_notices.py); dev only
+  "pytest-xdist>=3.6",
 ]
 # Capture tooling only (capture/): reading text positions from Excel's PDF export.
 capture = [
@@ -134,3 +135,9 @@ filterwarnings = [
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
   "ignore::sheetmosaic.NotShownWarning",
 ]
+
+[tool.uv.sources]
+# xlio's and xlformat's unreleased mains, for the drawing readers and text in
+# shapes; main pins PyPI.
+xlio = { path = "../xlio" }
+xlformat = { path = "../xlformat" }

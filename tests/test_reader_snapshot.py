@@ -132,3 +132,35 @@ def test_holding_the_clock_still_computes_today_on_the_fixed_day(tmp_path):
         capture_output=True, text=True, check=True,
     ).stdout.split(maxsplit=1)  # fmt: skip
     assert found == ["46023", "[]\n"]  # 2026-01-01, reader_snapshot.FIXED_NOW's day
+
+
+def test_a_crash_is_counted_unless_known_and_a_refusal_is_a_result(tmp_path, capsys):
+    records = [
+        {"file": "/c/a.xlsx", "sheet": "S", "layout_error": "layout excel: IndexError: (4, 2)"},
+        {"file": "/c/a.xlsx", "sheet": "D", "error": "NotAWorksheetError: 'D' is a dialog sheet"},
+        {"file": "/c/b.xlsx", "sheet": "T", "layout_error": "render html: LimitError: too many"},
+        {"file": "/c/b.xlsx", "sheet": "U", "values": "x"},
+    ]
+    after = tmp_path / "after.jsonl"
+    after.write_text("".join(json.dumps(r) + "\n" for r in records), encoding="utf-8")
+    assert reader_snapshot.raises(str(after)) == 1
+    printed = capsys.readouterr().out
+    assert "layout_error IndexError 1" in printed
+    assert "error NotAWorksheetError 1" in printed
+    known = tmp_path / "known.txt"
+    known.write_text(
+        "# the crash fixed after the release\na.xlsx\tS\tIndexError\n", encoding="utf-8"
+    )
+    assert reader_snapshot.raises(str(after), str(known)) == 0
+
+
+def test_a_field_one_snapshot_lacks_is_named_not_compared(tmp_path, capsys):
+    old = {"file": "/c/a.xlsx", "sheet": "S", "values": "x"}
+    new = {**old, "layout": "y", "pages": "z"}
+    a, b = tmp_path / "a.jsonl", tmp_path / "b.jsonl"
+    a.write_text(json.dumps(old) + "\n", encoding="utf-8")
+    b.write_text(json.dumps(new) + "\n", encoding="utf-8")
+    reader_snapshot.diff(str(a), str(b))
+    printed = capsys.readouterr().out
+    assert "fields only one side holds (not compared): layout in 1, pages in 1" in printed
+    assert "\nlayout:" not in printed

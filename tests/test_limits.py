@@ -395,20 +395,28 @@ ODD_FIELDS = {
 
 
 @pytest.mark.parametrize("field", ODD_FIELDS)
-@pytest.mark.parametrize("value", ODD_NUMBERS)
 @bounded
-def test_no_mode_allocates_or_fails_by_an_odd_number(book, field, value):
+def test_no_mode_allocates_or_fails_by_an_odd_number(book, field):
     # What Excel does with each is compared in test_captures.py; here, none costs anything.
+    # One bounded child for each field, trying every odd number, as for the style numbers below.
     old, new = ODD_FIELDS[field]
-    rewrite(book, SHEET1, lambda text: text.replace(old, new.format(value), 1))
-    try:
-        sheet = sheetmosaic.read(book)
-    except PackageError:
-        return
-    for mode in ("excel", "characters", "none"):
-        sheetmosaic.render(
-            sheet.layout(mode), {"excel": "html", "characters": "text"}.get(mode, "csv")
-        )
+    original = book.read_bytes()
+    for value in ODD_NUMBERS:
+        book.write_bytes(original)
+        odd = new.format(value)
+        try:
+            rewrite(book, SHEET1, lambda text, odd=odd: text.replace(old, odd, 1))
+            try:
+                sheet = sheetmosaic.read(book)
+            except PackageError:
+                continue
+            for mode in ("excel", "characters", "none"):
+                sheetmosaic.render(
+                    sheet.layout(mode), {"excel": "html", "characters": "text"}.get(mode, "csv")
+                )
+        except Exception as error:
+            error.add_note(f"field {field!r}, value {value!r}")
+            raise
 
 
 # Numbers of fills and borders, in the stylesheet: a gradient's angle, rectangle and stop
@@ -1070,6 +1078,154 @@ def test_no_mode_allocates_or_fails_by_an_odd_picture_number(tmp_path, field):
             )
 
 
+# A shape's numbers, in its drawing: its outline's width, its shadow's blur, distance and
+# direction, a rounded rectangle's adjust value, a fill's opacity, a scheme color's modifiers
+# and a theme style's indexes, and its text's size, kerning, insets, rotation, autofit and
+# spacing. Each shape is resolved by
+# the excel layout and drawn in HTML.
+ODD_SHAPE_FIELDS = {
+    "line width": ('w="12701"', 'w="{}"'),
+    "shadow blur": ('blurRad="50800"', 'blurRad="{}"'),
+    "shadow distance": ('dist="50800"', 'dist="{}"'),
+    "shadow direction": ('dir="2700000"', 'dir="{}"'),
+    "adjust": ('fmla="val 30000"', 'fmla="val {}"'),
+    "alpha": ('<a:alpha val="50000"', '<a:alpha val="{}"'),
+    "gradient stop": ('<a:gs pos="100000"', '<a:gs pos="{}"'),
+    "gradient angle": ('<a:lin ang="2700000"', '<a:lin ang="{}"'),
+    "glow radius": ('<a:glow rad="63500"', '<a:glow rad="{}"'),
+    "inner shadow blur": ('blurRad="63501"', 'blurRad="{}"'),
+    "inner shadow distance": ('dist="50801"', 'dist="{}"'),
+    "inner shadow direction": ('dir="5400001"', 'dir="{}"'),
+    "reflection end": ('endPos="55000"', 'endPos="{}"'),
+    "reflection start alpha": ('stA="50000"', 'stA="{}"'),
+    "reflection distance": ('dist="50802"', 'dist="{}"'),
+    "lumMod": ('<a:lumMod val="75001"', '<a:lumMod val="{}"'),
+    "lumOff": ('<a:lumOff val="40001"', '<a:lumOff val="{}"'),
+    "satMod": ('<a:satMod val="200001"', '<a:satMod val="{}"'),
+    "shade": ('<a:shade val="50001"', '<a:shade val="{}"'),
+    "tint": ('<a:tint val="40001"', '<a:tint val="{}"'),
+    "fill style": ('<a:fillRef idx="3"', '<a:fillRef idx="{}"'),
+    "line style": ('<a:lnRef idx="2"', '<a:lnRef idx="{}"'),
+    "effect style": ('<a:effectRef idx="2"', '<a:effectRef idx="{}"'),
+    "text size": ('sz="1101"', 'sz="{}"'),
+    "text kerning": ('kern="1201"', 'kern="{}"'),
+    "text left inset": ('lIns="91441"', 'lIns="{}"'),
+    "text top inset": ('tIns="45721"', 'tIns="{}"'),
+    "text right inset": ('rIns="91442"', 'rIns="{}"'),
+    "text bottom inset": ('bIns="45722"', 'bIns="{}"'),
+    "text rotation": ('rot="60000"', 'rot="{}"'),
+    "text font scale": ('fontScale="90001"', 'fontScale="{}"'),
+    "text spacing reduction": ('lnSpcReduction="10001"', 'lnSpcReduction="{}"'),
+    "text line spacing": ('<a:spcPct val="120001"', '<a:spcPct val="{}"'),
+    "text line spacing points": ('<a:spcPts val="1401"', '<a:spcPts val="{}"'),
+    "text space before": ('<a:spcPts val="601"', '<a:spcPts val="{}"'),
+    "text space after": ('<a:spcPct val="20001"', '<a:spcPct val="{}"'),
+}
+_ODD_PAINT = (
+    '<a:gradFill><a:gsLst><a:gs pos="0"><a:srgbClr val="000000"/></a:gs><a:gs pos="100000">'
+    '<a:srgbClr val="FFFFFF"/></a:gs></a:gsLst><a:lin ang="2700000" scaled="1"/></a:gradFill>'
+    '<a:ln><a:noFill/></a:ln><a:effectLst><a:glow rad="63500"><a:srgbClr val="FF0000"/></a:glow>'
+    '<a:innerShdw blurRad="63501" dist="50801" dir="5400001"><a:srgbClr val="000000"/>'
+    '</a:innerShdw><a:reflection blurRad="6350" stA="50000" endA="300" endPos="55000" '
+    'dist="50802" dir="5400000" sy="-100000" algn="bl" rotWithShape="0"/></a:effectLst>'
+)
+_ODD_SCHEME = (
+    '<a:solidFill><a:schemeClr val="accent2"><a:lumMod val="75001"/><a:lumOff val="40001"/>'
+    '<a:satMod val="200001"/><a:shade val="50001"/><a:tint val="40001"/></a:schemeClr>'
+    "</a:solidFill><a:ln><a:noFill/></a:ln>"
+)
+_ODD_TEXT = (
+    '<xdr:txBody><a:bodyPr lIns="91441" tIns="45721" rIns="91442" bIns="45722" rot="60000" '
+    'anchor="b"><a:normAutofit fontScale="90001" lnSpcReduction="10001"/></a:bodyPr><a:lstStyle/>'
+    '<a:p><a:pPr><a:lnSpc><a:spcPct val="120001"/></a:lnSpc></a:pPr><a:r><a:rPr sz="1101" '
+    'kern="1201"/><a:t>AVATAR WORDS AND MORE WORDS</a:t></a:r></a:p><a:p><a:pPr><a:lnSpc>'
+    '<a:spcPts val="1401"/></a:lnSpc><a:spcBef><a:spcPts val="601"/></a:spcBef><a:spcAft>'
+    '<a:spcPct val="20001"/></a:spcAft></a:pPr><a:r><a:t>SECOND</a:t></a:r></a:p></xdr:txBody>'
+)
+_ODD_STYLE = (
+    '<xdr:style><a:lnRef idx="2"><a:schemeClr val="accent1"/></a:lnRef><a:fillRef idx="3">'
+    '<a:schemeClr val="accent2"/></a:fillRef><a:effectRef idx="2"><a:schemeClr val="accent3"/>'
+    '</a:effectRef><a:fontRef idx="minor"><a:schemeClr val="lt1"/></a:fontRef></xdr:style>'
+)
+
+
+@pytest.mark.parametrize("field", ODD_SHAPE_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.drawing import EMU, Shape, add_pictures
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"], wb.active["F8"] = 1, 2
+    path = save(wb, tmp_path / "plain.xlsx")
+    add_pictures(path, [
+        Shape("twoCell", (1, 0, 1, 0), (3, 0, 3, 0), fill="1F77B4", line=(12701, "D62728"),
+              dash="dash", shadow=(4 * EMU, 4 * EMU, 45, "2CA02C", 100000)),
+        Shape("twoCell", (1, 0, 4, 0), (3, 0, 6, 0), geometry="roundRect", fill="1F77B4",
+              alpha=50000, adjust=(("adj", 30000),)),
+        Shape("twoCell", (4, 0, 1, 0), (6, 0, 3, 0), geometry="line", fill=None,
+              line=(2 * EMU, "D62728"), tail=("triangle", "med", "med")),
+        Shape("twoCell", (4, 0, 4, 0), (6, 0, 6, 0), paint=_ODD_PAINT),
+        Shape("twoCell", (1, 0, 6, 0), (3, 0, 7, 0), paint=_ODD_SCHEME),
+        Shape("twoCell", (4, 0, 6, 0), (6, 0, 7, 0), paint=" ", body=_ODD_STYLE),
+        Shape("twoCell", (1, 0, 7, 0), (3, 0, 8, 0), fill="FFFFFF", body=_ODD_TEXT),
+    ])  # fmt: skip
+    plain = path.read_bytes()
+    old, new = ODD_SHAPE_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        drawing = "xl/drawings/drawing1.xml"
+        rewrite(path, drawing, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
+# A SmartArt diagram's numbers, in the drawing Excel saved for it (tests/files/excel_smartart.xlsx):
+# a shape's offset and size, its text's box, and a point of a connector's own geometry.
+ODD_DIAGRAM_FIELDS = {
+    "shape offset": ("xl/diagrams/drawing1.xml", '<a:off x="1047750"', '<a:off x="{}"'),
+    "shape size": ("xl/diagrams/drawing1.xml", '<a:ext cx="952499"', '<a:ext cx="{}"'),
+    "text box": ("xl/diagrams/drawing1.xml", '<dsp:txXfrm><a:off x="1047750"',
+                 '<dsp:txXfrm><a:off x="{}"'),
+    "geometry point": ("xl/diagrams/drawing4.xml", '<a:pt x="0" y="456120"',
+                       '<a:pt x="0" y="{}"'),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("field", ODD_DIAGRAM_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_diagram_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture.smartart import MADE
+
+    path = tmp_path / "smartart.xlsx"
+    plain = MADE.read_bytes()
+    part, old, new = ODD_DIAGRAM_FIELDS[field]
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        rewrite(path, part, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
 # A note's numbers: its anchor's cells and pixel offsets, and its style's lengths without one.
 ODD_NOTE_FIELDS = {
     "anchor column": ("<x:Anchor>3,", "<x:Anchor>{},"),
@@ -1105,3 +1261,97 @@ def test_no_mode_allocates_or_fails_by_an_odd_note_number(tmp_path, field):
         for option in ("shown", "all"):
             rendered = sheet.layout("excel", notes=option)
             sheetmosaic.render(rendered, "html", on_notice="ignore")
+
+
+# A form control's numbers: its VML anchor, selection, value and bounds, its properties part's,
+# its entry's anchor and its linked cell's row, on the suite ``controls``' window ``props``
+# (properties parts) and ``values`` (VML only, linked cells). Each sheet is read, laid out in
+# every mode and rendered.
+ODD_CONTROL_FIELDS = {
+    "anchor column": ("values", "vml", "<x:Anchor>2, 0, 2,", "<x:Anchor>{}, 0, 2,"),
+    "anchor offset": (
+        "values",
+        "vml",
+        "<x:Anchor>2, 0, 2, 0, 2, 24,",
+        "<x:Anchor>2, 0, 2, 0, 2, {},",
+    ),
+    "selection": ("values", "vml", "<x:Sel>3</x:Sel>", "<x:Sel>{}</x:Sel>"),
+    "value": ("values", "vml", "<x:Val>30</x:Val>", "<x:Val>{}</x:Val>"),
+    "maximum": ("values", "vml", "<x:Max>100</x:Max>", "<x:Max>{}</x:Max>"),
+    "several selected": ("kinds", "vml", "<x:MultiSel>1,3", "<x:MultiSel>1,{}"),
+    "linked row": ("values", "vml", "<x:FmlaLink>$AN$8", "<x:FmlaLink>$AN${}"),
+    "item range": ("kinds", "vml", "$AO$1:$AO$5", "$AO$1:$AO${}"),
+    "properties value": ("props", "ctrlProp5", 'val="80"', 'val="{}"'),
+    "properties selection": ("props", "ctrlProp3", 'sel="4"', 'sel="{}"'),
+    "entry anchor row": ("props", "sheet", "<xdr:row>13</xdr:row>", "<xdr:row>{}</xdr:row>"),
+}
+
+
+@pytest.mark.parametrize("field", ODD_CONTROL_FIELDS)
+@bounded
+def test_no_mode_allocates_or_fails_by_an_odd_control_number(tmp_path, field):
+    # One bounded child for each field, trying every odd number (as above).
+    from capture import controls
+
+    window, part, old, new = ODD_CONTROL_FIELDS[field]
+    wb = openpyxl.Workbook()
+    controls.fill(window)(wb.active)
+    path = save(wb, tmp_path / "plain.xlsx")
+    controls.postprocess(window)(path)
+    plain = path.read_bytes()
+    name = {"vml": "xl/drawings/vmlDrawing1.vml", "sheet": "xl/worksheets/sheet1.xml"}.get(
+        part, f"xl/ctrlProps/{part}.xml"
+    )
+    for value in ODD_NUMBERS:
+        path.write_bytes(plain)
+        rewrite(path, name, lambda text, v=value: text.replace(old, new.format(v), 1))
+        try:
+            sheet = sheetmosaic.read(path)
+        except PackageError:
+            continue
+        for mode in ("excel", "characters", "none"):
+            page = sheetmosaic.render(
+                sheet.layout(mode),
+                {"excel": "html", "characters": "text"}.get(mode, "csv"),
+                on_notice="ignore",
+            )
+            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+
+
+# --- pivot tables
+
+
+_LINES = "<i><x/></i>" * 1200
+"""1,200 stored lines: as many row lines and column lines ask for a map of 1.44 million cells."""
+
+
+@pytest.mark.parametrize(
+    ("pattern", "replacement", "painted"),
+    [
+        # xlio maps no further than the stored lines: the table is painted, bounded
+        pytest.param(
+            r'<location ref="[^"]*"', '<location ref="A1:XFD1048576"', 8, id="whole sheet"
+        ),
+        pytest.param(r'firstDataRow="\d+"', 'firstDataRow="999999"', 7, id="data row past it"),
+        pytest.param(r'firstHeaderRow="\d+"', 'firstHeaderRow="99999999"', 8, id="header past it"),
+        pytest.param(
+            r'<location ref="[^"]*"(.*?)<rowItems[^>]*>.*?</rowItems>(.*?)'
+            r"<colItems[^>]*>.*?</colItems>",
+            rf'<location ref="A1:XFD1048576"\1<rowItems count="1200">{_LINES}</rowItems>\2'
+            rf'<colItems count="1200">{_LINES}</colItems>',
+            7,
+            id="many lines",
+        ),
+    ],
+)
+@bounded
+def test_a_pivot_table_cannot_ask_for_a_huge_map_of_its_cells(
+    tmp_path, pattern, replacement, painted
+):
+    suite = pytest.importorskip("capture.pivot_styles")
+    path = suite.build(tmp_path)[0]
+    part = "xl/pivotTables/pivotTable1.xml"
+    rewrite(path, part, lambda t: re.sub(pattern, replacement, t, count=1, flags=re.S))
+    sheet = sheetmosaic.read(path, sheet="Sheet", ref="A1:Z40")
+    # a crafted table paints nothing, or no more than its stored lines; the window's others do
+    assert len(sheet._pivots) == painted

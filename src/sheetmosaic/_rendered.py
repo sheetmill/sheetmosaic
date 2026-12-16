@@ -25,9 +25,13 @@ from sheetmosaic._text_model import TextDirection, TextRule
 if TYPE_CHECKING:
     from sheetmosaic._census import Presence
     from sheetmosaic._comment_model import NoteDraw
+    from sheetmosaic._control_model import ControlDraw
     from sheetmosaic._model import Sheet
     from sheetmosaic._notices import Notice
     from sheetmosaic._picture_model import PictureDraw
+    from sheetmosaic._shape_model import ShapeDraw
+    from sheetmosaic._slicer_model import SlicerDraw, TimelineDraw
+    from sheetmosaic._sparkline_model import SparklineDraw
 
 Mode: TypeAlias = Literal["excel", "characters", "none"]
 RangeEdge: TypeAlias = Literal["extend"]
@@ -49,8 +53,8 @@ class RenderedColumn:
     hidden: bool = False
     """Hidden in the sheet; present only when the layout was asked to show hidden columns."""
     added: bool = False
-    """An empty column past the range read, added at the default width to show spilled text or
-    (in ``excel`` mode) a picture."""
+    """An empty column past the range read, added at the width the file gives it (else the default)
+    to show spilled text or (in ``excel`` mode) a drawn object."""
     x_pt: float | None = None
     """In ``excel`` mode, the x of the column's left gridline in points, from the first visible
     column's; else ``None``."""
@@ -213,7 +217,8 @@ class RenderedRow:
     """In ``excel`` mode, per boundary between two visible cells, whether text or a merge
     crosses it, so that no vertical gridline is drawn there."""
     added: bool = False
-    """An empty row past the range read, added at the default height to show a picture."""
+    """An empty row past the range read, added at the height the file gives it (else the default)
+    to show a drawn object."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,6 +241,19 @@ class RenderedSheet:
     laid-out cell has one. Every output reads these, never two cells' own sides."""
     pictures: tuple[PictureDraw, ...] = ()
     """In ``excel`` mode, the pictures the range shows, placed, in z-order (§4.22)."""
+    shapes: tuple[ShapeDraw, ...] = ()
+    """In ``excel`` mode, the shapes the range shows, placed, in z-order (§4.22)."""
+    controls: tuple[ControlDraw, ...] = ()
+    """In ``excel`` mode, the form controls the range shows, placed and resolved (§4.25)."""
+    slicers: tuple[SlicerDraw, ...] = ()
+    """In ``excel`` mode, the slicers the range shows, placed and resolved (§4.26)."""
+    timelines: tuple[TimelineDraw, ...] = ()
+    """In ``excel`` mode, the timelines the range shows, placed and resolved (§4.26)."""
+    objects: tuple[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw, ...] = ()
+    """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
+    (§4.22): an output draws them in this order, each over the ones before."""
+    sparklines: tuple[SparklineDraw, ...] = ()
+    """In ``excel`` mode, the sparklines in the cells laid out, their geometry resolved (§4.24)."""
     notes: tuple[NoteDraw, ...] = ()
     """Under ``Sheet.layout``'s ``notes``, the notes and threads of the cells laid out, in file
     order, notes first (§4.23); placed in ``excel`` mode, with no places (zeros, no box) in the

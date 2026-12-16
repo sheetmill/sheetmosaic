@@ -1,0 +1,44 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: smartart.job.json
+# job_id: sheetmosaic-20261215-000637-smartart
+# captured: 2026-12-15; method: capture_window (capture job)
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"smartart.xlsx": {"bytes": 4844, "sha256": "073ebab84857c9b3a21c594ff4475af4ef747254be46cfaad9505062f4ee62e9"}}, "job_id": "sheetmosaic-20261215-000637-smartart", "manifest_sha256": "af3c541db65eae96e059e6734ea2a48f601c3d041109dbd3af361f013190b01f", "runner_version": "0.1.112"}
+# zooms: 100
+# gridline: E0E0E0 (measured: V1's bottom edge)
+# suite: smartart
+case	shape	name	fill	left	top	right	bottom	lines
+block list	0		4F81BD	97.541	57.785	170.351	100.57	109.551,72.798,157.59,84.057
+block list	1		4F81BD	180.109	57.785	252.919	100.57	192.119,72.798,240.909,84.057
+block list	2		4F81BD	262.677	57.785	335.486	100.57	268.681,72.798,328.731,84.057
+block list	3		4F81BD	138.825	110.328	211.635	153.114	154.588,125.341,196.622,136.6
+block list	4		4F81BD	221.393	110.328	294.202	153.114	237.906,125.341,277.689,136.6
+process	0		4F81BD	385.541	87.81	446.341	123.089	396.8,98.319,434.331,110.328
+process	1		B2C1DB	453.847	98.319	467.358	111.83	
+process	2		4F81BD	474.114	87.81	534.914	123.089	482.37,98.319,526.657,110.328
+process	3		B2C1DB	541.669	98.319	555.18	111.83	
+process	4		4F81BD	562.686	87.81	623.486	123.089	575.447,98.319,609.225,110.328
+cycle	0		4F81BD	769.62	31.514	815.407	77.301	777.877,51.03,806.4,57.035
+cycle	1		B2C1DB	810.153	71.296	822.914	84.807	
+cycle	2		4F81BD	820.662	82.556	866.449	128.343	833.422,102.072,852.938,108.077
+cycle	3		B2C1DB	812.405	123.089	825.165	135.849	
+cycle	4		4F81BD	769.62	133.598	815.407	179.385	777.877,153.114,805.649,159.119
+cycle	5		B2C1DB	761.363	125.341	774.123	138.101	
+cycle	6		4F81BD	718.578	82.556	764.365	128.343	729.837,102.072,752.356,108.077
+cycle	7		B2C1DB	759.111	74.299	771.872	87.059	
+org chart	0		none					
+org chart	1		none					
+org chart	2		none					
+org chart	3		4F81BD	168.849	241.514	244.662	278.294	173.353,249.02,239.407,267.785
+org chart	4		4F81BD	121.56	297.059	197.373	333.84	134.321,304.565,186.114,323.331
+org chart	5		4F81BD	216.138	297.059	291.951	333.84	219.141,304.565,290.449,323.331
+org chart	6		4F81BD	235.654	352.605	311.467	389.385	237.906,360.111,309.215,378.877
+venn	0		A7C0DE	460.602	243.015	548.425	309.82	489.877,271.538,519.151,283.548
+venn	1		A7C0DE	506.39	300.062	580.701	387.133	519.901,339.844,570.943,351.854
+venn	2		A7C0DE	428.326	300.062	504.138	387.133	444.089,339.844,480.869,351.854
+picture blocks	0		4F81BD	768.119	241.514	865.699	284.299	792.138,254.274,842.43,269.286
+picture blocks	1		4F81BD	719.328	241.514	761.363	284.299	
+picture blocks	2		4F81BD	719.328	294.057	816.909	336.842	727.585,306.817,807.151,321.83
+picture blocks	3		4F81BD	823.664	294.057	865.699	336.842	
+picture blocks	4		4F81BD	768.119	346.6	865.699	389.385	786.133,359.36,846.183,374.373
+picture blocks	5		4F81BD	719.328	346.6	761.363	389.385	

@@ -16,7 +16,8 @@ from openpyxl.styles import Alignment, Font
 import sheetmosaic
 from sheetmosaic import TextSpan, _platform
 from sheetmosaic._model import Font as ModelFont
-from sheetmosaic._runs import Text, wrap
+from sheetmosaic._runs import Text
+from sheetmosaic._wrap import wrap
 from sheetmosaic.backends.html import HTMLBackend
 from sheetmosaic.backends.markdown import MarkdownBackend
 from tests.workbooks import save, shared_strings

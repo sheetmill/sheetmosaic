@@ -40,6 +40,24 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
+    "shape.text": "only with shape text measured approximately; tests/test_shape_text.py",
+    "picture.converted": "only with a picture_converter; tests/test_pictures.py",
+    "picture.converter_error": "only with a picture_converter; tests/test_pictures.py",
+    "control": "only on a sheet with form controls, which All has none of; tests/test_controls.py",
+    "control.cut": "only with a control reaching past the range; tests/test_controls.py",
+    "control.outside": "only with a control past the range; tests/test_controls.py",
+    "slicer": "only on a sheet with slicers, which All has none of; tests/test_slicers.py",
+    "timeline": "only on a sheet with timelines, which All has none of; tests/test_slicers.py",
+    "slicer.unread": "only on a sheet with a slicer whose frame is missing; tests/test_slicers.py",
+    "timeline.unread": "only with a timeline whose frame is missing; tests/test_slicers.py",
+    "slicer.style": "only on a sheet with a slicer in a custom style; tests/test_slicers.py",
+    "timeline.style": "only on a sheet with a timeline in a custom style; tests/test_slicers.py",
+    "slicer.header": "only on a sheet with slicers; tests/test_slicers.py",
+    "timeline.parts": "only on a sheet with timelines; tests/test_slicers.py",
+    "slicer.cut": "only on a sheet with a slicer reaching past the range; tests/test_slicers.py",
+    "slicer.outside": "only on a sheet with a slicer past the range; tests/test_slicers.py",
+    "timeline.cut": "only with a timeline reaching past the range; tests/test_slicers.py",
+    "timeline.outside": "only on a sheet with a timeline past the range; tests/test_slicers.py",
     "print.area_unusable": "only with render(print_area=True); tests/test_view_drawn.py",
     "format.refused": "tests/test_layout.py and tests/test_cli.py",
     "value.unshowable": "tests/test_layout.py",
@@ -57,6 +75,10 @@ ELSEWHERE = {
     "comment.threaded": "only under Sheet.layout(notes=...); tests/test_comments.py",
     "picture.cut": "only with a picture reaching past the range; tests/test_pictures.py",
     "picture.unread": "only from a closed book or a missing part; tests/test_pictures.py",
+    "shape.outside": "only with a shape past the range; tests/test_shapes.py",
+    "shape.cut": "only with a shape reaching past the range; tests/test_shapes.py",
+    "sparkline": "only with a sparkline whose data reads; tests/test_sparklines.py",
+    "sparkline.data": "only with a sparkline whose data cannot be read; tests/test_sparklines.py",
 }
 
 TO = "<xdr:to><xdr:col>1</xdr:col><xdr:row>1</xdr:row></xdr:to>"
@@ -85,6 +107,18 @@ DRAWING = (
     '<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/diagram"/>'
     "</a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:oneCellAnchor>"
     "<xdr:absoluteAnchor><xdr:pos/><xdr:ext/><xdr:sp/><xdr:clientData/></xdr:absoluteAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="9" name="Plain"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+    '<xdr:spPr><a:prstGeom prst="rect"/><a:solidFill><a:srgbClr val="4472C4"/></a:solidFill>'
+    "<a:ln><a:noFill/></a:ln></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
+    f"<xdr:twoCellAnchor><xdr:from/>{TO}"
+    '<xdr:sp><xdr:nvSpPr><xdr:cNvPr id="10" name="Shaded"/><xdr:cNvSpPr/></xdr:nvSpPr>'
+    '<xdr:spPr><a:prstGeom prst="ellipse"/><a:gradFill><a:gsLst><a:gs pos="0">'
+    '<a:srgbClr val="4472C4"/></a:gs></a:gsLst><a:path path="circle"><a:fillToRect l="0" t="0" '
+    'r="100000" b="100000"/></a:path></a:gradFill><a:ln w="12700"><a:pattFill>'
+    '<a:fgClr><a:srgbClr val="000000"/></a:fgClr><a:bgClr><a:srgbClr val="FFFFFF"/></a:bgClr>'
+    '</a:pattFill></a:ln><a:effectLst><a:softEdge rad="12700"/>'
+    "</a:effectLst></xdr:spPr></xdr:sp><xdr:clientData/></xdr:twoCellAnchor>"
     "</xdr:wsDr>"
 )
 THREADED = (
@@ -481,6 +515,11 @@ def test_a_plain_xlsxwriter_workbook_gives_no_notice(tmp_path, name):
     assert sheetmosaic.notices(path, name) == ()
 
 
+EXPECTED_IN_FILES: dict[str, set[str]] = {"excel_smartart.xlsx": {"shape.text"}}
+"""Notices an Excel-saved fixture is meant to give: SmartArt's text is spaced at 90% of a line
+(``spacing``, not captured), else none."""
+
+
 @pytest.mark.parametrize("name", backend_names())
 def test_workbooks_saved_by_excel_give_no_reader_notice(name):
     files = sorted(FILES.glob("*.xlsx"))
@@ -490,7 +529,10 @@ def test_workbooks_saved_by_excel_give_no_reader_notice(name):
             assert book.notices == ()
             for sheet_name in book.sheet_names:
                 found = sheetmosaic.notices(book.sheet(sheet_name), name)
-                assert [n for n in found if n.output is None] == [], path.name
+                expected = EXPECTED_IN_FILES.get(path.name, set())
+                assert [
+                    n.code for n in found if n.output is None and n.code not in expected
+                ] == [], path.name
 
 
 # The used-not-present rules.
@@ -527,8 +569,8 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
     assert sheet_with(CF_URI) == {"cf"}
     # Excel ignores the upper-case form that [MS-XLSX] prints (captured): nothing is drawn.
     assert sheet_with(CF_URI.upper()) == set()
-    # Not yet captured: matched ignoring case, so that nothing is missed.
-    assert sheet_with("{05c60535-1f16-4fd2-b633-f4f36f0b64e0}") == {"sparkline"}
+    # Sparklines are read and drawn (Sheet.sparkline_groups), not reported, under any case.
+    assert sheet_with("{05c60535-1f16-4fd2-b633-f4f36f0b64e0}") == set()
     assert sheet_with("{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}") == set()  # validation
     assert sheet_with("{11111111-2222-3333-4444-555555555555}") == {"sheet.unknown_extension"}
 
@@ -753,7 +795,8 @@ def test_only_notices_are_issued_for_sheet_extensions(tmp_path):
         warnings.simplefilter("ignore", ResourceWarning)
         sheetmosaic.render(path, "html")
     assert [w.category for w in caught] == [sheetmosaic.NotShownWarning]
-    assert {"cf", "sparkline", "slicer", "sheet.unknown_extension"} <= codes(
+    # a slicer's extension that names no part the reader can read is reported as unread
+    assert {"cf", "slicer.unread", "sheet.unknown_extension"} <= codes(
         sheetmosaic.read(path, platform="mac").notices
     )
 

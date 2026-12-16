@@ -1,0 +1,42 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-13
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: shape_core
+group	case	region	fill_box	fill_area	line_box	line_area	shadow_box	shadow_area
+geometry	rect	B2:G8	106.028,45.516,264.111,89.539	6959.29	105.027,44.515,265.111,90.54	407.68		
+geometry	roundRect	I2:N8	477.028,45.516,635.111,89.539	6908.24	476.027,44.515,636.111,90.54	388.91		
+geometry	roundRect adj 30000	P2:U8	848.028,45.516,1006.11,89.539	6794.12	847.027,44.515,1007.11,90.54	374.89		
+geometry	ellipse	W2:AB8	1219.03,45.516,1377.11,89.539	5384.64	1218.03,44.515,1378.11,90.54	301.57		
+geometry	line	AD2:AI8			1590.03,44.015,1749.11,90.54	361.38		
+geometry	straightConnector1	B10:G16			105.528,164.015,264.611,210.54	361.38		
+widths	outline 0.25 pt	I10:N16			476.528,165.016,636.111,210.54	204.21		
+widths	outline 0.75 pt	P10:U16			847.027,164.515,1007.11,210.54	407.68		
+widths	outline 1.5 pt	W10:AB16			1218.03,164.515,1378.61,211.04	611.89		
+widths	outline 3 pt	AD10:AI16			1588.53,163.515,1750.61,211.54	1223.28		
+widths	outline 6 pt	B18:G24			102.526,282.014,267.612,333.041	2443.06		
+dashes	dash	I18:N24			476.027,284.515,636.611,331.04	339.86		
+dashes	sysDot	P18:U24			847.027,284.515,1007.61,331.04	269.78		
+dashes	lgDashDot	W18:AB24			1218.03,284.515,1378.61,331.04	358.88		
+ends	triangle med	AD18:AI24			1590.03,284.015,1749.11,331.04	367.89		
+ends	stealth lg	B26:G32			105.528,404.015,264.611,452.04	379.4		
+ends	diamond sm	I26:N32			476.528,404.015,637.112,452.04	366.38		
+ends	oval med	P26:U32			847.528,404.015,1009.61,453.041	384.65		
+ends	arrow med	W26:AB32			1218.53,404.015,1377.61,452.04	383.65		
+shadows	shadow right down	AD26:AI32	1590.03,405.016,1749.11,450.039	7162.51			1592.53,407.517,1752.11,453.041	606.14
+shadows	shadow left down	B34:G40	105.528,525.016,264.611,570.039	7162.51			102.526,527.517,262.11,573.041	606.14
+shadows	shadow right up	I34:N40	476.528,525.016,635.611,570.039	7162.51	592.588,595.052,597.091,600.055	12.26	479.029,522.014,638.612,567.538	606.14
+shadows	shadow blur 4	P34:U40	847.528,525.016,1006.61,570.039	7162.51			849.529,527.017,1010.11,573.541	704.49
+shadows	shadow blur 10	W34:AB40	1218.53,525.016,1377.61,570.039	7162.51			1220.03,526.517,1382.11,574.542	798.59
+more	fill half opaque	AD34:AI40	1590.03,525.016,1749.11,570.039	7162.51				
+more	rect turned 30	B42:G48	106.028,615,264.111,720.055	6821.15	104.527,615,265.611,720.055	349.12		
+more	line turned 45	I42:N48			525.553,615,586.085,720.055	265.78		

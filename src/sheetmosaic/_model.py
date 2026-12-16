@@ -24,11 +24,16 @@ from sheetmosaic._view_model import SheetView
 if TYPE_CHECKING:
     from sheetmosaic._comment_model import Comment, NotesOption, ThreadedComment
     from sheetmosaic._conditional_model import ConditionalRule
+    from sheetmosaic._control_model import Control
     from sheetmosaic._filter_model import AutoFilter
     from sheetmosaic._notices import Notice
-    from sheetmosaic._picture_model import Picture
+    from sheetmosaic._picture_model import Conversions, Picture
+    from sheetmosaic._pivot_model import PivotPaint
     from sheetmosaic._rendered import Mode, RangeEdge, RenderedSheet, SpillEdge
     from sheetmosaic._runs_model import TextSpan
+    from sheetmosaic._shape_model import Shape
+    from sheetmosaic._slicer_model import Slicer, Timeline
+    from sheetmosaic._sparkline_model import SparklineGroup
     from sheetmosaic._table_model import Table, TableStyle
 
 CellKind: TypeAlias = Literal["empty", "number", "text", "bool", "error"]
@@ -410,6 +415,17 @@ class Sheet:
     """The sheet's pictures in z-order (§4.22). :func:`~sheetmosaic.read` reads their images with
     the sheet; a sheet from an open :class:`~sheetmosaic.Book` leaves them to
     :meth:`~sheetmosaic.Book.image`, which an output that draws pictures calls."""
+    shapes: tuple[Shape, ...] = ()
+    """The sheet's shapes and connectors in z-order, a group's members in its place (§4.22)."""
+    sparkline_groups: tuple[SparklineGroup, ...] = ()
+    """The sheet's sparkline groups in file order, their data read (§4.24)."""
+    controls: tuple[Control, ...] = ()
+    """The sheet's form controls in the VML part's order, each with the state Excel shows
+    (§4.25)."""
+    slicers: tuple[Slicer, ...] = ()
+    """The sheet's slicers in file order, each with the item states Excel shows (§4.26)."""
+    timelines: tuple[Timeline, ...] = ()
+    """The sheet's timelines in file order, each with the selection Excel shows (§4.26)."""
     comments: tuple[Comment, ...] = ()
     """The sheet's notes in file order, each with its box (§4.23); a ``Comment`` is what Excel
     calls a note."""
@@ -448,6 +464,20 @@ class Sheet:
     _lead_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
     """The rows before ``ref``'s first that the file states, for a sheet with notes, as runs of
     alike rows (first, last, the row); the others are default rows (§4.23)."""
+    _outer_columns: tuple[tuple[int, int, Column], ...] = field(
+        default=(), repr=False, compare=False
+    )
+    """The columns outside ``ref`` that the file states (``<cols>``), as runs (first, last, the
+    column): the columns a layout adds past the range, for spilled text or objects, take their
+    widths (§4.1, §4.22)."""
+    _outer_rows: tuple[tuple[int, int, Row], ...] = field(default=(), repr=False, compare=False)
+    """The rows outside ``ref`` that the file states, for a sheet with drawn objects or notes, as
+    runs of alike rows (first, last, the row), as ``_outer_columns``."""
+    _conversions: Conversions | None = field(default=None, repr=False, compare=False)
+    """The book's ``picture_converter`` and what it gave (``_picture_model.Conversions``)."""
+    _pivots: tuple[PivotPaint, ...] = field(default=(), repr=False, compare=False)
+    """The sheet's pivot tables that touch ``ref``, as their styles paint their cells
+    (``_pivot_model.PivotPaint``, §4.20)."""
 
     @property
     def warnings(self) -> tuple[str, ...]:

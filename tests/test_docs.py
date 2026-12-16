@@ -183,8 +183,12 @@ def test_the_notices_page_lists_every_code():
 
 
 FORMER = "sheet" + "peek"
-"""The package's name up to 0.9.0, a retired name, spelled so that this file does not hold it."""
-FORMER_NOTE = f"The package was published as `{FORMER}` up to 0.9.0."
+"""The package's name up to 0.9.1, a retired name, spelled so that this file does not hold it."""
+FORMER_NOTE = (
+    f"The package was published as `{FORMER}` up to 0.9.1; the archived repository "
+    f"[sheetmill/{FORMER}](https://github.com/sheetmill/{FORMER}) keeps the Release pages of "
+    "0.1.0 to 0.9.1."
+)
 """The one line, in README.md and the documentation's landing page, that names it."""
 FORMER_PREFIX = re.compile(r"(?<![A-Za-z0-9_])sp-")
 """The prefix of the HTML output's classes and ids up to 0.9.0 (now ``sm-``). The output itself is
@@ -277,3 +281,18 @@ def test_the_former_name_scan_finds_it_outside_what_keeps_it():
         ]
     )
     assert former_name_lines(ROOT / "CHANGELOG.md", changelog) == [3, 4, 5, 8]
+
+
+def test_every_class_the_html_backend_writes_is_in_its_page():
+    """The HTML page calls its class names public interface: each one the backend writes is in
+    its table (the generated families ``sm-b-``, ``sm-f-``, ``sm-g-`` and ``sm-t-`` by prefix)."""
+    import re
+
+    source = "".join(
+        p.read_text(encoding="utf-8")
+        for p in (ROOT / "src" / "sheetmosaic" / "backends" / "html").glob("*.py")
+    )
+    page = (ROOT / "docs" / "html.md").read_text(encoding="utf-8")
+    found = set(re.findall(r"\bsm-[a-z][a-z-]*", source))
+    missing = sorted(c for c in found if f"`{c}" not in page)
+    assert missing == []

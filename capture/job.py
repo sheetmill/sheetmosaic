@@ -75,7 +75,34 @@ Groups:
 - ``cf_package``: the screen suite ``cf_package``'s window, as ``cf_bars``'.
 - ``picture_place``: the screen suite ``picture_place``'s window, as ``cf_bars_ext``'.
 - ``picture_content``: the screen suite ``picture_content``'s window, as ``cf_bars_ext``'.
+- ``preset_shapes``: the screen suite ``preset_shapes``' six windows (every preset shape filled
+  and outlined, at other adjust values, and the shaded ones in colors), as ``controls``'.
+- ``slicers``: the screen suite ``slicers``' two windows, as ``preset_shapes``'.
+- ``timelines``: the screen suite ``timelines``' two windows, as ``preset_shapes``'.
+- ``slicer_styles``: the screen suite ``slicer_styles``' four windows, slicers and timelines in
+  custom styles and naming a missing one, as ``preset_shapes``', into ``slicer_styles.tsv`` and
+  ``timeline_styles.tsv``; a window Excel refuses is one row.
+- ``pivot_formats``: the screen suite ``pivot_formats``' window, as ``pivot_styles``'.
+- ``pivot_styles``: the screen suite ``pivot_styles``' four windows (pivot tables in built-in
+  styles, forms and options), as ``controls``', with each cell's displayed format read.
+- ``picture_metafile``: the screen suite ``picture_metafile``'s window (EMF pictures that wrap
+  one bitmap), as ``picture_content``'s.
 - ``picture_zoom``: the screen suite ``picture_zoom``'s window at zooms 100 and 200.
+- ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
+- ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
+- ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
+- ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
+- ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
+- ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
+- ``shape_theme``: the screen suite ``shape_theme``' three windows, as ``cf_bars_ext``'.
+- ``controls``: the screen suite ``controls``' seven windows, as ``cf_bars_ext``'.
+- ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
+  ``showObjects``, as ``cf_bars_ext``'.
+- ``group_nesting``: the screen suite ``group_nesting``'s window, as ``drawing_layers``'.
+- ``smartart``: the screen suite ``smartart``'s window: its six diagrams inserted
+  (``add_smartart``), the workbook saved as a copy and the copy opened in its place before the
+  view; ``read`` keeps the copy as ``tests/files/excel_smartart.xlsx`` (without the personal
+  items Excel saves), then measures the picture against it.
 - ``note_marks``: the screen suite ``note_marks``'s window at zooms 100 and 200.
 - ``note_boxes``: the screen suite ``note_boxes``'s window, as ``cf_bars_ext``'.
 - ``empty_styles``: the screen suite ``empty_styles``'s window, as ``cf_bars``'; the gray is
@@ -119,22 +146,40 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    controls,
+    drawing_layers,
     empty_styles,
     fills,
     font_cut,
+    group_nesting,
     merge_rows,
     note_boxes,
     note_marks,
+    objects_reach,
     picture_content,
+    picture_metafile,
     picture_place,
     picture_zoom,
+    pivot_formats,
+    pivot_styles,
+    preset_shapes,
     refit_rows,
     row_bottoms,
     row_height_fitted,
     saved_rows,
+    shape_core,
+    shape_effects,
+    shape_text,
+    shape_theme,
+    slicer_styles,
+    slicers,
+    smartart,
+    sparkline_reach,
+    sparklines,
     stored_rows,
     text_steps,
     text_style,
+    timelines,
     turned_blanks,
     wrap_band,
     wrap_rows,
@@ -175,7 +220,25 @@ GROUPS = {
     "cf_package": ("cf_package",),
     "picture_place": ("picture_place",),
     "picture_content": ("picture_content",),
+    "picture_metafile": ("picture_metafile",),
+    "pivot_styles": ("pivot_styles",),
+    "pivot_formats": ("pivot_formats",),
+    "slicers": ("slicers",),
+    "timelines": ("timelines",),
+    "slicer_styles": ("slicer_styles", "timeline_styles"),
+    "preset_shapes": ("preset_shapes",),
     "picture_zoom": ("picture_zoom",),
+    "drawing_layers": ("drawing_layers",),
+    "group_nesting": ("group_nesting",),
+    "smartart": ("smartart",),
+    "sparklines": ("sparklines",),
+    "sparkline_reach": ("sparkline_reach",),
+    "shape_core": ("shape_core",),
+    "objects_reach": ("objects_reach",),
+    "shape_effects": ("shape_effects",),
+    "shape_text": ("shape_text",),
+    "shape_theme": ("shape_theme",),
+    "controls": ("controls",),
     "note_marks": ("note_marks",),
     "note_boxes": ("note_boxes",),
     "empty_styles": ("empty_styles",),
@@ -251,9 +314,66 @@ PURPOSES = {
     "picture_place": "sheetmosaic capture group picture_place: a window picture at zoom 100 of "
     "pictures under each anchor kind, with offsets, over hidden rows and columns (suite "
     "picture_place)",
+    "shape_theme": "sheetmosaic capture group shape_theme: window pictures at zoom 100 of shapes "
+    "styled by the theme's fill, line and effect styles and of scheme colors with modifiers, under "
+    "three themes (suite shape_theme)",
+    "controls": "sheetmosaic capture group controls: window pictures at zoom 100 of form "
+    "controls of each kind in each state at two sizes, with linked cells, over hidden rows, and "
+    "with properties parts that disagree with their VML copies (suite controls)",
+    "shape_text": "sheetmosaic capture group shape_text: window pictures at zoom 100 of text in "
+    "shapes: anchors, alignments, insets, wrapping, overflow, paragraphs, vertical text, autofit "
+    "and five fonts at two sizes (suite shape_text)",
+    "shape_effects": "sheetmosaic capture group shape_effects: window pictures at zoom 100 of "
+    "gradient fills, glow, inner shadows, reflections, soft edges and off-center path gradients "
+    "(suite shape_effects)",
+    "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
+    "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "
+    "rows of their own sizes (suite objects_reach)",
+    "sparkline_reach": "sheetmosaic capture group sparkline_reach: window pictures at zoom 100 "
+    "of a sparkline on a sheet of no value and one past the sheet's values (suite "
+    "sparkline_reach)",
+    "shape_core": "sheetmosaic capture group shape_core: a window picture at zoom 100 of shapes' "
+    "geometry, fills, outlines, dashes, arrowheads and shadows, each role in a color of its own "
+    "(suite shape_core)",
+    "sparklines": "sheetmosaic capture group sparklines: a window picture at zoom 100 of line, "
+    "column and win/loss sparklines with their points, axis, scales, empty cells, line weights "
+    "and cell sizes varied, each role in a color of its own (suite sparklines)",
+    "drawing_layers": "sheetmosaic capture group drawing_layers: window pictures at zoom 100 of "
+    "shapes, pictures and groups overlapping in z-order, under each anchor kind, hidden, grouped, "
+    "turned and flipped, in three workbooks, one for each showObjects (suite drawing_layers)",
+    "smartart": "sheetmosaic capture group smartart: a window picture at zoom 100 of six SmartArt "
+    "diagrams Excel inserts (Basic Block List, Basic Process, Basic Cycle, Organization Chart, "
+    "Basic Venn, Alternating Picture Blocks), from the copy Excel saved and reopened "
+    "(suite smartart)",
+    "group_nesting": "sheetmosaic capture group group_nesting: a window picture at zoom 100 of "
+    "groups nested up to three deep, turned, flipped and scaled at each level, a member turned in "
+    "a group scaled unevenly, a child space off zero and a picture in a turned group (suite "
+    "group_nesting)",
     "picture_content": "sheetmosaic capture group picture_content: a window picture at zoom 100 of "
     "what Excel draws inside a picture's box: formats, crop, rotation, flips, lines, z-order and "
     "alternate content (suite picture_content)",
+    "preset_shapes": "sheetmosaic capture group preset_shapes: window pictures at zoom 100 of "
+    "every preset shape, filled and outlined, at other adjust values, and the shaded ones in "
+    "colors, gridlines shown (suite preset_shapes)",
+    "timelines": "sheetmosaic capture group timelines: window pictures at zoom 100 of timelines "
+    "in Excel's built-in timeline styles and showing years, quarters, months and days, a "
+    "selection chosen (suite timelines)",
+    "slicer_styles": "sheetmosaic capture group slicer_styles: window pictures at zoom 100 of "
+    "slicers and timelines in custom styles of the workbook's own, each element set alone or all "
+    "together, and a style name no style holds (suite slicer_styles)",
+    "slicers": "sheetmosaic capture group slicers: window pictures at zoom 100 of slicers in "
+    "Excel's built-in slicer styles and in one to three columns, an item in each state (suite "
+    "slicers)",
+    "pivot_formats": "sheetmosaic capture group pivot_formats: a window picture at zoom 100 of a "
+    "pivot table whose own format and its cells' styles disagree, not refreshed on opening, with "
+    "each cell's displayed format (suite pivot_formats)",
+    "pivot_styles": "sheetmosaic capture group pivot_styles: window pictures at zoom 100 of pivot "
+    "tables in built-in styles, in compact, outline and tabular form and with each style option, "
+    "with each cell's displayed format (suite pivot_styles)",
+    "picture_metafile": "sheetmosaic capture group picture_metafile: a window picture at zoom 100 "
+    "of EMF pictures that wrap one bitmap, beside the same bitmap as a PNG: bitmap formats, the "
+    "bitmap's place in the frame, clip rectangles and regions, scaling and mapping modes (suite "
+    "picture_metafile)",
     "picture_zoom": "sheetmosaic capture group picture_zoom: window pictures at zooms 100 and 200 "
     "of pictures under each anchor kind, whether Excel scales them with the sheet (suite "
     "picture_zoom)",
@@ -309,6 +429,8 @@ class Window:
     refused: Callable[[str], dict[str, str]] | None = None
     """The record of a window whose workbook Excel refuses, from Excel's message; without it a
     refusal ends the read."""
+    setup: Callable[[], list[dict[str, Any]]] | None = None
+    """Steps between ``open`` and the first view: what only Excel can add to the workbook."""
 
     @property
     def stem(self) -> str:
@@ -361,6 +483,165 @@ def _text_steps_window(group: str, suite: str = "text_steps") -> Window:
 
 
 WINDOWS_OF = {
+    "controls": tuple(
+        Window(
+            "controls",
+            controls.fill(window),
+            (*controls.measured(window), "AK1"),
+            controls.MARKERS,
+            controls.ZOOMS,
+            lambda cap, window=window: controls.measure(cap, window),
+            controls.COLUMNS,
+            "AK1",  # above AK2: no control in column AK
+            name=f"controls_{window}",
+            postprocess=controls.postprocess(window),
+        )
+        for window in controls.WINDOWS
+    ),
+    "shape_theme": tuple(
+        Window(
+            "shape_theme",
+            shape_theme.fill(window),
+            (*shape_theme.measured(), "AK1"),
+            shape_theme.MARKERS,
+            shape_theme.ZOOMS,
+            lambda cap, window=window: shape_theme.measure(cap, window),
+            shape_theme.COLUMNS,
+            "AK1",  # above AK2: no object in column AK
+            name=f"shape_theme_{window}",
+            postprocess=shape_theme.postprocess(window),
+        )
+        for window in shape_theme.WINDOWS
+    ),
+    "shape_text": tuple(
+        Window(
+            "shape_text",
+            shape_text.fill(window),
+            (*shape_text.measured(window), "AK1"),
+            shape_text.MARKERS,
+            shape_text.ZOOMS,
+            lambda cap, window=window: shape_text.measure(cap, window),
+            shape_text.COLUMNS,
+            "AK1",  # above AK2: no object in column AK
+            name=f"shape_text_{window}",
+            postprocess=shape_text.postprocess(window),
+        )
+        for window in shape_text.WINDOWS
+    ),
+    "shape_effects": tuple(
+        Window(
+            "shape_effects",
+            shape_effects.fill(window),
+            (*shape_effects.measured(window), "AL1"),
+            shape_effects.MARKERS,
+            shape_effects.ZOOMS,
+            lambda cap, window=window: shape_effects.measure(cap, window),
+            shape_effects.COLUMNS,
+            "AL1",  # above AL2: no object in column AL
+            name=f"shape_effects_{window}",
+            postprocess=shape_effects.postprocess(window),
+        )
+        for window in shape_effects.WINDOWS
+    ),
+    "objects_reach": tuple(
+        Window(
+            "objects_reach",
+            objects_reach.fill(window),
+            (*objects_reach.REGION, "K1"),
+            objects_reach.MARKERS,
+            objects_reach.ZOOMS,
+            lambda cap, window=window: objects_reach.measure(cap, window),
+            objects_reach.COLUMNS,
+            "K1",  # above K2: no value or object in column K's first rows
+            name=f"objects_reach_{window}",
+            postprocess=objects_reach.postprocess(window),
+        )
+        for window in objects_reach.WINDOWS
+    ),
+    "sparkline_reach": tuple(
+        Window(
+            "sparkline_reach",
+            sparkline_reach.fill(window),
+            (case.cell, "H1"),
+            sparkline_reach.MARKERS,
+            sparkline_reach.ZOOMS,
+            lambda cap, window=window: sparkline_reach.measure(cap, window),
+            sparkline_reach.COLUMNS,
+            "H1",  # above H2: no value or sparkline in column H
+            name=f"sparkline_reach_{window}",
+            postprocess=sparkline_reach.postprocess(window),
+        )
+        for window, case in sparkline_reach.WINDOWS.items()
+    ),
+    "shape_core": (
+        Window(
+            "shape_core",
+            shape_core.fill,
+            (*shape_core.measured(), "D1"),
+            shape_core.MARKERS,
+            shape_core.ZOOMS,
+            shape_core.measure,
+            shape_core.COLUMNS,
+            "D1",  # above D2: no shape reaches row 2
+            postprocess=shape_core.postprocess,
+        ),
+    ),
+    "sparklines": (
+        Window(
+            "sparklines",
+            sparklines.fill,
+            (*(case.cell for case in sparklines.CASES), "K1"),
+            sparklines.MARKERS,
+            sparklines.ZOOMS,
+            sparklines.measure,
+            sparklines.COLUMNS,
+            "K1",  # above K2: no case lies in column K
+            postprocess=sparklines.postprocess,
+        ),
+    ),
+    "drawing_layers": tuple(
+        Window(
+            "drawing_layers",
+            drawing_layers.fill,
+            (*drawing_layers.measured(), "D1"),
+            drawing_layers.MARKERS,
+            drawing_layers.ZOOMS,
+            lambda cap, window=window: drawing_layers.measure(cap, window),
+            drawing_layers.COLUMNS,
+            "D1",  # above D2: no object reaches row 2
+            name=f"drawing_layers_{window}",
+            postprocess=drawing_layers.postprocess(window),
+        )
+        for window in drawing_layers.WINDOWS
+    ),
+    "smartart": (
+        Window(
+            "smartart",
+            smartart.fill,
+            tuple(smartart.fill(None)),
+            smartart.MARKERS,
+            smartart.ZOOMS,
+            smartart.measure,
+            smartart.COLUMNS,
+            smartart.CONTROL,
+            name="smartart",
+            setup=smartart.steps,
+        ),
+    ),
+    "group_nesting": (
+        Window(
+            "group_nesting",
+            group_nesting.fill,
+            (*group_nesting.measured_layers(group_nesting.CASES), "AM1"),
+            group_nesting.MARKERS,
+            group_nesting.ZOOMS,
+            group_nesting.measure,
+            group_nesting.COLUMNS,
+            "AM1",  # above AM2: no object reaches column AM
+            name="group_nesting",
+            postprocess=group_nesting.postprocess,
+        ),
+    ),
     "cf_package": tuple(
         Window(
             "cf_package",
@@ -413,6 +694,129 @@ WINDOWS_OF = {
             picture_content.COLUMNS,
             "H1",
             postprocess=picture_content.postprocess,
+        ),
+    ),
+    "preset_shapes": tuple(
+        Window(
+            "preset_shapes",
+            preset_shapes.fill(window),
+            ("A1", *preset_shapes.measured()),
+            preset_shapes.MARKERS,
+            preset_shapes.ZOOMS,
+            lambda cap, window=window: preset_shapes.measure(cap, window),
+            preset_shapes.COLUMNS,
+            "A1",  # above and left of every shape
+            name=f"preset_shapes_{window}",
+            postprocess=preset_shapes.postprocess(window),
+        )
+        for window in preset_shapes.WINDOWS
+    ),
+    "slicers": tuple(
+        Window(
+            "slicers",
+            slicers.fill(window),
+            ("A1", *preset_shapes.measured()),
+            slicers.MARKERS,
+            slicers.ZOOMS,
+            lambda cap, window=window: slicers.measure(cap, window),
+            slicers.COLUMNS,
+            "A1",  # above and left of every slicer
+            name=f"slicers_{window}",
+            postprocess=slicers.postprocess(window),
+        )
+        for window in slicers.WINDOWS
+    ),
+    "timelines": tuple(
+        Window(
+            "timelines",
+            timelines.fill(window),
+            ("A1", *preset_shapes.measured()),
+            timelines.MARKERS,
+            timelines.ZOOMS,
+            lambda cap, window=window: timelines.measure(cap, window),
+            timelines.COLUMNS,
+            "A1",  # above and left of every timeline
+            name=f"timelines_{window}",
+            postprocess=timelines.postprocess(window),
+        )
+        for window in timelines.WINDOWS
+    ),
+    "slicer_styles": tuple(
+        Window(
+            slicer_styles.SUITES[slicer_styles.kind_of(window)],
+            slicer_styles.fill(window),
+            ("A1", *preset_shapes.measured()),
+            slicer_styles.MARKERS,
+            slicer_styles.ZOOMS,
+            lambda cap, window=window: slicer_styles.measure(cap, window),
+            (slicers if slicer_styles.kind_of(window) == "slicers" else timelines).COLUMNS,
+            "A1",  # above and left of every slicer and timeline
+            name=f"slicer_styles_{window}",
+            postprocess=slicer_styles.postprocess(window),
+            refused=lambda message, window=window: slicer_styles.refused(window, message),
+        )
+        for window in slicer_styles.WINDOWS
+    ),
+    "pivot_formats": (
+        Window(
+            "pivot_formats",
+            pivot_formats.fill,
+            (*pivot_formats.measured(), "H1"),
+            pivot_formats.MARKERS,
+            pivot_formats.ZOOMS,
+            pivot_formats.measure,
+            pivot_formats.COLUMNS,
+            "H1",  # right of the table, above the second marker
+            name="pivot_formats",
+            display=(
+                "interior.color",
+                "interior.pattern",
+                "font.color",
+                "font.name",
+                "font.underline",
+                "font.bold",
+                "font.italic",
+                "font.strikethrough",
+            ),
+            postprocess=pivot_formats.postprocess,
+        ),
+    ),
+    "pivot_styles": tuple(
+        Window(
+            "pivot_styles",
+            pivot_styles.fill(window),
+            (*pivot_styles.measured(window), "AA1"),
+            pivot_styles.MARKERS,
+            pivot_styles.ZOOMS,
+            lambda cap, window=window: pivot_styles.measure(cap, window),
+            pivot_styles.COLUMNS,
+            "AA1",  # past every table
+            name=f"pivot_styles_{window}",
+            display=(
+                "interior.color",
+                "interior.pattern",
+                "font.color",
+                "font.name",
+                "font.underline",
+                "font.bold",
+                "font.italic",
+                "font.strikethrough",
+            ),
+            postprocess=pivot_styles.postprocess(window),
+        )
+        for window in pivot_styles.WINDOWS
+    ),
+    "picture_metafile": (
+        Window(
+            "picture_metafile",
+            picture_metafile.fill,
+            (*picture_metafile.measured(), "H1", "H2"),
+            picture_metafile.MARKERS,
+            picture_metafile.ZOOMS,
+            picture_metafile.measure,
+            picture_metafile.COLUMNS,
+            "H1",
+            postprocess=picture_metafile.postprocess,
         ),
     ),
     "picture_zoom": (
@@ -574,6 +978,9 @@ DISPLAYED = {
     "font.color": "display.font_color",
     "font.size": "display.font_size",
     "font.underline": "display.underline",
+    "font.bold": "display.bold",
+    "font.italic": "display.italic",
+    "font.strikethrough": "display.strike",
     "align.horizontal": "display.h_align",
     "align.vertical": "display.v_align",
 }
@@ -642,6 +1049,7 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
     park = {"op": "view", "sheet": SHEET, "select": f"{SHEET}!{PARK}"}
     steps: list[dict[str, Any]] = [
         {"op": "open"},
+        *(window.setup() if window.setup is not None else ()),
         {**park, "zoom": window.zooms[0], "scroll_row": 1, "scroll_column": 1},
         {"op": "read", "id": "geometry", "range": span,
          "props": ["left", "top", "width", "height", "text"]},
@@ -980,6 +1388,16 @@ def _saved_rows_workbooks(files: Path) -> list[dict[str, Any]]:
             ],
         }
     ]
+
+
+def _keep_smartart(result: Path) -> None:
+    """The copy Excel saved (the result's artifacts) kept as ``smartart.MADE``, scrubbed."""
+    from capture.excel_saved import scrub
+
+    copies = sorted(result.rglob(smartart.SAVED))
+    if len(copies) != 1:
+        raise ValueError(f"expected one {smartart.SAVED} in {result}, found {len(copies)}")
+    scrub(copies[0], smartart.MADE)
 
 
 def _read_saved_rows(
@@ -1443,6 +1861,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
         else:
+            if group == "smartart":
+                _keep_smartart(result)
             written = _read_windows(group, outcome, manifest_doc, result, folder)
         shutil.copyfile(job / "job.json", folder / f"{group}.job.json")
         return written

@@ -7,7 +7,7 @@ or plain text. It is pure Python, needs no office suite, and gives programs acce
 rendered cells. Number formats are applied by `xlformat`. The defaults follow Excel for Windows
 at 96 dpi with en-US regional settings; `platform="mac"` shows a workbook as Excel for Mac does.
 
-The package was published as `sheetpeek` up to 0.9.0.
+The package was published as `sheetpeek` up to 0.9.1; the archived repository [sheetmill/sheetpeek](https://github.com/sheetmill/sheetpeek) keeps the Release pages of 0.1.0 to 0.9.1.
 
 ```bash
 pip install sheetmosaic

@@ -30,13 +30,17 @@ from sheetmosaic._layout import (
     _Formatter,
     _Grid,
     _Origin,
+    _row_hidden,
     _Shown,
     check_area,
+    outer_column,
+    outer_row,
 )
 from sheetmosaic._model import Column, Font, Row, Sheet
 from sheetmosaic._pass_borders import slant_shift, slants
 from sheetmosaic._pass_notes import reach as notes_reach
 from sheetmosaic._pass_pictures import reach
+from sheetmosaic._pass_sparklines import reach as sparklines_reach
 from sheetmosaic._rendered import RenderedCell, RenderedColumn, RenderedRow, TextRun
 from sheetmosaic._rows import (
     TALLEST_ROW,
@@ -55,7 +59,6 @@ from sheetmosaic._runs import (
     fitted_height,
     line_font,
     line_metrics,
-    wrap,
 )
 from sheetmosaic._runs_model import TextSpan
 from sheetmosaic._text_model import TextDirection, TextRule
@@ -69,6 +72,7 @@ from sheetmosaic._text_styles import (
     vert_scale,
     vert_shift,
 )
+from sheetmosaic._wrap import wrap
 
 _SPREAD = ("justify", "distributed")
 _WORD = re.compile(r"\S+")
@@ -108,23 +112,27 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         )
 
     base = metrics(Column(1))
-    if sheet.ref is None or not columns or not rows:
+    option = draft.extra.get("notes_option", "off")
+    # A sheet of no value lays out the cells its objects reach, if any (``_picture_edges``).
+    grown = _picture_edges(sheet, [], [], metrics, 0, option) if sheet.ref is None else None
+    if (sheet.ref is not None and (not columns or not rows)) or (grown and not any(grown)):
         rendered = tuple(
             RenderedColumn(c.index, None, _column_hidden(c), False, 0.0, _points(c, metrics))
             for c in columns
         )
         return _placed(rendered), ()
-    # Added columns are at the default width; a text spills at most twice a digit per character.
+    # Added columns are at the file's widths; a text spills at most twice a digit per character.
     before, after = _edge_columns(sheet, max(1, int(base.points // (2 * base.digit_width))))
-    grown = _picture_edges(
-        sheet,
-        columns,
-        rows,
-        metrics,
-        len(before) + len(after),
-        draft.extra.get("notes_option", "off"),
-    )
-    before, after, keep = _with_columns(before, after, grown)
+    if grown is None:
+        grown = _picture_edges(sheet, columns, rows, metrics, len(before) + len(after), option)
+    if not draft.extra.get("show_hidden"):
+        grown = (
+            [c for c in grown[0] if not _column_hidden(c)],
+            [c for c in grown[1] if not _column_hidden(c)],
+            [r for r in grown[2] if not _row_hidden(r, sheet)],
+            [r for r in grown[3] if not _row_hidden(r, sheet)],
+        )
+    before, after, keep = _with_columns(sheet, before, after, grown)
     rows = [*grown[2], *rows, *grown[3]]
     every = before + columns + after
     widths = [_points(c, metrics) for c in every]
@@ -167,7 +175,7 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
     hidden = tuple(
         c.index
         for c in sheet.columns
-        if c.index not in shown and ref.min_col <= c.index <= ref.max_col
+        if c.index not in shown and ref is not None and ref.min_col <= c.index <= ref.max_col
     )
     fitted = [
         _fitted(grid, i, row, sheet, read, widths, base, fonts, hidden)
@@ -312,7 +320,10 @@ def _fitted(
                 wrapped.append((cell.font, count))
             continue
         cell_fonts += own
-    for column in hidden:
+    # A row the layout added past the sheet's range (a picture's reach) holds no cells: its
+    # hidden columns' empty positions take the row's or column's style, counted below.
+    ref = sheet.ref
+    for column in hidden if ref is not None and ref.min_row <= row.index <= ref.max_row else ():
         cell = sheet.cell(row.index, column)
         if cell.kind != "empty" and (cell.style.rotation or cell.style.stacked):
             continue
@@ -513,32 +524,61 @@ def _picture_edges(
     spilled: int,
     notes: str = "off",
 ) -> tuple[list[Column], list[Column], list[Row], list[Row]]:
-    """Empty columns and rows past the range, at the default sizes, as far as objects reach.
+    """Empty columns and rows past the range, at the file's sizes, as far as objects reach.
 
-    The pictures, and under ``notes`` other than ``"off"`` the cells of notes and threads and the
-    notes' anchored boxes the option draws (``_pass_notes.reach``).
+    The pictures, the sparklines' cells (``_pass_sparklines.reach``), and under ``notes`` other than
+    ``"off"`` the cells of notes and threads and the notes' anchored boxes the option draws
+    (``_pass_notes.reach``).
 
     Only past the edge of the used range, as for spilled text (``range_edge``): a range that cuts
     through the data cuts the picture (``picture.cut``). Columns before and after, rows before
     and after; none when they would add more than ``PICTURE_CELLS`` empty cells or the grid would
-    pass the sheet's ``max_cells``, the picture then cut at the range's edge and reported.
+    pass the sheet's ``max_cells``, the picture then cut at the range's edge and reported. On a
+    sheet of no value (``ref`` of ``None``) the range is the cells the objects reach, all added
+    (as Excel draws them there: captured, ``sparkline_reach`` and ``objects_reach``). An added
+    column or row has the file's size (``outer_column``, ``outer_row``); a hidden one is left out
+    unless ``show_hidden``.
     """
     ref, used = sheet.ref, sheet.used_range
-    objects = sheet.pictures or (notes != "off" and (sheet.comments or sheet.threaded_comments))
-    if not objects or ref is None or used is None:
+    objects = (
+        sheet.pictures
+        or any(s._drawn for s in sheet.shapes)
+        or sheet.controls
+        or sheet.slicers
+        or sheet.timelines
+        or sheet.sparkline_groups
+        or (notes != "off" and (sheet.comments or sheet.threaded_comments))
+    )
+    if not objects or (ref is not None and used is None):
         return [], [], [], []
     known = {c.index: _points(c, metrics) for c in columns}
-    default = float(metrics(Column(1)).points)
     heights = {r.index: row_height(r, sheet) for r in rows}
-    standard = row_height(Row(1), sheet)
+
+    def inside(index: int, low: int, high: int) -> bool:
+        return ref is not None and low <= index <= high
 
     def width(index: int) -> float:
-        return known.get(index, 0.0 if ref.min_col <= index <= ref.max_col else default)
+        if index in known:
+            return known[index]
+        if ref is not None and inside(index, ref.min_col, ref.max_col):
+            return 0.0  # a hidden column of the range
+        return _points(outer_column(sheet, index), metrics)
 
     def height(index: int) -> float:
-        return heights.get(index, 0.0 if ref.min_row <= index <= ref.max_row else standard)
+        if index in heights:
+            return heights[index]
+        if ref is not None and inside(index, ref.min_row, ref.max_row):
+            return 0.0
+        row = outer_row(sheet, index)
+        return 0.0 if _row_hidden(row, sheet) else row_height(row, sheet)
 
-    found = reach(sheet, width, height, ref.min_col == 1 and ref.min_row == 1)
+    found = reach(sheet, width, height, ref is None or (ref.min_col == 1 and ref.min_row == 1))
+    lines = sparklines_reach(sheet)
+    if lines is not None:
+        found = lines if found is None else (
+            min(found[0], lines[0]), min(found[1], lines[1]),
+            max(found[2], lines[2]), max(found[3], lines[3]),
+        )  # fmt: skip
     if notes != "off":
         noted = notes_reach(sheet, notes)
         if noted is not None:
@@ -549,35 +589,58 @@ def _picture_edges(
     if found is None:
         return [], [], [], []
     c0, r0, c1, r1 = found
-    left = range(c0, ref.min_col) if ref.min_col <= used.min_col else range(0)
-    right = range(ref.max_col + 1, c1 + 1) if ref.max_col >= used.max_col else range(0)
-    up = range(r0, ref.min_row) if ref.min_row <= used.min_row else range(0)
-    down = range(ref.max_row + 1, r1 + 1) if ref.max_row >= used.max_row else range(0)
+    if ref is None or used is None:
+        anchors = [
+            *(p.anchor for p in sheet.pictures),
+            *(s.anchor for s in sheet.shapes),
+            *(s.anchor for s in sheet.slicers),
+            *(t.anchor for t in sheet.timelines),
+        ]
+        if any(anchor.kind == "absolute" for anchor in anchors):
+            c0 = r0 = 1  # placed from the sheet's corner, so the range starts there
+        left, right, up, down = range(0), range(c0, c1 + 1), range(0), range(r0, r1 + 1)
+    else:
+        left = range(c0, ref.min_col) if ref.min_col <= used.min_col else range(0)
+        right = range(ref.max_col + 1, c1 + 1) if ref.max_col >= used.max_col else range(0)
+        up = range(r0, ref.min_row) if ref.min_row <= used.min_row else range(0)
+        down = range(ref.max_row + 1, r1 + 1) if ref.max_row >= used.max_row else range(0)
     wide = len(columns) + max(len(left) + len(right), spilled)
     tall = len(rows) + len(up) + len(down)
     added = wide * tall - len(columns) * len(rows)
     if added > PICTURE_CELLS or (sheet.max_cells is not None and wide * tall > sheet.max_cells):
         return [], [], [], []
     return (
-        [Column(i) for i in left],
-        [Column(i) for i in right],
-        [Row(i) for i in up],
-        [Row(i) for i in down],
+        [outer_column(sheet, i) for i in left],
+        [outer_column(sheet, i) for i in right],
+        [outer_row(sheet, i) for i in up],
+        [outer_row(sheet, i) for i in down],
     )
 
 
 def _with_columns(
+    sheet: Sheet,
     before: list[Column],
     after: list[Column],
     grown: tuple[list[Column], list[Column], list[Row], list[Row]],
 ) -> tuple[list[Column], list[Column], set[int]]:
-    """Spilled text's and pictures' added columns together, and the pictures' indices."""
+    """Spilled text's and pictures' added columns together, and the pictures' indices.
+
+    Each run of added columns is contiguous from the range's edge; a column the file hides is
+    left out of a run unless it is among the given ones (``show_hidden``).
+    """
     keep = {c.index for c in (*grown[0], *grown[1])}
+    given = {c.index: c for c in (*before, *after, *grown[0], *grown[1])}
+
+    def run(first: int, last: int) -> list[Column]:
+        found = [given.get(i) or outer_column(sheet, i) for i in range(first, last + 1)]
+        return [c for c in found if c.index in given or not _column_hidden(c)]
+
     if grown[0] and (not before or grown[0][0].index < before[0].index):
-        before = [Column(i) for i in range(grown[0][0].index, grown[0][-1].index + 1)]
+        end = before[-1].index if before else grown[0][-1].index
+        before = run(grown[0][0].index, max(end, grown[0][-1].index))
     if grown[1] and (not after or grown[1][-1].index > after[-1].index):
         start = after[0].index if after else grown[1][0].index
-        after = [Column(i) for i in range(start, grown[1][-1].index + 1)]
+        after = run(start, grown[1][-1].index)
     return before, after, keep
 
 
@@ -690,7 +753,8 @@ class _Points:
         real = [p for p in range(len(grid.columns)) if p not in grid.added]
         reached = [p for low, high in spans for p in (low, high) if p in grid.added]
         reached += grid.keep  # the columns added for a picture
-        kept = list(range(min([*reached, real[0]]), max([*reached, real[-1]]) + 1))
+        ends = [*reached, real[0], real[-1]] if real else reached
+        kept = list(range(min(ends), max(ends) + 1))
         check_area(grid.sheet, len(grid.rows), len(kept))
         x0 = self.xs[kept[0]]
         result = []

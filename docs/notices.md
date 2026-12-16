@@ -56,8 +56,18 @@ one is reported by the outputs that leave it out or approximate it.
 | `picture.transform` | cropped, rotated and flipped pictures | sheet |
 | `picture.line` | pictures' outlines | sheet |
 | `picture.linked` | linked pictures | sheet |
-| `picture.format` | pictures in EMF, WMF or TIFF | sheet |
+| `picture.format` | pictures in WMF or TIFF, or an EMF that draws more than a bitmap | sheet |
 | `picture.unread` | pictures whose image could not be read | sheet |
+| `picture.converted` | pictures drawn by the caller's picture converter | sheet |
+| `picture.converter_error` | pictures the caller's picture converter failed on | sheet |
+| `shape` | shapes | sheet |
+| `shape.gradient` | shapes' off-center path gradients and gradient outlines | sheet |
+| `shape.pattern` | shapes' pattern fills | sheet |
+| `shape.effect` | shapes' effects not drawn as Excel draws them | sheet |
+| `control` | form controls | sheet |
+| `slicer` | slicers | sheet |
+| `timeline` | timelines | sheet |
+| `sparkline` | sparklines | sheet |
 | `comment` | notes | cells |
 | `comment.threaded` | threaded comments | cells |
 | `comment.off` | notes and threaded comments not laid out | cells |
@@ -81,15 +91,14 @@ The reader reports these, whatever the output.
 | `view.page_layout` | page layout and page break views | sheet |
 | `view.panes` | split panes | sheet |
 | `cf` | conditional formatting rules of a type Excel does not know | sheet |
-| `sparkline` | sparklines | sheet |
-| `slicer` | slicers | sheet |
-| `timeline` | timelines | sheet |
-| `drawing.picture` | pictures in groups | sheet |
+| `sparkline.data` | sparklines whose data could not be read | sheet |
+| `slicer.unread` | slicers whose cache, field or frame could not be read | sheet |
+| `timeline.unread` | timelines whose cache or frame could not be read | sheet |
+| `drawing.picture` | pictures in groups without a frame of their own | sheet |
 | `drawing.chart` | charts | sheet |
-| `drawing.shape` | shapes and text boxes | sheet |
+| `drawing.shape` | shapes that cannot be drawn | sheet |
 | `drawing.other` | other drawn objects | sheet |
 | `drawing.ole` | embedded objects | sheet |
-| `control` | form controls | sheet |
 | `picture.background` | background pictures | sheet |
 | `font.cut` | fonts past Excel's font table | cells |
 | `sheet.tab_color` | tab colors | sheet |
@@ -118,6 +127,19 @@ The layout reports these, in every output.
 | `cf.formula` | conditional format rules not computed | cells |
 | `picture.outside` | pictures anchored outside the range laid out | sheet |
 | `picture.cut` | pictures reaching past the range laid out | sheet |
+| `shape.outside` | shapes anchored outside the range laid out | sheet |
+| `shape.cut` | shapes reaching past the range laid out | sheet |
+| `shape.text` | shapes' text placed by approximate measurements | sheet |
+| `control.outside` | form controls anchored outside the range laid out | sheet |
+| `control.cut` | form controls reaching past the range laid out | sheet |
+| `slicer.outside` | slicers anchored outside the range laid out | sheet |
+| `slicer.cut` | slicers reaching past the range laid out | sheet |
+| `slicer.style` | parts of slicers' custom styles not drawn | sheet |
+| `slicer.header` | slicers' header buttons (select several, clear filter) | sheet |
+| `timeline.outside` | timelines anchored outside the range laid out | sheet |
+| `timeline.cut` | timelines reaching past the range laid out | sheet |
+| `timeline.style` | parts of timelines' custom styles not drawn | sheet |
+| `timeline.parts` | timelines' period labels, scroll position, level menu and clear-filter button | sheet |
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
 

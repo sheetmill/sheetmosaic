@@ -46,6 +46,11 @@ PAYLOAD = (
 HTML_TAGS = {
     "html", "head", "meta", "title", "style", "body", "div", "table", "colgroup", "col", "thead",
     "tbody", "tr", "td", "th", "span", "details", "summary", "ul", "li", "a", "i", "img",
+    "svg", "path", "text",  # a form control's parts and text
+    "g",  # a shape's turned frame
+    # what a shape, a slicer or a timeline draws in its SVG: clips, gradients, effects, parts
+    "defs", "clippath", "rect", "lineargradient", "radialgradient", "stop", "filter",
+    "fegaussianblur", "fecomponenttransfer", "fefunca", "mask", "ellipse", "line", "polygon",
 }  # fmt: skip
 HTML_ATTRIBUTES = {
     "data-color-scheme",
@@ -64,18 +69,49 @@ HTML_ATTRIBUTES = {
     "id",
     "alt",
     "src",
+    # a form control's SVG: its paths' outlines and paints, its text's place
+    "d",
+    "fill",
+    "fill-opacity",
+    "stroke",
+    "stroke-opacity",
+    "stroke-width",
+    "x",
+    "y",
+    "overflow",
+    "width",
+    "height",
+    # a shape's SVG: its turned frame and its text's runs, fitted to their widths
+    "transform",
+    "textlength",
+    "lengthadjust",
+    "xml:space",
+    "clip-path",
+    # a gradient's ends and stops, and an outline's caps and joins
+    "gradientunits",
+    "x1",
+    "y1",
+    "x2",
+    "y2",
+    "offset",
+    "stop-color",
+    "stroke-linecap",
+    "stroke-linejoin",
 }
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
     "margin-top", "border-left-color", "border-top-color", "letter-spacing", "text-decoration",
     "background-position", "line-height", "position", "transform", "border-width", "box-shadow",
+    "font-family", "font-size", "font-weight", "font-style",
 }  # fmt: skip
 MARKDOWN_TAGS = {"table", "thead", "tbody", "tr", "th", "td", "br", "p", "strong", "em", "a"}
 LINK_SCHEMES = ("http", "https", "mailto")
 
 
-# A cell's id on a one-sheet page, and a sheet's or its cell's on the workbook page.
-IDS = r"sm-[A-Z]+[0-9]+|sm-[0-9]+(?:-[A-Z]+[0-9]+)?"
+# A cell's id on a one-sheet page, and a sheet's or its cell's on the workbook page; and a drawn
+# object's gradient, filter, mask or clip, from the page's counter (its sheet's letters first on
+# the workbook page).
+IDS = r"sm-[A-Z]+[0-9]+|sm-[0-9]+(?:-[A-Z]+[0-9]+)?|sm-(?:[a-z]+-)?s[0-9]+"
 
 
 def safe_href(value: str) -> bool:
@@ -733,6 +769,159 @@ def note_fill(tmp_path):
     return _note(tmp_path, fill=escape(PAYLOAD).replace('"', "&quot;"))
 
 
+def _control(tmp_path, old, new, item=None):
+    """The suite ``controls``' window ``kinds``, its VML's first ``old`` replaced by ``new``."""
+    from capture import controls
+
+    wb = openpyxl.Workbook()
+    controls.fill("kinds")(wb.active)
+    if item is not None:
+        wb.active["AO3"] = item  # the drop-down's chosen item
+    path = save(wb, tmp_path / "book.xlsx")
+    controls.postprocess("kinds")(path)
+    if old:
+        rewrite(path, "xl/drawings/vmlDrawing1.vml", lambda t: t.replace(old, new, 1))
+    return path
+
+
+def control_caption(tmp_path):
+    return _control(tmp_path, ">Press<", f">{escape(PAYLOAD)}<")
+
+
+def control_face(tmp_path):
+    return _control(tmp_path, 'face="Calibri"', f"face={quoteattr(PAYLOAD)}")
+
+
+def control_color(tmp_path):
+    return _control(tmp_path, 'color="#000000"', f"color={quoteattr(PAYLOAD)}")
+
+
+def control_item(tmp_path):
+    return _control(tmp_path, "", "", item=PAYLOAD)
+
+
+def _shape_text(tmp_path, text="a shape", face="Calibri", rgb="000000"):
+    from capture.drawing import Shape, add_pictures
+
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = "x"
+    wb.active["F8"] = "y"  # a range that holds the shape, so that it is drawn
+    path = save(wb, tmp_path / "book.xlsx")
+    body = (
+        '<xdr:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="1100">'
+        f"<a:solidFill><a:srgbClr val={quoteattr(rgb)}/></a:solidFill>"
+        f"<a:latin typeface={quoteattr(face)}/></a:rPr><a:t>{escape(text)}</a:t></a:r></a:p>"
+        "</xdr:txBody>"
+    )
+    add_pictures(path, [Shape("twoCell", (1, 0, 1, 0), (4, 0, 5, 0), fill="FFFFFF", body=body)])
+    return path
+
+
+def shape_text(tmp_path):
+    return _shape_text(tmp_path, text=PAYLOAD)
+
+
+def shape_face(tmp_path):
+    return _shape_text(tmp_path, face=PAYLOAD)
+
+
+def shape_color(tmp_path):
+    return _shape_text(tmp_path, rgb=PAYLOAD)
+
+
+def _slicers(tmp_path, part, old, new, styles=None):
+    """The suite ``slicers``' first workbook, ``part``'s first ``old`` replaced by ``new``."""
+    from capture import slicers
+
+    path = slicers.build(tmp_path)[1]
+    if styles is not None:
+        _custom(path, "slicers", styles)
+    return rewrite(path, part, lambda t: t.replace(old, new, 1))
+
+
+def _timelines(tmp_path, part, old, new, styles=None):
+    from capture import timelines
+
+    path = timelines.build(tmp_path)[1]
+    if styles is not None:
+        _custom(path, "timelines", styles)
+    return rewrite(path, part, lambda t: t.replace(old, new, 1))
+
+
+def _custom(path, kind, elements):
+    """Every slicer or timeline of ``path`` in a custom style ``Mine`` of ``elements``."""
+    from capture.slicer_styles import style_xml
+
+    rewrite(path, "xl/styles.xml",
+            lambda t: style_xml(t, kind, {"Mine": elements}, saved=True))  # fmt: skip
+    part = "xl/slicers/slicer1.xml" if kind == "slicers" else "xl/timelines/timeline1.xml"
+    style = "SlicerStyleLight1" if kind == "slicers" else "TimeSlicerStyleLight1"
+    rewrite(path, part, lambda t: t.replace(style, "Mine"))
+
+
+def slicer_caption(tmp_path):
+    return _slicers(tmp_path, "xl/slicers/slicer1.xml", 'caption="City 1"',
+                    f"caption={quoteattr(PAYLOAD)}")  # fmt: skip
+
+
+def slicer_item(tmp_path):
+    return _slicers(tmp_path, "xl/pivotCache/pivotCacheDefinition1.xml", 'v="Boston"',
+                    f"v={quoteattr(PAYLOAD)}")  # fmt: skip
+
+
+def slicer_style_color(tmp_path):
+    from capture.slicer_styles import _dxf
+
+    styles = {"wholeTable": _dxf(fill="FF0000", border="00FF00"),
+              "selectedItemWithData": _dxf(fill="0000FF", font="FFFF00")}  # fmt: skip
+    return _slicers(tmp_path, "xl/styles.xml", 'rgb="FFFF0000"', f"rgb={quoteattr(PAYLOAD)}",
+                    styles)  # fmt: skip
+
+
+def slicer_style_font_color(tmp_path):
+    from capture.slicer_styles import _dxf
+
+    styles = {"selectedItemWithData": _dxf(fill="0000FF", font="FFFF00")}
+    return _slicers(tmp_path, "xl/styles.xml", 'rgb="FFFFFF00"', f"rgb={quoteattr(PAYLOAD)}",
+                    styles)  # fmt: skip
+
+
+def timeline_caption(tmp_path):
+    return _timelines(tmp_path, "xl/timelines/timeline1.xml", 'caption="Date 1"',
+                      f"caption={quoteattr(PAYLOAD)}")  # fmt: skip
+
+
+def timeline_style_color(tmp_path):
+    from capture.slicer_styles import _dxf
+
+    styles = {"selectedTimeBlock": _dxf(fill="FF0000"), "selectionLabel": _dxf(font="00FF00")}
+    return _timelines(tmp_path, "xl/styles.xml", 'rgb="FFFF0000"', f"rgb={quoteattr(PAYLOAD)}",
+                      styles)  # fmt: skip
+
+
+def _smartart(tmp_path, edit):
+    import shutil
+
+    from capture.smartart import MADE
+
+    path = tmp_path / "smartart.xlsx"
+    shutil.copyfile(MADE, path)
+    return rewrite(path, "xl/diagrams/drawing1.xml", edit)
+
+
+def smartart_text(tmp_path):
+    return _smartart(tmp_path, lambda t: t.replace(">ALPHA<", f">{escape(PAYLOAD)}<", 1))
+
+
+def smartart_color(tmp_path):
+    def edit(text):
+        return re.sub(r'<a:schemeClr val="accent1">(.*?)</a:schemeClr>',
+                      lambda m: f"<a:srgbClr val={quoteattr(PAYLOAD)}>{m.group(1)}</a:srgbClr>",
+                      text, count=1, flags=re.S)  # fmt: skip
+
+    return _smartart(tmp_path, edit)
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -749,6 +938,10 @@ SOURCES = [
     table_dxf_rgb, table_own_style_name,
     picture_description, picture_name, picture_content_type, picture_sniffed_type, picture_svg,
     note_author, note_text, note_fill,
+    control_caption, control_face, control_color, control_item,
+    shape_text, shape_face, shape_color,
+    slicer_caption, slicer_item, slicer_style_color, slicer_style_font_color,
+    timeline_caption, timeline_style_color, smartart_text, smartart_color,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -798,10 +991,16 @@ REACHES = {
         "table_totals_label", "table_dxf_rgb", "table_own_style_name",
         "picture_name", "picture_content_type", "picture_sniffed_type", "picture_svg",
         "note_author", "note_text", "note_fill",  # notes are not drawn yet
+        "control_color",  # a control's run color kept to six hex digits
+        "shape_color",  # a shape's text color kept to six hex digits
+        # a custom style's colors and a SmartArt shape's: kept to six hex digits, else not drawn
+        "slicer_style_color", "slicer_style_font_color", "timeline_style_color", "smartart_color",
     },
     "attribute": {
         "normal_font_name", "hyperlink_target", "hyperlink_mailto", "hyperlink_tooltip",
         "hyperlink_formula", "theme_font_name", "run_font_name", "picture_description",
+        "control_face",  # in font-family, kept to letters, digits and spaces
+        "shape_face",  # the same
     },
 }  # fmt: skip
 

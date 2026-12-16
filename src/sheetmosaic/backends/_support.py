@@ -28,9 +28,17 @@ def _no_bars() -> Support:
 
 
 def _no_pictures() -> dict[str, Support]:
-    """Pictures in an output that draws none: each of their codes left out."""
+    """Pictures and shapes in an output that draws none: each of their codes left out."""
     none = _omit("not_implemented", "pictures are drawn only in HTML so far")
-    return dict.fromkeys(_PICTURE_CODES, none)
+    shapes = _omit("not_implemented", "shapes are drawn only in HTML so far")
+    controls = _omit("not_implemented", "form controls are drawn only in HTML so far")
+    lines = _omit("not_implemented", "sparklines are drawn only in HTML so far")
+    slicers = _omit("not_implemented", "slicers and timelines are drawn only in HTML so far")
+    return (
+        dict.fromkeys(_PICTURE_CODES, none)
+        | dict.fromkeys(_SHAPE_CODES, shapes)
+        | {"sparkline": lines, "control": controls, "slicer": slicers, "timeline": slicers}
+    )
 
 
 _PICTURE_CODES = (
@@ -40,7 +48,12 @@ _PICTURE_CODES = (
     "picture.linked",
     "picture.format",
     "picture.unread",
+    "picture.converted",
+    "picture.converter_error",
 )
+
+
+_SHAPE_CODES = ("shape", "shape.gradient", "shape.pattern", "shape.effect")
 
 
 _NOTES_OFF = _omit("option", "laid out only with Sheet.layout(notes='shown', 'hover' or 'all')")
@@ -155,18 +168,42 @@ def html(
         "cf.icon": SHOWN,
         "picture": SHOWN,
         "picture.transform": SHOWN,
+        "shape": SHOWN,
+        "control": SHOWN,
+        "slicer": SHOWN,
+        "timeline": SHOWN,
+        "sparkline": SHOWN,
         "picture.line": _approx("drawn without its outline", "not_implemented"),
+        "shape.gradient": _approx(
+            "an off-center path gradient drawn about the center; a gradient outline in its "
+            "middle color",
+            "not_implemented",
+        ),
+        "shape.pattern": _approx(
+            "filled with the pattern's two colors half and half", "not_implemented"
+        ),
+        "shape.effect": _approx("soft edges and other effects left out", "not_implemented"),
         "picture.linked": _omit(
             "unsafe", "sheetmosaic never fetches the linked file; an empty box takes its place"
         ),
         "picture.format": _omit(
             "not_representable",
-            "a browser does not draw EMF, WMF or TIFF; an empty box takes its place",
+            "a browser does not draw WMF, TIFF or an EMF beyond the one bitmap it may wrap; an "
+            "empty box takes its place",
         ),
         "picture.unread": _omit(
             "file",
             "the image part is missing, or the book was closed before rendering; an empty box "
             "takes its place",
+        ),
+        "picture.converted": _approx(
+            "drawn as the caller's picture converter gave it, at the converter's fidelity",
+            "option",
+        ),
+        "picture.converter_error": _omit(
+            "option",
+            "the caller's picture converter raised, or gave what a browser does not draw; an "
+            "empty box takes its place",
         ),
         "comment": _approx(
             "the box's text wrapped and inset by the browser, its shadow 2 pt", "not_implemented"

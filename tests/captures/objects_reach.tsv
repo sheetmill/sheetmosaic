@@ -1,0 +1,17 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-13
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# zooms: 100
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: objects_reach
+window	region	picture_box	picture_area	shape_box	shape_area	other_box	other_area
+only	B2:L22	105.575,30.021,278.821,105.128	13012	331.897,135.171,438.048,165.214	3189.07	59.509,230.306,109.58,250.335	1002.85
+past	B2:L22	158.655,75.088,361.954,155.206	16287.9	415.032,185.25,475.121,210.287	972.86	361.954,200.272,468.11,230.317	3189.37

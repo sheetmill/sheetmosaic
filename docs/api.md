@@ -94,7 +94,65 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.Image
    :members:
+.. autoclass:: sheetmosaic.ConvertiblePicture
+   :members:
+.. autodata:: sheetmosaic.PictureConverter
 .. autoclass:: sheetmosaic.PictureDraw
+   :members:
+.. autoclass:: sheetmosaic.Shape
+   :members:
+.. autoclass:: sheetmosaic.ShapeDraw
+   :members:
+.. autoclass:: sheetmosaic.ShapeTextDraw
+   :members:
+.. autoclass:: sheetmosaic.ShapeTextLine
+   :members:
+.. autoclass:: sheetmosaic.Paint
+   :members:
+.. autoclass:: sheetmosaic.LineDraw
+   :members:
+.. autoclass:: sheetmosaic.LineEndDraw
+   :members:
+.. autoclass:: sheetmosaic.ShadowDraw
+   :members:
+.. autoclass:: sheetmosaic.GradientDraw
+   :members:
+.. autoclass:: sheetmosaic.GradientStopDraw
+   :members:
+.. autoclass:: sheetmosaic.GlowDraw
+   :members:
+.. autoclass:: sheetmosaic.ReflectionDraw
+   :members:
+.. autoclass:: sheetmosaic.SparklineGroup
+   :members:
+.. autoclass:: sheetmosaic.SparklineDraw
+   :members:
+.. autoclass:: sheetmosaic.SparklineBar
+   :members:
+.. autoclass:: sheetmosaic.SparklineMarker
+   :members:
+.. autoclass:: sheetmosaic.Control
+   :members:
+.. py:data:: sheetmosaic.ControlKind
+
+   A :class:`Control`'s kind: ``"button"``, ``"check_box"``, ``"option_button"``,
+   ``"drop_down"``, ``"list_box"``, ``"spinner"``, ``"scroll_bar"``, ``"group_box"`` or
+   ``"label"``.
+.. autoclass:: sheetmosaic.ControlDraw
+   :members:
+.. autoclass:: sheetmosaic.Slicer
+   :members:
+.. autoclass:: sheetmosaic.SlicerItem
+   :members:
+.. autoclass:: sheetmosaic.SlicerDraw
+   :members:
+.. autoclass:: sheetmosaic.Timeline
+   :members:
+.. autoclass:: sheetmosaic.TimelineLevel
+   :members:
+.. autoclass:: sheetmosaic.TimelineDraw
+   :members:
+.. autoclass:: sheetmosaic.PathDraw
    :members:
 .. autoclass:: sheetmosaic.Comment
    :members:
@@ -102,6 +160,12 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.NoteDraw
    :members:
+.. py:data:: sheetmosaic.PathCommand
+
+   One step of a path (``PathDraw.path``): ``("move", (x, y))``,
+   ``("line", (x, y))``, ``("cubic", (x1, y1, x2, y2, x, y))``, a cubic Bézier through two
+   control points, or ``("close", ())``; in points from the shape's box's center.
+
 .. py:data:: sheetmosaic.TableStyleElementType
 
    Where a :class:`TableStyleElement` applies, one of the 13 types a table uses, in the order

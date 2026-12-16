@@ -1,0 +1,168 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261215-000637-smartart",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group smartart: a window picture at zoom 100 of six SmartArt diagrams Excel inserts (Basic Block List, Basic Process, Basic Cycle, Organization Chart, Basic Venn, Alternating Picture Blocks), from the copy Excel saved and reopened (suite smartart)",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "smartart.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_0",
+     "layout": "urn:microsoft.com/office/officeart/2005/8/layout/default",
+     "range": "Sheet!C3",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      "ALPHA",
+      "BRAVO",
+      "CHARLIE",
+      "DELTA",
+      "ECHO"
+     ]
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_1",
+     "layout": "urn:microsoft.com/office/officeart/2005/8/layout/process1",
+     "range": "Sheet!I3",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      "PLAN",
+      "BUILD",
+      "SHIP"
+     ]
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_2",
+     "layout": "urn:microsoft.com/office/officeart/2005/8/layout/cycle2",
+     "range": "Sheet!O3",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      "NORTH",
+      "EAST",
+      "SOUTH",
+      "WEST"
+     ]
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_3",
+     "layout": "urn:microsoft.com/office/officeart/2005/8/layout/orgChart1",
+     "range": "Sheet!C17",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      {
+       "text": "CHIEF",
+       "nodes": [
+        "LEFT",
+        {
+         "text": "RIGHT",
+         "nodes": [
+          "CLERK"
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_4",
+     "layout": "urn:microsoft.com/office/officeart/2005/8/layout/venn1",
+     "range": "Sheet!I17",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      "RED",
+      "GREEN",
+      "BLUE"
+     ]
+    },
+    {
+     "op": "add_smartart",
+     "id": "smartart_5",
+     "layout": "urn:microsoft.com/office/officeart/2008/layout/AlternatingPictureBlocks",
+     "range": "Sheet!O17",
+     "width": 240,
+     "height": 150,
+     "nodes": [
+      "FIRST",
+      "SECOND",
+      "THIRD"
+     ]
+    },
+    {
+     "op": "save_as",
+     "name": "smartart_saved.xlsx",
+     "format": "xlsx"
+    },
+    {
+     "op": "reopen",
+     "name": "smartart_saved.xlsx"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:V31",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:V31",
+     "props": [
+      "interior.color",
+      "interior.pattern"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "smartart_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}
