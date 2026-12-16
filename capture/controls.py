@@ -4,7 +4,7 @@
     uv run --group capture python -m capture.controls read      # the saved captures again
     uv run --group capture python -m capture.controls build PATH  # the workbooks only
 
-Controls are VML shapes placed by their anchor, as note boxes are (ARCHITECTURE.md §4.23). Three
+Controls are VML shapes placed by their anchor, as note boxes are (ARCHITECTURE.md §4.23). Seven
 workbooks (the windows), one control a case, in a scan region of 6
 columns by 10 rows, the control from the region's second column and row:
 

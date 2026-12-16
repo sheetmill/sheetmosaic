@@ -32,35 +32,34 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel shows them on opening (`pivot_formats`).
 - Shapes on the drawing layer: `Sheet.shapes` (`Shape`), placed by the `excel` layout in one
   z-order with the pictures (`RenderedSheet.objects`, `RenderedSheet.shapes`, `ShapeDraw`) and
-  drawn in HTML as inline SVG. Rectangles, rounded rectangles, ellipses, lines and straight
-  connectors are drawn with their fill, outline (width in whole device pixels, dashes, caps and
-  joins), arrowheads and outer shadow, as Excel draws them on each platform, resolved in the
-  draw (`ShapeDraw.parts` of `PathDraw`, each a path with its fill and outline, and
-  `ShapeDraw.shadow`; `Paint`, `LineDraw`, `LineEndDraw`, `ShadowDraw`, `PathCommand`). Gradient fills (linear, and circle and rectangle paths about the
-  center) are drawn as Excel blends them, and so are glow, inner shadows and reflections
-  (`GradientDraw`, `GradientStopDraw`, `GlowDraw`, `ReflectionDraw`; `ShapeDraw.glow`,
-  `inner_shadow`, `reflection`); glow at every size, as captured from 5 to 30 pt
-  (`shape_effects`). An off-center path gradient, a pattern fill, soft edges and other effects
-  are approximated or left out, each reported (`shape.gradient`, `shape.pattern`,
-  `shape.effect`). Theme-styled shapes, Excel's default rectangle and line among them, are
-  drawn with the fill, line and effects their style names in the theme, under the shape's own
-  properties, and colors of the theme with their luminance, saturation, shade and tint
-  modifiers as Excel resolves them (`shape_theme`). Every preset of Ecma's 186, those five
-  among them, is drawn from its definition, path by path, a path's fill mode (a cube's faces, a
-  can's top) applied to its fill as Excel shades it, channel by channel, and an unstroked path
-  left without an outline: their outlines lie within half a device pixel of Excel's on both
-  platforms, their boxes where Excel draws them, and every shaded face is Excel's color in
-  eight fills (`preset_shapes`). A shape whose adjust values leave its
-  outline undefined is reported as before (`drawing.shape`). A shape's text is read
-  (`Shape.text`) and drawn: `ShapeDraw.text` (`ShapeTextDraw`, its lines `ShapeTextLine` of
-  `TextRun`s), its words wrapped and its lines placed as Excel lays out text in shapes on each
-  platform, measured by xlformat's drawing layout and drawn where its `drawing_baselines` puts
-  them (`shape_text`: every line breaks where Excel breaks it, baselines within a point, median
-  0.03 on the Mac and 0.02 on Windows). Kerning in a face not measured, a face without
-  measurements in shapes, line spacing other than single and justified text are approximated and
-  reported (`shape.text`). The census counts drawn shapes as `shape`; a shape past the range laid out
-  is reported as `shape.cut` or `shape.outside`. A shape of its own geometry (`a:custGeom`) is
-  drawn from its paths as a preset is, where it was reported (`drawing.shape`).
+  drawn in HTML as inline SVG (classes `sm-shape`, `sm-draw`, `sm-shade`, `sm-glow` and
+  `sm-reflection`; `sm-control`, `sm-slicer`, `sm-timeline` and `sm-sparklines` for the other drawn
+  objects, in the HTML page's class table).
+  - What is drawn: every preset of Ecma's 186 from its definition, path by path, and a shape of
+    its own geometry (`a:custGeom`) the same way (`ShapeDraw.parts` of `PathDraw`, each a path
+    with its fill and outline; `Paint`, `LineDraw`, `LineEndDraw`, `PathCommand`): a path's fill
+    mode (a cube's faces, a can's top) applied to its fill as Excel shades it, channel by channel,
+    an unstroked path without an outline (`preset_shapes`: outlines within half a device pixel of
+    Excel's on both platforms, boxes where Excel draws them, every shaded face Excel's color in
+    eight fills). Fills solid, gradient (linear, and circle and rectangle paths about the center)
+    as Excel blends them; outlines with their width in whole device pixels, dashes, caps, joins
+    and arrowheads; outer and inner shadows, glow at every size and reflections (`GradientDraw`,
+    `GradientStopDraw`, `ShadowDraw`, `GlowDraw`, `ReflectionDraw`; `ShapeDraw.shadow`, `glow`,
+    `inner_shadow`, `reflection`; `shape_core`, `shape_effects`). Theme-styled shapes, Excel's
+    default rectangle and line among them, with the fill, line and effects their style names in
+    the theme under the shape's own properties, and theme colors with their luminance,
+    saturation, shade and tint modifiers as Excel resolves them (`shape_theme`). A shape's text
+    (`Shape.text`; `ShapeDraw.text`, `ShapeTextDraw`, its lines `ShapeTextLine` of `TextRun`s),
+    its words wrapped and its lines placed as Excel lays out text in shapes on each platform,
+    measured by xlformat's drawing layout and drawn where its `drawing_baselines` puts them
+    (`shape_text`: every line breaks where Excel breaks it, baselines within a point, median
+    0.03 on the Mac and 0.02 on Windows).
+  - What is approximated or reported: an off-center path gradient, a pattern fill, soft edges and
+    other effects (`shape.gradient`, `shape.pattern`, `shape.effect`); kerning in a face not
+    measured, a face without measurements in shapes, line spacing other than single and justified
+    text (`shape.text`); a shape whose adjust values leave its outline undefined
+    (`drawing.shape`). The census counts drawn shapes as `shape`; a shape past the range laid out
+    is reported as `shape.cut` or `shape.outside`.
 - SmartArt diagrams are drawn from the drawing Excel saves beside a diagram's data: each of its
   shapes is a `Shape` in `Sheet.shapes`, placed in the diagram's frame at its saved size, its text
   laid out in its own text box (`smartart`: Basic Block List, Basic Process, Basic Cycle,
@@ -110,8 +109,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   could not be laid out in `excel` mode: `layout("excel")` raised `IndexError` on the rows
   added for the picture (46 sheets of the Enron corpus; from 0.9.0).
 - A wrapped cell holding one very long word took time growing with the square of its length to
-  lay out in `excel` mode (a word of 32,767 characters, over three minutes); it now takes time in
-  proportion to its lines (a tenth of a second).
+  lay out in `excel` mode; it now takes time in proportion to its lines.
 - A sheet holding no value laid out nothing in `excel` mode, its pictures included, where Excel
   draws them: the range laid out is now the cells the sheet's objects reach (pictures, shapes,
   sparklines, and notes under `notes=`), from A1 when one is placed absolutely. `Sheet.ref`

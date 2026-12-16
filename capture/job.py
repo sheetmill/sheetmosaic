@@ -95,7 +95,7 @@ Groups:
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
 - ``shape_theme``: the screen suite ``shape_theme``' three windows, as ``cf_bars_ext``'.
-- ``controls``: the screen suite ``controls``' three windows, as ``cf_bars_ext``'.
+- ``controls``: the screen suite ``controls``' seven windows, as ``cf_bars_ext``'.
 - ``drawing_layers``: the screen suite ``drawing_layers``' three windows, one a workbook for each
   ``showObjects``, as ``cf_bars_ext``'.
 - ``group_nesting``: the screen suite ``group_nesting``'s window, as ``drawing_layers``'.

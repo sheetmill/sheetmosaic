@@ -53,8 +53,8 @@ class RenderedColumn:
     hidden: bool = False
     """Hidden in the sheet; present only when the layout was asked to show hidden columns."""
     added: bool = False
-    """An empty column past the range read, added at the default width to show spilled text or
-    (in ``excel`` mode) a picture."""
+    """An empty column past the range read, added at the width the file gives it (else the default)
+    to show spilled text or (in ``excel`` mode) a drawn object."""
     x_pt: float | None = None
     """In ``excel`` mode, the x of the column's left gridline in points, from the first visible
     column's; else ``None``."""
@@ -217,7 +217,8 @@ class RenderedRow:
     """In ``excel`` mode, per boundary between two visible cells, whether text or a merge
     crosses it, so that no vertical gridline is drawn there."""
     added: bool = False
-    """An empty row past the range read, added at the default height to show a picture."""
+    """An empty row past the range read, added at the height the file gives it (else the default)
+    to show a drawn object."""
 
 
 @dataclass(frozen=True, slots=True)

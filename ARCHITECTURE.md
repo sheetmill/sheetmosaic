@@ -36,9 +36,11 @@ CLI views a file and serves a folder of workbooks as HTML.
   (fonts, fills, borders, alignment, rich-text runs), hyperlinks, outlines, theme fonts and the
   workbook palette, gridline colors and headings, sheet kinds, states and tab colors, rotated and
   stacked text, the zoom, frozen panes, hidden zeros, the print area and manual page breaks
-  (§4.18), filter and sort buttons (§4.19), table styles (§4.20), conditional formatting (§4.21),
-  pictures (§4.22), notes and threaded comments (§4.23). In scope and not built yet: the other
-  sheet-view parts, the other print settings, pivot tables; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
+  (§4.18), filter and sort buttons (§4.19), table and pivot table styles (§4.20), conditional
+  formatting (§4.21), pictures, shapes and their text, groups and SmartArt diagrams (§4.22), notes
+  and threaded comments (§4.23), sparklines (§4.24), form controls (§4.25), slicers and timelines
+  (§4.26). In scope and not built yet: the other sheet-view parts, the other print settings, pivot
+  tables' field buttons and conditional formats; charts possibly as a package of their own (§11). Out of scope: editing and any interactive UI.
 
 ## 2. Pipeline
 
@@ -835,7 +837,7 @@ deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, 
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.23), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
+(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `filters` and `filters_more`
@@ -874,7 +876,7 @@ fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottom
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks` and `windows/note_boxes`: conditional formats, pictures, shapes and notes, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`, `windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and `windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2).
 
@@ -2461,7 +2463,6 @@ their Windows twins, the parts written as Excel writes them by `capture/notes.py
   to the right and below; a custom fill, line and run colors draw as written, and no shadow when
   it is off. A line runs from the cell to the box.
 
-
 ### 4.24 Sparklines
 
 `Sheet.sparkline_groups` holds the sheet's sparkline groups (Excel 2010's `x14:sparklineGroups`)
@@ -2495,15 +2496,14 @@ wherever its cell is, past the sheet's values too (captured on both platforms,
 `sparkline_reach`): the range laid out extends to a sparkline's cell past the used range, as for
 a picture (§4.22); on a sheet holding no value, the range laid out is the cells its objects
 reach, the sparkline's cell here.
-past the range laid out is not drawn.
 
 ### 4.25 Form controls
 
 A sheet's form controls are read from xlio's VML shapes (`x:ClientData`) and the sheet's
 `<controls>` entries with their properties parts (`Sheet.controls`, `Control`;
 `_read_controls.read_controls`): buttons, check boxes, option buttons, drop-downs, list boxes,
-spinners, scroll bars, group boxes and labels; an edit box or a dialog sheet's frame stays
-reported (`control`). Excel keeps a control twice, and what it shows was captured on both
+spinners, scroll bars, group boxes and labels; an edit box or a dialog sheet's frame is
+reported (`drawing.other`). Excel keeps a control twice, and what it shows was captured on both
 platforms (`controls` and `windows/controls`, each case's region whole): where a control has a
 properties part, its state comes from there and not from the VML copy, and its place from the
 `<controls>` entry's anchor and not from `x:Anchor`; a control of VML only shows its linked
@@ -2539,7 +2539,8 @@ field changed): the VML's `Page` is the count of lines shown, which share the bo
 a control pixel equally, so that a list of `Page` 0 shows no items whatever its properties
 part's `page` says, and `Max` changes nothing; the first line shown is the item after its value
 (`val`, the items scrolled past); a selected line is filled to the track (`0078D4` with white
-text on Windows, `AAD0B9` on the Mac as its virtual machine is set) and its text placed from the
+text on Windows, on the Mac the system's highlight color, `AAD0B9` in the
+capture's settings) and its text placed from the
 line's top (8.5 pt down on Windows in Tahoma 8, 13.5 on the Mac, approximated); a spinner's two arrow
 buttons; a group box's frame on its box, broken under its caption. The Mac draws check boxes and
 option buttons flat and black where Windows sinks them, and scroll bars with arrows and a dotted
@@ -3694,16 +3695,18 @@ are read.
   `pytest.importorskip`. Doc examples are doctests.
 - **Latest openpyxl:** one CI job upgrades openpyxl, which builds the test workbooks, to the
   newest release before testing.
-- **Real-world files:** workbooks saved by Excel for Mac under `tests/files/` (none yet from
-  Excel for Windows or LibreOffice), a few KB each. The first, `excel_formulas.xlsx`, holds Excel's own cached
+- **Real-world files:** workbooks saved by Excel under `tests/files/`, by Excel for Mac
+  (`excel_formulas.xlsx`, `excel_controls.xlsx`, a few KB each) and by Excel for Windows
+  (`excel_smartart.xlsx`, 52 KB; none yet from LibreOffice). The first, `excel_formulas.xlsx`, holds Excel's own cached
   formula results (§4.8).
 
 ## 11. Roadmap
 
 1. **The next feature groups** (§1): the print settings not yet drawn (titles, headers and
-   footers); then the rest of pivot tables (their own formats, field buttons). Their parts come
-   from xlio. Within the groups drawn: Excel 2010 data bars with lengths other than
-   0 and 100 (§4.21), and pictures' outlines and pictures inside groups (§4.22).
+   footers); then the rest of pivot tables (field buttons, conditional formats, §4.20). Their
+   parts come from xlio. Within the groups drawn: Excel 2010 data bars with lengths other than
+   0 and 100 (§4.21), pictures' outlines and text in shapes other than one font at single
+   spacing (§4.22).
 2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by
    default (most Excel users have it), with Excel for Mac kept. Parity comes before a beta: every rule captured on the Mac is captured on Windows too,

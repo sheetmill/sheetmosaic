@@ -136,8 +136,8 @@ def pictures_pass(draft: Draft) -> None:
     (``Shape._drawn``) is reported by the reader and not placed. The layout has added columns
     and rows past the used range as far as the objects reach (``reach``, ``range_edge``). Where
     it did not (a given range cutting through the data, or too many cells), a corner past the
-    range lies on the columns and rows beyond it at their default sizes, and the object is drawn
-    as far as the range's edge and reported.
+    range lies on the columns and rows beyond it at their sizes (the file's, else the default),
+    and the object is drawn as far as the range's edge and reported.
     """
     sheet = draft.sheet
     listed: list[Picture | Shape | Control | Slicer | Timeline] = [

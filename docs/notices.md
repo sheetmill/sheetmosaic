@@ -94,9 +94,9 @@ The reader reports these, whatever the output.
 | `sparkline.data` | sparklines whose data could not be read | sheet |
 | `slicer.unread` | slicers whose cache, field or frame could not be read | sheet |
 | `timeline.unread` | timelines whose cache or frame could not be read | sheet |
-| `drawing.picture` | pictures in groups | sheet |
+| `drawing.picture` | pictures in groups without a frame of their own | sheet |
 | `drawing.chart` | charts | sheet |
-| `drawing.shape` | shapes and text boxes | sheet |
+| `drawing.shape` | shapes that cannot be drawn | sheet |
 | `drawing.other` | other drawn objects | sheet |
 | `drawing.ole` | embedded objects | sheet |
 | `picture.background` | background pictures | sheet |
@@ -139,7 +139,7 @@ The layout reports these, in every output.
 | `timeline.outside` | timelines anchored outside the range laid out | sheet |
 | `timeline.cut` | timelines reaching past the range laid out | sheet |
 | `timeline.style` | parts of timelines' custom styles not drawn | sheet |
-| `timeline.parts` | timelines' scroll position, level menu and clear-filter button | sheet |
+| `timeline.parts` | timelines' period labels, scroll position, level menu and clear-filter button | sheet |
 | `comment.cut` | note boxes reaching past the range laid out | cells |
 | `cf.suppressed` | conditional format properties not drawn | cells |
 

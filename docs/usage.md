@@ -237,8 +237,8 @@ draws.
 In `excel` mode, {attr}`RenderedSheet.pictures <sheetmosaic.RenderedSheet.pictures>` places each
 picture as a {class}`~sheetmosaic.PictureDraw`: its box in points from the range's corner, where
 Excel places it on the sheet's platform. A picture that reaches past the used range extends it, as
-spilled text does: the layout adds empty columns and rows at the default sizes as far as the
-picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedRow.added>`), up to
+spilled text does: the layout adds empty columns and rows, at the sizes the file gives them or
+else the default ones, as far as the picture reaches, marked `added` ({attr}`RenderedRow.added <sheetmosaic.RenderedRow.added>`), up to
 100,000 empty cells. A range you give that cuts through the data cuts the picture at its edge
 (`picture.cut`), and a picture wholly outside it is not drawn (`picture.outside`).
 
@@ -257,7 +257,19 @@ is called once an image part a book, only for what sheetmosaic does not draw its
 wraps a bitmap is drawn without it); its pictures are reported as approximated
 (`picture.converted`), and what it raises or returns that cannot be drawn keeps the empty box and
 is reported (`picture.converter_error`). The other outputs have no pictures and
-report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none.
+report them (`picture`). A workbook that hides its objects (`showObjects="none"`) shows none on
+the Mac, as Excel for Mac does; Excel for Windows, and so the layout for Windows, draws every object
+whatever `showObjects` says.
+
+## Shapes, controls, sparklines, slicers and timelines
+
+The `excel` layout places a sheet's other drawn objects with its pictures, in one z-order
+({attr}`RenderedSheet.objects <sheetmosaic.RenderedSheet.objects>`): shapes and text boxes with their
+text, groups and SmartArt diagrams ({attr}`RenderedSheet.shapes <sheetmosaic.RenderedSheet.shapes>`),
+form controls in the state Excel shows on opening (`RenderedSheet.controls`), slicers and timelines
+in their styles (`RenderedSheet.slicers`, `RenderedSheet.timelines`), and sparklines in their cells
+(`RenderedSheet.sparklines`). HTML draws them as inline SVG; the other outputs leave them out and
+report them, and what a drawn object holds that the layout does not draw is reported too.
 
 ## Notes and threaded comments
 

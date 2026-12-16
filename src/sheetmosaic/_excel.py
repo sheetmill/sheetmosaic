@@ -524,7 +524,7 @@ def _picture_edges(
     spilled: int,
     notes: str = "off",
 ) -> tuple[list[Column], list[Column], list[Row], list[Row]]:
-    """Empty columns and rows past the range, at the default sizes, as far as objects reach.
+    """Empty columns and rows past the range, at the file's sizes, as far as objects reach.
 
     The pictures, the sparklines' cells (``_pass_sparklines.reach``), and under ``notes`` other than
     ``"off"`` the cells of notes and threads and the notes' anchored boxes the option draws
