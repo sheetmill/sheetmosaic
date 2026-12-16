@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-16
+
+Requires `xlrecalc>=0.18,<1`, `xlio==0.10.*` and `xlformat>=0.17,<1`.
+
 ### Added
 - Slicers and timelines: `Sheet.slicers` (`Slicer`, `SlicerItem`) and `Sheet.timelines`
   (`Timeline`, `TimelineLevel`), each with the states its cache stores, placed by the `excel`
@@ -100,6 +104,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `Image` or `None`, once an image part a book, reported as `picture.converted`, its failures as
   `picture.converter_error`. `PictureDraw.image` and `PictureDraw.crop` give the image and crop
   an output draws.
+
+### Changed
+- Requires xlformat 0.17 (`xlformat>=0.17,<1`), for the text in shapes' widths and lines and
+  `drawing_baselines`; xlio 0.10 (`xlio==0.10.*`), for the drawing readers (shapes, groups,
+  SmartArt, form controls, slicers, timelines and their styles); and xlrecalc 0.18
+  (`xlrecalc>=0.18,<1`).
 
 ### Fixed
 - On Windows, a workbook whose `showObjects` is `none` lost its pictures and reported none of its
@@ -1210,7 +1220,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.8.0...v0.9.0
