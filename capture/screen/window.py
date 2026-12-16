@@ -222,6 +222,10 @@ def is_marker(rgb: tuple[int, int, int]) -> bool:
     return r > 180 and b > 180 and g < 90  # tolerant: the capture is in the display's profile
 
 
+_ABOVE_235 = bytes(int(v > 235) for v in range(256))
+_BELOW_40 = bytes(int(v < 40) for v in range(256))
+
+
 def marker_boxes(image: png.Image) -> list[tuple[int, int, int, int]]:
     """Bounding boxes (x0, y0, x1, y1 inclusive) of marker-colored regions, left to right.
 
@@ -229,15 +233,23 @@ def marker_boxes(image: png.Image) -> list[tuple[int, int, int, int]]:
     apart in both directions).
     """
     xs: dict[int, list[int]] = {}
+    step = image.channels
     for y in range(image.height):
         row = image.rows[y]
-        step = image.channels
-        for x in range(image.width):
-            i = x * step
-            # FF00FF within a few units (the host's P3 display leaves 3 after sips): a gradient
-            # through magenta-like colors (red to blue peaks near 185, 0, 186) stays out
-            if row[i] > 235 and row[i + 2] > 235 and row[i + 1] < 40:
-                xs.setdefault(x, []).append(y)
+        # FF00FF within a few units (the host's P3 display leaves 3 after sips): a gradient
+        # through magenta-like colors (red to blue peaks near 185, 0, 186) stays out. Each
+        # channel's test as a byte a pixel, the three joined at once: most rows hold no marker.
+        red = int.from_bytes(row[0::step].translate(_ABOVE_235), "big")
+        green = int.from_bytes(row[1::step].translate(_BELOW_40), "big")
+        blue = int.from_bytes(row[2::step].translate(_ABOVE_235), "big")
+        hits = red & green & blue
+        if not hits:
+            continue
+        marked = hits.to_bytes(image.width, "big")
+        x = marked.find(1)
+        while x != -1:
+            xs.setdefault(x, []).append(y)
+            x = marked.find(1, x + 1)
     if not xs:
         return []
     columns = sorted(xs)

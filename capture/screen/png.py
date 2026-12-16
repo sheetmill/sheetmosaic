@@ -26,14 +26,6 @@ class Image:
         return row[i], row[i + 1], row[i + 2]
 
 
-def _paeth(a: int, b: int, c: int) -> int:
-    p = a + b - c
-    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
-    if pa <= pb and pa <= pc:
-        return a
-    return b if pb <= pc else c
-
-
 def read(path: str | Path) -> Image:
     data = Path(path).read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
@@ -58,32 +50,64 @@ def read(path: str | Path) -> Image:
         elif kind == b"IEND":
             break
     raw = zlib.decompress(b"".join(idat))
+    return Image(width, height, channels, _unfilter(raw, width, height, channels), profile)
+
+
+def _add(a: bytes, b: bytes, masks: tuple[int, int]) -> bytes:
+    """Each byte of ``a`` plus the same byte of ``b``, modulo 256 (no carry between bytes)."""
+    low, high = masks
+    x, y = int.from_bytes(a, "big"), int.from_bytes(b, "big")
+    return (((x & low) + (y & low)) ^ ((x ^ y) & high)).to_bytes(len(a), "big")
+
+
+def _unfilter(raw: bytes, width: int, height: int, channels: int) -> list[bytes]:
+    """The rows of pixels, each row's filter undone (PNG's five filter types).
+
+    Up and Sub add whole rows at once, as integers whose bytes do not carry into each other
+    (Sub as a running sum, in doubling steps); Average and Paeth go byte by byte.
+    """
     stride = width * channels
+    masks = (int.from_bytes(b"\x7f" * stride, "big"), int.from_bytes(b"\x80" * stride, "big"))
     rows: list[bytes] = []
-    prev = bytearray(stride)
+    prev = bytes(stride)
     i = 0
     for _ in range(height):
         kind = raw[i]
-        line = bytearray(raw[i + 1 : i + 1 + stride])
+        line = raw[i + 1 : i + 1 + stride]
         i += 1 + stride
-        if kind == 1:
+        if kind == 1:  # Sub
+            shift = channels
+            while shift < stride:
+                line = _add(line, bytes(shift) + line[:-shift], masks)
+                shift *= 2
+        elif kind == 2:  # Up
+            line = _add(line, prev, masks)
+        elif kind == 3:  # Average
+            out = bytearray(line)
+            for x in range(stride):
+                left = out[x - channels] if x >= channels else 0
+                out[x] = (out[x] + ((left + prev[x]) >> 1)) & 255
+            line = bytes(out)
+        elif kind == 4:  # Paeth: the first pixel's predictor is the byte above it
+            out = bytearray(line)
+            for x in range(min(channels, stride)):
+                out[x] = (out[x] + prev[x]) & 255
             for x in range(channels, stride):
-                line[x] = (line[x] + line[x - channels]) & 255
-        elif kind == 2:
-            for x in range(stride):
-                line[x] = (line[x] + prev[x]) & 255
-        elif kind == 3:
-            for x in range(stride):
-                left = line[x - channels] if x >= channels else 0
-                line[x] = (line[x] + ((left + prev[x]) >> 1)) & 255
-        elif kind == 4:
-            for x in range(stride):
-                left = line[x - channels] if x >= channels else 0
-                upleft = prev[x - channels] if x >= channels else 0
-                line[x] = (line[x] + _paeth(left, prev[x], upleft)) & 255
-        rows.append(bytes(line))
+                a, b, c = out[x - channels], prev[x], prev[x - channels]
+                pa, pb = abs(b - c), abs(a - c)
+                pc = abs(a + b - c - c)
+                if pa <= pb and pa <= pc:
+                    out[x] = (out[x] + a) & 255
+                elif pb <= pc:
+                    out[x] = (out[x] + b) & 255
+                else:
+                    out[x] = (out[x] + c) & 255
+            line = bytes(out)
+        else:
+            line = bytes(line)
+        rows.append(line)
         prev = line
-    return Image(width, height, channels, rows, profile)
+    return rows
 
 
 def write_crop(image: Image, box: tuple[int, int, int, int], path: str | Path) -> None:

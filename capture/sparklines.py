@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import sys
 import zipfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -247,12 +248,26 @@ def _role(pixel: tuple[int, ...], colors: dict[str, tuple[int, ...]]) -> str | N
     return best
 
 
+def roles(colors: dict[str, tuple[int, ...]]) -> Callable[[tuple[int, ...]], str | None]:
+    """``_role`` for ``colors``, remembered for each pixel: a capture repeats most of its pixels
+    (paper, gridlines, fills)."""
+    known: dict[tuple[int, ...], str | None] = {}
+
+    def role(pixel: tuple[int, ...]) -> str | None:
+        if pixel not in known:
+            known[pixel] = _role(pixel, colors)
+        return known[pixel]
+
+    return role
+
+
 def measure(cap: Any, cases: tuple[Case, ...] = CASES) -> list[dict[str, str]]:
     """Every case's record: each role's box and area, and the series' profile, in its cell."""
     from capture.picture_place import _gridline
 
     scale = cap.grid.scale_x or cap.grid.scale
     rgb = {role: tuple(int(c[k : k + 2], 16) for k in (0, 2, 4)) for role, c in ROLES.items()}
+    role_of = roles(rgb)
 
     def pt(value: float) -> str:
         return f"{round(value / scale, 3):g}"
@@ -265,7 +280,7 @@ def measure(cap: Any, cases: tuple[Case, ...] = CASES) -> list[dict[str, str]]:
         for y in range(top + 1, bottom):
             for x in range(left + 1, right):
                 pixel = cap.image.pixel(x, y)
-                role = _role(pixel, rgb)
+                role = role_of(pixel)
                 if role is not None:
                     found[role].append((x - left, y - top))
         record = {

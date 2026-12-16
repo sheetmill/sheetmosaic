@@ -163,11 +163,12 @@ def run() -> None:
 def measure(cap: Any) -> list[dict[str, str]]:
     """Every case's record: each role's box and area in its region."""
     from capture.picture_place import _gridline
-    from capture.sparklines import _role
+    from capture.sparklines import roles
 
     origin = cap.geometry["A1"]
     scale = cap.grid.scale_x or cap.grid.scale
     rgb = {role: tuple(int(c[k : k + 2], 16) for k in (0, 2, 4)) for role, c in ROLES.items()}
+    role_of = roles(rgb)
     records = []
     for k, case in enumerate(CASES):
         first, last = region(k)
@@ -178,7 +179,7 @@ def measure(cap: Any) -> list[dict[str, str]]:
         found: dict[str, list[tuple[int, int]]] = {role: [] for role in ROLES}
         for y in range(top, bottom):
             for x in range(left, right):
-                role = _role(cap.image.pixel(x, y), rgb)
+                role = role_of(cap.image.pixel(x, y))
                 if role is not None:
                     found[role].append((x, y))
         record = {"group": case.group, "case": case.name, "region": f"{first}:{last}"}

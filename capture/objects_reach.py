@@ -106,11 +106,12 @@ def build(folder: Path) -> list[Path]:
 def measure(cap: Any, window: str) -> list[dict[str, str]]:
     """The window's record: each role's box and area in the region."""
     from capture.picture_place import _gridline
-    from capture.sparklines import _role
+    from capture.sparklines import roles
 
     origin = cap.geometry["A1"]
     scale = cap.grid.scale_x or cap.grid.scale
     rgb = {role: _rgb(role) for role in ROLES}
+    role_of = roles(rgb)
     first, last = REGION
     left, top = _gridline(cap, first)
     right, bottom = round(cap.edge(last, "right")), round(cap.edge(last, "bottom"))
@@ -119,7 +120,7 @@ def measure(cap: Any, window: str) -> list[dict[str, str]]:
     found: dict[str, list[tuple[int, int]]] = {role: [] for role in ROLES}
     for y in range(top, bottom):
         for x in range(left, right):
-            role = _role(cap.image.pixel(x, y), rgb)
+            role = role_of(cap.image.pixel(x, y))
             if role is not None:
                 found[role].append((x, y))
     record = {"window": window, "region": f"{first}:{last}"}
