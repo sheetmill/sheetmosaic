@@ -189,8 +189,18 @@ def snapped(bx, by, platform):
             (right - left) / suite.BOX[0], (bottom - top) / suite.BOX[1])  # fmt: skip
 
 
+_COMPARED = {}
+
+
 def compared(platform):
-    """Each filled shape's outline offset and each outlined shape's missed share."""
+    """Each filled shape's outline offset and each outlined shape's missed share (worked out
+    once a platform: two tests read it)."""
+    if platform not in _COMPARED:
+        _COMPARED[platform] = _compare(platform)
+    return _COMPARED[platform]
+
+
+def _compare(platform):
     regions, corners = captured(platform)
     predicted = {}
     for key, (bx, by) in corners.items():
@@ -200,10 +210,11 @@ def compared(platform):
         cx, cy, sx, sy = snapped(bx, by, platform)
         predicted[key] = (look, paths(name, *suite.BOX, written), cx, cy, sx, sy)
     shifts = collections.defaultdict(list)
+    shaded = {}
     for key, (look, found, cx, cy, sx, sy) in predicted.items():
         if look == "fill":
             grid = regions[key]
-            mine = _shaded(found, sx, sy, cx, cy, len(grid[0]), len(grid))
+            mine = shaded[key] = _shaded(found, sx, sy, cx, cy, len(grid[0]), len(grid))
             (ax, ay), (mx, my) = _centroid(grid), _centroid(mine)
             shifts[key[0]].append((ax - mx, ay - my))
     shift = {w: (statistics.median(s[0] for s in found), statistics.median(s[1] for s in found))
@@ -213,7 +224,7 @@ def compared(platform):
         grid = regions[key]
         if look == "fill":
             moved = _rings(found, sx, sy, cx, cy)
-            mine = _shaded(found, sx, sy, cx, cy, len(grid[0]), len(grid))
+            mine = shaded[key]
             difference = sum(
                 abs(a - b)
                 for r1, r2 in zip(grid, mine, strict=False)

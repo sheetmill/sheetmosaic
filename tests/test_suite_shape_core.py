@@ -97,9 +97,11 @@ def shown(rendered, region, platform):
             canvas.draw(draw)
     rgb = {role: tuple(int(c[k : k + 2], 16) for k in (0, 2, 4)) for role, c in suite.ROLES.items()}
     found: dict[str, list[tuple[int, int]]] = {role: [] for role in rgb}
+    roles: dict[tuple[int, ...], str | None] = {}  # most pixels repeat: paper, grid, a fill
     for j, line in enumerate(canvas.pixels):
         for i, pixel in enumerate(line):
-            role = _role(tuple(round(v) for v in pixel), rgb)
+            key = tuple(map(round, pixel))
+            role = roles[key] if key in roles else roles.setdefault(key, _role(key, rgb))
             if role is not None:
                 found[role].append((i, j))
     out = {}

@@ -132,8 +132,18 @@ def _box(grid, colors=COLORS):
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def compared(built, platform, colors=COLORS):
-    """Each case's (count error, colors' pixels, box's largest edge error or ``None``)."""
+_DRAWN = {}
+
+
+def drawn(built, platform):
+    """Each case's pixels as drawn here and as captured, as hex colors (drawn once a platform)."""
+    key = (id(built), platform)
+    if key not in _DRAWN:
+        _DRAWN[key] = _draw(built, platform)
+    return _DRAWN[key]
+
+
+def _draw(built, platform):
     scale = SCALE[platform]
     regions = captured(platform)
     found = {}
@@ -163,15 +173,24 @@ def compared(built, platform, colors=COLORS):
                 elif hasattr(item, "shape") and item.shape.name.startswith(case.name):
                     canvas.draw(item)
 
-            mine = [["".join(f"{round(v):02X}" for v in p) for p in row] for row in canvas.pixels]
-            counted = collections.Counter(c for row in mine for c in row)
-            seen = collections.Counter(c for row in theirs for c in row)
-            error = sum(abs(counted[c] - seen[c]) for c in colors)
-            a, b = _box(mine, colors), _box(theirs, colors)
-            edge = max(abs(p - q) for p, q in zip(a, b, strict=True)) if a and b else None
-            if (a is None) != (b is None):
-                edge = -1  # drawn by one of them only
-            found[(window, case.name)] = (error, sum(seen[c] for c in colors), edge)
+            hexed = "{:02X}".format
+            mine = [["".join(map(hexed, map(round, p))) for p in row] for row in canvas.pixels]
+            found[(window, case.name)] = (mine, theirs)
+    return found
+
+
+def compared(built, platform, colors=COLORS):
+    """Each case's (count error, colors' pixels, box's largest edge error or ``None``)."""
+    found = {}
+    for key, (mine, theirs) in drawn(built, platform).items():
+        counted = collections.Counter(c for row in mine for c in row)
+        seen = collections.Counter(c for row in theirs for c in row)
+        error = sum(abs(counted[c] - seen[c]) for c in colors)
+        a, b = _box(mine, colors), _box(theirs, colors)
+        edge = max(abs(p - q) for p, q in zip(a, b, strict=True)) if a and b else None
+        if (a is None) != (b is None):
+            edge = -1  # drawn by one of them only
+        found[key] = (error, sum(seen[c] for c in colors), edge)
     return found
 
 
