@@ -1,5 +1,6 @@
 """The watchdog itself: a run past its limit is stopped, quickly, and said to be."""
 
+import contextlib
 import os
 import signal
 import subprocess
@@ -118,3 +119,163 @@ def test_the_session_watcher_does_not_hold_a_caller_s_pipe():
     )
     assert result.returncode == 0
     assert time.monotonic() - started < 10
+
+
+# The sizes: read directly (libproc on macOS, /proc on Linux), the figure ps reports.
+
+HOLDS = (
+    "import subprocess, sys, time\n"
+    "b = bytearray(200 << 20); b[::4096] = b'x' * len(b[::4096])\n"
+    "other = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+    "print('ready', other.pid, flush=True); time.sleep(60)\n"
+)
+
+
+def _ps_rss(pid):
+    out = subprocess.run(["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True)
+    return int(out.stdout.split()[0]) * 1024
+
+
+@pytest.fixture
+def holding():
+    """A group of its own: a process holding 200 MB and a second one it started."""
+    from tests import watchdog
+
+    if watchdog._reader() is None:
+        pytest.skip("no direct read on this system")
+    process = subprocess.Popen(
+        [sys.executable, "-c", HOLDS], stdout=subprocess.PIPE, text=True, start_new_session=True
+    )
+    try:
+        line = process.stdout.readline().split()
+        assert line[0] == "ready"
+        yield process.pid, int(line[1])
+    finally:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+
+
+def _steady(read, ps):
+    """``read()`` between two equal ``ps()``: the sizes did not move meanwhile."""
+    for _ in range(20):
+        before, found, after = ps(), read(), ps()
+        if before == after:
+            return found, before
+        time.sleep(0.05)
+    pytest.fail("the sizes kept moving")
+
+
+def test_the_direct_read_gives_each_process_s_size_as_ps_does(holding):
+    from tests import watchdog
+
+    direct = watchdog._reader()
+    for pid in holding:
+        found, ps = _steady(lambda pid=pid: direct.process(pid), lambda pid=pid: _ps_rss(pid))
+        assert found // 1024 * 1024 == ps, (direct.name, pid, found, ps)
+    big, _ = _steady(lambda: direct.process(holding[0]), lambda: _ps_rss(holding[0]))
+    assert big > 200 << 20
+
+
+def test_the_direct_read_sums_the_group_as_ps_does(holding):
+    # ps gives each process's size in whole KiB: the group's sum within a KiB a member.
+    from tests import watchdog
+
+    direct = watchdog._reader()
+    found, ps = _steady(lambda: direct.group(holding[0]), lambda: watchdog._ps_group(holding[0]))
+    assert 0 <= found - ps < 1024 * len(holding), (direct.name, found, ps)
+    assert watchdog._sample(holding[0])[1] == direct.name
+
+
+def test_a_gone_process_and_group_read_as_gone(holding):
+    from tests import watchdog
+
+    direct = watchdog._reader()
+    process = subprocess.Popen([sys.executable, "-c", "pass"], start_new_session=True)
+    process.wait()
+    assert direct.process(process.pid) is None
+    assert direct.group(process.pid) == 0
+
+
+def test_an_exited_process_not_yet_reaped_reads_as_gone():
+    from tests import watchdog
+
+    process = subprocess.Popen([sys.executable, "-c", "pass"])
+    deadline = time.monotonic() + 10
+    while watchdog._process(process.pid) is not None:  # a zombie until waited for
+        assert time.monotonic() < deadline, "an exited process still read as running"
+        time.sleep(0.05)
+    process.wait()
+
+
+@pytest.fixture(params=["direct", "ps"])
+def sampler(request, monkeypatch):
+    """Each test using it runs with the direct read, then with ps forced (WATCHDOG_SAMPLER)."""
+    from tests import watchdog
+
+    if request.param == "ps":
+        monkeypatch.setenv("WATCHDOG_SAMPLER", "ps")
+        return "ps"
+    direct = watchdog._reader()
+    if direct is None:
+        pytest.skip("no direct read on this system")
+    return direct.name
+
+
+def test_a_command_past_the_limit_is_killed_whichever_read(sampler):
+    code = (
+        "import time\nheld = []\nfor _ in range(16):\n"
+        "    b = bytearray(64 << 20); b[::4096] = b'x' * len(b[::4096]); held.append(b)\n"
+        "    time.sleep(0.05)\ntime.sleep(60)\nprint('done')"
+    )
+    result = run([sys.executable, "-c", code], limit=GIB // 8)
+    assert result.killed.startswith("used")
+    assert result.killed.endswith(f"(sizes read by {sampler})")
+    assert result.sampler == sampler
+
+
+def test_a_child_past_one_gib_is_killed_whichever_read(sampler):
+    # The test limit itself (TEST_LIMIT, 1 GiB): a child holding 1.25 GiB fails its test.
+    from tests.watchdog import TEST_LIMIT
+
+    assert TEST_LIMIT == GIB
+    with pytest.raises(
+        AssertionError, match=rf"past the limit of 1\.0 GiB \(sizes read by {sampler}"
+    ):
+        in_child(allocate, 1.25)
+
+
+def test_a_failing_direct_read_falls_back_to_ps(monkeypatch):
+    from tests import watchdog
+
+    class Broken:
+        name = "broken"
+
+        def group(self, group):
+            raise OSError("no answer")
+
+        def process(self, pid):
+            raise OSError("no answer")
+
+    monkeypatch.setattr(watchdog, "_DIRECT", [Broken()])
+    result = run([sys.executable, "-c", "import time; time.sleep(0.2)"])
+    assert result.sampler == "ps"
+    assert watchdog._process(os.getpid()) > 0
+
+
+def test_the_session_watcher_kills_a_run_past_its_limit_whichever_read(sampler, tmp_path):
+    # watch_session's loop (the 4 GiB limit for a whole run), at a smaller limit: the process it
+    # watches is killed once it holds more.
+    from tests import watchdog
+
+    code = (
+        "import time\nb = bytearray(256 << 20); b[::4096] = b'x' * len(b[::4096])\ntime.sleep(60)\n"
+    )
+    process = subprocess.Popen([sys.executable, "-c", code], stderr=subprocess.DEVNULL)
+    try:
+        watchdog._watch_process(process.pid, GIB // 8)
+        assert process.wait(timeout=10) == -signal.SIGKILL
+    finally:
+        with contextlib.suppress(ProcessLookupError):
+            process.kill()
+        process.wait()
+    assert watchdog.LIMIT == 4 * GIB
