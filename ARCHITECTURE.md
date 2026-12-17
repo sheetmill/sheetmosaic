@@ -2935,13 +2935,18 @@ on one sheet changes what another shows. A range without formulas asks nothing, 
 every cached value without an engine: the loader is let go and has compiled nothing.
 Otherwise one engine per `Book`, taken from the loader on first use (`Loader.workbook`), gives
 the value of each formula cell of the range and of each cell an array formula or data table
-fills there, and its status (`Workbook.status`: computed, or the file's value kept, and why). It
-computes a cell when it is asked for, and reads only the sheets that cell's evaluation reaches; a
+fills there, and its status (`Workbook.status`: computed, or the file's value kept, and why).
+The range's values are read in one call, `Workbook.values_at`, which evaluates their stale
+precedents in one pass and gives each the value reading the cells in turn in the same order
+would; should it raise, the cells are read one by one (`Workbook.value`), so that each failing
+cell keeps its own error. Each status is read after every value, so the report's passes run
+once. The engine computes what is asked for, and reads only the sheets that evaluation reaches; a
 sheet no value reaches is not read for it. The loader stays while the book is open, so a sheet
 the book reads later is recorded as it is read; a sheet the engine read first is read from the
-file again when the book reads it. Read cell by cell, values differ from a whole recalculation's
-in two ways only (xlrecalc's `Workbook.value`): the draws of `RAND` and the other random
-functions follow the order cells are read in, and a step limit counts each read apart.
+file again when the book reads it. Read so, in one pass or cell by cell, values differ from a
+whole recalculation's in two ways only (xlrecalc's `Workbook.value` and `Workbook.values_at`):
+the draws of `RAND` and the other random functions follow the order cells are read in, and a
+step limit counts each read apart (the one pass gives each read its own allowance of steps).
 xlrecalc is given the open workbook, not the file's path, so `CELL("filename")` shows empty text
 where Excel shows the file's path (a known deviation, not reported).
 
@@ -2963,8 +2968,8 @@ the book's order by `bench/read.py`, best of three, each in a fresh process, the
 average of about 6): 40.3 s and 784 MiB under `"excel"`, 40.3 s and 795 MiB under `"full"`,
 39.8 s and 793 MiB under `"off"`. The modes differ by less than the runs vary (about 5 %): nine
 formulas over sheets the reader reads anyway cost nothing measurable, and no sheet is read twice.
-The run compares the modes; §5.2 gives the reader's current time and memory, §5.4 its traced
-peak. Formulas that are computed cost time: against the same
+The run compares the modes; §5.2 gives the reader's time and memory as last measured, with the
+versions it names, §5.4 its traced peak. Formulas that are computed cost time: against the same
 reader without recalculation (`fc1e731`), measured together on a quiet machine, the highest peak
 of three, the tree at `ddf2532`, a workbook openpyxl wrote, 100,000 rows of 4 formulas with no
 values, took 2.7 s and 178 MiB without, 7.7 s and 314 MiB with, nearly all of it computing

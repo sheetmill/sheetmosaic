@@ -921,7 +921,7 @@ class Book:
                 return error
 
         # In one pass (xlrecalc's values_at: the values reading the cells in turn gives, in the
-        # same order); a cell read one by one ran a pass of its own. Should the pass raise, the
+        # same order); a cell read one by one runs a pass of its own. Should the pass raise, the
         # cells are read one by one, so that each failing cell keeps its own error.
         wanted = list(places())
         try:

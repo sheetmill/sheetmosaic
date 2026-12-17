@@ -565,7 +565,7 @@ class _Fonts:
 
 _MEMO_SIZE = 1 << 16
 """Formatted results a ``_Formatter`` keeps before it starts again: most cells of a sheet repeat
-another's value, format and font (two thirds of the calls in a sample of the corpus)."""
+another's value, format and font."""
 
 
 class _Formatter:
