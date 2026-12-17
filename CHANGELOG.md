@@ -7,16 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-17
+
 ### Changed
-- Faster layouts: a layout formats each distinct value, number format, width and font once and
-  reuses the result for the cells that repeat it (two thirds of the cells in a sample of real
-  workbooks), and looking a cell up in a sheet tests its position directly. What a layout
-  shows is unchanged.
+- Faster layouts of large sheets: a layout formats each distinct value once for each number
+  format, width and font, and reuses the result for every cell that repeats it; looking a cell
+  up in a sheet is cheaper too. What a layout shows is unchanged. While a layout is built it
+  keeps those results in memory, at most 65,536 of them (it starts again past that), and lets
+  them go when it is done.
 - Faster reading of workbooks whose formulas are computed on opening: the values of a sheet's
   formula cells are read from xlrecalc in one pass (`Workbook.values_at`) instead of one pass
-  for each cell, which on a workbook of many formulas over long chains took most of the time
-  (one of the corpus's workbooks read in about a tenth of the time). The values are the same,
-  in the same order; should the pass fail, the cells are read one by one as before.
+  for each cell. The values are the same, in the same order; should the pass fail, the cells
+  are read one by one as before.
 
 ## [0.12.0] - 2026-12-16
 
@@ -1231,7 +1233,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.1...HEAD
+[0.12.1]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.9.0...v0.10.0
