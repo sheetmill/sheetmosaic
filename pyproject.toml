@@ -13,8 +13,8 @@ authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
   "xlformat>=0.17,<1",
-  "xlio==0.10.*",
-  "xlrecalc>=0.18,<1",
+  "xlio==0.11.*",
+  "xlrecalc>=0.19,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [

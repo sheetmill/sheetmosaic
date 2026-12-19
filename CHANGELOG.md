@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Requires `xlio==0.11.*` (before, `0.10.*`) and `xlrecalc>=0.19,<1` (before, `>=0.18`), so that
+  sheetmosaic installs beside xlrecalc 0.19, which needs xlio 0.11. What sheetmosaic shows is
+  unchanged.
+
 ## [0.12.1] - 2026-12-17
 
 ### Changed
