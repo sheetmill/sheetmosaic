@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.12.2] - 2026-12-19
+
 ### Changed
 - Requires `xlio==0.11.*` (before, `0.10.*`) and `xlrecalc>=0.19,<1` (before, `>=0.18`), so that
   sheetmosaic installs beside xlrecalc 0.19, which needs xlio 0.11. What sheetmosaic shows is
@@ -1238,7 +1240,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.2...HEAD
+[0.12.2]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.10.0...v0.11.0
