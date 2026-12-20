@@ -110,6 +110,10 @@ def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
     files = [json.loads(line)["file"] for line in out.read_text().splitlines()]
     assert [f for i, f in enumerate(files) if i == 0 or f != files[i - 1]] == paths
     assert not list(tmp_path.glob("out.jsonl.*"))
+    # each chunk's peak, as the watchdog read it: here a chunk is one workbook
+    peaks = [line.split("\t") for line in (tmp_path / "out.peaks.tsv").read_text().splitlines()]
+    assert sorted(row[3] for row in peaks) == sorted(paths)
+    assert all(int(row[0]) > 0 and row[2] == "1" and row[4] == "ok" for row in peaks)
 
 
 def test_a_sweep_in_the_times_order_writes_the_same_records(tmp_path, monkeypatch):

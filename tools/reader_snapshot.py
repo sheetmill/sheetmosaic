@@ -29,8 +29,11 @@ holds each workbook's records at its place in LIST. ``OUT``'s ``.times.tsv`` (``
 ``a.times.tsv``) holds each workbook's seconds and path: given to the next sweep as TIMES, it
 takes the workbooks longest first, one past B seconds (default 20) in a chunk of its own and the
 others packed up to B seconds, so that a slow workbook holds no others behind it; the output is
-the same file in any order. Set N so that N times a worker's peak (its largest workbook's) stays
-well under the machine's memory. Each read is bounded by ``max_cells`` (2,000,000)
+the same file in any order. ``OUT``'s ``.peaks.tsv`` holds each chunk's peak resident size in
+MiB, as the watchdog read it, its seconds, its number of workbooks, its first workbook and how it
+ended (``ok``, or why it was stopped), in the order the chunks ran, and the largest is printed:
+with C = 1 that is each workbook's peak. Set N so that N times a worker's peak (its largest
+workbook's) stays well under the machine's memory. Each read is bounded by ``max_cells`` (2,000,000)
 besides. ``snap LIST OUT [START STOP]`` snapshots lines START to STOP of LIST; ``diff A B
 [EXAMPLES] [--known FILE]`` prints how many records differ in each field, with a few examples of
 each, then every record of B that raises, by error type (``raises``), and exits 1 if a crash, an
@@ -61,6 +64,7 @@ import json
 import os
 import random
 import sys
+import time
 import warnings
 from collections.abc import Iterable
 from pathlib import Path
@@ -367,12 +371,20 @@ def sweep(
             Path(part + suffix).unlink(missing_ok=True)
     os.environ["PYTHONPATH"] = os.path.abspath(source)  # the children read this sheetmosaic
 
+    peaks: list[str] = []
+
     def one(k: int) -> str | None:
         Path(parts[k] + ".list").write_text("".join(paths[i] + "\n" for i in chunks[k]))
         command = [sys.executable, os.path.abspath(__file__), "snap",
                    os.path.abspath(parts[k] + ".list"), os.path.abspath(parts[k]),
                    "--index", os.path.abspath(parts[k] + ".index")]  # fmt: skip
+        start = time.monotonic()
         result = run(command, limit=int(limit_gib * GIB), seconds=seconds, capture=True)
+        ended = result.killed or (f"rc={result.returncode}" if result.returncode else "ok")
+        peaks.append(  # one append a chunk: whole lines, whatever the threads' order
+            f"{result.peak >> 20}\t{time.monotonic() - start:.1f}\t{len(chunks[k])}\t"
+            f"{paths[chunks[k][0]]}\t{ended}\n"
+        )
         if result.killed or result.returncode:
             why, at = result.killed or result.returncode, chunks[k]
             if at == list(range(at[0], at[-1] + 1)):
@@ -403,6 +415,10 @@ def sweep(
     with open(out, "w", encoding="utf-8") as joined:
         for lines in placed:
             joined.writelines(lines)
+    Path(out).with_suffix(".peaks.tsv").write_text("".join(peaks))
+    if peaks:
+        top = max(peaks, key=lambda line: int(line.split("\t", 1)[0])).split("\t")
+        print(f"largest chunk peak {top[0]} MiB ({top[2]} workbooks from {top[3]})")
     times = Path(out).with_suffix(".times.tsv")
     times.write_text("".join(f"{t}\t{p}\n" for t, p in zip(spent, paths, strict=True) if t))
     if failures:
