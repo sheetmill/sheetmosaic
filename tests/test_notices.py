@@ -572,6 +572,9 @@ def test_extension_uris_are_compared_as_excel_compares_them(tmp_path):
     # Sparklines are read and drawn (Sheet.sparkline_groups), not reported, under any case.
     assert sheet_with("{05c60535-1f16-4fd2-b633-f4f36f0b64e0}") == set()
     assert sheet_with("{CCE6A557-97BC-4b89-ADB6-D9C93CAAB3DF}") == set()  # validation
+    # Excel for Mac 2011's page layout view state, which the sheet view's own attribute repeats
+    assert sheet_with("{64002731-A6B0-56B0-2670-7721B7C09600}") == set()
+    assert sheet_with("http://schemas.microsoft.com/office/mac/excel/2008/main") == set()
     assert sheet_with("{11111111-2222-3333-4444-555555555555}") == {"sheet.unknown_extension"}
 
 

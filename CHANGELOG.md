@@ -16,6 +16,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   code is suppressed.
 
 ### Fixed
+- Excel for Mac 2011's page layout view state, a sheet extension under the URI
+  `{64002731-A6B0-56B0-2670-7721B7C09600}` or `http://schemas.microsoft.com/office/mac/excel/2008/main`,
+  is no longer reported as an unrecognized extension: the sheet view states the same view, which
+  is reported as before.
 - A workbook without a styles part, as some writers make, is read in the default format instead
   of being refused.
 - A workbook in the Strict form of the file format (ISO/IEC 29500 Strict, which Excel opens and

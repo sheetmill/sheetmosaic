@@ -133,6 +133,12 @@ _URIS_ANY_CASE: dict[str, str | None] = {
     "{FC87AEE6-9EDD-4A0A-B7FB-166176984837}": None,
     "{01252117-D84E-4E92-8308-4BE1C098FCBB}": None,
     "{F7C9EE02-42E1-4005-9D12-6889AFFD525C}": None,
+    # Excel for Mac 2011's page layout view state, <mx:PLV Mode OnePage WScale> in the namespace
+    # http://schemas.microsoft.com/office/mac/excel/2008/main, under either URI. The sheet view's
+    # own view="pageLayout" says the same (view.page_layout); that Excel ignores PLV where the
+    # two disagree is unverified (no capture in this repository yet).
+    "{64002731-A6B0-56B0-2670-7721B7C09600}": None,
+    "HTTP://SCHEMAS.MICROSOFT.COM/OFFICE/MAC/EXCEL/2008/MAIN": None,
 }
 
 _SHEET_KINDS = (

@@ -77,6 +77,7 @@ LABELS: dict[str, tuple[str, ...]] = {
     "src/sheetmosaic/_detect.py": (
         "# are matched ignoring case (unverified), so that none is missed: the suite extensions "
         "settles",
+        "# two disagree is unverified (no capture in this repository yet).",
     ),
     "src/sheetmosaic/_excel.py": (
         "in whole pixels at 8, 9 and 11 pt); rich text by :func:`_upright_height` (unverified).",
