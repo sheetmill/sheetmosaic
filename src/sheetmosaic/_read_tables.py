@@ -31,6 +31,7 @@ from sheetmosaic._table_model import (
 )
 
 _MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+_STRICT_MAIN = "{http://purl.oclc.org/ooxml/spreadsheetml/main}"  # ISO/IEC 29500 Strict
 _UNDERLINES = frozenset({"single", "double", "singleAccounting", "doubleAccounting", "none"})
 
 
@@ -233,4 +234,4 @@ def _fill(part: Any, context: Context, gradients: bool) -> Fill | None:
 def _children(element: Any) -> set[str]:
     if element is None:
         return set()
-    return {child.tag.removeprefix(_MAIN) for child in element}
+    return {child.tag.removeprefix(_MAIN).removeprefix(_STRICT_MAIN) for child in element}

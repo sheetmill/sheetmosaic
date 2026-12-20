@@ -112,3 +112,39 @@ def test_a_strict_workbook_is_read_as_its_transitional_form(tmp_path):
         [c.value for c in row] for row in plain.cells
     ]
     assert sheet.notices == plain.notices
+
+
+def test_a_strict_workbooks_formats_print_areas_and_breaks_read_as_its_transitional_forms(
+    tmp_path,
+):
+    # A differential format's font is read from its XML children, whose Strict names differ;
+    # print areas and breaks come through the reader, which takes either form.
+    from openpyxl.formatting.rule import CellIsRule
+    from openpyxl.styles import Font
+    from openpyxl.worksheet.pagebreak import Break
+
+    def build(folder):
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        for row in range(1, 6):
+            ws.cell(row, 1, row)
+        rule = CellIsRule(operator="greaterThan", formula=["2"], font=Font(bold=True, i=True))
+        ws.conditional_formatting.add("A1:A5", rule)
+        ws.print_area = "A1:A4"
+        ws.row_breaks.append(Break(id=2))
+        return save(wb, folder / "book.xlsx")
+
+    strict = tmp_path / "strict"
+    strict.mkdir()
+    path = _repacked(
+        build(strict),
+        lambda name, data: _TRANSITIONAL.sub(rb"http://purl.oclc.org/ooxml/\1/", data),
+    )
+    for source in (build(tmp_path), path):
+        sheet = sheetmosaic.read(source)
+        fonts = [c.display_style.font for c in sheet.layout("excel").rows[3].cells[:1]]
+        assert [(f.bold, f.italic) for f in fonts] == [(True, True)], source
+        assert (sheet.print_areas, sheet.row_breaks) == (
+            (sheetmosaic.CellRange.parse("A1:A4"),),
+            (2,),
+        )

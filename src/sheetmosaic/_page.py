@@ -13,7 +13,6 @@ import xlio
 
 from sheetmosaic._model import CellRange
 
-_MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 MAX_ROW = 1_048_576
 MAX_COLUMN = 16_384
 _COLUMN = re.compile(r"^\$?([A-Za-z]{1,3})$")
