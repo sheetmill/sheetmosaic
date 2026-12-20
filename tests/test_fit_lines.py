@@ -63,3 +63,20 @@ def test_a_line_in_the_band_is_fitted_as_two():
         font = xlformat.Font("Calibri", 11)
         assert _fit_lines("bbbb cccc", 48.0, font, font) == 2
         assert _fit_lines("bbbb ccc", 48.0, font, font) == 1
+
+
+def test_a_line_that_fits_is_not_measured_again_character_by_character():
+    # Only a word wider than the budget is broken between characters; a paragraph of short words
+    # costs about one measurement a word, not one for every character of its line after each.
+    text = " ".join(["word"] * 300)
+    calls = []
+
+    def width(a, b):
+        calls.append((a, b))
+        return 5.0 * (b - a)
+
+    lines = wrap(text, 400.0, width)
+    assert [b - a for a, b in lines[:-1]] == [79] * (len(lines) - 1)
+    assert len(calls) < 3 * 300
+    long = wrap("x" * 250, 400.0, width)  # one word wider than the budget, broken at 80
+    assert [b - a for a, b in long] == [80, 80, 80, 10]

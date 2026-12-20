@@ -41,9 +41,10 @@ def wrap(
             elif end == start:
                 start = word_start
             end = word_end
-            while end - start > 1:
-                # the most characters from the line's start that fit, at least one; grown from
-                # the start, so a long word costs its lines' lengths, not its own
+            while end - start > 1 and width(start, end) > budget:
+                # a word wider than the budget: the most characters from the line's start that
+                # fit, at least one; grown from the start, so a long word costs its lines'
+                # lengths, not its own. A line that fits is not measured again.
                 cut = 1
                 while start + cut < end and width(start, start + cut + 1) <= budget:
                     cut += 1

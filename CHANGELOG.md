@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `NotShownWarning` from `render(..., "html")` and fails `--strict` with HTML output, unless the
   code is suppressed.
 
+### Changed
+- Faster layouts of wrapped text: a line that fits is no longer measured again character by
+  character after each word, which made a long wrapped paragraph cost about its words times its
+  lines' length in measurements, each an autofit measurement for text outside ASCII. The lines
+  are unchanged.
+
 ### Fixed
 - Excel for Mac 2011's page layout view state, a sheet extension under the URI
   `{64002731-A6B0-56B0-2670-7721B7C09600}` or `http://schemas.microsoft.com/office/mac/excel/2008/main`,
