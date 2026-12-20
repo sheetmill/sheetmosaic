@@ -93,6 +93,7 @@ LABELS: dict[str, tuple[str, ...]] = {
     "src/sheetmosaic/_read.py": (
         "(unverified, no capture in this repository yet: Excel writes every run of a note it",
         "``windows/font_faces``, ``windows/font_aptos``; Excel's own test is unverified, as the",
+        "# draws in is unverified: no capture in this repository yet).",
     ),
     "src/sheetmosaic/_rows.py": (
         "20 px and 15.7 pt, 20.93 px, is 21; 32 pt is 42 px). The exact ``c`` is unverified, "

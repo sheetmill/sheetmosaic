@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A workbook without a styles part, as some writers make, is read in the default format instead
+  of being refused.
+
 ## [0.12.2] - 2026-12-19
 
 ### Changed

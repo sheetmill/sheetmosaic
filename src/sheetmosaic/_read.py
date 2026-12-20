@@ -1169,8 +1169,12 @@ class Book:
         found = self._styles.get(index)
         if found is None:
             assert self._book is not None
-            # An index past the cell formats raises IndexError: the sheet is unreadable.
-            cell_format = self._book.styles.cell_formats[index]
+            # An index past the cell formats raises IndexError: the sheet is unreadable. A
+            # workbook without a styles part has no cell formats: its cells, which name none
+            # (index 0), take the default format (Excel opens such a file; the face it then
+            # draws in is unverified: no capture in this repository yet).
+            formats = self._book.styles.cell_formats
+            cell_format = formats[index] if formats or index else xlio.CellFormat()
             cut = cell_format.font_id >= self._cut()
             self._cut_styles[index] = cut
             code = cell_format.number_format
