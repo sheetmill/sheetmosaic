@@ -3201,7 +3201,11 @@ points.
   Calibri's file); bold, italic and bold italic within 2.5 pt in Calibri. No free font is known
   to be metric-compatible with Aptos Narrow, so its runs are not corrected. Windows pages are
   spaced the same way, to their own widths; the measurements below are of `platform="mac"`
-  pages only.
+  pages only. A run the page does not space (any other face, a character outside printable
+  ASCII, one such span of rich text) is drawn in its face's own widths, which can pass the cell's
+  edge where Excel's text ends inside it; the census reports its cells as `font.spacing`
+  (approximated in HTML; the character outputs lay out no runs), the rule being
+  `_text_model.spaced`, which the page's spacing uses too.
 - **Fonts.** Calibri text uses `'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback',
   sans-serif`. `sheetmosaic-calibri` is an `@font-face` whose only sources are a locally installed
   Calibri or Carlito, so the Calibri spacing lands on Calibri's glyphs. On most machines neither

@@ -8,6 +8,17 @@ from typing import Literal, TypeAlias
 TextRuleKind: TypeAlias = Literal["underline", "strike"]
 TextDirection: TypeAlias = Literal["ltr", "rtl"]
 
+_PRINTABLE = frozenset(map(chr, range(32, 127)))
+
+
+def spaced(face: str, text: str) -> bool:
+    """Whether HTML spaces a run of ``text`` in ``face`` to Excel's width (§7.3).
+
+    Only Calibri text of printable ASCII is spaced, from Carlito's advances; text in any other face,
+    or with another character, is drawn in its face's own widths (``font.spacing``).
+    """
+    return face.lower() == "calibri" and bool(text) and _PRINTABLE.issuperset(text)
+
 
 @dataclass(frozen=True, slots=True)
 class TextRule:

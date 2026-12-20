@@ -16,7 +16,7 @@ from sheetmosaic._carlito import ADVANCES, FIRST, UNITS_PER_EM
 from sheetmosaic._model import Font, one_line
 from sheetmosaic._rendered import TextRun
 from sheetmosaic._runs_model import TextSpan
-from sheetmosaic._text_model import TextRule
+from sheetmosaic._text_model import TextRule, spaced
 from sheetmosaic.backends.html._css import _ASCENT, _BASELINE, _CALIBRI, _DESCENT
 
 if TYPE_CHECKING:
@@ -34,8 +34,7 @@ def run(page: Page, run: TextRun) -> str:
     # A Calibri run spaced to Excel's width that lies inside its clip window needs no clip.
     inside = (
         not run.angle
-        and run.font.name.lower() == "calibri"
-        and not run.text.strip(_PRINTABLE)  # spaced from the Carlito table
+        and spaced(run.font.name, run.text)  # spaced from the Carlito table
         and left <= run.x
         and run.x + run.width <= right
         and top <= run.y - _ASCENT * size
@@ -78,9 +77,6 @@ def run(page: Page, run: TextRun) -> str:
         f'<span class="sm-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
         f'height:{y1 - y0}px">{span}</span>'
     ) + _below(page, run, lambda rule: run.color)
-
-
-_PRINTABLE = "".join(chr(code) for code in range(32, 127))
 
 
 def _number(value: float) -> str:
@@ -157,15 +153,10 @@ def _spacing(font: Font, text: str, width: float, scale: float) -> float:
     printable ASCII is corrected. ``width`` is Excel's width of ``text`` on the sheet's platform
     (xlformat's ``text_width``), drawn at ``scale`` times the font's size.
     """
-    if font.name.lower() != "calibri" or not text:
+    if not spaced(font.name, text):
         return 0.0
     table = ADVANCES[_style(font)]
-    total = 0
-    for char in text:
-        k = ord(char) - FIRST
-        if not 0 <= k < len(table):
-            return 0.0
-        total += table[k]
+    total = sum(table[ord(char) - FIRST] for char in text)
     own = total * font.size * scale / UNITS_PER_EM
     return (width - own) / len(text)
 

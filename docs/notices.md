@@ -13,6 +13,7 @@ one is reported by the outputs that leave it out or approximate it.
 | code | feature | level |
 |---|---|---|
 | `font.name` | font names | cells |
+| `font.spacing` | letter spacing | cells |
 | `font.size` | font sizes | cells |
 | `font.bold` | bold text | cells |
 | `font.italic` | italic text | cells |

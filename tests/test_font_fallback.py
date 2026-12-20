@@ -124,14 +124,21 @@ def test_a_fallback_alone_issues_no_warning_and_passes_strict(tmp_path):
 
     from sheetmosaic import cli
 
+    # The page also draws Univers text in its own widths (font.spacing, approximated), which
+    # warns; the fallback alone is what is tested, with that notice set aside.
     path = _book(tmp_path, name="Univers", sz=10, family=1)
-    assert [n.outcome for n in sheetmosaic.notices(path, "html", platform="windows")] == [
-        "substituted"
+    found = sheetmosaic.notices(path, "html", platform="windows")
+    assert [(n.code, n.outcome) for n in found] == [
+        ("font.fallback", "substituted"),
+        ("font.spacing", "approximated"),
     ]
-    with warnings.catch_warnings():
-        warnings.simplefilter("error", sheetmosaic.NotShownWarning)
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", sheetmosaic.NotShownWarning)
         sheetmosaic.render(path, "html", platform="windows")
-    assert cli.main(["view", str(path), "-t", "html", "--strict"]) == 0
+    assert [str(w.message).count("font.") for w in caught] == [1]  # font.spacing alone
+    view = ["view", str(path), "-t", "html", "--strict"]
+    assert cli.main([*view, "--suppress", "font.spacing"]) == 0
+    assert cli.main(view) != 0
 
 
 # --- lines (underline, strikethrough) xlformat has for a face's widths but not its style or size

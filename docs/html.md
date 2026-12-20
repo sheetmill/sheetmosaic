@@ -289,6 +289,11 @@ widths. Every text is anchored where Excel anchors it, by its start, its end or 
 different font changes only the far end of a text, and the clip windows cut where Excel cuts.
 The spacing has been measured in a browser for `platform="mac"` only.
 
+Text in any other face, and Calibri text with a character outside printable ASCII, is drawn in
+the face's own widths, which can be wider or narrower than Excel's: a wrapped line can pass its
+cell's edge and lose its last letter to the clip. The page reports such cells with the notice
+`font.spacing` (approximated).
+
 ## Where the measurements come from
 
 The outline gutter's colors and sizes, the headings' sizes and colors and the grid color come

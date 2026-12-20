@@ -924,3 +924,25 @@ def test_strict_does_not_count_a_substituted_notice(extra, status):
     err = io.StringIO()
     assert cli._report(args, notices, err) == status
     assert "font.fallback" in err.getvalue()  # --notices still lists it
+
+
+def test_text_drawn_in_its_faces_own_widths_is_reported_in_html(tmp_path):
+    # Only Calibri text of printable ASCII is spaced to Excel's widths (§7.3); any other face, a
+    # character outside printable ASCII, or a run of another face in rich text, keeps the face's
+    # own widths and is reported, cell by cell, once however many lines it wraps to.
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws["A1"] = "plain Calibri"
+    ws["A2"] = "café"
+    ws["A3"] = "Times New Roman, wrapped over several lines"
+    ws["A3"].font = Font(name="Times New Roman")
+    ws["A3"].alignment = Alignment(wrap_text=True)
+    ws["A4"] = CellRichText(["Calibri ", TextBlock(InlineFont(rFont="Arial"), "and Arial")])
+    ws["A5"] = 12.5
+    ws["A5"].font = Font(name="Aptos Narrow")
+    path = save(wb, tmp_path / "faces.xlsx")
+    found = [n for n in sheetmosaic.notices(path, "html") if n.code == "font.spacing"]
+    assert [(n.outcome, n.count, n.output) for n in found] == [("approximated", 4, "html")]
+    assert found[0].cells == (sheetmosaic.CellRange.parse("A2:A5"),)
+    for name in ("text", "markdown", "csv"):
+        assert "font.spacing" not in codes(sheetmosaic.notices(path, name))

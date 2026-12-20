@@ -123,6 +123,11 @@ def html(
     """The HTML output (``excel`` mode)."""
     return {
         "font.name": SHOWN,
+        "font.spacing": _approx(
+            "only Calibri text of printable ASCII is spaced to Excel's widths; other text keeps "
+            "its face's own widths, so it can end short of or past where Excel ends it, and pass "
+            "its cell's edge"
+        ),
         "font.size": SHOWN,
         "font.bold": SHOWN,
         "font.italic": SHOWN,
@@ -237,6 +242,7 @@ def rich(
     terminal = _approx("in the terminal's colors")
     return {
         "font.name": _omit(),
+        "font.spacing": SHOWN,  # laid out in characters: no runs to space
         "font.size": _omit(),
         "font.bold": SHOWN,
         "font.italic": SHOWN,
@@ -278,6 +284,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
     plain = _omit()
     return {
         "font.name": plain,
+        "font.spacing": SHOWN,  # laid out in characters: no runs to space
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,
@@ -320,6 +327,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
     emphasized = SHOWN if emphasis else _omit("option", "emphasis is off")
     return {
         "font.name": plain,
+        "font.spacing": SHOWN,  # laid out in characters: no runs to space
         "font.size": plain,
         "font.bold": emphasized,
         "font.italic": emphasized,
@@ -369,6 +377,7 @@ def delimited() -> dict[str, Support]:
     plain = _omit()
     return {
         "font.name": plain,
+        "font.spacing": SHOWN,  # laid out in characters: no runs to space
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,

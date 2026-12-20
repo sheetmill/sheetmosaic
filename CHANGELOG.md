@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The notice `font.spacing` (approximated, HTML): cells whose text the page draws in its face's
+  own letter widths rather than Excel's, which is all text but Calibri of printable ASCII. Such
+  text can end short of or past where Excel ends it, and a wrapped line can lose its last letter
+  at the cell's edge; before, nothing was reported. A workbook in any other face now issues
+  `NotShownWarning` from `render(..., "html")` and fails `--strict` with HTML output, unless the
+  code is suppressed.
+
 ### Fixed
 - A workbook without a styles part, as some writers make, is read in the default format instead
   of being refused.
