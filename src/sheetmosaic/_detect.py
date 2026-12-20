@@ -21,7 +21,7 @@ import xlio
 
 from sheetmosaic._model import CellRange
 from sheetmosaic._notices import Collector, Outcome, Reason
-from sheetmosaic._package import LimitError
+from sheetmosaic._package import LimitError, transitional
 from sheetmosaic._read_controls import KINDS as CONTROL_KINDS
 from sheetmosaic._read_pictures import undrawn_shapes, unread_diagrams
 from sheetmosaic._shape_theme import NO_THEME, ShapeTheme
@@ -177,7 +177,7 @@ def workbook_info(parts: xlio.Parts) -> WorkbookInfo:
     """Read sheet kinds and ``showObjects``."""
     part = _workbook_part(parts)
     rels = {rid: (kind, target) for rid, kind, target, _ in _related(parts, part)}
-    root = ET.fromstring(parts.read(part))
+    root = ET.fromstring(transitional(parts.read(part)))
     kinds: dict[str, str] = {}
     for sheet in root.iter(f"{{{_MAIN}}}sheet"):
         name = sheet.get("name", "")
@@ -538,7 +538,7 @@ def _drawing(
     collector: Collector, parts: xlio.Parts, part: str, sheet: xlio.Sheet, theme: ShapeTheme
 ) -> None:
     try:
-        root = ET.fromstring(parts.read(part))
+        root = ET.fromstring(transitional(parts.read(part)))
     except (KeyError, ET.ParseError):
         return
     counts: dict[str, int] = {}

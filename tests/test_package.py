@@ -86,3 +86,29 @@ def test_a_workbook_without_a_styles_part_is_read_in_the_default_format(tmp_path
     assert (sheet.cell(1, 1).value, sheet.cell(2, 2).value) == ("text", 12.5)
     assert sheet.cell(1, 1).style == sheet.cell(2, 1).style
     assert "12.5" in sheetmosaic.render(sheet.layout("characters"), "text")
+
+
+_TRANSITIONAL = re.compile(
+    rb"http://schemas\.openxmlformats\.org/(spreadsheetml|drawingml|officeDocument)/2006/"
+)
+
+
+def test_a_strict_workbook_is_read_as_its_transitional_form(tmp_path):
+    # ISO/IEC 29500 Strict names each namespace and relationship type under purl.oclc.org; Excel
+    # opens and saves either form.
+    plain = sheetmosaic.read(_workbook(tmp_path))
+    strict = tmp_path / "strict"
+    strict.mkdir()
+    path = _repacked(
+        _workbook(strict),
+        lambda name, data: _TRANSITIONAL.sub(rb"http://purl.oclc.org/ooxml/\1/", data),
+    )
+    with zipfile.ZipFile(path) as archive:
+        assert b"purl.oclc.org/ooxml/spreadsheetml/main" in archive.read("xl/workbook.xml")
+    with sheetmosaic.open(path) as book:
+        assert [(i.name, i.kind) for i in book.sheets] == [("Sheet", "worksheet")]
+    sheet = sheetmosaic.read(path)
+    assert [[c.value for c in row] for row in sheet.cells] == [
+        [c.value for c in row] for row in plain.cells
+    ]
+    assert sheet.notices == plain.notices

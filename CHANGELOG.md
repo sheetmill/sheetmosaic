@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - A workbook without a styles part, as some writers make, is read in the default format instead
   of being refused.
+- A workbook in the Strict form of the file format (ISO/IEC 29500 Strict, which Excel opens and
+  can save) is read as its usual form: its sheets were refused as not worksheets.
 
 ## [0.12.2] - 2026-12-19
 

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import posixpath
+import re
 import struct
 import xml.etree.ElementTree as ET
 import xml.parsers.expat
@@ -325,7 +326,7 @@ def relationships(archive: zipfile.ZipFile, part: str) -> dict[str, tuple[str, b
     folder, name = posixpath.split(part)
     rels = posixpath.join(folder, "_rels", f"{name}.rels")
     try:
-        root = ET.fromstring(archive.read(rels))
+        root = ET.fromstring(transitional(archive.read(rels)))
     except KeyError:
         return {}
     result = {}
@@ -338,11 +339,26 @@ def relationships(archive: zipfile.ZipFile, part: str) -> dict[str, tuple[str, b
     return result
 
 
+_STRICT = re.compile(rb"http://purl\.oclc\.org/ooxml/(spreadsheetml|drawingml|officeDocument)/")
+
+
+def transitional(data: bytes) -> bytes:
+    """A part's XML with ISO/IEC 29500 Strict namespaces under their transitional names.
+
+    A Strict workbook names ``http://purl.oclc.org/ooxml/X/Y`` where a transitional one names
+    ``http://schemas.openxmlformats.org/X/2006/Y`` (namespaces and relationship types alike), and
+    Excel opens either; the readers here look for the transitional names.
+    """
+    if b"purl.oclc.org/ooxml/" not in data:
+        return data
+    return _STRICT.sub(rb"http://schemas.openxmlformats.org/\1/2006/", data)
+
+
 def worksheet_parts(archive: zipfile.ZipFile) -> dict[str, str]:
     """Sheet name → worksheet part name, in workbook order (chartsheets included)."""
     workbook = _workbook_part(archive)
     rels = relationships(archive, workbook)
-    root = ET.fromstring(archive.read(workbook))
+    root = ET.fromstring(transitional(archive.read(workbook)))
     parts = {}
     for sheet in root.iter(f"{_MAIN}sheet"):
         target = rels.get(sheet.get(f"{_REL}id", ""))
@@ -352,7 +368,7 @@ def worksheet_parts(archive: zipfile.ZipFile) -> dict[str, str]:
 
 
 def _workbook_part(archive: zipfile.ZipFile) -> str:
-    root = ET.fromstring(archive.read("_rels/.rels"))
+    root = ET.fromstring(transitional(archive.read("_rels/.rels")))
     for rel in root.iter(f"{_PKG_REL}Relationship"):
         if rel.get("Type", "").endswith(_OFFICE_DOCUMENT):
             return _resolve("", rel.get("Target", ""))
