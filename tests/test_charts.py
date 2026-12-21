@@ -272,3 +272,14 @@ def test_a_plot_placed_by_offsets_is_reported_not_drawn(tmp_path):
 
     (chart,) = sheetmosaic.read(_book(tmp_path, make)).charts
     assert chart.reason == "manual layout of the plot area by offsets"
+
+
+def test_a_radar_chart_s_value_labels_alone_are_reported(tmp_path):
+    def make(ws):
+        chart = _with_data(RadarChart(), ws, ROWS)
+        chart.x_axis.delete = True  # no category labels, value labels still approximate
+        chart.y_axis.delete = False  # openpyxl writes its axes deleted
+        return chart
+
+    _, found = _render(_book(tmp_path, make))
+    assert "chart.labels" in found

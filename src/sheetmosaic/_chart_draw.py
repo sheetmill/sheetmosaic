@@ -1094,25 +1094,32 @@ class _Drawer:
             for j in range(m):
                 self.part(_segment(cx, cy, *at(radius, j)), None, look)
         if value_axis is not None and not value_axis.delete and value_text:
+            self.out.codes.setdefault(
+                "chart.labels", "a radar chart's labels placed as not measured"
+            )
             font, measured = drawn["value"], fonts["value"]
-            gap = rules._band(measured, self.platform) / 2
+            # right-aligned two digit widths left of the first spoke (fitted: Excel for Windows'
+            # windows of 15 radar charts, suite charts)
+            end = cx - 2 * rules.width("0", measured, self.platform)
             for k, text in enumerate(value_text):
                 y = self.baseline(measured, cy - radius * k / count)
-                self.say(text, cx - gap, y, font, measured, "end")
+                self.say(text, end, y, font, measured, "end")
         if category_axis is not None and not category_axis.delete and cats:
             self.out.codes.setdefault(
                 "chart.labels", "a radar chart's labels placed as not measured"
             )
             font, measured = drawn["category"], fonts["category"]
             ascent, descent, _ = rules.metrics(measured, self.platform)
+            # at a point 4 points out along the spoke: from it on the right, to it on the left,
+            # centered on it vertically; straight up or down centered on it across, its box's
+            # edge at it (fitted: Excel for Windows' windows of 15 radar charts, suite charts)
             for j, text in enumerate(cats):
-                x, y = at(radius + 3, j)
-                a = 2 * math.pi * j / m
-                anchor = "start" if math.sin(a) > 0.1 else "end" if math.sin(a) < -0.1 else "middle"
-                if math.cos(a) > 0.1:
-                    base = y - descent
-                elif math.cos(a) < -0.1:
-                    base = y + ascent
+                x, y = at(radius + 4, j)
+                sine, cosine = math.sin(2 * math.pi * j / m), math.cos(2 * math.pi * j / m)
+                upright = abs(sine) < 1e-6
+                anchor = "middle" if upright else "start" if sine > 0 else "end"
+                if upright:
+                    base = y - descent if cosine > 0 else y + ascent
                 else:
                     base = self.baseline(measured, y)
                 self.say(text, x, base, font, measured, anchor)

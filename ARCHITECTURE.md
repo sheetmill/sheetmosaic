@@ -2754,9 +2754,14 @@ where the file has none), its rings the rest, the first series innermost. A rada
 the pie's room without the half value label over the plot; its web is that square inset by
 `m = D + 4/3 A - 5.25` of the category labels' font on every side, its spokes clockwise from
 the top, its scale from zero to the highest value with no headroom in at most
-`(R + 2H) / 1.25 H` units (at most 10, `H` of the value labels' font). Its labels round the web
-are placed approximately and reported (`chart.labels`), as is a scale over data all within its
-top sixth (`chart.scale`).
+`(R + 2H) / 1.25 H` units (at most 10, `H` of the value labels' font). Its labels are placed by
+rules fitted on Excel for Windows' windows of 15 radar charts (`radar_*`, `radar_text_*`; nine
+faces at 8 to 14 points; within about half a point plus the glyphs' side bearings) and still
+reported (`chart.labels`), not being held out or seen on the Mac: each category label at a point
+4 points out along its spoke, starting there on the right, ending there on the left, centered on
+it vertically, or straight up or down centered on it with its box's edge there; the value labels
+right-aligned two digit widths left of the first spoke, centered on their rings. A scale over
+data all within its top sixth is reported (`chart.scale`).
 
 The look is what the file states for each part; where it states none, Excel's own for a chart it
 inserts: the theme's accents in order (then darker and lighter), text in text 1 at 65 %, data
