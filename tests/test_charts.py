@@ -182,3 +182,14 @@ def test_skipped_category_labels_are_reported(tmp_path):
         return chart
 
     assert "chart.labels" in _notices(_book(tmp_path, make, rows))
+
+
+def test_a_chart_style_s_own_palette_is_reported(tmp_path):
+    def make(ws):
+        chart = _with_data(BarChart(), ws, ROWS)
+        chart.style = 5  # a monochrome style: its shades of one accent are not drawn
+        return chart
+
+    assert "style 5" in _notices(_book(tmp_path, make))["chart.look"].message
+    plain = _notices(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)))
+    assert "chart.look" not in plain

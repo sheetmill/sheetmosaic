@@ -2710,7 +2710,9 @@ labels at 75 %, gridlines and the category axis in text 1 at 15 %, three-quarter
 writes none) takes 10-point text, an 18-point bold title, and text 1. Gradients and patterns drawn
 solid, Excel's own markers drawn by the series' index, a title over the plot area (placed as
 one that takes room, the plot not moved down) and text in a face xlformat does not measure
-(measured as Calibri) are reported (`chart.look`). Every
+(measured as Calibri) are reported (`chart.look`), as is a chart style other than the colorful
+ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette is not measured,
+and the accents are drawn. Every
 line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
 
 ## 5. Reading

@@ -170,6 +170,11 @@ class _Drawer:
         return face
 
     def series_paint(self, index: int) -> Paint:
+        style = self.source.style
+        if style is not None and style % 8 != 2 and self.unstated():
+            self.out.codes.setdefault(
+                "chart.look", f"chart style {style}'s series colors drawn as the theme's accents"
+            )
         slot = f"accent{index % 6 + 1}"
         return self.scheme(slot, _ACCENT_SHADES[(index // 6) % len(_ACCENT_SHADES)])
 
@@ -951,6 +956,14 @@ class _Drawer:
                 side_key = 5.2 * measured.size / 9
                 self.part(_rect(ex + 1, y - side_key / 2, side_key, side_key), paint, None)
             self.say(name, ex + key, self.baseline(measured, y), font, measured)
+
+    def unstated(self) -> bool:
+        """Whether a series states neither its fill nor its line (its colors are the style's)."""
+        return any(
+            x.fill is None and not x.points
+            and (x.line is None or (x.line.color is None and x.line.fill is None))
+            for x in self.group.series
+        )  # fmt: skip
 
     def line_key(self) -> bool:
         """Whether the legend's keys are lines.
