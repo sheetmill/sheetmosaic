@@ -1,0 +1,20 @@
+sheetmosaic includes a font derived from a third party's:
+
+src/sheetmosaic/fonts/sheetmosaic-sans-*.woff2
+  Sheetmosaic Sans, a Modified Version of Carlito 1.104 under the SIL Open Font License,
+  Version 1.1 (OFL.txt, beside this file). Carlito is copyright 2013 The Carlito Project Authors
+  (https://github.com/googlefonts/carlito), with Reserved Font Name "Carlito", and is
+  metric-compatible with Calibri. It was taken as Google Fonts distributes it: the four files
+  ofl/carlito/Carlito-{Regular,Italic,Bold,BoldItalic}.ttf of https://github.com/google/fonts at
+  commit 605c9f29dd57, with these SHA-256s:
+    Carlito-Regular.ttf     f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595
+    Carlito-Italic.ttf      0b019225e58d702bfedcbd35c21696769f8ee115cb6343f84c2f240312450d1c
+    Carlito-Bold.ttf        bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db
+    Carlito-BoldItalic.ttf  b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517
+  The modifications, made by tools/bundled_font.py: the family is renamed Sheetmosaic Sans (the
+  Reserved Font Name is not used), each style is converted to WOFF2, and each is also cut into
+  unicode-range slices without kerning or ligatures. The copyright and licence fields are kept.
+  src/sheetmosaic/_bundled_font.py holds the same font's advance widths and vertical metrics.
+
+The font is distributed under the SIL Open Font License, Version 1.1, not under sheetmosaic's
+MIT License. A web page that embeds or links it remains under its own licence.

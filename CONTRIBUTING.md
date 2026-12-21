@@ -35,16 +35,16 @@ pip install -e ".[rich]" --group dev --group docs      # needs pip 25.1 or later
 pip and other tools ignore it and resolve the latest versions the dependency groups in
 `pyproject.toml` allow, which is normally fine but is not what CI runs.
 
-## Regenerating the Carlito table
+## Regenerating the bundled face
 
-`src/sheetmosaic/_carlito.py` holds Carlito's advance widths, which the HTML backend uses to space
-Calibri text as Excel does. It is generated from Carlito's four font files (SIL Open Font
-License 1.1, from https://github.com/googlefonts/carlito), which are never committed:
+`src/sheetmosaic/fonts/` and `src/sheetmosaic/_bundled_font.py` hold Sheetmosaic Sans, the face the
+HTML backend draws Calibri and the faces viewers lack in: Carlito 1.104 (SIL Open Font License 1.1)
+renamed, converted to WOFF2 and cut into slices. They are written from Carlito's four TrueType
+files as Google Fonts distributes them (`src/sheetmosaic/fonts/NOTICE` names the commit and each
+file's SHA-256, which the tool checks); the TrueType files are never committed:
 
 ```bash
-uv run --with fonttools python tools/carlito_widths.py \
-    --regular Carlito-Regular.ttf --bold Carlito-Bold.ttf \
-    --italic Carlito-Italic.ttf --bold-italic Carlito-BoldItalic.ttf
+uv run --group fonts python tools/bundled_font.py DIR   # DIR holds Carlito-Regular.ttf and the rest
 ```
 
 ## Checks to run before proposing a change

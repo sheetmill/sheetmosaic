@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from typing import TYPE_CHECKING, Any
 
+from sheetmosaic import _fit
 from sheetmosaic._fill_border_census import fill_border_codes
 from sheetmosaic._fill_border_model import BLACK
 from sheetmosaic._hyperlink import Hyperlink, classify
@@ -22,7 +23,6 @@ from sheetmosaic._pass_notes import presence as notes_presence
 from sheetmosaic._pass_outline import presence as outline_presence
 from sheetmosaic._pass_pictures import presence as pictures_presence
 from sheetmosaic._pass_sparklines import presence as sparklines_presence
-from sheetmosaic._text_model import spaced
 
 if TYPE_CHECKING:
     from sheetmosaic._rendered import RenderedSheet
@@ -111,15 +111,20 @@ def census(
             if style.indent:
                 add("align.indent", row, column)
 
-    # Text drawn in its face's own widths: from the runs, which only excel mode lays out.
-    unspaced = {
-        run.source
-        for rendered_row in rendered.rows
-        for run in rendered_row.runs
-        if not all(spaced(s.font.name, s.text) for s in run.spans or (run,))
-    }
-    for row, column in sorted(unspaced):
-        add("font.spacing", row, column)
+    # Text that the rule of §7.3 cannot fit to Excel's widths (a character whose width in the
+    # drawn face is not known), and text in the faces the bundled face draws: from the runs,
+    # which only excel mode lays out.
+    unfitted, bundled = set(), set()
+    for rendered_row in rendered.rows:
+        for run in rendered_row.runs:
+            parts = [(s.font, s.text) for s in run.spans] or [(run.font, run.text)]
+            if not all(_fit.fitted_text(t, f.name, f.bold, f.italic) for f, t in parts):
+                unfitted.add(run.source)
+            if any(_fit.face(f.name).bundled for f, _ in parts):
+                bundled.add(run.source)
+    for code, sources in (("font.spacing", unfitted), ("font.bundled", bundled)):
+        for row, column in sorted(sources):
+            add(code, row, column)
 
     found: dict[str, Presence] = {}
     for code, cells in sets.items():

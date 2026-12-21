@@ -12,12 +12,11 @@ import html
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from sheetmosaic._carlito import ADVANCES, FIRST, UNITS_PER_EM
+from sheetmosaic import _fit
 from sheetmosaic._model import Font, one_line
 from sheetmosaic._rendered import TextRun
 from sheetmosaic._runs_model import TextSpan
-from sheetmosaic._text_model import TextRule, spaced
-from sheetmosaic.backends.html._css import _ASCENT, _BASELINE, _CALIBRI, _DESCENT
+from sheetmosaic._text_model import TextRule
 
 if TYPE_CHECKING:
     from sheetmosaic.backends.html._table import Page
@@ -28,17 +27,20 @@ def run(page: Page, run: TextRun) -> str:
     if run.spans:
         return _spanned(page, run)
     left, top, right, bottom = run.clip
+    face = page.face(run.font.name)
     size = run.font.size * run.scale
-    drawn = page.size(size)
-    spacing = page.size(_spacing(run.font, run.text, run.width, run.scale))
-    # A Calibri run spaced to Excel's width that lies inside its clip window needs no clip.
+    fitted = _fit.fit(run.width, page.natural(face, run.font, run.text, size), size)
+    page.uses(face, run.font, run.text)
+    drawn = page.size(fitted.size)
+    ascent, descent = face.ascent * size, face.descent * size
+    # A run fitted to Excel's width that lies inside its clip window needs no clip.
     inside = (
         not run.angle
-        and spaced(run.font.name, run.text)  # spaced from the Carlito table
+        and fitted.exact
         and left <= run.x
         and run.x + run.width <= right
-        and top <= run.y - _ASCENT * size
-        and run.y + _DESCENT * size <= bottom
+        and top <= run.y - ascent
+        and run.y + descent <= bottom
         and (not run.rules or all(left <= r.x0 and r.x1 <= right and top <= r.y
              and r.y + 75 / page.zoom * (2 * r.lines - 1) <= bottom for r in run.rules))
     )  # fmt: skip
@@ -49,25 +51,16 @@ def run(page: Page, run: TextRun) -> str:
         if inside
         else (page.x(left), page.x(right), page.y(top), page.y(bottom))
     )
-    if run.align == "left":
-        anchor, classes = f"left:{page.x(run.x) - x0}px", "sm-run"
-    elif run.align == "right":
-        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sm-run"
-    else:
-        center = (page.x(run.x) + page.x(run.x + run.width)) / 2 - x0
-        anchor, classes = f"left:{center:g}px", "sm-run sm-center"
-    baseline = page.y(run.y) - y0 - _BASELINE * drawn * 4 / 3
+    anchor, classes = _anchor(page, run, x0, x1)
+    baseline = page.y(run.y) - y0 - face.baseline * drawn * 4 / 3
     style = [anchor, f"top:{_number(baseline)}px"]
-    if _face(run.font, drawn) != page.normal_face:
-        style.append(f"font:{_font(run.font, drawn)}")
+    if _face(run.font, drawn) != page.normal_face or face is not page.normal_drawn:
+        style.append(f"font:{_font(run.font, drawn, face)}")
     if run.direction == "rtl":
         style.append("direction:rtl")
     if run.color and run.color != "000000":  # the page's ink (--sheetmosaic-ink) is black
         style.append(f"color:#{run.color}")
-    if spacing:
-        style.append(f"letter-spacing:{_number(spacing)}pt")
-    if run.angle:
-        style.append(_turn(run.angle, 0, _BASELINE * drawn * 4 / 3))
+    style += _transform(run, fitted.scale, face.baseline * drawn * 4 / 3)
     span = f'<span class="{classes}" style="{";".join(style)}">{html.escape(run.text)}</span>'
     if run.rules:
         span += "".join(_rule(page, rule, run.color, x0, y0, run) for rule in run.rules)
@@ -95,11 +88,40 @@ def _style(font: Font) -> str:
     return "italic" if font.italic else "regular"
 
 
-def _font(font: Font, size: float | None = None) -> str:
-    family = _CALIBRI if font.name.lower() == "calibri" else f"'{_quoted(font.name)}', sans-serif"
+def _font(font: Font, size: float | None = None, face: _fit.Face | None = None) -> str:
+    family = (face or _fit.face(font.name)).family
     weight = "bold " if font.bold else ""
     italic = "italic " if font.italic else ""
     return f"{italic}{weight}{_number(font.size if size is None else size)}pt {family}"
+
+
+def _anchor(page: Page, run: TextRun, x0: int, x1: int) -> tuple[str, str]:
+    """The run's anchor at its alignment edge in Excel's box, and its classes."""
+    if run.align == "left":
+        return f"left:{page.x(run.x) - x0}px", "sm-run"
+    if run.align == "right":
+        return f"right:{x1 - page.x(run.x + run.width)}px", "sm-run"
+    center = (page.x(run.x) + page.x(run.x + run.width)) / 2 - x0
+    return f"left:{center:g}px", "sm-run sm-center"
+
+
+def _transform(run: TextRun, scale: float, baseline: float) -> list[str]:
+    """The run's horizontal scale to Excel's width, about its anchor, then its angle.
+
+    A centered run keeps the ``translateX(-50%)`` its class gives it. An angled run turns about
+    the start of its baseline, after it is scaled along its own line.
+    """
+    # an angled run's inline transform replaces the class's, as it always has
+    parts = ["translateX(-50%)"] if run.align == "center" and not run.angle else []
+    if run.angle:
+        parts.append(f"rotate({_number(-run.angle)}deg)")
+    if abs(scale - 1) > 0.0005:
+        parts.append(f"scaleX({scale:.4f})")
+    if not parts or parts == ["translateX(-50%)"]:
+        return []
+    origin = "0px" if run.angle else {"left": "0", "right": "100%", "center": "50%"}[run.align]
+    y = _number(baseline) + "px" if run.angle else "0"
+    return [f"transform:{' '.join(parts)}", f"transform-origin:{origin} {y}"]
 
 
 def _quoted(name: str) -> str:
@@ -145,22 +167,6 @@ def _turn(angle: float, x: float, y: float) -> str:
     return f"transform:rotate({_number(-angle)}deg);transform-origin:{_number(x)}px {_number(y)}px"
 
 
-def _spacing(font: Font, text: str, width: float, scale: float) -> float:
-    """Points of letter-spacing that make Calibri text as wide as Excel draws it.
-
-    Excel sets glyphs on whole units, hinted whole pixels on Windows and whole points on the
-    Mac; a browser draws Calibri's own advances, which Carlito shares. Only Calibri text of
-    printable ASCII is corrected. ``width`` is Excel's width of ``text`` on the sheet's platform
-    (xlformat's ``text_width``), drawn at ``scale`` times the font's size.
-    """
-    if not spaced(font.name, text):
-        return 0.0
-    table = ADVANCES[_style(font)]
-    total = sum(table[ord(char) - FIRST] for char in text)
-    own = total * font.size * scale / UNITS_PER_EM
-    return (width - own) / len(text)
-
-
 def _spanned(page: Page, run: TextRun) -> str:
     """A run of rich text: a span per run inside the positioned run, all on one baseline (§4.16).
 
@@ -171,22 +177,26 @@ def _spanned(page: Page, run: TextRun) -> str:
     """
     left, top, right, bottom = run.clip
     x0, x1, y0, y1 = page.x(left), page.x(right), page.y(top), page.y(bottom)
-    if run.align == "left":
-        anchor, classes = f"left:{page.x(run.x) - x0}px", "sm-run"
-    elif run.align == "right":
-        anchor, classes = f"right:{x1 - page.x(run.x + run.width)}px", "sm-run"
-    else:
-        center = (page.x(run.x) + page.x(run.x + run.width)) / 2 - x0
-        anchor, classes = f"left:{center:g}px", "sm-run sm-center"
+    anchor, classes = _anchor(page, run, x0, x1)
+    # One scale for the whole run, to Excel's width; past the squeeze limit every span smaller.
+    owns = []
+    for span in run.spans:
+        size = span.font.size * span.scale
+        drawn_face = page.face(span.font.name)
+        owns.append(page.natural(drawn_face, span.font, span.text, size))
+        page.uses(drawn_face, span.font, span.text)
+    known = [w for w in owns if w is not None]
+    fitted = _fit.fit(run.width, sum(known) if len(known) == len(owns) else None, 1.0)
+    shrink = fitted.size  # the size's ratio, as fitted at size 1
     largest = max(run.spans, key=lambda s: s.font.size * s.scale)
-    face = (largest.font, page.size(largest.font.size * largest.scale))
-    baseline = page.y(run.y) - y0 - _BASELINE * face[1] * 4 / 3
-    style = [anchor, f"top:{_number(baseline)}px", f"font:{_font(*face)}"]
+    outer = page.face(largest.font.name)
+    face = (largest.font, page.size(largest.font.size * largest.scale * shrink))
+    baseline = page.y(run.y) - y0 - outer.baseline * face[1] * 4 / 3
+    style = [anchor, f"top:{_number(baseline)}px", f"font:{_font(*face, outer)}"]
     if run.direction == "rtl":
         style.append("direction:rtl")
-    if run.angle:
-        style.append(_turn(run.angle, 0, _BASELINE * face[1] * 4 / 3))
-    inner = "".join(_span(page, span, face) for span in run.spans)
+    style += _transform(run, fitted.scale, outer.baseline * face[1] * 4 / 3)
+    inner = "".join(_span(page, span, face, shrink) for span in run.spans)
     rules = "".join(_rule(page, r, _rule_color(run, r), x0, y0, run) for r in run.rules)
     return (
         f'<span class="sm-clip" style="left:{x0}px;top:{y0}px;width:{x1 - x0}px;'
@@ -220,19 +230,18 @@ def _below(page: Page, run: TextRun, color: Callable[[TextRule], str | None]) ->
     )
 
 
-def _span(page: Page, span: TextSpan, face: tuple[Font, float]) -> str:
-    """One run of rich text inside its line."""
-    size = page.size(span.font.size * span.scale)
+def _span(page: Page, span: TextSpan, face: tuple[Font, float], shrink: float) -> str:
+    """One run of rich text inside its line, at ``shrink`` times its size."""
+    size = page.size(span.font.size * span.scale * shrink)
     style = ["line-height:0"]
-    if _face(span.font, size) != _face(*face):
-        style.append(f"font:{_font(span.font, size)}")
+    if _face(span.font, size) != _face(*face) or page.face(span.font.name) is not page.face(
+        face[0].name
+    ):
+        style.append(f"font:{_font(span.font, size, page.face(span.font.name))}")
     if span.font.color:
         style.append(f"color:#{span.font.color}")
-    spacing = page.size(_spacing(span.font, span.text, span.width, span.scale))
-    if spacing:
-        style.append(f"letter-spacing:{_number(spacing)}pt")
     if span.shift:
-        style.append(f"position:relative;top:{round(page.size(span.shift) * 4 / 3)}px")
+        style.append(f"position:relative;top:{round(page.size(span.shift) * shrink * 4 / 3)}px")
     return f'<span style="{";".join(style)}">{html.escape(span.text)}</span>'
 
 

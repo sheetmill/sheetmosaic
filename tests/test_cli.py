@@ -185,7 +185,7 @@ def test_a_font_name_in_html_has_no_control_character(tmp_path):
     wb.active["A1"].font = openpyxl.styles.Font(name="Zed")
     path = save(wb, tmp_path / "font.xlsx")
     rewrite(path, "xl/styles.xml", lambda t: t.replace('val="Zed"', 'val="Z&#155;ed"'))
-    status, out, err = run(path, "-t", "html")
+    status, out, err = run(path, "-t", "html", "--fonts", "none")  # names the workbook's face
     assert status == 0
     assert "Zed" in out
     assert not CONTROL.search(out)

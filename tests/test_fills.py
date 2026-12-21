@@ -234,7 +234,9 @@ def test_the_census_tells_solid_pattern_and_gradient_fills_apart(tmp_path):
         GradientFill(stop=("FFFFFFFF", "FF0000FF")),
     )
     features = sheetmosaic.read(path, platform="mac").layout("excel").features
-    assert {code: [str(r) for r in p.cells] for code, p in features.items()} == {
+    found = {code: [str(r) for r in p.cells] for code, p in features.items()}
+    found.pop("font.bundled")  # the cells' text, in Calibri
+    assert found == {
         "fill": ["B1"],
         "fill.pattern": ["B2"],
         "fill.gradient": ["B3"],

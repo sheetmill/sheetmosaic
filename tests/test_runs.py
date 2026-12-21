@@ -347,7 +347,7 @@ def test_html_nests_a_span_per_run_with_no_line_height(excel):
     assert all(style.startswith("line-height:0") for style, _ in inner)
     assert "font:11pt" in inner[0][0]
     assert "font:" not in inner[1][0]
-    assert all("letter-spacing:" in style for style, _ in inner)
+    assert not any("letter-spacing:" in style for style, _ in inner)  # one scale for the run
 
 
 def test_html_raises_a_superscript_run_by_offset(excel):

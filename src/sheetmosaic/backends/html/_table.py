@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
+import html
+from collections.abc import Callable, Mapping
+from functools import lru_cache
 from typing import TYPE_CHECKING, TextIO, overload
 
-from sheetmosaic._model import CellRange
+from sheetmosaic import _fit
+from sheetmosaic._model import CellRange, Font, one_line
 from sheetmosaic._rendered import RenderedCell, RenderedSheet, TextRun
 from sheetmosaic.backends.html import (
     _bars,
@@ -19,6 +24,7 @@ from sheetmosaic.backends.html import (
     _pictures,
     _text,
 )
+from sheetmosaic.backends.html._css import font_faces as _font_faces
 
 if TYPE_CHECKING:
     from sheetmosaic.backends.html import HTMLBackend
@@ -120,11 +126,44 @@ class Page:
         self.normal = sheet.sheet.normal_font
         self.platform = sheet.sheet.platform.name
         self.normal_face = _text._face(self.normal, self.normal.size * self.zoom / 100)
+        self.font_uses: set[tuple[str, str]] = set()
+        """The bundled face's (style, slice) pairs the page's text drew; pages written together
+        share one set, so that a slice is written once (``write_font_faces``)."""
+        self.font_written: set[tuple[str, str]] = set()
+        self.normal_drawn = self.face(self.normal.name)
         self.width = self.x(sheet.width_pt) + 1  # px, the wrapper's width: the table's
         self.fills = _patterns.Fills(self)
         self.borders = _borders.Borders(self)
         model = sheet.sheet
         self.grid_color = model.grid_color if model.show_gridlines else None
+
+    def face(self, name: str) -> _fit.Face:
+        """The face that draws text set in ``name`` (§7.3).
+
+        The caller's mapping first (drawn unfitted), then the bundled face or the face's own; with
+        ``fonts="none"`` the workbook's own face, unfitted, where the bundled face would draw.
+        """
+        return _faces(self.backend.font_faces, self.backend.fonts)(name)
+
+    def natural(self, face: _fit.Face, font: Font, text: str, size: float) -> float | None:
+        """``text``'s width as ``face`` draws it, or None when that is not known (unfitted)."""
+        if not face.fitted:
+            return None
+        return _fit.natural(text, font.name, size, font.bold, font.italic)
+
+    def uses(self, face: _fit.Face, font: Font, text: str) -> None:
+        """Note the bundled face's style and slices that ``text`` draws."""
+        if face.bundled and self.backend.fonts != "none":
+            style = _fit.style(font.bold, font.italic)
+            self.font_uses.update((style, piece) for piece in _fit.slices_of(text))
+
+    def write_font_faces(self, out: TextIO) -> None:
+        """The bundled face's rules for the slices this page drew and no page before it wrote."""
+        new = self.font_uses - self.font_written
+        if new:
+            self.font_written |= new
+            css = _font_faces(new, self.backend.fonts, self.backend.font_url)
+            out.write(f"<style>\n{css}</style>\n")
 
     def css(self) -> str:
         """The page's own stylesheet: the classes its fill, border and grid colors use."""
@@ -173,7 +212,7 @@ class Page:
             )
         self.fills.write(out, window)
         self.borders.write(out, window)
-        font = _text._font(self.normal, self.normal_face[1])
+        font = _text._font(self.normal, self.normal_face[1], self.normal_drawn)
         out.write(f'<table style="width:{self.width}px;font:{font}">\n')
         out.write("<colgroup>")
         _outline.write_column(self, out)
@@ -357,3 +396,43 @@ class Page:
         if source in opening:
             parts.append("</a>")
         return "".join(parts)
+
+
+_FONT_FILE = (".woff2", ".woff", ".ttf", ".otf")
+
+
+def _faces(mapping: Mapping[str, str] | None, fonts: str) -> Callable[[str], _fit.Face]:
+    """The face lookup for a backend's ``font_faces`` and ``fonts`` options."""
+    key = (tuple(sorted((mapping or {}).items())), fonts)
+    return _face_lookup(key)
+
+
+@lru_cache(maxsize=64)
+def _face_lookup(key: tuple[tuple[tuple[str, str], ...], str]) -> Callable[[str], _fit.Face]:
+    mapping = {name.casefold(): value for name, value in key[0]}
+    fonts = key[1]
+
+    @lru_cache(maxsize=1024)
+    def lookup(name: str) -> _fit.Face:
+        ruled = _fit.face(name)
+        value = mapping.get(name.casefold())
+        if value is not None:
+            family = (
+                f"'{_mapped_family(value)}', sans-serif"
+                if value.lower().endswith(_FONT_FILE)
+                else html.escape(one_line(value))  # the caller's family list, kept inert
+            )
+            return _fit.Face(family, False, name, ruled.ascent, ruled.descent, fitted=False)
+        if ruled.bundled and fonts == "none":
+            own = _text._quoted(name)  # one line, HTML-escaped, quotes escaped for CSS
+            return _fit.Face(
+                f"'{own}', sans-serif", False, name, ruled.ascent, ruled.descent, fitted=False
+            )
+        return ruled
+
+    return lookup
+
+
+def _mapped_family(url: str) -> str:
+    """The CSS family of a font file a caller maps a face to (its ``@font-face`` is the page's)."""
+    return "sheetmosaic-map-" + hashlib.sha256(url.encode()).hexdigest()[:10]

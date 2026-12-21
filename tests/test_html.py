@@ -34,7 +34,7 @@ def test_page_and_fragment(tmp_path):
     assert whole.endswith("</body>\n</html>\n")
     assert "<script" not in whole
     part = page(tmp_path, lambda ws: ws.cell(1, 1, 1), fragment=True)
-    assert part.startswith('<style>\n@font-face { font-family: "sheetmosaic-calibri";')
+    assert part.startswith("<style>\n.sheetmosaic {")
     assert '<div class="sheetmosaic" data-color-scheme="light">' in part
     assert "<html" not in part
 
@@ -44,10 +44,7 @@ def test_geometry_in_whole_pixels(tmp_path):
     # are 71, 70 and 71 px, so nothing accumulates (ARCHITECTURE.md §7.3).
     text = page(tmp_path, lambda ws: ws.cell(1, 1, 1), ref="A1:C2")
     assert re.findall(r'<col style="width:(\d+)px">', text) == ["71", "70", "71"]
-    assert (
-        "style=\"width:213px;font:11pt 'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', "
-        'sans-serif"'
-    ) in text
+    assert "style=\"width:213px;font:11pt 'sheetmosaic-sans', sans-serif\"" in text
     assert re.findall(r'<tr style="height:(\d+)px">', text) == ["20", "20"]
 
 
@@ -68,7 +65,7 @@ def test_spill_fills_and_gridlines(tmp_path):
     # The text is a run inside A at A's left inset (3 pt, 4 px). It lies inside its clip window
     # over B and C, so it needs no clip span; the baseline is 12 pt (16 px) down, less
     # Calibri's 0.8418 em.
-    assert cells[0].startswith('<td><span class="sm-run" style="left:4px;top:3.654px;')
+    assert cells[0].startswith('<td><span class="sm-run" style="left:4px;top:3.654px')
 
 
 def test_anchors(tmp_path):
@@ -80,9 +77,10 @@ def test_anchors(tmp_path):
         ws["B2"] = LONG  # right-aligned and blocked by A2: clipped, anchored by its end
         ws["B2"].alignment = Alignment(horizontal="right")
         ws["A3"] = "x"
-        ws["A3"].font = Font(name="Arial")  # not spaced from Carlito: always clipped
+        ws["A3"].font = Font(name="Arial")  # drawn in Arial, fitted: inside, so not clipped
+        ws["A4"] = "x\u6f22"  # a character the bundled face lacks: unfitted, always clipped
 
-    text = page(tmp_path, build, ref="A1:B3")
+    text = page(tmp_path, build, ref="A1:B4")
     a, b = tds(text)
     # The page is 142 px wide; the 7 ends 2 pt (to 68 px) before B's gridline: 142 - 68 = 74.
     assert a.startswith('<td><span class="sm-run" style="right:74px;')
@@ -91,25 +89,49 @@ def test_anchors(tmp_path):
     assert '<span class="sm-clip" style="left:72px;top:21px;width:69px;height:19px">' in blocked
     # 2 pt before the next gridline: 141 px less the rounded end, 139 px
     assert 'class="sm-run" style="right:2px;' in blocked
-    assert '<span class="sm-clip"' in tds(text, 2)[0]
+    assert '<span class="sm-clip"' not in tds(text, 2)[0]
+    assert "font:11pt 'Arial', 'Liberation Sans'" in tds(text, 2)[0]
+    assert '<span class="sm-clip"' in tds(text, 3)[0]
 
 
-def test_calibri_spacing_from_carlito(tmp_path):
-    # Excel draws a Calibri 11 digit 6 pt wide; Calibri's own advance is 1038/2048 em,
-    # 5.575 pt, so eight digits get (48 - 44.60) / 8 pt each.
+def test_runs_are_scaled_to_excels_width(tmp_path):
+    # Excel for Mac draws a Calibri 11 digit 6 pt wide; the bundled face's advance is Calibri's,
+    # 1038/2048 em, 5.575 pt, so eight digits are scaled by 48 / 44.60 (§7.3). Arial draws in
+    # itself, fitted to Excel's width for it; text outside printable ASCII is fitted too.
     def build(ws):
         ws["A1"] = "00000000"
         ws["A2"] = "00000000"
         ws["A2"].font = Font(name="Arial")
         ws["A3"] = "<é&>"
+        ws["A4"] = "\u6f22\u5b57"  # characters the bundled face lacks: drawn unfitted
 
-    text = page(tmp_path, build, ref="A1:A3")
-    assert "letter-spacing:0.425pt" in tds(text)[0]
-    assert "letter-spacing" not in tds(text, 1)[0]  # not Calibri
+    text = page(tmp_path, build, ref="A1:A4")
+    assert "transform:scaleX(1.0762);transform-origin:0 0" in tds(text)[0]
+    assert "letter-spacing" not in text
+    arial = tds(text, 1)[0]
+    assert "font:11pt 'Arial', 'Liberation Sans', Arimo, Helvetica, sans-serif" in arial
+    assert "scaleX(" in arial
     third = tds(text, 2)[0]
-    assert "letter-spacing" not in third  # not printable ASCII
+    assert "scaleX(" in third
     assert "&lt;é&amp;&gt;</span>" in third
-    assert "font:11pt 'Arial', sans-serif" in tds(text, 1)[0]
+    assert "scaleX(" not in tds(text, 3)[0]
+
+
+def test_a_run_past_the_limits_is_made_smaller_or_left_short(tmp_path):
+    from sheetmosaic import _fit
+
+    squeezed = _fit.fit(50.0, 100.0, 11.0)  # half the width: 0.88, then a smaller size
+    assert (squeezed.scale, squeezed.width) == (_fit.SQUEEZE, 50.0)
+    assert squeezed.size == pytest.approx(11.0 * 0.5 / _fit.SQUEEZE)
+    stretched = _fit.fit(100.0, 50.0, 11.0)  # twice the width: 1.12, and left short
+    assert (stretched.scale, stretched.size, stretched.width) == (
+        _fit.STRETCH,
+        11.0,
+        56.00000000000001,
+    )
+    within = _fit.fit(95.0, 100.0, 11.0)
+    assert (within.scale, within.size, within.width) == (0.95, 11.0, 95.0)
+    assert not _fit.fit(50.0, None, 11.0).exact
 
 
 def test_merges_span(tmp_path):
@@ -172,17 +194,59 @@ def test_right_aligned_runs_are_anchored_by_their_end(tmp_path):
     assert all(style.startswith("right:") for style in styles[:5] + styles[6:])
 
 
-def test_calibri_faces(tmp_path):
-    # Spaced runs use a face that is only a local Calibri or Carlito, else a local Arial or
-    # Helvetica scaled to Calibri's widths with Calibri's vertical metrics.
-    text = page(tmp_path, lambda ws: ws.cell(1, 1, 1))
-    assert '@font-face { font-family: "sheetmosaic-calibri"; src: local("Calibri"), ' in text
-    assert 'local("Carlito")' in text
+def test_the_bundled_face_is_embedded_by_slice_linked_or_left_out(tmp_path):
+    # Each page embeds only the slices and styles its text uses; "link" names whole styles under
+    # font_url; "none" writes no rule and names the workbook's own face (§7.3).
+    def build(ws):
+        ws["A1"] = "plain"
+        ws["A2"] = "\u03a9"  # Greek
+        ws["A2"].font = Font(bold=True)
+
+    text = page(tmp_path, build)
+    faces = re.findall(r"@font-face \{[^}]*\}", text)
+    assert len(faces) == 2
+    assert all(
+        'font-family: "sheetmosaic-sans"; src: url("data:font/woff2;base64,' in f for f in faces
+    )
+    assert "font-weight: 400; font-style: normal;" in faces[1]
+    assert "U+20-7E" in faces[1]
+    assert "font-weight: 700" in faces[0]
+    assert "U+1F00" in faces[0]
+    linked = page(tmp_path, build, fonts="link", font_url="fonts/")
+    assert 'src: url("fonts/sheetmosaic-sans-bold.woff2") format("woff2")' in linked
+    assert "base64" not in linked
+    none = page(tmp_path, build, fonts="none")
+    assert "@font-face" not in none
+    assert "font:11pt 'Calibri', sans-serif" in none
+    assert "scaleX(" not in none
+
+
+def test_font_files_hold_each_style_and_the_licence():
+    from sheetmosaic.backends.html import font_files
+
+    files = font_files()
+    assert sorted(files) == [
+        "NOTICE", "OFL.txt", "sheetmosaic-sans-bold.woff2", "sheetmosaic-sans-bold_italic.woff2",
+        "sheetmosaic-sans-italic.woff2", "sheetmosaic-sans-regular.woff2",
+    ]  # fmt: skip
+    assert all(files[n][:4] == b"wOF2" for n in files if n.endswith(".woff2"))
+    assert b'Reserved Font Name "Carlito"' in files["OFL.txt"]
+    assert b"Sheetmosaic Sans" in files["NOTICE"]
+
+
+def test_a_mapped_face_is_named_as_the_caller_says_and_drawn_unfitted(tmp_path):
+    def build(ws):
+        ws["A1"] = "mapped"
+        ws["A2"] = "file"
+        ws["A2"].font = Font(name="Aptos")
+
+    text = page(tmp_path, build, font_faces={"Calibri": "Inter, sans-serif", "Aptos": "f/a.woff2"})
+    assert "font:11pt Inter, sans-serif" in text
     assert re.search(
-        r'@font-face \{ font-family: "sheetmosaic-calibri-fallback"; src: local\("Arial"\).*'
-        r"size-adjust: 91.6%; ascent-override: 103.93%; descent-override: 29.37%",
+        r'@font-face \{ font-family: "sheetmosaic-map-[0-9a-f]{10}"; src: url\("f/a.woff2"\); \}',
         text,
     )
+    assert "scaleX(" not in text
 
 
 OLD = "s" + "p-"  # spelled so that the guard in tests/test_docs.py does not find it here

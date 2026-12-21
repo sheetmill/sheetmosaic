@@ -30,6 +30,7 @@ import sheetmosaic
 from sheetmosaic import cli
 from sheetmosaic._notices import FEATURES, CellSet, Notice, deliver, visible
 from sheetmosaic.backends import _support, backend_names, get_backend
+from sheetmosaic.backends.html import HTMLBackend
 from tests.workbooks import replace_once, replace_part, rewrite, save
 
 FILES = Path(__file__).parent / "files"
@@ -40,6 +41,7 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
+    "font.spacing": "only with a character the drawn face lacks; tests/test_notices.py",
     "shape.text": "only with shape text measured approximately; tests/test_shape_text.py",
     "picture.converted": "only with a picture_converter; tests/test_pictures.py",
     "picture.converter_error": "only with a picture_converter; tests/test_pictures.py",
@@ -929,23 +931,30 @@ def test_strict_does_not_count_a_substituted_notice(extra, status):
     assert "font.fallback" in err.getvalue()  # --notices still lists it
 
 
-def test_text_drawn_in_its_faces_own_widths_is_reported_in_html(tmp_path):
-    # Only Calibri text of printable ASCII is spaced to Excel's widths (§7.3); any other face, a
-    # character outside printable ASCII, or a run of another face in rich text, keeps the face's
-    # own widths and is reported, cell by cell, once however many lines it wraps to.
+def test_text_the_rule_cannot_fit_is_reported_in_html(tmp_path):
+    # Every run is drawn in a face whose widths are known and fitted to Excel's (§7.3): the bundled
+    # face for Calibri and the faces viewers lack, its own face for Times New Roman and the faces
+    # every system has. Only a character whose width in the drawn face is not known leaves a run
+    # unfitted (font.spacing), cell by cell, once however many lines it wraps to.
     wb = openpyxl.Workbook()
     ws = wb.active
-    ws["A1"] = "plain Calibri"
-    ws["A2"] = "café"
-    ws["A3"] = "Times New Roman, wrapped over several lines"
-    ws["A3"].font = Font(name="Times New Roman")
-    ws["A3"].alignment = Alignment(wrap_text=True)
-    ws["A4"] = CellRichText(["Calibri ", TextBlock(InlineFont(rFont="Arial"), "and Arial")])
-    ws["A5"] = 12.5
-    ws["A5"].font = Font(name="Aptos Narrow")
+    ws["A1"] = "plain Calibri, café, \u03a9"
+    ws["A2"] = "Times New Roman, wrapped over several lines"
+    ws["A2"].font = Font(name="Times New Roman")
+    ws["A2"].alignment = Alignment(wrap_text=True)
+    ws["A3"] = CellRichText(["Calibri ", TextBlock(InlineFont(rFont="Arial"), "and Arial")])
+    ws["A4"] = 12.5
+    ws["A4"].font = Font(name="Aptos Narrow")
+    ws["A5"] = "\u6f22\u5b57"  # not in the bundled face
+    ws["A6"] = "\u03a9 is not in cp1252, wrapped over several lines"
+    ws["A6"].font = Font(name="Times New Roman")
+    ws["A6"].alignment = Alignment(wrap_text=True)
     path = save(wb, tmp_path / "faces.xlsx")
-    found = [n for n in sheetmosaic.notices(path, "html") if n.code == "font.spacing"]
-    assert [(n.outcome, n.count, n.output) for n in found] == [("approximated", 4, "html")]
-    assert found[0].cells == (sheetmosaic.CellRange.parse("A2:A5"),)
+    found = [n for n in sheetmosaic.notices(path, "html") if n.code.startswith("font.")]
+    assert [(n.code, n.outcome, n.count) for n in found] == [("font.spacing", "approximated", 2)]
+    assert found[0].cells == (sheetmosaic.CellRange.parse("A5:A6"),)
+    # With the bundled face left out, its faces are drawn unfitted in the viewer's fonts.
+    loose = sheetmosaic.render(path, HTMLBackend(fonts="none", notices=True), on_notice="ignore")
+    assert "text in faces drawn by the bundled face approximated in html (4 cells)" in loose
     for name in ("text", "markdown", "csv"):
-        assert "font.spacing" not in codes(sheetmosaic.notices(path, name))
+        assert not {"font.spacing", "font.bundled"} & codes(sheetmosaic.notices(path, name))

@@ -119,14 +119,23 @@ def html(
     buttons: str = "static",
     level_buttons: bool = False,
     local_links: bool = False,
+    fonts: str = "embed",
 ) -> dict[str, Support]:
     """The HTML output (``excel`` mode)."""
     return {
         "font.name": SHOWN,
         "font.spacing": _approx(
-            "only Calibri text of printable ASCII is spaced to Excel's widths; other text keeps "
-            "its face's own widths, so it can end short of or past where Excel ends it, and pass "
-            "its cell's edge"
+            "drawn in its face's own widths, unfitted: a character's width in the drawn face is "
+            "not known, so the text can end short of or past where Excel ends it"
+        ),
+        "font.bundled": (
+            _approx(
+                "drawn in the viewer's fonts, unfitted (fonts='none'): the text can end short of "
+                "or past where Excel ends it",
+                "option",
+            )
+            if fonts == "none"
+            else SHOWN
         ),
         "font.size": SHOWN,
         "font.bold": SHOWN,
@@ -243,6 +252,7 @@ def rich(
     return {
         "font.name": _omit(),
         "font.spacing": SHOWN,  # laid out in characters: no runs to space
+        "font.bundled": SHOWN,
         "font.size": _omit(),
         "font.bold": SHOWN,
         "font.italic": SHOWN,
@@ -285,6 +295,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
     return {
         "font.name": plain,
         "font.spacing": SHOWN,  # laid out in characters: no runs to space
+        "font.bundled": SHOWN,
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,
@@ -328,6 +339,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
     return {
         "font.name": plain,
         "font.spacing": SHOWN,  # laid out in characters: no runs to space
+        "font.bundled": SHOWN,
         "font.size": plain,
         "font.bold": emphasized,
         "font.italic": emphasized,
@@ -378,6 +390,7 @@ def delimited() -> dict[str, Support]:
     return {
         "font.name": plain,
         "font.spacing": SHOWN,  # laid out in characters: no runs to space
+        "font.bundled": SHOWN,
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,

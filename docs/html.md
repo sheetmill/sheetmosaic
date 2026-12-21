@@ -278,21 +278,30 @@ outputs have no workbook page.
 
 ## Fonts
 
-Excel draws each glyph on a whole unit, whole pixels with widths hinted for the screen on
-Windows (the default) and whole points with `platform="mac"`, so its text is wider or narrower
-than a browser draws the same font (wider on the Mac). Text in Calibri is spaced to Excel's widths on the chosen platform
-with a table of Carlito's advance widths
-(Carlito is metric-compatible with Calibri, under the SIL Open Font License); the package holds
-the numbers only, no font. That text uses a font face whose only sources are a Calibri or
-Carlito installed on the viewer's system, then a local Arial or Helvetica scaled to Calibri's
-widths. Every text is anchored where Excel anchors it, by its start, its end or its center, so a
-different font changes only the far end of a text, and the clip windows cut where Excel cuts.
-The spacing has been measured in a browser for `platform="mac"` only.
+Excel draws each glyph on a whole unit, whole pixels with widths hinted for the screen on Windows
+(the default) and whole points with `platform="mac"`, so a browser drawing the same face draws its
+text wider or narrower; and a viewer often lacks the face (Calibri, Aptos Narrow). So each run is
+drawn in a face whose widths are known and scaled horizontally to Excel's width:
 
-Text in any other face, and Calibri text with a character outside printable ASCII, is drawn in
-the face's own widths, which can be wider or narrower than Excel's: a wrapped line can pass its
-cell's edge and lose its last letter to the clip. The page reports such cells with the notice
-`font.spacing` (approximated).
+- Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure are
+  drawn in the bundled face, Sheetmosaic Sans: Carlito, which is metric-compatible with Calibri,
+  renamed as its licence asks (SIL Open Font License 1.1; the package's `fonts/NOTICE` and
+  `fonts/OFL.txt`).
+- Faces that ship with both Windows and macOS (Arial, Times New Roman, Verdana, Georgia and the
+  like) are drawn in themselves.
+- A run is scaled by 88 % to 112 %. A run that needs less is drawn smaller as well; one that needs
+  more is left short of Excel's width, placed as its cell aligns it. The text stays text: it can
+  be selected, copied and searched.
+
+`HTMLBackend(fonts=...)` says how a page carries the bundled face: `"embed"` (the default) embeds
+only the pieces of it the page's text uses (about 29 KB for one style of Latin text); `"link"`
+links its files under `font_url`, which `sheetmosaic.backends.html.font_files()` gives, with the
+licence; `"none"` leaves it out and names the workbook's own faces, unfitted.
+`font_faces={"Calibri": "Inter, sans-serif"}` draws a workbook face in a family list of your own,
+or in a font file (a value ending in `.woff2`, `.woff`, `.ttf` or `.otf`), unfitted. Text the page
+cannot fit (a character the drawn face lacks) is reported with the notice `font.spacing`; with
+`fonts="none"`, the faces the bundled face would draw are reported with `font.bundled`.
+`sheetmosaic view --fonts` sets the same.
 
 ## Where the measurements come from
 

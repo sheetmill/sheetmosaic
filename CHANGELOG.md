@@ -8,14 +8,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- The notice `font.spacing` (approximated, HTML): cells whose text the page draws in its face's
-  own letter widths rather than Excel's, which is all text but Calibri of printable ASCII. Such
-  text can end short of or past where Excel ends it, and a wrapped line can lose its last letter
-  at the cell's edge; before, nothing was reported. A workbook in any other face now issues
-  `NotShownWarning` from `render(..., "html")` and fails `--strict` with HTML output, unless the
-  code is suppressed.
+- HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
+  width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure
+  in a bundled face, Sheetmosaic Sans (Carlito, which is metric-compatible with Calibri, renamed as
+  its SIL Open Font License asks; `fonts/NOTICE`, `fonts/OFL.txt`); Arial, Times New Roman,
+  Verdana, Georgia and the other faces both Windows and macOS ship, in themselves. A run is scaled
+  by 88 % to 112 %; one that needs less is also drawn smaller, one that needs more is left short,
+  placed as its cell aligns it. Before, only Calibri text of printable ASCII was spaced to Excel's
+  widths, with `letter-spacing`, and in a face the viewer might lack.
+- `HTMLBackend(fonts=...)`: `"embed"` (the default) embeds the parts of the bundled face a page's
+  text uses, `"link"` links its files under `font_url` (`backends.html.font_files()` gives them),
+  `"none"` leaves it out and names the workbook's faces. `font_faces` maps a workbook face to a
+  family list or a font file of the caller's. `sheetmosaic view --fonts`.
+- The notices `font.spacing` (approximated, HTML): text whose width in the face drawing it is not
+  known (a character the face lacks), drawn unfitted; and `font.bundled`: text in the faces the
+  bundled face draws, approximated only with `fonts="none"`.
 
 ### Changed
+- The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for
+  one style of Latin text), and the wheel by the face's files (1.6 MB). Pages no longer name
+  `sheetmosaic-calibri`; the family is `sheetmosaic-sans`.
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its
   lines' length in measurements, each an autofit measurement for text outside ASCII. The lines

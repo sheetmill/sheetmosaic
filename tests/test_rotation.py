@@ -249,7 +249,10 @@ def test_html_turns_the_run_and_its_rules_about_the_baseline_start(tmp_path):
         [("B2", "under", Alignment(textRotation=30), {"font": Font(underline="single")})],
     )
     markup = sheetmosaic.render(path, to="html", on_notice="ignore")
-    turns = re.findall(r"transform:rotate\((-?[\d.]+)deg\);transform-origin:([^\"]+)\"", markup)
+    turns = re.findall(
+        r"transform:rotate\((-?[\d.]+)deg\)(?: scaleX\([\d.]+\))?;transform-origin:([^\"]+)\"",
+        markup,
+    )
     assert [angle for angle, _ in turns] == ["-30", "-30"]  # the run and its underline
     assert turns[0][1].startswith("0px ")
     assert "sm-clip" in markup  # an angled run is always clipped by its window

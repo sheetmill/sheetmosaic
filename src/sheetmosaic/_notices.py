@@ -142,7 +142,8 @@ def _register(code: str, name: str, level: Level, source: Source) -> None:
 _level: Level
 for _code, _name, _level in (
     ("font.name", "font names", "cells"),
-    ("font.spacing", "letter spacing", "cells"),
+    ("font.spacing", "text whose letter widths are not known", "cells"),
+    ("font.bundled", "text in faces drawn by the bundled face", "cells"),
     ("font.size", "font sizes", "cells"),
     ("font.bold", "bold text", "cells"),
     ("font.italic", "italic text", "cells"),

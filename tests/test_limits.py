@@ -58,6 +58,12 @@ def part_bytes(path: Path, part: str) -> bytes:
 # --- DTDs
 
 
+def _shown(page: str) -> str:
+    """A page in lower case without "sans" and the embedded font's base64 data, either of which
+    may hold the letters "nan" by chance."""
+    return re.sub(r"base64,[A-Za-z0-9+/=]+", "", page).lower().replace("sans", "")
+
+
 @pytest.mark.parametrize(
     "form",
     [
@@ -483,7 +489,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_style_number(styled, tmp_path, fie
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
 
 
 ODD_ALIGNMENT_FIELDS = ("readingOrder", "indent", "textRotation")
@@ -652,7 +658,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_table_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
 
 
 # Numbers of the sheet list (ARCHITECTURE.md §4.15): a tab color's index, theme and tint, and the
@@ -702,7 +708,7 @@ def test_the_sheet_list_takes_any_odd_number(tmp_path, field):
             except PackageError:
                 continue
         assert markup is not None
-        assert "nan" not in markup.lower().replace("sans", ""), (field, value)
+        assert "nan" not in _shown(markup), (field, value)
 
 
 @pytest.mark.parametrize("value", ["9" * 5000, "0x7", " 3", "", "1.5"])
@@ -1027,7 +1033,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_run_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
         sheetmosaic.render(sheet, "markdown", on_notice="ignore")
 
 
@@ -1186,7 +1192,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_shape_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
 
 
 # A SmartArt diagram's numbers, in the drawing Excel saved for it (tests/files/excel_smartart.xlsx):
@@ -1223,7 +1229,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_diagram_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
 
 
 # A note's numbers: its anchor's cells and pixel offsets, and its style's lengths without one.
@@ -1315,7 +1321,7 @@ def test_no_mode_allocates_or_fails_by_an_odd_control_number(tmp_path, field):
                 {"excel": "html", "characters": "text"}.get(mode, "csv"),
                 on_notice="ignore",
             )
-            assert "nan" not in page.lower().replace("sans", ""), (field, value, mode)
+            assert "nan" not in _shown(page), (field, value, mode)
 
 
 # --- pivot tables

@@ -102,7 +102,7 @@ STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
     "margin-top", "border-left-color", "border-top-color", "letter-spacing", "text-decoration",
     "background-position", "line-height", "position", "transform", "border-width", "box-shadow",
-    "font-family", "font-size", "font-weight", "font-style",
+    "font-family", "font-size", "font-weight", "font-style", "transform-origin",
 }  # fmt: skip
 MARKDOWN_TAGS = {"table", "thead", "tbody", "tr", "th", "td", "br", "p", "strong", "em", "a"}
 LINK_SCHEMES = ("http", "https", "mailto")
@@ -1011,7 +1011,9 @@ def test_each_source_reaches_the_output_as_expected(build, tmp_path):
     if build.__name__ in REACHES["refused"]:
         assert sheet is None
         return
-    page = parse(sheetmosaic.render(sheet, HTMLBackend()))
+    # A face the bundled face draws is named only with fonts="none" (or as a face of its own).
+    named = HTMLBackend(fonts="none") if build.__name__.endswith("font_name") else HTMLBackend()
+    page = parse(sheetmosaic.render(sheet, named))
     text = MARK in "".join(page.text)
     attribute = any(MARK in value for _, value in page.attributes)
     if build.__name__ in REACHES["absent"]:

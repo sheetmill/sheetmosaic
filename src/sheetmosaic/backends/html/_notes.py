@@ -124,7 +124,9 @@ def _box(page: Page, draw: NoteDraw, scale: float, left: int, top: int) -> str:
         style += f";box-shadow:{offset}px {offset}px 0 #000000"
     runs = []
     for span in draw.comment.text if draw.comment is not None else ():
-        font = _text._font(span.font, span.font.size * page.zoom / 100)
+        face = page.face(span.font.name)
+        page.uses(face, span.font, span.text)
+        font = _text._font(span.font, span.font.size * page.zoom / 100, face)
         color = f";color:#{span.font.color}" if span.font.color else ""
         runs.append(f'<span style="font:{font}{color}">{html.escape(span.text)}</span>')
     return f'<div class="sm-note-box" style="{style}">{"".join(runs)}</div>'

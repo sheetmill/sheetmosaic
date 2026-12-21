@@ -15,7 +15,7 @@ public interface for callers' stylesheets.
 from __future__ import annotations
 
 import html
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Literal, TextIO
 
 from sheetmosaic._model import one_line
@@ -24,7 +24,7 @@ from sheetmosaic._rendered import Mode, RenderedSheet
 from sheetmosaic._view_model import MAX_ZOOM, MIN_ZOOM
 from sheetmosaic.backends import _support
 from sheetmosaic.backends.html._buttons import css as buttons_css
-from sheetmosaic.backends.html._css import CSS
+from sheetmosaic.backends.html._css import CSS, mapped_font_faces
 from sheetmosaic.backends.html._notices import write_notices
 from sheetmosaic.backends.html._outline import css as outline_css
 from sheetmosaic.backends.html._panes import css as panes_css
@@ -35,6 +35,7 @@ from sheetmosaic.backends.html._table import Page
 ColorScheme = Literal["light", "dark"]
 Buttons = Literal["none", "static"]
 Freeze = Literal["panes", "static"]
+Fonts = Literal["embed", "link", "none"]
 
 
 def check_zoom(zoom: int | None) -> int | None:
@@ -114,6 +115,9 @@ class HTMLBackend:
         zoom: int | None = None,
         freeze: Freeze | None = None,
         page_breaks: bool = False,
+        fonts: Fonts = "embed",
+        font_url: str = "",
+        font_faces: Mapping[str, str] | None = None,
     ) -> None:
         if color_scheme not in ("light", "dark"):
             raise ValueError(f"color_scheme must be 'light' or 'dark', not {color_scheme!r}")
@@ -132,6 +136,11 @@ class HTMLBackend:
             raise ValueError(f"freeze must be 'panes', 'static' or None, not {freeze!r}")
         self.freeze = freeze
         self.page_breaks = page_breaks
+        if fonts not in ("embed", "link", "none"):
+            raise ValueError(f"fonts must be 'embed', 'link' or 'none', not {fonts!r}")
+        self.fonts = fonts
+        self.font_url = font_url
+        self.font_faces = dict(font_faces) if font_faces else None
 
     @property
     def support(self) -> dict[str, Support]:
@@ -141,6 +150,7 @@ class HTMLBackend:
             buttons=self.buttons,
             level_buttons=self.column_headings and self.row_headings,
             local_links=self.local_links,
+            fonts=self.fonts,
         )
 
     def render(self, sheet: RenderedSheet, out: TextIO, /) -> None:
@@ -159,6 +169,7 @@ class HTMLBackend:
 
     def _head(self, sheet: RenderedSheet, stylesheet: str, out: TextIO) -> None:
         """The document's start and the stylesheet, or the stylesheet alone in a fragment."""
+        stylesheet = mapped_font_faces(self.font_faces) + stylesheet
         if not self.fragment:
             title = html.escape(one_line(sheet.sheet.name))
             background = "#1e1e1e" if self.color_scheme == "dark" else "#ffffff"
@@ -187,6 +198,8 @@ class HTMLBackend:
         here). Fill and border classes are made unique to each block.
         """
         pages = [Page(s, self, scope=f"sm-{k}", tag=letters(k) + "-") for k, s in enumerate(sheets)]
+        for page in pages[1:]:  # one record, so that each slice of the font is written once
+            page.font_written = pages[0].font_written
         shared = {outline_css(s, self) for s in sheets} | {panes_css(s, self) for s in sheets}
         shared |= {buttons_css(s, self) for s in sheets}
         stylesheet = CSS + "".join(sorted(shared - {""})) + "".join(p.css() for p in pages)
@@ -210,4 +223,17 @@ class HTMLBackend:
             out.write("</body>\n</html>\n")
 
 
-__all__ = ["CSS", "Buttons", "ColorScheme", "Freeze", "HTMLBackend"]
+def font_files() -> dict[str, bytes]:
+    """The bundled face's files, for ``HTMLBackend(fonts="link")``.
+
+    Each whole style as WOFF2, with its licence (``OFL.txt``) and ``NOTICE``: serve them under the
+    backend's ``font_url``.
+    """
+    from importlib import resources
+
+    folder = resources.files("sheetmosaic.fonts")
+    names = [f"sheetmosaic-sans-{s}.woff2" for s in ("regular", "bold", "italic", "bold_italic")]
+    return {name: folder.joinpath(name).read_bytes() for name in [*names, "OFL.txt", "NOTICE"]}
+
+
+__all__ = ["CSS", "Buttons", "ColorScheme", "Fonts", "Freeze", "HTMLBackend", "font_files"]

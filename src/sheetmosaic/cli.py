@@ -81,6 +81,12 @@ def _parser() -> argparse.ArgumentParser:
         help="zoom from 10 to 400 (-t html only; default: the zoom saved with the sheet)",
     )
     view.add_argument(
+        "--fonts",
+        choices=("embed", "link", "none"),
+        help="the bundled face for faces viewers lack: embed it (default), link its files from "
+        "the page's folder, or leave it out and name the workbook's faces (-t html only)",
+    )
+    view.add_argument(
         "--list",
         action="store_true",
         help="list the sheets and exit; a sheet that is not a visible worksheet says what it is",
@@ -246,7 +252,11 @@ def _serve(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
 
 def _view(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
     _recalc_word(args, err)
-    given = (("--zoom", args.zoom is not None), ("--page-breaks", args.page_breaks))
+    given = (
+        ("--zoom", args.zoom is not None),
+        ("--page-breaks", args.page_breaks),
+        ("--fonts", args.fonts is not None),
+    )
     html_only = [o for o, asked in given if asked]
     if html_only and args.to != "html" and not (args.all_sheets and args.to is None):
         _say(err, f"sheetmosaic: {html_only[0]} draws HTML only (use -t html)")
@@ -382,6 +392,7 @@ def _backend(args: argparse.Namespace, out: TextIO) -> Backend:
             row_headings=args.row_headings,
             zoom=args.zoom,
             page_breaks=args.page_breaks,
+            fonts=args.fonts or "embed",
         )
     return get_backend(name)
 

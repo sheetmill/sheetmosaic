@@ -119,6 +119,12 @@ def marks(page: Page) -> str:
 
 
 def write(page: Page, out: TextIO) -> None:
+    """Write the sheet, then the bundled face's rules for the text it drew (§7.3)."""
+    _write(page, out)
+    page.write_font_faces(out)
+
+
+def _write(page: Page, out: TextIO) -> None:
     """Write the sheet, with its frozen pane drawn as the backend's ``freeze`` option says."""
     breaks = marks(page) if page.backend.page_breaks else ""
     rows, columns = frozen(page.sheet)

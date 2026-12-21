@@ -1,42 +1,71 @@
-"""The page's stylesheet and the Calibri font faces (``ARCHITECTURE.md`` §7.3)."""
+"""The page's stylesheet, and the bundled face's ``@font-face`` rules (``ARCHITECTURE.md`` §7.3)."""
 
 from __future__ import annotations
 
-# Calibri runs use a named face that is only Calibri or Carlito, installed locally, so that the
-# letter-spacing computed for Calibri lands on Calibri's glyphs; without either, a local Arial
-# or Helvetica (metric-compatible with each other and with Liberation Sans) scaled to Calibri's
-# widths and given its vertical metrics, as Next.js builds fallback fonts.
-_CALIBRI = "'sheetmosaic-calibri', 'sheetmosaic-calibri-fallback', sans-serif"
-# size-adjust: Carlito's widths over Arial's on spreadsheet text (digits, numbers, labels),
-# measured once; the overrides give the fallback Calibri's ascent 0.952 em and descent 0.269 em.
-_FALLBACK_SIZE = {"regular": 91.6, "bold": 90.2, "italic": 91.4, "bold italic": 90.0}
-_STYLE_NAMES = {  # style -> (CSS weight, CSS style, suffixes of the local font names)
-    "regular": ("400", "normal", ("", "-Regular")),
-    "bold": ("700", "normal", (" Bold", "-Bold")),
-    "italic": ("400", "italic", (" Italic", "-Italic", " Oblique", "-Oblique")),
-    "bold italic": ("700", "italic", (" Bold Italic", "-BoldItalic", " Bold Oblique")),
+import base64
+from collections.abc import Iterable, Mapping
+from functools import cache
+from importlib import resources
+
+from sheetmosaic import _fit
+
+_WEIGHTS = {  # the bundled face's styles: CSS weight and style
+    "regular": ("400", "normal"),
+    "bold": ("700", "normal"),
+    "italic": ("400", "italic"),
+    "bold_italic": ("700", "italic"),
 }
-_LOCAL = ("Calibri", "Carlito")
-_LOCAL_FALLBACK = ("Arial", "Helvetica", "Liberation Sans")
 
 
-def _local(families: tuple[str, ...], suffixes: tuple[str, ...]) -> str:
-    return ", ".join(f'local("{f}{s}")' for f in families for s in suffixes)
+@cache
+def _data(name: str) -> str:
+    return base64.b64encode(
+        resources.files("sheetmosaic.fonts").joinpath(name).read_bytes()
+    ).decode()
 
 
-def _font_faces() -> str:
+def font_faces(used: Iterable[tuple[str, str]], fonts: str, url: str) -> str:
+    """The bundled face's ``@font-face`` rules for the styles and slices a page used.
+
+    ``fonts="embed"`` embeds each slice used as a data URI, with its ``unicode-range``;
+    ``"link"`` links each whole style used, under ``url``; ``"none"`` writes nothing. The ascent and
+    descent overrides pin Calibri's vertical metrics (0.952 and 0.269 em) on every platform.
+    """
+    if fonts == "none":
+        return ""
     rules = []
-    for style, (weight, slant, suffixes) in _STYLE_NAMES.items():
-        size = _FALLBACK_SIZE[style]
+    pairs = sorted(set(used))
+    if fonts == "link":
+        pairs = sorted({(style, "") for style, _ in pairs})
+    for style, piece in pairs:
+        weight, slant = _WEIGHTS[style]
+        if piece:
+            name = f"sheetmosaic-sans-{style}-{piece}.woff2"
+            source = f'url("data:font/woff2;base64,{_data(name)}") format("woff2")'
+            ranges = ", ".join(f"U+{r}" for r in _fit.slice_ranges()[piece].split(","))
+            extra = f" unicode-range: {ranges};"
+        else:
+            source = f'url("{url}sheetmosaic-sans-{style}.woff2") format("woff2")'
+            extra = ""
         rules.append(
-            f'@font-face {{ font-family: "sheetmosaic-calibri"; src: {_local(_LOCAL, suffixes)}; '
-            f"font-weight: {weight}; font-style: {slant}; }}\n"
-            '@font-face { font-family: "sheetmosaic-calibri-fallback"; '
-            f"src: {_local(_LOCAL_FALLBACK, suffixes)}; font-weight: {weight}; "
-            f"font-style: {slant}; size-adjust: {size}%; "
-            f"ascent-override: {95.2 / size * 100:.2f}%; "
-            f"descent-override: {26.9 / size * 100:.2f}%; line-gap-override: 0%; }}\n"
+            f'@font-face {{ font-family: "{_fit.BUNDLED}"; src: {source}; font-weight: {weight}; '
+            f"font-style: {slant}; ascent-override: 95.2%; descent-override: 26.9%; "
+            f"line-gap-override: 0%;{extra} }}\n"
         )
+    return "".join(rules)
+
+
+def mapped_font_faces(mapping: Mapping[str, str] | None) -> str:
+    """``@font-face`` rules for the font files a caller maps workbook faces to."""
+    from sheetmosaic.backends.html._table import _FONT_FILE, _mapped_family
+
+    rules = []
+    for url in sorted(set((mapping or {}).values())):
+        if url.lower().endswith(_FONT_FILE):
+            quoted = url.replace("\\", "\\\\").replace('"', '\\"')
+            rules.append(
+                f'@font-face {{ font-family: "{_mapped_family(url)}"; src: url("{quoted}"); }}\n'
+            )
     return "".join(rules)
 
 
@@ -49,9 +78,7 @@ def _font_faces() -> str:
 _ASCENT, _DESCENT = 0.952, 0.269
 _BASELINE = 0.8418
 
-CSS = (
-    _font_faces()
-    + """\
+CSS = """\
 .sheetmosaic {
   --sheetmosaic-paper: #ffffff;
   --sheetmosaic-ink: #000000;
@@ -125,5 +152,4 @@ CSS = (
   position: absolute; display: block; max-width: none; max-height: none; margin: 0;
 }
 """
-)
 """The stylesheet every page and fragment carries."""

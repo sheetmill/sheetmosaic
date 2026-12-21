@@ -28,7 +28,7 @@ from sheetmosaic._rendered import RenderedSheet
 from sheetmosaic._sheets import SheetInfo
 from sheetmosaic.backends.html import HTMLBackend
 from sheetmosaic.backends.html._buttons import css as buttons_css
-from sheetmosaic.backends.html._css import CSS
+from sheetmosaic.backends.html._css import CSS, mapped_font_faces
 from sheetmosaic.backends.html._links import BookLinks
 from sheetmosaic.backends.html._notices import write_notices
 from sheetmosaic.backends.html._outline import css as outline_css
@@ -211,6 +211,9 @@ class _WorkbookPage:
                 )
             self.pages[index] = Page(rendered, backend, scope=f"sm-{index}", tag=letters(k) + "-")
         links = BookLinks(list(self.pages.values()))
+        shared_fonts: set[tuple[str, str]] = set()
+        for page in self.pages.values():  # each slice of the font written once in the book
+            page.font_written = shared_fonts
         for page in self.pages.values():
             page.book = links
         for page in self.pages.values():
@@ -228,7 +231,7 @@ class _WorkbookPage:
         shared = {outline_css(p.sheet, backend) for p in self.pages.values()}
         shared |= {buttons_css(p.sheet, backend) for p in self.pages.values()}
         shared |= {panes_css(p.sheet, backend) for p in self.pages.values()}
-        css = CSS + "".join(sorted(shared - {""}))
+        css = mapped_font_faces(self.backend.font_faces) + CSS + "".join(sorted(shared - {""}))
         css += "".join(p.css() for p in self.pages.values()) + _BOOK_CSS + self.tab_css()
         if backend.fragment:
             out.write(f"<style>\n{css}</style>\n")
