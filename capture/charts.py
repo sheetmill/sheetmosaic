@@ -216,20 +216,56 @@ def _writers() -> list[Case]:
     return out
 
 
-GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers")
+def _axis_titles() -> list[Case]:
+    from xlcraft import ChartAxis
+
+    rnd = random.Random(20261222)
+    texts = ("Revenue", "Units sold (thousands)", "Q", "Share of all regional revenue in percent",
+             "Year", "Region")  # fmt: skip
+    out = []
+    for k in range(40):
+        kind = rnd.choice(("column", "bar", "line", "scatter", "column"))
+        which = rnd.choice(("value", "category", "both"))
+        args: dict[str, Any] = {"legend": rnd.choice(("bottom", "right", None)),
+                                "width": rnd.choice((300, 360, 480)),
+                                "height": rnd.choice((200, 216, 300))}  # fmt: skip
+        value, category = (
+            ("value_axis", "category_axis") if kind != "scatter" else ("y_axis", "x_axis")
+        )
+        if which in ("value", "both"):
+            args[value] = ChartAxis(title=rnd.choice(texts))
+        if which in ("category", "both"):
+            args[category] = ChartAxis(title=rnd.choice(texts))
+        fonts: dict[str, tuple[float, str | None]] = {}
+        if k % 2:
+            size = float(rnd.choice((8, 9, 11, 12, 14, 16)))
+            fonts = {"axis_title": (size, rnd.choice(FACES))}
+        rows = _table(series=rnd.choice((1, 2)))
+        if kind == "scatter":
+            rows = tuple([("x", "S1")] + [(x, (x * 7) % 23 + 3) for x in (1, 3, 4, 8, 11)])
+        out.append(Case(f"axis_titles_{k}", "axis_titles", kind, rows, args, fonts))
+    return out
+
+
+GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles")
 
 
 def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
-            *_writers()]  # fmt: skip
+            *_writers(), *_axis_titles()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    made = [c for c in found if c.writer == "xlcraft"]
+    made = [c for c in found if c.writer == "xlcraft" and c.group != "axis_titles"]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
+    titled = [c for c in found if c.group == "axis_titles"]
+    out += [
+        (f"charts_titles_{k // CHUNK}.xlsx", titled[k : k + CHUNK])
+        for k in range(0, len(titled), CHUNK)
+    ]
     out += [
         (f"charts_{writer}.xlsx", [c for c in found if c.writer == writer])
         for writer in ("openpyxl", "xlsxwriter")
@@ -294,7 +330,8 @@ def _xlcraft(part: list[Case], path: Path) -> None:
 
 _TAGS = {"title": r"<c:title>.*?</c:title>", "category": r"<c:catAx>.*?</c:catAx>",
          "value": r"<c:valAx>.*?</c:valAx>", "legend": r"<c:legend>.*?</c:legend>",
-         "label": r"<c:dLbls>.*?</c:dLbls>"}  # fmt: skip
+         "label": r"<c:dLbls>.*?</c:dLbls>",
+         "axis_title": r"<c:(?:catAx|valAx)>.*?</c:(?:catAx|valAx)>"}  # fmt: skip
 
 
 def _fonts_written(path: Path, part: list[Case]) -> None:
@@ -316,6 +353,11 @@ def _fonts_written(path: Path, part: list[Case]) -> None:
                     return found.replace('typeface="+mn-lt"', f'typeface="{face}"')
 
                 tag = _TAGS[element]
+                if element == "axis_title":  # only the axes' titles, not their labels
+
+                    def sub(m: re.Match[str], inner: Any = sub) -> str:
+                        return re.sub(_TAGS["title"], inner, m.group(0), flags=re.S)
+
                 if case is not None and case.kind == "scatter" and element in ("category", "value"):
                     axes = re.findall(_TAGS["value"], text, flags=re.S)
                     bottom = element == "category"
@@ -437,7 +479,8 @@ def write_parts(output: Path, head: list[str], rows: list[tuple[str, str, str]])
         out.write("\n".join(head) + "\n")
         out.write(
             "# case: the case (capture/charts.py); part: object, area, plot, plot.inside, title, "
-            "legend, legend.entry<k>, value, category (each a box: left, top, width, height), "
+            "legend, legend.entry<k>, value, category, value.title, category.title (each a box: "
+            "left, top, width, height), "
             "value.scale and category.scale (minimum, maximum, major unit, tick label spacing), "
             "s<i>.p<j> and s<i>.p<j>.label (a point's box and its data label's); ERR where Excel "
             "has no such part\n"
@@ -492,6 +535,8 @@ def windows_rows(case: str, result: dict[str, Any]) -> list[tuple[str, str, str]
         spacing = axis.get("tick_label_spacing")
         text = ",".join(repr(v) for v in scale) + "," + ("" if spacing is None else repr(spacing))
         rows.append((case, f"{key}.scale", text))
+        if axis.get("title"):
+            box(f"{key}.title", axis["title"])
     for s, series in enumerate(result.get("series") or [], 1):
         for j, point in enumerate(series.get("points") or [], 1):
             box(f"s{s}.p{j}", point)

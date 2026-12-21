@@ -25,7 +25,7 @@
 --   chart NAME SHEET SERIES POINTS
 --                              the layout of SHEET's first chart: its chart area, its plot area
 --                              (outside and inside), its title, its legend and its entries, each
---                              axis's place and scale, and the box of each of the first POINTS
+--                              axis's place, scale and title, and the box of each of the first POINTS
 --                              points of each of the first SERIES series and of its data label;
 --                              one record a part, "ERR" and the message where Excel has none
 -- Non-interactive: display alerts are off while a workbook opens, closes or saves, and restored
@@ -383,6 +383,11 @@ on readChart(xlName, sheetName, seriesCount, pointCount)
 				end if
 				set output to output & axisKind & us & my boxOf(ax, false) & rs
 				set output to output & axisKind & ".scale" & us & my scaleOf(ax) & rs
+				try
+					if has title of ax then
+						set output to output & axisKind & ".title" & us & my boxOf(axis title of ax, false) & rs
+					end if
+				end try
 			on error errText
 				set output to output & axisKind & us & "ERR " & errText & rs
 			end try
