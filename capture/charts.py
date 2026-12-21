@@ -25,7 +25,8 @@ Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 poin
 or its own, each window captured: the labels Excel draws on a horizontal value axis) and
 ``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it) and
 ``radar_text`` (radar charts in several faces and sizes, each window captured) and ``ellipsis``
-(category labels far too long, at six chart heights: where Excel cuts them).
+(category labels far too long, at six chart heights: where Excel cuts them) and ``radar_held``
+(radar charts held out from the labels' rules, each window captured).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -65,7 +66,8 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             "em7", "em9", "e9_own", "e11_own", "em9_own")),
             *(f"turned_{k}" for k in (0, 3, 5, 6, 9)),
             *(f"radar_text_{k}" for k in range(12)),
-            *(f"ellipsis_{k}" for k in (0, 3, 6, 9)))  # fmt: skip
+            *(f"ellipsis_{k}" for k in (0, 3, 6, 9)),
+            *(f"radar_held_{k}" for k in range(12)))  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -86,6 +88,8 @@ class Case:
     writer: str = "xlcraft"
     placed: dict[str, dict[str, Any]] = field(default_factory=dict)
     """Elements placed by hand (``plot``, ``title``, ``legend``): ``manualLayout``'s values."""
+    deleted: tuple[str, ...] = ()
+    """Axes written deleted after the build (``catAx``, ``valAx``), where xlcraft does not."""
 
 
 def _table(series: int = 3, count: int = 4, label: Any = None, scale: float = 1.0,
@@ -442,6 +446,24 @@ def _radar_text() -> list[Case]:
     return out
 
 
+def _radar_held() -> list[Case]:
+    """Radar charts held out from the labels' rules: faces, sizes, counts, an axis deleted."""
+    rnd = random.Random(20261227)
+    out = []
+    for k in range(12):
+        count = rnd.choice((3, 5, 6, 7, 9, 11))
+        fonts = {"category": (float(rnd.choice((8, 9, 10, 11, 12, 13))), rnd.choice(FACES)),
+                 "value": (float(rnd.choice((8, 9, 10, 11, 12))), rnd.choice(FACES))}  # fmt: skip
+        args: dict[str, Any] = {"legend": rnd.choice(("right", "bottom", None)),
+                                "width": rnd.choice((320, 400, 460)),
+                                "height": rnd.choice((240, 280, 320))}  # fmt: skip
+        deleted = {1: ("valAx",), 3: ("catAx",)}.get(k % 4, ())
+        out.append(Case(f"radar_held_{k}", "radar_held", "radar",
+                        _table(rnd.choice((1, 2, 3)), count), args, fonts,
+                        deleted=deleted))  # fmt: skip
+    return out
+
+
 def _ellipsis() -> list[Case]:
     """Category labels far too long for their band, at six chart heights and two sizes.
 
@@ -461,7 +483,7 @@ def _ellipsis() -> list[Case]:
 
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
-          "horizontal", "manual", "radar_text", "ellipsis")  # fmt: skip
+          "horizontal", "manual", "radar_text", "ellipsis", "radar_held")  # fmt: skip
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -470,14 +492,14 @@ def cases() -> list[Case]:
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
             *_label_bands(), *_horizontal(), *_manual(), *_radar_text(),
-            *_ellipsis()]  # fmt: skip
+            *_ellipsis(), *_radar_held()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
     later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual",
-             "radar_text", "ellipsis")  # fmt: skip
+             "radar_text", "ellipsis", "radar_held")  # fmt: skip
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -499,6 +521,7 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     out.append(("charts_horizontal.xlsx", [c for c in found if c.group == "horizontal"]))
     out.append(("charts_radar_text.xlsx", [c for c in found if c.group == "radar_text"]))
     out.append(("charts_ellipsis.xlsx", [c for c in found if c.group == "ellipsis"]))
+    out.append(("charts_radar_held.xlsx", [c for c in found if c.group == "radar_held"]))
     placed = [c for c in found if c.group == "manual"]
     out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
             for k in range(0, len(placed), CHUNK)]  # fmt: skip
@@ -528,6 +551,8 @@ def build(folder: Path) -> list[Path]:
                 _fonts_written(raw, part)
             if any(c.placed for c in part):
                 _layouts_written(raw, part)
+            if any(c.deleted for c in part):
+                _deletions_written(raw, part)
             _without_author(raw)
             fixed_copy(raw, folder / name)
         written.append(folder / name)
@@ -608,6 +633,25 @@ def _layout_xml(values: dict[str, Any], plot: bool) -> str:
     parts += [f'<c:{name} val="{values[name + "v"]!r}"/>' for name in ("x", "y", "w", "h")
               if name + "v" in values]  # fmt: skip
     return "<c:layout><c:manualLayout>" + "".join(parts) + "</c:manualLayout></c:layout>"
+
+
+def _deletions_written(path: Path, part: list[Case]) -> None:
+    """Each case's ``deleted`` axes: their ``c:delete`` set to 1, as Excel writes it."""
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    by_part = {f"xl/charts/chart{k + 1}.xml": c for k, c in enumerate(part)}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            case = by_part.get(info.filename)
+            text = data.decode("utf-8") if case and case.deleted else None
+            for axis in case.deleted if case else ():
+                assert text is not None
+                start = text.index(f"<c:{axis}>")
+                end = text.index(f"</c:{axis}>", start)
+                inner = text[start:end].replace('<c:delete val="0"/>', '<c:delete val="1"/>', 1)
+                assert inner != text[start:end], axis
+                text = text[:start] + inner + text[end:]
+            z.writestr(info, text.encode("utf-8") if text is not None else data)
 
 
 def _layouts_written(path: Path, part: list[Case]) -> None:
