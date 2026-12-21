@@ -144,8 +144,10 @@ filterwarnings = [
 ]
 
 [tool.uv.sources]
-# xlio's, xlformat's and xlrecalc's unreleased mains, for drawing charts and the duplicate
-# count; main pins PyPI.
-xlio = { path = "../xlio" }
+# xlio's, xlformat's, xlrecalc's and xlcraft's unreleased mains, for drawing charts (xlcraft:
+# the capture's area, doughnut, radar and stock charts) and the duplicate count; main pins PyPI.
+# xlio and xlrecalc editable, as xlcraft names them (uv refuses two forms of one path).
+xlio = { path = "../xlio", editable = true }
+xlcraft = { path = "../xlcraft" }
 xlformat = { path = "../xlformat" }
-xlrecalc = { path = "../xlrecalc" }
+xlrecalc = { path = "../xlrecalc", editable = true }

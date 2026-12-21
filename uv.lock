@@ -1332,8 +1332,8 @@ fonts = [
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
     { name = "xlformat", directory = "../xlformat" },
-    { name = "xlio", directory = "../xlio" },
-    { name = "xlrecalc", directory = "../xlrecalc" },
+    { name = "xlio", editable = "../xlio" },
+    { name = "xlrecalc", editable = "../xlrecalc" },
 ]
 provides-extras = ["rich"]
 
@@ -1341,7 +1341,7 @@ provides-extras = ["rich"]
 capture = [
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pdfminer-six", specifier = ">=20250506" },
-    { name = "xlcraft", specifier = ">=0.4" },
+    { name = "xlcraft", directory = "../xlcraft" },
 ]
 dev = [
     { name = "markdown-it-py", extras = ["linkify"], specifier = ">=3" },
@@ -1618,16 +1618,35 @@ wheels = [
 
 [[package]]
 name = "xlcraft"
-version = "0.4.0"
-source = { registry = "https://pypi.org/simple" }
+source = { directory = "../xlcraft" }
 dependencies = [
     { name = "xlformat" },
     { name = "xlio" },
     { name = "xlrecalc" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/91/ee/eca6585f4ece680fd4baf9d77cf6b379ce9191b113b85d823546a0484cd2/xlcraft-0.4.0.tar.gz", hash = "sha256:2b9c9e2107638d0284bb8a8e46ef6cf38a5b5b6e751a0c114d015c63031b021b", size = 7703014, upload-time = "2026-12-19T20:01:22.423Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/0c/68/e15b638a9ff5b59f7616e57e8356edd4d66b1ddc3b0f6cc4f92509e7a0e1/xlcraft-0.4.0-py3-none-any.whl", hash = "sha256:a38f8770b1092cadada0a607b038a886c2819285535894c3ff932496aebcdce1", size = 370133, upload-time = "2026-12-19T20:01:21.13Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "xlformat", specifier = ">=0.16,<1" },
+    { name = "xlio", editable = "../xlio" },
+    { name = "xlrecalc", editable = "../xlrecalc" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pandas", specifier = ">=3.1" },
+    { name = "polars", specifier = ">=1.0" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]
@@ -1654,7 +1673,7 @@ docs = [
 
 [[package]]
 name = "xlio"
-source = { directory = "../xlio" }
+source = { editable = "../xlio" }
 
 [package.metadata]
 
@@ -1676,7 +1695,7 @@ docs = [
 
 [[package]]
 name = "xlrecalc"
-source = { directory = "../xlrecalc" }
+source = { editable = "../xlrecalc" }
 dependencies = [
     { name = "xlformat" },
     { name = "xlio" },
