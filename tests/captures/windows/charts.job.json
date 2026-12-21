@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261221-091858-charts",
+ "job_id": "sheetmosaic-20261221-093815-charts",
  "package": "sheetmosaic",
  "purpose": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with automatic layout (plot area, title, legend, axes and their scales, points and data labels), read from its chart object model, and window pictures of sixteen of them (suite charts)",
  "limits": {
@@ -1296,6 +1296,602 @@
      "op": "capture_window",
      "id": "shot_writers_titled_line",
      "name": "writers_titled_line.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_kinds_0.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_0",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_1",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_2",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_3",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_4",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_5",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_6",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_7",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_8",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_9",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_10",
+     "sheet": "c10",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_11",
+     "sheet": "c11",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_12",
+     "sheet": "c12",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_13",
+     "sheet": "c13",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_14",
+     "sheet": "c14",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "area_15",
+     "sheet": "c15",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_0",
+     "sheet": "c16",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_1",
+     "sheet": "c17",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_2",
+     "sheet": "c18",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_3",
+     "sheet": "c19",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_4",
+     "sheet": "c20",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_5",
+     "sheet": "c21",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_6",
+     "sheet": "c22",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_7",
+     "sheet": "c23",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_8",
+     "sheet": "c24",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_area_0",
+     "name": "area_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c1",
+     "select": "c1!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_area_1",
+     "name": "area_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c16",
+     "select": "c16!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_doughnut_0",
+     "name": "doughnut_0.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_kinds_1.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_9",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_10",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "doughnut_11",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_0",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_1",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_2",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_3",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_4",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_5",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_6",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_7",
+     "sheet": "c10",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_8",
+     "sheet": "c11",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_9",
+     "sheet": "c12",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_10",
+     "sheet": "c13",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_11",
+     "sheet": "c14",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_12",
+     "sheet": "c15",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_13",
+     "sheet": "c16",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_0",
+     "sheet": "c17",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_1",
+     "sheet": "c18",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_2",
+     "sheet": "c19",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_3",
+     "sheet": "c20",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_4",
+     "sheet": "c21",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_5",
+     "sheet": "c22",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_6",
+     "sheet": "c23",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_7",
+     "sheet": "c24",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c3",
+     "select": "c3!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_0",
+     "name": "radar_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c4",
+     "select": "c4!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_1",
+     "name": "radar_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c5",
+     "select": "c5!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_2",
+     "name": "radar_2.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c17",
+     "select": "c17!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_stock_0",
+     "name": "stock_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c18",
+     "select": "c18!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_stock_1",
+     "name": "stock_1.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_kinds_2.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_8",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "stock_9",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_bands_0.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_0",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_1",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_2",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_3",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_4",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_5",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_6",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_7",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_8",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_9",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_10",
+     "sheet": "c10",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "skipped_11",
+     "sheet": "c11",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_0",
+     "sheet": "c12",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_1",
+     "sheet": "c13",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_2",
+     "sheet": "c14",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_3",
+     "sheet": "c15",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_4",
+     "sheet": "c16",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_5",
+     "sheet": "c17",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_6",
+     "sheet": "c18",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_7",
+     "sheet": "c19",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_8",
+     "sheet": "c20",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "turned_9",
+     "sheet": "c21",
+     "chart": "Chart 1"
     },
     {
      "op": "close",
