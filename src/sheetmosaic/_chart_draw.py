@@ -989,7 +989,7 @@ def _has_text_properties(chart: xlio.Chart) -> bool:
 
 
 def _title_format(title: xlio.ChartTitle | None) -> xlio.ChartFormat | None:
-    """A title's text properties: its first run's over its paragraph's, else its own ``txPr``."""
+    """A title's text properties: its opening text run's over its paragraph's, else ``txPr``."""
     if title is None:
         return None
     rich = title.rich_text

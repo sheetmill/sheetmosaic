@@ -33,13 +33,18 @@ def read_capture(path: Path) -> dict[str, dict[str, list[float] | None]]:
         if line.startswith("#") or not line or line == "case\tpart\tvalue":
             continue
         case, part, value = [*line.split("\t"), ""][:3]
-        numbers: list[float] | None
-        try:
-            numbers = [float(v) if v else math.nan for v in value.split(",")]
-        except ValueError:
-            numbers = None
+        numbers: list[float] | None = None
+        if not value.startswith("ERR"):  # a number Excel has not ("missing value"): NaN
+            numbers = [_number(v) for v in value.split(",")]
         found.setdefault(case, {})[part] = numbers
     return found
+
+
+def _number(text: str) -> float:
+    try:
+        return float(text)
+    except ValueError:
+        return math.nan
 
 
 def cases() -> list[tuple[str, str, str, str]]:
@@ -78,7 +83,9 @@ def compare(
 
     def worst(ours: object, theirs: list[float]) -> float:
         assert isinstance(ours, tuple | list)
-        return max(abs(a - b) for a, b in zip(ours, theirs[: len(ours)], strict=True))
+        # Excel for Mac gives an axis title's left and top, its width and height not (NaN)
+        pairs = zip(ours, theirs[: len(ours)], strict=True)
+        return max((abs(a - b) for a, b in pairs if not math.isnan(b)), default=0.0)
 
     for case, (kind, layout) in layouts(platform).items():
         read = excel.get(case)
