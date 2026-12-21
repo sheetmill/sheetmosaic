@@ -550,11 +550,10 @@ class _Drawer:
                 share = k / count
                 if horizontal:
                     x = left + share * width
-                    y = self.baseline(measured, top + height + gap - 4.0)
-                    self.say(text, x, y, font, measured, "middle")
+                    self.say(text, x, self.under(measured, top + height), font, measured, "middle")
                 else:
                     y = self.baseline(measured, top + height - share * height)
-                    self.say(text, left - gap + 4.0, y, font, measured, "end")
+                    self.say(text, left - gap, y, font, measured, "end")
         if category_axis is None or category_axis.delete:
             return
         font, measured = drawn["category"], fonts["category"]
@@ -563,16 +562,7 @@ class _Drawer:
             n = max(1, round((xhi - xlo) / xunit))
             for k, text in enumerate(x_text):
                 x = left + k / n * width
-                self.say(
-                    text,
-                    x,
-                    self.baseline(
-                        measured, top + height + 2.5 + rules.height(measured, self.platform) / 2
-                    ),
-                    font,
-                    measured,
-                    "middle",
-                )
+                self.say(text, x, self.under(measured, top + height), font, measured, "middle")
             return
         cats = self.chart.categories
         m = max(1, len(cats))
@@ -586,7 +576,7 @@ class _Drawer:
             if kind == "bar":
                 y = top + height - (j + 0.5) * height / m
                 gap = rules._band(fonts["category"], self.platform) / 2
-                self.say(text, left - gap + 4.0, self.baseline(measured, y), font, measured, "end")
+                self.say(text, left - gap, self.baseline(measured, y), font, measured, "end")
                 continue
             slots = m - 1 if self.chart_mid() else m
             x = left + (j if self.chart_mid() else j + 0.5) * width / max(slots, 1)
@@ -611,8 +601,16 @@ class _Drawer:
             if labels is not None and labels.lines > 1:
                 texts = rules.wrap(text, measured, labels.room, self.platform)
             for n, piece in enumerate(texts):
-                center = top + height + 2.5 + h_cat / 2 + n * h_cat
-                self.say(piece, x, self.baseline(measured, center), font, measured, "middle")
+                base = self.under(measured, top + height) + n * h_cat
+                self.say(piece, x, base, font, measured, "middle")
+
+    def under(self, measured: rules.Font, bottom: float) -> float:
+        """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.
+
+        ``H`` past 2.5 points under it, its labels' right edge at the plot's left less the gap
+        (Excel's window, Aptos Narrow 9 on Windows: within a quarter point; other sizes not seen).
+        """
+        return bottom + 2.5 + rules.height(measured, self.platform)
 
     def chart_mid(self) -> bool:
         _, category = self.axes()
