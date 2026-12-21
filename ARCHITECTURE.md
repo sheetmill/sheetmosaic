@@ -2031,9 +2031,12 @@ their whole range, all of its areas together, in `_cf_scale.statistic_marks`: `t
 numbers at or past the Nth largest (smallest with `bottom`), ties in, N with `percent` the
 percentage of the numbers' count rounded down and at least 1; `aboveAverage` the numbers past the
 mean (at it too with `equal_average`), or `std_dev` population standard deviations past it;
-`duplicateValues` and `uniqueValues` the cells whose count of their kind over the range, by
-xlrecalc's duplicate rule (`xlrecalc.equal`, asked of the cell itself) and themselves included, is
-more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 114 cells).
+`duplicateValues` and `uniqueValues` the cells whose count of their kind over the range
+(`xlrecalc.duplicate_counts`, themselves included) is more than one or at most one, blanks neither,
+and empty text counting the blanks beside it as its kind (`cf_rules`, both platforms, all 114 cells;
+xlrecalc's `cf_duplicate_ranges`, both platforms). The count takes time linear in the cells; a range
+whose wildcard texts would make more than `_cf_scale.DUPLICATE_MATCHES` matches against its other texts (a
+million) is held back with the rule's notice.
 
 Excel reads a sheet's conditional formatting extension only under its URI exactly as Excel writes it
 (another case, or no braces, and its rules are not read), as xlio reads it; and it joins a base rule

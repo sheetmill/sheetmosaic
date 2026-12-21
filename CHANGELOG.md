@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are unchanged.
 
 ### Fixed
+- A `duplicateValues` or `uniqueValues` rule marks empty text as Excel does: a duplicate beside
+  a blank or another empty text, where before such cells were left unmarked. The count takes
+  time linear in the range (xlrecalc's `duplicate_counts`), where before every cell was compared
+  with every other: a public workbook whose rule covers a large range took more than five
+  minutes to render, and now takes four seconds.
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
   position was computed for. Measured against Excel's window, every face's baseline is now
