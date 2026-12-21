@@ -143,9 +143,6 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "categories_skipped_0": "skipped category labels: Excel's plot is 3.3 points narrower (its "
     "right edge moves with the labels it shows; reported as chart.labels)",
     "categories_skipped_1": "the same, 3.4 points",
-    ("fonts_22", "legend entries column"): "a legend in Georgia 11: Excel puts its third entry 1.4 "
-    "points farther than the equal spacing, the entries' widths it reports all equal (cause not "
-    "found)",
 }
 """Cases whose layout is off by more than :data:`CLOSE`, and why."""
 

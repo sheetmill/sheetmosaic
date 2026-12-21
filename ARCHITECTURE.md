@@ -2656,8 +2656,9 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
   each, 2 points from the edge, centered in the height under the title; a legend over the plot
   area takes no room; its entries `H` high, 3 points under their row's top, at a side 1.5 points
-  in, at the bottom or top spaced by equal gaps before, between and after them (all but one of
-  the captured entries within half a point: Georgia 11 puts a third entry 1.4 points farther);
+  in, at the bottom or top spaced by equal gaps before, between and after them, each by its own
+  width, while every entry Excel reports is as wide as the widest (Georgia's figures differ in
+  width: `fonts_22`); every captured entry within half a point;
 - axis titles: each kerned as the chart's title, its box the text plus 6 long and the line pitch
   plus 3 deep (a line more for each line wrapped), at the 7-point margin of the side it is on,
   the plot 6 points past it; a turned title is centered on the plot's height and starts no higher

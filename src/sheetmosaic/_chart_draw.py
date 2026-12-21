@@ -912,8 +912,10 @@ class _Drawer:
         side = self.source.legend_pos in ("r", "l")
         # Excel's entries (suite charts): H high, 3 points under their row's top; at a side 1.5 in
         # from the legend's left, at the bottom or top spaced by equal gaps before, between and
-        # after them
+        # after them, each spaced by its own width but every entry as wide as the widest (fonts_22:
+        # Georgia's figures differ in width, Excel's entries' widths are all the widest's)
         spacing = (box[2] - sum(entries)) / (len(entries) + 1)
+        widest = max(entries, default=0.0)
         x = left + spacing
         for k, (name, index) in enumerate(zip(names, keys, strict=True)):
             if side:
@@ -921,7 +923,7 @@ class _Drawer:
             else:
                 ex, y = x, top + 3 + h / 2
                 x += entries[k] + spacing
-            box_entry = (ex - o, y - h / 2 - o, entries[k] + (3 if side else 0), h)
+            box_entry = (ex - o, y - h / 2 - o, widest + (3 if side else 0), h)
             found_entries = self.out.layout.setdefault("entries", [])
             assert isinstance(found_entries, list)
             found_entries.append(box_entry)
