@@ -130,6 +130,7 @@ class Page:
         """The bundled face's (style, slice) pairs the page's text drew; pages written together
         share one set, so that a slice is written once (``write_font_faces``)."""
         self.font_written: set[tuple[str, str]] = set()
+        self._lookup = _faces(backend.font_faces, backend.fonts)
         self.normal_drawn = self.face(self.normal.name)
         self.width = self.x(sheet.width_pt) + 1  # px, the wrapper's width: the table's
         self.fills = _patterns.Fills(self)
@@ -143,7 +144,7 @@ class Page:
         The caller's mapping first (drawn unfitted), then the bundled face or the face's own; with
         ``fonts="none"`` the workbook's own face, unfitted, where the bundled face would draw.
         """
-        return _faces(self.backend.font_faces, self.backend.fonts)(name)
+        return self._lookup(name)
 
     def natural(self, face: _fit.Face, font: Font, text: str, size: float) -> float | None:
         """``text``'s width as ``face`` draws it, or None when that is not known (unfitted)."""

@@ -109,6 +109,8 @@ def slice_ranges() -> dict[str, str]:
 
 def slices_of(text: str) -> set[str]:
     """The slices of the bundled face that ``text``'s characters fall in."""
+    if text.isascii():  # the common case: printable ASCII is all in the Latin slice
+        return {"latin"} if text else set()
     return {k for k, chars in slices().items() if not chars.isdisjoint(text)}
 
 
@@ -183,4 +185,6 @@ def fit(width: float, own: float | None, size: float) -> Fitted:
 
 def fitted_text(text: str, name: str, bold: bool, italic: bool) -> bool:
     """Whether a run of ``text`` in face ``name`` can be fitted exactly (the census's question)."""
+    if text.isascii() and text.isprintable() and face(name).bundled:
+        return True  # the bundled face maps every printable ASCII character
     return natural(text, name, 10.0, bold, italic) is not None

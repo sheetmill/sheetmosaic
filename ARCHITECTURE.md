@@ -3277,9 +3277,10 @@ points.
   `sm-notshown`, the section ids `sm-<n>` and the cell ids `sm-<n>-<cell>` join the public interface
   (`sm-t-` and letters, a tab color, is generated).
 - **Size** (`bench/html_size.py`, 5,000 rows × 20 columns, 100,000 cells and 97,144 runs, Apple
-  M4 Pro): 11.1 MB of HTML, 111 bytes per cell, 0.58 MB gzipped. The same grid with every cell
-  using a drawn feature (borders, pattern fills, runs, angled text, links, outlines) is 33.8 MB,
-  338 bytes per cell (`bench/README.md` gives the commands). A sheet pays only for the features it
+  M4 Pro): 13.4 MB of HTML, 134 bytes per cell, 0.56 MB gzipped, each run carrying its
+  horizontal scale and the page the bundled face's Latin slices its text uses. The same grid with
+  every cell using a drawn feature (borders, pattern fills, runs, angled text, links, outlines) is
+  31.3 MB, 313 bytes per cell (`bench/README.md` gives the commands). A sheet pays only for the features it
   uses: the passes and the HTML layers skip what is absent, and fonts, heights and line
   metrics are looked up by the identity of the style's font, which every cell of a style
   shares. A clip span on every run and a `calc()` baseline would take 19.8 MB (198 bytes per
