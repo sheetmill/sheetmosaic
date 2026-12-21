@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261221-093815-charts",
+ "job_id": "sheetmosaic-20261221-102259-charts",
  "package": "sheetmosaic",
  "purpose": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with automatic layout (plot area, title, legend, axes and their scales, points and data labels), read from its chart object model, and window pictures of sixteen of them (suite charts)",
  "limits": {
@@ -832,6 +832,19 @@
      "op": "capture_window",
      "id": "shot_categories_turned_1",
      "name": "categories_turned_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c18",
+     "select": "c18!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_scales_bar_large",
+     "name": "scales_bar_large.png"
     },
     {
      "op": "close",
@@ -1892,6 +1905,208 @@
      "id": "turned_9",
      "sheet": "c21",
      "chart": "Chart 1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_horizontal.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e7",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e9",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e9_own",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e10",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e11",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e11_own",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_e13",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_em7",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_em9",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "horizontal_em9_own",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e7",
+     "name": "horizontal_e7.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c1",
+     "select": "c1!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e9",
+     "name": "horizontal_e9.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c2",
+     "select": "c2!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e9_own",
+     "name": "horizontal_e9_own.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c3",
+     "select": "c3!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e10",
+     "name": "horizontal_e10.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c4",
+     "select": "c4!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e11",
+     "name": "horizontal_e11.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c5",
+     "select": "c5!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e11_own",
+     "name": "horizontal_e11_own.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c6",
+     "select": "c6!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_e13",
+     "name": "horizontal_e13.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c7",
+     "select": "c7!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_em7",
+     "name": "horizontal_em7.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c8",
+     "select": "c8!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_em9",
+     "name": "horizontal_em9.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c9",
+     "select": "c9!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_horizontal_em9_own",
+     "name": "horizontal_em9_own.png"
     },
     {
      "op": "close",

@@ -5331,3 +5331,143 @@ turned_9	s1.p9	297.953307086614,112.462834645669,0.0,0.0
 turned_9	s1.p10	321.395196850394,128.841417322835,0.0,0.0
 turned_9	s1.p11	344.837165354331,45.688897637795,0.0,0.0
 turned_9	s1.p12	368.27905511811,69.626692913386,0.0,0.0
+horizontal_e7	object	212.0,15.0,395.0,216.0
+horizontal_e7	area	212.0,15.0,387.0,208.0
+horizontal_e7	plot	7.0,33.09,373.0,167.91
+horizontal_e7	plot.inside	21.374173228346,33.09,340.385826771654,155.791732283465
+horizontal_e7	title	183.32,2.0,20.36,20.09
+horizontal_e7	legend	ERR Can’t get left position of missing value.
+horizontal_e7	value	21.0,189.0,340.0,18.0
+horizontal_e7	value.scale	0.0,5.0E+7,1.0E+7,missing value
+horizontal_e7	category	1.0,33.0,20.0,156.0
+horizontal_e7	category.scale	missing value,missing value,missing value,1
+horizontal_e7	s1.p1	21.374173228346,162.502125984252,156.577480314961,13.811338582677
+horizontal_e7	s1.p2	21.374173228346,123.554173228346,279.116377952756,13.811338582677
+horizontal_e7	s1.p3	21.374173228346,84.606220472441,251.885511811024,13.811338582677
+horizontal_e7	s1.p4	21.374173228346,45.658267716535,81.692598425197,13.811338582677
+horizontal_e9	object	212.0,15.0,395.0,216.0
+horizontal_e9	area	212.0,15.0,387.0,208.0
+horizontal_e9	plot	7.0,33.09,373.0,167.91
+horizontal_e9	plot.inside	21.374173228346,33.09,335.825826771654,155.791732283465
+horizontal_e9	title	183.32,2.0,20.36,20.09
+horizontal_e9	legend	ERR Can’t get left position of missing value.
+horizontal_e9	value	21.0,189.0,336.0,18.0
+horizontal_e9	value.scale	0.0,5.0E+9,1.0E+9,missing value
+horizontal_e9	category	1.0,33.0,20.0,156.0
+horizontal_e9	category.scale	missing value,missing value,missing value,1
+horizontal_e9	s1.p1	21.374173228346,162.502125984252,154.479842519685,13.811338582677
+horizontal_e9	s1.p2	21.374173228346,123.554173228346,275.377165354331,13.811338582677
+horizontal_e9	s1.p3	21.374173228346,84.606220472441,248.511102362205,13.811338582677
+horizontal_e9	s1.p4	21.374173228346,45.658267716535,80.598188976378,13.811338582677
+horizontal_e9_own	object	212.0,15.0,395.0,216.0
+horizontal_e9_own	area	212.0,15.0,387.0,208.0
+horizontal_e9_own	plot	7.0,33.09,373.0,167.91
+horizontal_e9_own	plot.inside	21.374173228346,33.09,335.825826771654,155.791732283465
+horizontal_e9_own	title	183.32,2.0,20.36,20.09
+horizontal_e9_own	legend	ERR Can’t get left position of missing value.
+horizontal_e9_own	value	21.0,189.0,336.0,18.0
+horizontal_e9_own	value.scale	0.0,5.0E+9,1.0E+9,missing value
+horizontal_e9_own	category	1.0,33.0,20.0,156.0
+horizontal_e9_own	category.scale	missing value,missing value,missing value,1
+horizontal_e9_own	s1.p1	21.374173228346,162.502125984252,154.479842519685,13.811338582677
+horizontal_e9_own	s1.p2	21.374173228346,123.554173228346,275.377165354331,13.811338582677
+horizontal_e9_own	s1.p3	21.374173228346,84.606220472441,248.511102362205,13.811338582677
+horizontal_e9_own	s1.p4	21.374173228346,45.658267716535,80.598188976378,13.811338582677
+horizontal_e10	object	212.0,15.0,395.0,216.0
+horizontal_e10	area	212.0,15.0,387.0,208.0
+horizontal_e10	plot	7.0,33.09,373.0,167.91
+horizontal_e10	plot.inside	21.374173228346,33.09,333.545826771654,155.791732283465
+horizontal_e10	title	183.32,2.0,20.36,20.09
+horizontal_e10	legend	ERR Can’t get left position of missing value.
+horizontal_e10	value	21.0,189.0,334.0,18.0
+horizontal_e10	value.scale	0.0,5.0E+10,1.0E+10,missing value
+horizontal_e10	category	1.0,33.0,20.0,156.0
+horizontal_e10	category.scale	missing value,missing value,missing value,1
+horizontal_e10	s1.p1	21.374173228346,162.502125984252,153.431102362205,13.811338582677
+horizontal_e10	s1.p2	21.374173228346,123.554173228346,273.507559055118,13.811338582677
+horizontal_e10	s1.p3	21.374173228346,84.606220472441,246.823937007874,13.811338582677
+horizontal_e10	s1.p4	21.374173228346,45.658267716535,80.051023622047,13.811338582677
+horizontal_e11	object	212.0,15.0,395.0,216.0
+horizontal_e11	area	212.0,15.0,387.0,208.0
+horizontal_e11	plot	7.0,33.09,373.0,167.91
+horizontal_e11	plot.inside	21.374173228346,33.09,347.213307086614,155.791732283465
+horizontal_e11	title	183.32,2.0,20.36,20.09
+horizontal_e11	legend	ERR Can’t get left position of missing value.
+horizontal_e11	value	21.0,189.0,347.0,18.0
+horizontal_e11	value.scale	0.0,5.0E+11,1.0E+11,missing value
+horizontal_e11	category	1.0,33.0,20.0,156.0
+horizontal_e11	category.scale	missing value,missing value,missing value,1
+horizontal_e11	s1.p1	21.374173228346,162.502125984252,159.71811023622,13.811338582677
+horizontal_e11	s1.p2	21.374173228346,123.554173228346,284.714881889764,13.811338582677
+horizontal_e11	s1.p3	21.374173228346,84.606220472441,256.937874015748,13.811338582677
+horizontal_e11	s1.p4	21.374173228346,45.658267716535,83.331181102362,13.811338582677
+horizontal_e11_own	object	212.0,15.0,395.0,216.0
+horizontal_e11_own	area	212.0,15.0,387.0,208.0
+horizontal_e11_own	plot	7.0,33.09,373.0,167.91
+horizontal_e11_own	plot.inside	21.374173228346,33.09,347.213307086614,155.791732283465
+horizontal_e11_own	title	183.32,2.0,20.36,20.09
+horizontal_e11_own	legend	ERR Can’t get left position of missing value.
+horizontal_e11_own	value	21.0,189.0,347.0,18.0
+horizontal_e11_own	value.scale	0.0,5.0E+11,1.0E+11,missing value
+horizontal_e11_own	category	1.0,33.0,20.0,156.0
+horizontal_e11_own	category.scale	missing value,missing value,missing value,1
+horizontal_e11_own	s1.p1	21.374173228346,162.502125984252,159.71811023622,13.811338582677
+horizontal_e11_own	s1.p2	21.374173228346,123.554173228346,284.714881889764,13.811338582677
+horizontal_e11_own	s1.p3	21.374173228346,84.606220472441,256.937874015748,13.811338582677
+horizontal_e11_own	s1.p4	21.374173228346,45.658267716535,83.331181102362,13.811338582677
+horizontal_e13	object	212.0,15.0,395.0,216.0
+horizontal_e13	area	212.0,15.0,387.0,208.0
+horizontal_e13	plot	7.0,33.09,373.0,167.91
+horizontal_e13	plot.inside	21.374173228346,33.09,347.213307086614,155.791732283465
+horizontal_e13	title	183.32,2.0,20.36,20.09
+horizontal_e13	legend	ERR Can’t get left position of missing value.
+horizontal_e13	value	21.0,189.0,347.0,18.0
+horizontal_e13	value.scale	0.0,6.0E+13,2.0E+13,missing value
+horizontal_e13	category	1.0,33.0,20.0,156.0
+horizontal_e13	category.scale	missing value,missing value,missing value,1
+horizontal_e13	s1.p1	21.374173228346,162.502125984252,133.09842519685,13.811338582677
+horizontal_e13	s1.p2	21.374173228346,123.554173228346,237.262440944882,13.811338582677
+horizontal_e13	s1.p3	21.374173228346,84.606220472441,214.114881889764,13.811338582677
+horizontal_e13	s1.p4	21.374173228346,45.658267716535,69.442677165354,13.811338582677
+horizontal_em7	object	212.0,15.0,395.0,216.0
+horizontal_em7	area	212.0,15.0,387.0,208.0
+horizontal_em7	plot	7.0,33.09,373.0,167.91
+horizontal_em7	plot.inside	21.374173228346,33.09,336.935826771654,155.791732283465
+horizontal_em7	title	183.32,2.0,20.36,20.09
+horizontal_em7	legend	ERR Can’t get left position of missing value.
+horizontal_em7	value	21.0,189.0,337.0,18.0
+horizontal_em7	value.scale	0.0,4.5E-7,5.0E-8,missing value
+horizontal_em7	category	1.0,33.0,20.0,156.0
+horizontal_em7	category.scale	missing value,missing value,missing value,1
+horizontal_em7	s1.p1	21.374173228346,162.502125984252,172.211653543307,13.811338582677
+horizontal_em7	s1.p2	21.374173228346,123.554173228346,306.985984251968,13.811338582677
+horizontal_em7	s1.p3	21.374173228346,84.606220472441,277.036141732283,13.811338582677
+horizontal_em7	s1.p4	21.374173228346,45.658267716535,89.849527559055,13.811338582677
+horizontal_em9	object	212.0,15.0,395.0,216.0
+horizontal_em9	area	212.0,15.0,387.0,208.0
+horizontal_em9	plot	7.0,33.09,373.0,167.91
+horizontal_em9	plot.inside	21.374173228346,33.09,344.665826771654,155.791732283465
+horizontal_em9	title	183.32,2.0,20.36,20.09
+horizontal_em9	legend	ERR Can’t get left position of missing value.
+horizontal_em9	value	21.0,189.0,345.0,18.0
+horizontal_em9	value.scale	0.0,4.5E-9,5.0E-10,missing value
+horizontal_em9	category	1.0,33.0,20.0,156.0
+horizontal_em9	category.scale	missing value,missing value,missing value,1
+horizontal_em9	s1.p1	21.374173228346,162.502125984252,176.162519685039,13.811338582677
+horizontal_em9	s1.p2	21.374173228346,123.554173228346,314.028897637795,13.811338582677
+horizontal_em9	s1.p3	21.374173228346,84.606220472441,283.39188976378,13.811338582677
+horizontal_em9	s1.p4	21.374173228346,45.658267716535,91.910866141732,13.811338582677
+horizontal_em9_own	object	212.0,15.0,395.0,216.0
+horizontal_em9_own	area	212.0,15.0,387.0,208.0
+horizontal_em9_own	plot	7.0,33.09,373.0,167.91
+horizontal_em9_own	plot.inside	21.374173228346,33.09,344.665826771654,155.791732283465
+horizontal_em9_own	title	183.32,2.0,20.36,20.09
+horizontal_em9_own	legend	ERR Can’t get left position of missing value.
+horizontal_em9_own	value	21.0,189.0,345.0,18.0
+horizontal_em9_own	value.scale	0.0,4.5E-9,5.0E-10,missing value
+horizontal_em9_own	category	1.0,33.0,20.0,156.0
+horizontal_em9_own	category.scale	missing value,missing value,missing value,1
+horizontal_em9_own	s1.p1	21.374173228346,162.502125984252,176.162519685039,13.811338582677
+horizontal_em9_own	s1.p2	21.374173228346,123.554173228346,314.028897637795,13.811338582677
+horizontal_em9_own	s1.p3	21.374173228346,84.606220472441,283.39188976378,13.811338582677
+horizontal_em9_own	s1.p4	21.374173228346,45.658267716535,91.910866141732,13.811338582677
