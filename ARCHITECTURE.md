@@ -2699,9 +2699,13 @@ rounded outward: `N` is the plot's height before its axis labels over the value 
 less 2, at most 10; on a horizontal axis its width over 1.25 times the top value's digits (at
 least 6) in digit widths. Labels in General are written nine characters wide on every axis,
 its format its own or linked to its source (`xlformat.format_value(..., width=9)`, xlformat's
-captures of chart axes, both platforms). The room the plot leaves a horizontal axis linked to its
-source is that of its labels written eleven characters wide (`scales_bar_large`: the plot leaves
-half of `5000000000` past its right edge, where `5E+09` is drawn); the cause is not known. A bound or unit the file fixes is taken; a bound fixed
+captures of chart axes, both platforms; Excel for Windows' windows of `horizontal_*` show
+`5E+09` and `5E+10`). The room the plot leaves a horizontal value axis's labels, and the count
+of its units, are those of its labels written eleven characters wide, its format its own or
+linked to its source: the plot leaves half of `5000000000` past its right edge where `5E+09` is
+drawn, half of `50000000000` for `5E+10`, and half of `6E+11` for 6 times 10^11 (`horizontal_*`
+and `scales_bar_large`: eleven charts of values from 10^-9 to 10^13, every plot within half a
+point). A bound or unit the file fixes is taken; a bound fixed
 with the other automatic is reported (`chart.scale`).
 
 Bars take the group's gap width and overlap (a stacked group's series in one bar where the

@@ -208,7 +208,7 @@ class _Drawer:
             return
         value_scale, x_scale, value_format = scales
         # Labels are drawn in General nine characters wide (xlformat's capture of axes, both
-        # platforms); the room the layout leaves takes a linked horizontal axis's as eleven
+        # platforms); the room the layout leaves takes a horizontal axis's as eleven (chars)
         value_text, x_text, value_room, x_room = [], [], [], []
         if value_scale:
             chars = self.chars(value_axis, self.kind == "bar")
@@ -459,12 +459,13 @@ class _Drawer:
     def chars(self, axis: xlio.ChartAxis | None, horizontal: bool) -> int:
         """The characters General takes in the room the layout leaves an axis's labels.
 
-        Eleven on a horizontal axis linked to its source (suite ``charts``, ``scales_bar_large``:
-        the plot leaves half of ``5000000000`` past its right edge), else nine. The labels drawn
-        take nine on every axis.
+        Eleven on a horizontal axis, its format its own or linked to its source, else nine
+        (suite ``charts``, ``horizontal_*`` and ``scales_bar_large``, both platforms: the plot
+        leaves half of ``5000000000`` past its right edge, of ``6E+11`` for 6 times 10^11). The
+        labels drawn take nine on every axis (the windows show ``5E+09``).
         """
-        linked = axis is None or axis.num_fmt is None or bool(axis.source_linked)
-        return 11 if horizontal and linked else 9
+        del axis
+        return 11 if horizontal else 9
 
     def scale_of(
         self, axis: xlio.ChartAxis | None, low: float, high: float, vertical: int, room: float,
