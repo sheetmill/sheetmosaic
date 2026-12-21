@@ -324,7 +324,9 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
                     top = lt + row + max(TITLE_GAP, 5 + over)
         else:
             w, h = max(entries) + 6, row * len(names)
-            lt = ((title_bottom + 4 if title_bottom is not None else 0.0) + h_area) / 2 - h / 2
+            # centered under the title, or in the whole height beside a title over the plot
+            under = title_bottom is not None and not spec.title_overlay
+            lt = ((title_bottom + 4 if under else 0.0) + h_area) / 2 - h / 2
             legend_box = (w_area - 2 - w if spec.legend == "r" else 2.0, lt, w, h)
             if not spec.legend_overlay:
                 if spec.legend == "r":

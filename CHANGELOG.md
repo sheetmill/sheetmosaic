@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
   `chart.labels` (category labels skipped, or turned as not measured; data labels on stacks of
   both signs), `chart.scale` (one bound fixed, the other automatic) and `chart.look` (gradients
-  drawn solid, Excel's own markers, a title over the plot area, a face not measured, a chart
+  drawn solid, Excel's own markers, a face not measured, a chart
   style's palette).
 - HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
   width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure

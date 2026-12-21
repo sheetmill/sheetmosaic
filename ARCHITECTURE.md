@@ -2641,20 +2641,22 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 156 charts in `tests/captures/charts/`, read on
-Windows by the capture job and on the Mac by its scripting) holds every box of the 156 within
+model: the suite `charts` (`capture/charts.py`, 162 charts in `tests/captures/charts/`, read on
+Windows by the capture job and on the Mac by its scripting) holds every box of the 162 within
 half a point and every scale exactly but for two charts whose category labels are skipped
 (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
 
 - the title: its text kerned from 12 points, plus 6, wide; the line pitch plus 3 high; 2 points
-  from the top, centered;
+  from the top, centered; a title over the plot area takes no room (openpyxl writes its titles
+  without `c:overlay`, which Excel reads as over the plot: `writers_titled_*`, both platforms);
 - the legend: each entry its text, not kerned, plus `0.9 H`, or plus 24 where the key is a line
   (a line chart, or a scatter chart whose series draw lines; one of markers alone takes `0.9 H`);
   at the bottom or top, 1.2 times the entries' sum wide and `0.99 H + 6` high, 2 points from the
   edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
-  each, 2 points from the edge, centered in the height under the title; a legend over the plot
+  each, 2 points from the edge, centered in the height under the title (in the whole height
+  beside a title over the plot area); a legend over the plot
   area takes no room; its entries `H` high, 3 points under their row's top, at a side 1.5 points
   in, at the bottom or top spaced by equal gaps before, between and after them, each by its own
   width, while every entry Excel reports is as wide as the widest (Georgia's figures differ in
@@ -2708,13 +2710,12 @@ The look is what the file states for each part; where it states none, Excel's ow
 inserts: the theme's accents in order (then darker and lighter), text in text 1 at 65 %, data
 labels at 75 %, gridlines and the category axis in text 1 at 15 %, three-quarter-point lines,
 2.25-point series lines, the chart area white. A chart that states no text properties (openpyxl
-writes none) takes 10-point text, an 18-point bold title, and text 1. Gradients and patterns drawn
-solid, Excel's own markers drawn by the series' index, a title over the plot area (placed as
-one that takes room, the plot not moved down) and text in a face xlformat does not measure
-(measured as Calibri) are reported (`chart.look`), as is a chart style other than the colorful
-ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette is not measured,
-and the accents are drawn. Every
-line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
+writes none) takes 10-point text, a bold title of 10 points where the file gives its text (openpyxl)
+and of 18 where Excel makes it of a series' name (XlsxWriter's pie), and text 1. Gradients and
+patterns drawn solid, Excel's own markers drawn by the series' index and text in a face xlformat
+does not measure (measured as Calibri) are reported (`chart.look`), as is a chart style other
+than the colorful ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette
+is not measured, and the accents are drawn. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
 
 ## 5. Reading
 

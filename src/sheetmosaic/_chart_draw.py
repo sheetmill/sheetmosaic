@@ -204,8 +204,6 @@ class _Drawer:
             side_title=_title_of(self.titled_axes()[0]),
             under_title=_title_of(self.titled_axes()[1]),
         )  # fmt: skip
-        if spec.title_overlay:
-            out.codes.setdefault("chart.look", "a title over the plot area, placed as not measured")
         scales = self.scales(spec, value_axis, category_axis)
         if scales is None:
             return
@@ -296,7 +294,12 @@ class _Drawer:
             group.data_labels if group.data_labels is not None else next(iter(own_labels), None)
         )
 
-        title_size = 14.0 if self.styled else 18.0
+        # A chart without text properties: its own title text 10 points (openpyxl's, suite charts
+        # writers_titled), the title Excel makes of a series' name 18 (XlsxWriter's pie)
+        own_text = source.title is not None and (
+            source.title.rich_text is not None or source.title.tx is not None
+        )
+        title_size = 14.0 if self.styled else 10.0 if own_text else 18.0
         base = 9.0 if self.styled else 10.0
         pairs = {
             "title": self.font(title_format, title_size, "title"),
