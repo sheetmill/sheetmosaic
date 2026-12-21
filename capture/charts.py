@@ -18,7 +18,9 @@ bars and lines, of one sign and of both, some labeled), ``labels`` (data labels 
 ``categories`` (labels that fit, wrap, turn and are skipped), ``scales`` (narrow, negative,
 crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWriter),
 ``axis_titles`` (axis titles of several lengths and fonts), ``writers_titled`` (openpyxl's charts
-with a title, which openpyxl writes without ``c:overlay``).
+with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut``, ``radar`` and
+``stock`` (each kind's groupings, holes, sizes, legends and fonts), ``skipped`` (category labels
+Excel skips) and ``turned`` (long labels, turned into bands of about 89 to 119 points).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -52,7 +54,8 @@ FACES = ("Aptos Narrow", "Calibri", "Arial", "Times New Roman", "Georgia", "Verd
 PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatter",
             "categories_turned_1", "stacked_column_mixed",
             "fonts_0", "fonts_4", "fonts_5", "fonts_8", "fonts_15", "fonts_17", "fonts_20",
-            "fonts_23", "writers_titled_column", "writers_titled_line")  # fmt: skip
+            "fonts_23", "writers_titled_column", "writers_titled_line", "area_0", "area_1",
+            "doughnut_0", "radar_0", "radar_1", "radar_2", "stock_0", "stock_1")  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -266,20 +269,89 @@ def _writers_titled() -> list[Case]:
     return out
 
 
+def _new_kinds() -> list[Case]:
+    """Area, doughnut, radar and stock charts: groupings, holes, sizes, legends and fonts."""
+    rnd = random.Random(20261223)
+    out = []
+    sizes = ((240, 160), (300, 200), (360, 216), (420, 260), (480, 300))
+    for k in range(16):
+        series, count = rnd.choice((1, 2, 3)), rnd.choice((4, 5, 6, 8))
+        args: dict[str, Any] = {
+            "grouping": rnd.choice((None, "stacked", "percent_stacked")),
+            "legend": rnd.choice(("auto", "right", "bottom", "top", None)),
+        }
+        args["width"], args["height"] = rnd.choice(sizes)
+        fonts = {} if k % 3 else {"category": (float(rnd.choice((8, 10, 12))), rnd.choice(FACES))}
+        out.append(Case(f"area_{k}", "area", "area", _table(series, count), args, fonts))
+    for k in range(12):
+        series, count = rnd.choice((1, 1, 2, 3)), rnd.choice((4, 5, 6))
+        args = {"hole_size": rnd.choice((None, 30, 50, 85)),
+                "legend": rnd.choice(("auto", "right", "left", "bottom"))}  # fmt: skip
+        args["width"], args["height"] = rnd.choice(sizes)
+        fonts = {} if k % 2 else {"legend": (float(rnd.choice((8, 10, 12))), rnd.choice(FACES))}
+        out.append(Case(f"doughnut_{k}", "doughnut", "doughnut", _table(series, count), args,
+                        fonts))  # fmt: skip
+    for k in range(14):
+        series, count = rnd.choice((1, 2, 3)), rnd.choice((3, 5, 6, 8, 9))
+        args = {"legend": rnd.choice(("auto", "right", "bottom"))}
+        args["width"], args["height"] = rnd.choice(sizes)
+        fonts = {"category": (float(rnd.choice((8, 9, 11, 14))), rnd.choice(FACES)),
+                 "value": (float(rnd.choice((8, 9, 11))), rnd.choice(FACES))}  # fmt: skip
+        out.append(Case(f"radar_{k}", "radar", "radar", _table(series, count), args, fonts))
+    for k in range(10):
+        count = rnd.choice((4, 5, 7, 10))
+        rows: list[tuple[Any, ...]] = [("", "High", "Low", "Close")]
+        for j in range(count):
+            low = 20 + (j * 7 + k * 3) % 30
+            high = low + 4 + (j * 5 + k) % 12
+            rows.append((f"D{j + 1}", high, low, low + (high - low) * ((j + k) % 3) / 2))
+        args = {"legend": rnd.choice(("auto", "right", None))}
+        args["width"], args["height"] = rnd.choice(sizes)
+        out.append(Case(f"stock_{k}", "stock", "stock", tuple(rows), args))
+    return out
+
+
+def _label_bands() -> list[Case]:
+    """Category labels that Excel skips, and turned labels whose band is 89 to 119 points."""
+    rnd = random.Random(20261224)
+    out = []
+    for k in range(12):
+        count = rnd.choice((20, 25, 30, 36, 45, 50))
+        width = rnd.choice((240, 300, 360, 420, 520))
+        size = float(rnd.choice((8, 9, 10, 11)))
+        stem = rnd.choice(("Item", "Unit", "Week"))
+        out.append(Case(f"skipped_{k}", "skipped", rnd.choice(("column", "line")),
+                        _table(series=1, count=count, label=lambda j, s=stem: f"{s} {j + 1}"),
+                        {"width": width}, {"category": (size, None)}))  # fmt: skip
+    words = ("Northern", "regional", "distribution", "center", "operations", "and", "logistics",
+             "services", "for", "wholesale", "customers", "overseas")  # fmt: skip
+    for k in range(10):
+        count = rnd.choice((6, 8, 10, 12))
+        names = [" ".join(rnd.sample(words, rnd.choice((3, 4, 5)))) for _ in range(count)]
+        out.append(Case(f"turned_{k}", "turned", rnd.choice(("column", "line")),
+                        _table(series=1, count=count, label=lambda j, n=names: n[j]),
+                        {"width": rnd.choice((300, 360, 420)), "height": rnd.choice((260, 300))},
+                        {"category": (float(rnd.choice((9, 10, 11))), None)}))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
-          "writers_titled")  # fmt: skip
+          "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned")  # fmt: skip
+NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
 def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
-            *_writers(), *_axis_titles(), *_writers_titled()]  # fmt: skip
+            *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
+            *_label_bands()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    made = [c for c in found if c.writer == "xlcraft" and c.group != "axis_titles"]
+    later = ("axis_titles", *NEW_KINDS, "skipped", "turned")  # in workbooks of their own
+    made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
     out += [
@@ -291,6 +363,12 @@ def workbooks() -> list[tuple[str, list[Case]]]:
         for writer in ("openpyxl", "xlsxwriter")
     ]
     out.append(("charts_openpyxl_titles.xlsx", [c for c in found if c.group == "writers_titled"]))
+    kinds = [c for c in found if c.group in NEW_KINDS]
+    out += [(f"charts_kinds_{k // CHUNK}.xlsx", kinds[k : k + CHUNK])
+            for k in range(0, len(kinds), CHUNK)]  # fmt: skip
+    bands = [c for c in found if c.group in ("skipped", "turned")]
+    out += [(f"charts_bands_{k // CHUNK}.xlsx", bands[k : k + CHUNK])
+            for k in range(0, len(bands), CHUNK)]  # fmt: skip
     return out
 
 
