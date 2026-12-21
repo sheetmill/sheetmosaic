@@ -202,7 +202,14 @@ class _Drawer:
             title_overlay=bool(source.title is not None and source.title.overlay),
             side_title=_title_of(self.titled_axes()[0]),
             under_title=_title_of(self.titled_axes()[1]),
+            frame=(self.w, self.h),
+            placed_plot=_placed(source.plot_layout),
+            placed_title=_placed(source.title.layout if source.title is not None else None),
+            placed_legend=_placed(source.legend_layout),
         )  # fmt: skip
+        if spec.placed_legend is not None and names:
+            self.out.codes.setdefault("chart.look", "a legend placed by hand: its entries as not "
+                                      "measured")  # fmt: skip
         scales = self.scales(spec, value_axis, category_axis)
         if scales is None:
             return
@@ -447,6 +454,18 @@ class _Drawer:
         ends = (min(0.0, low), max(0.0, high)) if percent else None
         value_scale = self.scale_of(value_axis, low, high, vertical, room, self.kind == "bar",
                                     below, ends, spec.fonts["value"])  # fmt: skip
+        if spec.placed_plot is not None and self.kind != "scatter":
+            # a plot placed by hand: the counts from the box round its labels, which the
+            # automatic scale's labels size
+            chars = self.chars(value_axis, self.kind == "bar")
+            labels = rules.value_labels(*value_scale, value_format, self.platform, chars)
+            outer = rules.outer_box(spec, labels, self.platform)
+            if outer is not None:
+                h_value = rules.height(spec.fonts["value"], self.platform)
+                vertical = max(1, min(10, math.floor(outer[3] / h_value) - 2))
+                value_scale = self.scale_of(value_axis, low, high, vertical, outer[2],
+                                            self.kind == "bar", below, ends,
+                                            spec.fonts["value"])  # fmt: skip
         x_scale = None
         if self.kind == "scatter":
             xs = [x for s in self.chart.series for x in (s.x_values or _ordinals(s.values))
@@ -1251,6 +1270,21 @@ class _Drawer:
 
 
 # Helpers ------------------------------------------------------------------------------------
+
+
+def _placed(found: xlio.ChartLayout | None) -> rules.Placed | None:
+    """An element's manual layout as the layout takes it; ``None`` where it has none.
+
+    A mode the file leaves out is ``factor``, the schema's default.
+    """
+    if found is None or found.x is None or found.y is None:
+        return None
+    return rules.Placed(
+        found.x, found.y, found.w, found.h,
+        x_edge=found.x_mode == "edge", y_edge=found.y_mode == "edge",
+        w_edge=found.w_mode == "edge", h_edge=found.h_mode == "edge",
+        inner=found.target == "inner",
+    )  # fmt: skip
 
 
 def _has_text_properties(chart: xlio.Chart) -> bool:

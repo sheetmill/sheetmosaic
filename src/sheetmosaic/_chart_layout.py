@@ -11,7 +11,7 @@ the line gap; ``H = A + D``) or through its line pitch (with the line gap). Leng
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import lru_cache
 from typing import Literal
 
@@ -201,6 +201,41 @@ def format_label(
 
 
 @dataclass(frozen=True, slots=True)
+class Placed:
+    """An element placed by hand (``manualLayout``), in fractions of the chart's frame.
+
+    Attributes:
+        x: Its left edge (``x_edge``), else how far it moves from its automatic place.
+        y: Its top edge (``y_edge``), else how far it moves down.
+        w: Its width, or its right edge (``w_edge``); ``None``: its automatic width.
+        h: Its height, or its bottom edge (``h_edge``); ``None``: its automatic height.
+        inner: A plot area's box is its inside box (``layoutTarget`` ``inner``), else the box
+            round its axis labels too.
+    """
+
+    x: float
+    y: float
+    w: float | None = None
+    h: float | None = None
+    x_edge: bool = True
+    y_edge: bool = True
+    w_edge: bool = False
+    h_edge: bool = False
+    inner: bool = False
+
+    def box(self, frame: tuple[float, float], size: tuple[float, float]) -> Box:
+        """Its box in the chart area: the frame's fractions, less the area's 4-point inset.
+
+        ``size`` is the automatic width and height, for what the file leaves out.
+        """
+        big_w, big_h = frame
+        left, top = self.x * big_w - 4, self.y * big_h - 4
+        w = size[0] if self.w is None else (self.w - self.x if self.w_edge else self.w) * big_w
+        h = size[1] if self.h is None else (self.h - self.y if self.h_edge else self.h) * big_h
+        return left, top, w, h
+
+
+@dataclass(frozen=True, slots=True)
 class Spec:
     """What the layout needs of a chart (in points; fonts by element).
 
@@ -221,6 +256,10 @@ class Spec:
         title_overlay: The title is drawn over the plot area, taking no room.
         side_title: The title of the axis at the plot's left (turned), or ``None``.
         under_title: The title of the axis under the plot, or ``None``.
+        frame: The chart's frame (width and height): what manual layout's fractions are of.
+        placed_plot: The plot area placed by hand, or ``None``.
+        placed_title: The title placed by hand, or ``None``.
+        placed_legend: The legend placed by hand, or ``None``.
     """
 
     width: float
@@ -239,6 +278,10 @@ class Spec:
     title_overlay: bool = False
     side_title: str | None = None
     under_title: str | None = None
+    frame: tuple[float, float] = (0.0, 0.0)
+    placed_plot: Placed | None = None
+    placed_title: Placed | None = None
+    placed_legend: Placed | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,6 +331,112 @@ class Layout:
 
 
 def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) -> Layout:
+    """The boxes of a chart: its automatic layout, then what the file places by hand.
+
+    An element placed by hand moves nothing else: a title or legend leaves the plot where it is
+    with that element in its automatic place, and a plot leaves the title and legend where they
+    are. A title or legend at an edge sits at its fractions of the frame (less the chart area's
+    4-point inset), its size the file's or its automatic one; one moved by a factor sits that
+    far from its automatic place. A plot at an edge is :func:`placed_plot`'s.
+    """
+    found = _automatic(spec, value_text, x_text, platform)
+    title, legend = found.title, found.legend
+    frame = spec.frame
+    if spec.placed_title is not None and title is not None:
+        title = _moved(spec.placed_title, title, frame)
+    if spec.placed_legend is not None and legend is not None:
+        legend = _moved(spec.placed_legend, legend, frame)
+    if spec.placed_plot is None:
+        return replace(found, title=title, legend=legend)
+    plot, labels, claimed = placed_plot(spec, value_text, platform)
+    return Layout(title, legend, plot, labels, claimed and found.claimed)
+
+
+def _moved(placed: Placed, auto: Box, frame: tuple[float, float]) -> Box:
+    if placed.x_edge and placed.y_edge:
+        return placed.box(frame, (auto[2], auto[3]))
+    x = placed.x * frame[0] - 4 if placed.x_edge else auto[0] + placed.x * frame[0]
+    y = placed.y * frame[1] - 4 if placed.y_edge else auto[1] + placed.y * frame[1]
+    return x, y, auto[2], auto[3]
+
+
+def label_room(
+    spec: Spec, value_text: list[str], platform: str
+) -> tuple[float, float, float, float]:
+    """The room a plot keeps between its inside box and the box round its labels.
+
+    Left, top, right and bottom: the side labels' widest plus their gap plus 1.5; half the top
+    value label's line (but on a bar chart); on a bar chart half the last value label plus 6;
+    the band under the plot plus 1.5.
+    """
+    fonts, kind = spec.fonts, spec.kind
+    cats = list(spec.categories) if spec.category_shown else []
+    vals = value_text if spec.value_shown else []
+    side, under = ("category", "value") if kind == "bar" else ("value", "category")
+    side_texts = cats if kind == "bar" else vals
+    under_texts = vals if kind == "bar" else cats
+    left = top = right = bottom = 0.0
+    if side_texts:
+        widest = max(width(t, fonts[side], platform) for t in side_texts)
+        left = widest + _band(fonts[side], platform) / 2 + 1.5
+    if under_texts:
+        bottom = _band(fonts[under], platform) + 1.5
+    if kind != "bar" and vals:
+        top = height(fonts["value"], platform) / 2
+    if kind == "bar" and vals:
+        right = width(vals[-1], fonts["value"], platform) / 2 + 6
+    return left, top, right, bottom
+
+
+def placed_plot(
+    spec: Spec, value_text: list[str], platform: str
+) -> tuple[Box | None, Labels | None, bool]:
+    """A plot placed by hand at an edge: its inside box, its category labels, and whether claimed.
+
+    The file's box is the inside box (``inner``) or the box round the axis labels (``outer``),
+    :func:`label_room` between the two; a pie or doughnut is a square centered in it. Category
+    labels other than level ones on a line, and axis titles, are not measured with it.
+    """
+    placed = spec.placed_plot
+    assert placed is not None
+    box = placed.box(spec.frame, (0.0, 0.0))
+    if spec.kind in ROUND:
+        side = min(box[2], box[3])
+        return (box[0] + (box[2] - side) / 2, box[1] + (box[3] - side) / 2, side, side), None, True
+    if placed.inner:
+        inner = box
+    else:
+        left, top, right, bottom = label_room(spec, value_text, platform)
+        inner = (box[0] + left, box[1] + top, box[2] - left - right, box[3] - top - bottom)
+    if inner[2] <= 0 or inner[3] <= 0:
+        return None, None, False
+    labels = None
+    claimed = not (spec.side_title or spec.under_title)
+    cats = list(spec.categories) if spec.category_shown else []
+    if spec.kind in ("column", *LINE_LIKE) and cats:
+        slots = len(cats) - (1 if spec.mid else 0)
+        labels = category_labels(cats, spec.fonts["category"], inner[2] / max(slots, 1), platform)
+        claimed = (
+            claimed
+            and labels is not None
+            and (labels.spacing, labels.angle, labels.lines) == (1, 0, 1)
+        )
+    return inner, labels, claimed
+
+
+def outer_box(spec: Spec, value_text: list[str], platform: str) -> Box | None:
+    """A plot placed by hand at an edge: the box round its labels, which its scale is taken from."""
+    placed = spec.placed_plot
+    if placed is None or spec.kind in ROUND:
+        return None
+    box = placed.box(spec.frame, (0.0, 0.0))
+    if not placed.inner:
+        return box
+    left, top, right, bottom = label_room(spec, value_text, platform)
+    return box[0] - left, box[1] - top, box[2] + left + right, box[3] + top + bottom
+
+
+def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: str) -> Layout:
     """The boxes of a chart with automatic layout.
 
     The chart's value labels (and a scatter chart's X axis labels) are given as its scale writes

@@ -22,7 +22,8 @@ with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut
 ``stock`` (each kind's groupings, holes, sizes, legends and fonts), ``skipped`` (category labels
 Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 points) and
 ``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
-or its own, each window captured: the labels Excel draws on a horizontal value axis).
+or its own, each window captured: the labels Excel draws on a horizontal value axis) and
+``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -78,6 +79,8 @@ class Case:
     args: dict[str, Any] = field(default_factory=dict)
     fonts: dict[str, tuple[float, str | None]] = field(default_factory=dict)
     writer: str = "xlcraft"
+    placed: dict[str, dict[str, Any]] = field(default_factory=dict)
+    """Elements placed by hand (``plot``, ``title``, ``legend``): ``manualLayout``'s values."""
 
 
 def _table(series: int = 3, count: int = 4, label: Any = None, scale: float = 1.0,
@@ -356,9 +359,70 @@ def _horizontal() -> list[Case]:
     return out
 
 
+def _manual() -> list[Case]:
+    """Plots, titles and legends placed by hand, as Excel writes them (edge modes; a few by
+    offsets), in several kinds, sizes and fonts."""
+    rnd = random.Random(20261225)
+    out = []
+    kinds = ("column", "bar", "line", "area", "pie", "doughnut", "scatter", "column", "line")
+    sizes = ((300, 200), (360, 216), (420, 260), (480, 300))
+    for k in range(60):
+        kind = rnd.choice(kinds)
+        rows = _table(series=1 if kind in ("pie", "doughnut") else rnd.choice((1, 2, 3)),
+                      count=rnd.choice((4, 5, 6)))  # fmt: skip
+        if kind == "scatter":
+            rows = tuple([("x", "S1", "S2")] + [(x, (x * 7) % 23 + 3, (x * 5) % 17 + 8)
+                                                for x in (1, 2.5, 4, 7, 9)])  # fmt: skip
+        width, height = rnd.choice(sizes)
+        args: dict[str, Any] = {"width": width, "height": height,
+                                "legend": rnd.choice(("bottom", "right", "auto"))}  # fmt: skip
+        placed: dict[str, dict[str, Any]] = {}
+        which = rnd.choice(("plot", "plot", "title", "legend", "plot+legend", "plot+title"))
+        if "plot" in which:
+            x, y = rnd.choice((0.05, 0.1, 0.15)), rnd.choice((0.12, 0.18, 0.22))
+            w, h = rnd.choice((0.55, 0.65, 0.75)), rnd.choice((0.5, 0.6, 0.66))
+            plot = {"target": rnd.choice(("inner", "outer")), "x": "edge", "y": "edge",
+                    "xv": x, "yv": y, "wv": w, "hv": h}  # fmt: skip
+            if k % 7 == 3:  # right and bottom edges
+                plot.update(w="edge", h="edge", wv=round(x + w, 4), hv=round(y + h, 4))
+            if k % 11 == 5:  # by offsets from the automatic place
+                plot.update(x="factor", y="factor", xv=0.04, yv=-0.03, wv=0.8, hv=0.75)
+            placed["plot"] = plot
+        if "title" in which:
+            placed["title"] = ({"x": "edge", "y": "edge", "xv": rnd.choice((0.05, 0.3)),
+                                "yv": rnd.choice((0.02, 0.05))} if k % 3 else
+                               {"x": "factor", "y": "factor", "xv": 0.1, "yv": 0.03})  # fmt: skip
+        if "legend" in which:
+            args["legend"] = rnd.choice(("bottom", "right"))  # one series has none by default
+            placed["legend"] = {"x": "edge", "y": "edge", "xv": rnd.choice((0.72, 0.78)),
+                                "yv": rnd.choice((0.25, 0.4)), "wv": 0.2, "hv": 0.3}  # fmt: skip
+        fonts = {} if k % 2 else {
+            el: (float(rnd.choice((8, 9, 10, 11, 12))), rnd.choice(FACES))
+            for el in ("category", "value", "legend", "title")}  # fmt: skip
+        out.append(Case(f"manual_{k}", "manual", kind, rows, args, fonts, placed=placed))
+    scatter = tuple([("x", "S1", "S2")] + [(x, (x * 7) % 23 + 3, (x * 5) % 17 + 8)
+                                           for x in (1, 2.5, 4, 7, 9)])  # fmt: skip
+    for k in range(16):  # scatter plots at edges, and plots of every kind by offsets
+        kind = "scatter" if k < 8 else ("column", "bar", "line", "pie")[k % 4]
+        rows = scatter if kind == "scatter" else _table(series=1 if kind == "pie" else 2)
+        width, height = sizes[k % 4]
+        if kind == "scatter":
+            plot = {"target": ("inner", "outer")[k % 2], "x": "edge", "y": "edge",
+                    "xv": (0.08, 0.12)[k // 2 % 2], "yv": 0.15, "wv": (0.6, 0.75)[k // 4 % 2],
+                    "hv": 0.6}  # fmt: skip
+        else:
+            plot = {"target": ("inner", "outer")[k % 2], "x": "factor", "y": "factor",
+                    "xv": (0.03, -0.04, 0.06, 0.0)[k % 4], "yv": (0.05, -0.02)[k // 4 % 2],
+                    "wv": (0.7, 0.85)[k // 2 % 2], "hv": (0.65, 0.8)[k // 3 % 2]}  # fmt: skip
+        out.append(Case(f"manual_more_{k}", "manual", kind, rows,
+                        {"width": width, "height": height, "legend": "right"},
+                        placed={"plot": plot}))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
-          "horizontal")  # fmt: skip
+          "horizontal", "manual")  # fmt: skip
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -366,13 +430,13 @@ def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
-            *_label_bands(), *_horizontal()]  # fmt: skip
+            *_label_bands(), *_horizontal(), *_manual()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal")  # own workbooks
+    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual")
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -392,6 +456,9 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     out += [(f"charts_bands_{k // CHUNK}.xlsx", bands[k : k + CHUNK])
             for k in range(0, len(bands), CHUNK)]  # fmt: skip
     out.append(("charts_horizontal.xlsx", [c for c in found if c.group == "horizontal"]))
+    placed = [c for c in found if c.group == "manual"]
+    out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
+            for k in range(0, len(placed), CHUNK)]  # fmt: skip
     return out
 
 
@@ -416,6 +483,8 @@ def build(folder: Path) -> list[Path]:
             )
             if part[0].writer == "xlcraft":
                 _fonts_written(raw, part)
+            if any(c.placed for c in part):
+                _layouts_written(raw, part)
             _without_author(raw)
             fixed_copy(raw, folder / name)
         written.append(folder / name)
@@ -486,6 +555,42 @@ def _fonts_written(path: Path, part: list[Case]) -> None:
                     tag = re.escape(next(a for a in axes if ('<c:axPos val="b"/>' in a) == bottom))
                 text = re.sub(tag, sub, text, flags=re.S)
             z.writestr(info, text.encode("utf-8") if case else data)
+
+
+def _layout_xml(values: dict[str, Any], plot: bool) -> str:
+    """``c:layout`` as Excel writes it: the target (a plot's), the modes, then the fractions."""
+    parts = [f'<c:layoutTarget val="{values["target"]}"/>'] if plot and "target" in values else []
+    parts += [f'<c:{name}Mode val="{values[name]}"/>' for name in ("x", "y", "w", "h")
+              if name in values and isinstance(values[name], str)]  # fmt: skip
+    parts += [f'<c:{name} val="{values[name + "v"]!r}"/>' for name in ("x", "y", "w", "h")
+              if name + "v" in values]  # fmt: skip
+    return "<c:layout><c:manualLayout>" + "".join(parts) + "</c:manualLayout></c:layout>"
+
+
+def _layouts_written(path: Path, part: list[Case]) -> None:
+    """Each case's elements placed by hand: the plot area's empty ``c:layout`` filled, and a
+    layout put before the title's and the legend's ``c:overlay``, where Excel writes them."""
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    by_part = {f"xl/charts/chart{k + 1}.xml": c for k, c in enumerate(part)}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            case = by_part.get(info.filename)
+            if case is None or not case.placed:
+                z.writestr(info, data)
+                continue
+            text = data.decode("utf-8")
+            for element, values in case.placed.items():
+                if element == "plot":
+                    assert "<c:plotArea><c:layout/>" in text
+                    text = text.replace("<c:plotArea><c:layout/>",
+                                        "<c:plotArea>" + _layout_xml(values, True), 1)  # fmt: skip
+                    continue
+                start = text.index(f"<c:{element}>")
+                at = text.index("<c:overlay", start)
+                assert "<c:layout" not in text[start:at]
+                text = text[:at] + _layout_xml(values, False) + text[at:]
+            z.writestr(info, text.encode("utf-8"))
 
 
 def _openpyxl(part: list[Case], path: Path) -> None:

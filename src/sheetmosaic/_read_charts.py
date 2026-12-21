@@ -89,10 +89,12 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
         return None, f"{'an' if name[:1] in 'aeiou' else 'a'} {name} chart"
     if chart.pivot_source is not None:
         return kind, "a pivot chart"
-    if any(x is not None for x in (chart.plot_layout, chart.legend_layout)) or (
-        chart.title is not None and chart.title.layout is not None
-    ):
-        return kind, "manual layout"
+    plot = chart.plot_layout
+    if plot is not None and plot.x is not None:
+        if kind in ("scatter", "radar"):
+            return kind, "manual layout of a scatter or radar chart's plot area"
+        if plot.x_mode != "edge" or plot.y_mode != "edge":
+            return kind, "manual layout of the plot area by offsets"
     if chart.legend and chart.legend_pos not in ("r", "l", "t", "b"):
         return kind, "a legend in a corner"
     axes = chart.axes
