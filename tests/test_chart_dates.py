@@ -8,6 +8,7 @@ import pytest
 
 import sheetmosaic
 from sheetmosaic import _chart_dates as dates
+from sheetmosaic import _chart_layout as rules
 
 openpyxl = pytest.importorskip("openpyxl")
 from openpyxl.chart import BarChart, LineChart, Reference  # noqa: E402
@@ -188,3 +189,43 @@ def test_a_stated_unit_of_any_size_gives_few_labels(tmp_path, unit):
     chart, drawn, _ = _drawn(_book(tmp_path, far, edit=edit))
     assert chart.reason is None
     assert drawn is None or len(drawn.text) < 1100
+
+
+def _spec(labels, slots, step, **more):
+    font = rules.Font("Aptos Narrow", 9.0)
+    fonts = dict.fromkeys(("title", "category", "value", "legend", "label"), font)
+    return rules.Spec(400, 208, "line", None, None, (), True, False, tuple(labels), True, True,
+                      fonts, date_slots=slots, date_step=step, **more)  # fmt: skip
+
+
+def test_date_labels_take_a_fifth_more_room_than_text():
+    spec = _spec(["1/1/2024"] * 10, 10, 1)
+    font = spec.fonts["category"]
+    wide, high = rules.width("1/1/2024", font, "windows"), rules.height(font, "windows")
+
+    def angle(room):
+        return rules.date_labels(spec, 10 * room, "windows")[0].angle
+
+    assert angle(1.21 * wide) == 0
+    assert angle(1.19 * wide) == 45
+    assert angle(1.21 * high * 2**0.5) == 45
+    assert angle(1.19 * high * 2**0.5) == 90
+
+
+def test_date_labels_not_sure_of_are_not_claimed():
+    # written out, a later month's word is wider than its share
+    long = _spec(["May 1, 2024", "June 1, 2024", "September 1, 2024"], 3, 1)
+    september = rules.width("September", long.fonts["category"], "windows")
+    assert rules.date_labels(long, 3 * (september - 1), "windows")[1] is False
+    # turned labels deep in a low chart, which Excel cuts
+    deep = _spec(["Wednesday,September,25,2024"] * 20, 20, 1)
+    assert rules.date_labels(deep, 400, "windows")[1] is False
+    # a week apart on many slots, near the room 45 degrees takes
+    weeks = _spec(["1/1/24"] * 19, 130, 7)
+    high = rules.height(weeks.fonts["category"], "windows")
+    assert rules.date_labels(weeks, 19 * 1.2 * high * 2**0.5 * 1.05, "windows")[1] is False
+
+
+def test_units_past_a_year_of_months_are_not_certain():
+    axis = dates.axis_of([_serial(2000, 1, 1), _serial(2024, 12, 1)], "months")
+    assert dates.major_unit(axis, 20 * 12, 10, 30) == (2, "years", False)

@@ -2713,8 +2713,8 @@ keep the first date's day or, where they are shorter, their last. The major unit
 number of years whose labels, set upright, fit the plot's width before they move its edges, each
 taking `1.2 H`, a last part of a step counting as a label. Over an axis of days, 7 and 14 days are
 taken only where a month of 31 days holds two labels level, `2 x 1.2` times the widest word of the
-labels, and 2 months or more only where a year does. A unit near those limits, and three months
-and more over an axis of days, are reported (`chart.scale`).
+labels, and 2 months or more only where a year does. A unit near those limits, three months
+and more over an axis of days, and years where 12 months do not fit, are reported (`chart.scale`).
 
 Date labels take 1.2 times the room a text axis's take, each its even share of the plot's width:
 level where the first label's width fits so, wrapped where its widest word does, else at 45 degrees
@@ -2725,7 +2725,7 @@ than nothing (`s` the plot's right edge plus 5, over the slots). With the catego
 edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
 `w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
 by `H / sqrt 2` and by nothing. Turned labels deeper than 0.3 of the chart area's height, which
-Excel was seen to cut, labels wrapped on three lines, and labels on more than 75 slots near the
+Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, and labels on more than 75 slots near the
 room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
 whose date labels are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
 each labeled slot and at the axis's end.

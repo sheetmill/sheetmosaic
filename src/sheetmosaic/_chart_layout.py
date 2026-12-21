@@ -745,20 +745,23 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
     each = room / len(cats)
     share = each / dates.ROOM * (1 + 1e-3)  # a hair's breadth still fits (dates_66)
     widest = max(width(t, font, platform) for t in cats)
-    if width(cats[0], font, platform) <= share:
-        return Labels(1, 0, 1, 0.0, widest / 2, each), True
-    if " " in cats[0] and all(width(x, font, platform) <= share for x in cats[0].split()):
+    level = width(cats[0], font, platform) <= share
+    words = max(width(x, font, platform) for x in cats[0].split() or [""])
+    if level or (" " in cats[0] and words <= share):
         lines = max(len(wrap(t, font, each, platform)) for t in cats)
-        return Labels(1, 0, lines, (lines - 1) * h, each / 2, each), lines < 3
-    level = h * 2**0.5
-    angle = 45 if level <= share else 90
+        # a later label's word wider than its share: seen to move the edges, not how
+        fits = all(width(x, font, platform) <= each for t in cats for x in t.split() if " " in t)
+        reach = widest / 2 if lines == 1 else each / 2
+        return Labels(1, 0, lines, (lines - 1) * h, reach, each), lines < 3 and fits
+    turned = h * 2**0.5
+    angle = 45 if turned <= share else 90
     band = (widest + h) / 2**0.5 - h if angle == 45 else widest - h
     if band > ROTATED_BANDS[0]:
         return None, False
     apart = room / spec.date_slots * spec.date_step / dates.ROOM  # from one label to the next
-    certain = (level <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
+    certain = (turned <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
     slots, steps, most = DATE_CROWDED
-    if spec.date_slots > slots and spec.date_step > steps and level <= share < most * level:
+    if spec.date_slots > slots and spec.date_step > steps and turned <= share < most * turned:
         certain = False
     return Labels(1, angle, 1, band, (widest + h) / 2**0.5 if angle == 45 else h / 2, each), certain
 

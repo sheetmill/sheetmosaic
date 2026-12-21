@@ -195,4 +195,5 @@ def major_unit(axis: DateAxis, room: float, height: float, word: float) -> tuple
         for step in range(1, 13):
             if fits(step, "months"):
                 return step, "months", True
+        certain = False  # 13 months were seen once where the rule gives 2 years
     return max(1, math.ceil(axis.count("years") / most)), "years", certain
