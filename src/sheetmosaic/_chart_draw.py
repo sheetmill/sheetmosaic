@@ -207,15 +207,19 @@ class _Drawer:
         if scales is None:
             return
         value_scale, x_scale, value_format = scales
-        value_text, x_text = [], []
+        # Labels are drawn in General nine characters wide (xlformat's capture of axes, both
+        # platforms); the room the layout leaves takes a linked horizontal axis's as eleven
+        value_text, x_text, value_room, x_room = [], [], [], []
         if value_scale:
             chars = self.chars(value_axis, self.kind == "bar")
-            value_text = rules.value_labels(*value_scale, value_format, self.platform, chars)
+            value_text = rules.value_labels(*value_scale, value_format, self.platform)
+            value_room = rules.value_labels(*value_scale, value_format, self.platform, chars)
         if x_scale:
             x_format = self.axis_format(category_axis)
             chars = self.chars(category_axis, True)
-            x_text = rules.value_labels(*x_scale, x_format, self.platform, chars)
-        found = rules.layout(spec, value_text, x_text, self.platform)
+            x_text = rules.value_labels(*x_scale, x_format, self.platform)
+            x_room = rules.value_labels(*x_scale, x_format, self.platform, chars)
+        found = rules.layout(spec, value_room, x_room, self.platform)
         out.layout.update(side_title=found.side_title, under_title=found.under_title)
         out.layout.update(plot=found.plot, title=found.title, legend=found.legend,
                           value_scale=value_scale, x_scale=x_scale)  # fmt: skip
@@ -453,9 +457,11 @@ class _Drawer:
         return value_scale, x_scale, value_format
 
     def chars(self, axis: xlio.ChartAxis | None, horizontal: bool) -> int:
-        """The characters General takes on an axis.
+        """The characters General takes in the room the layout leaves an axis's labels.
 
-        Eleven on a horizontal axis linked to its source, else nine (``format_label``).
+        Eleven on a horizontal axis linked to its source (suite ``charts``, ``scales_bar_large``:
+        the plot leaves half of ``5000000000`` past its right edge), else nine. The labels drawn
+        take nine on every axis.
         """
         linked = axis is None or axis.num_fmt is None or bool(axis.source_linked)
         return 11 if horizontal and linked else 9

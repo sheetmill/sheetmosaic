@@ -139,10 +139,17 @@ def compare(
     return errors
 
 
+TURNED = (
+    "long category labels at 45 degrees: Excel keeps them whole in a band of 112 to 132 points, "
+    "by a rule not found yet; sheetmosaic reports the chart (chart.labels)"
+)
 KNOWN: dict[str | tuple[str, str], str] = {
-    "categories_skipped_0": "skipped category labels: Excel's plot is 3.3 points narrower (its "
-    "right edge moves with the labels it shows; reported as chart.labels)",
-    "categories_skipped_1": "the same, 3.4 points",
+    "turned_0": TURNED,
+    "turned_3": TURNED,
+    "turned_4": TURNED,
+    "turned_5": TURNED,
+    "turned_6": TURNED,
+    "turned_9": TURNED,
 }
 """Cases whose layout is off by more than :data:`CLOSE`, and why."""
 

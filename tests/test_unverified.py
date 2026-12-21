@@ -27,9 +27,6 @@ LABELS: dict[str, tuple[str, ...]] = {
     "src/sheetmosaic/_notices.py": (
         "97; that Excel draws the glyphs in that face is unverified). A substituted notice is for",
     ),
-    "src/sheetmosaic/_chart_layout.py": (
-        "which the rule leaves out: such a chart is not claimed. Unverified (no capture in this",
-    ),
     "src/sheetmosaic/_fit.py": (
         "# metrics from the faces' hhea tables as macOS ships them (unverified on Windows' "
         "browsers, which",

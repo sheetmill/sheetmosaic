@@ -40,6 +40,10 @@ AXIS_TITLE_WRAP = 0.8
 (estimated: Excel kept one of 0.76 on one line and wrapped three of 0.83 to 0.95)."""
 """What an axis title adds beyond its box before the axis's labels."""
 """The plot's margin from the chart area's edges."""
+SKIPPED_NARROWER = 3.0
+"""How much narrower Excel's plot is where it skips level or 45-degree category labels (fitted on
+the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on the Mac; not
+where they turn 90 degrees)."""
 ROTATED_BANDS = (89.2, 118.9)
 """Bands of turned labels between which Excel was not seen to break or keep a label (not drawn
 as claimed: reported)."""
@@ -405,8 +409,10 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         labels = category_labels(cats, fonts["category"], (right - left) / max(slots, 1), platform)
         if labels is None:
             return Layout(title_box, legend_box, None, None, False)
-        claimed = labels.spacing == 1
+        claimed = labels.spacing == 1 and not labels.broken
         low -= labels.band
+        if labels.spacing > 1 and labels.angle != 90:  # fitted (SKIPPED_NARROWER)
+            right -= SKIPPED_NARROWER
         if labels.angle == 45:  # the first label's reach (fitted): w/sqrt 2 - slot/2 + 7 - 12.55/n
             h_cat = height(fonts["category"], platform)
             first = min(labels.reach * 2**0.5 - h_cat, width(cats[0], fonts["category"], platform))
@@ -430,8 +436,8 @@ def _radar(
 
     ``m = D + 4/3 A - 5.25`` of the category labels' font: the labels round the web take that
     much of the square. Labels wider than 0.6 of the room beside the square may be wrapped,
-    which the rule leaves out: such a chart is not claimed. Unverified (no capture in this
-    repository yet), as is :func:`radar_count`.
+    which the rule leaves out: such a chart is not claimed. Suite ``charts``, ``radar_*``, both
+    platforms: every box within half a point, as is :func:`radar_count`'s scale.
     """
     left, top, side, _ = room
     font = spec.fonts["category"]

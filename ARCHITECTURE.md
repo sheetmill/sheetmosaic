@@ -2643,10 +2643,10 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 162 charts in `tests/captures/charts/`, read on
-Windows by the capture job and on the Mac by its scripting) holds every box of the 162 within
-half a point and every scale exactly but for two charts whose category labels are skipped
-(`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
+model: the suite `charts` (`capture/charts.py`, 236 charts in `tests/captures/charts/`, read on
+Windows by the capture job and on the Mac by its scripting) holds every box within half a point
+and every scale exactly but for six charts whose long category labels turn into a band past
+about 112 points (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
 
@@ -2682,9 +2682,13 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   at spaces if every word fits (a line `H` each), else turned 45 degrees if the slot is at least
   `H` times the square root of 2, else 90; at 45 degrees the plot's left edge moves to `w1 / sqrt
   2 - slot / 2 + 7 - 12.55 / n` (`w1` the first label's width, `n` the categories). Skipped labels
-  are drawn as Excel's spacing says and reported (`chart.labels`), as are turned labels whose band
-  falls between 89.2 and 118.9 points, where Excel was not seen to choose (the chart then is
-  drawn with its plot placed approximately).
+  are drawn as Excel's spacing says, the plot 3 points narrower where they are level or at 45
+  degrees (fitted: five charts of `charts`, 3.1 to 3.4 points on Windows and 2.7 to 3.4 on the
+  Mac; none at 90), and reported
+  (`chart.labels`), as are turned labels whose band would pass 89.2 points: between 89.2 and
+  118.9 Excel was not seen to choose (the chart is drawn with its plot placed approximately),
+  and past it Excel keeps the label whole in a band of 112 to 132 points (`turned_*`), by a rule
+  not yet found (drawn with the band of the widest word).
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
@@ -2693,10 +2697,11 @@ end, negative data the mirror image; 100 % stacked data no headroom. The unit is
 2 or 5 times a power of ten for which the unrounded span is at most `N` units, the ends then
 rounded outward: `N` is the plot's height before its axis labels over the value labels' `H`,
 less 2, at most 10; on a horizontal axis its width over 1.25 times the top value's digits (at
-least 6) in digit widths. Labels in an axis's own General take nine characters on either axis
-(`xlformat.format_value(..., width=9)`, xlformat's capture of axes not linked to their source);
-General linked to the source, as Insert > Chart writes it, takes eleven on a horizontal axis
-(`scales_bar_large`: Excel writes `5000000000`) and nine on a vertical one. A bound or unit the file fixes is taken; a bound fixed
+least 6) in digit widths. Labels in General are written nine characters wide on every axis,
+its format its own or linked to its source (`xlformat.format_value(..., width=9)`, xlformat's
+captures of chart axes, both platforms). The room the plot leaves a horizontal axis linked to its
+source is that of its labels written eleven characters wide (`scales_bar_large`: the plot leaves
+half of `5000000000` past its right edge, where `5E+09` is drawn); the cause is not known. A bound or unit the file fixes is taken; a bound fixed
 with the other automatic is reported (`chart.scale`).
 
 Bars take the group's gap width and overlap (a stacked group's series in one bar where the
@@ -2711,7 +2716,8 @@ Labels on stacks of both signs are reported (`chart.labels`).
 
 Area, doughnut, radar and stock charts take the five kinds' rules for the title, the legend
 (area, stock and a filled radar keyed by boxes, other radars by lines), the room they leave and
-the fonts; unverified (no capture in this repository yet). An area or stock chart is laid out
+the fonts (suite `charts`, `area_*`, `doughnut_*`, `radar_*` and `stock_*`, 52 charts: every
+box, scale and point within half a point on both platforms). An area or stock chart is laid out
 and scaled as a line chart of its data (stacked area as stacked lines; a stock chart over every
 series): an area's categories at the plot's edges (`crossBetween` `midCat`, which Excel writes
 for them), each series filled down to the axis or the stack below; a stock chart's high-low
