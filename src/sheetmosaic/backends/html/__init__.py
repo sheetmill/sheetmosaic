@@ -227,13 +227,13 @@ class HTMLBackend:
 def font_files() -> dict[str, bytes]:
     """The bundled face's files, for ``HTMLBackend(fonts="link")``.
 
-    Each whole style as WOFF2, with its licence (``OFL.txt``) and ``NOTICE``: serve them under the
-    backend's ``font_url``.
+    Each style's unicode-range slices as WOFF2 (a page links only those its text uses), with the
+    licence (``OFL.txt``) and ``NOTICE``: serve them under the backend's ``font_url``.
     """
     from importlib import resources
 
     folder = resources.files("sheetmosaic.fonts")
-    names = [f"sheetmosaic-sans-{s}.woff2" for s in ("regular", "bold", "italic", "bold_italic")]
+    names = sorted(p.name for p in folder.iterdir() if p.name.endswith(".woff2"))
     return {name: folder.joinpath(name).read_bytes() for name in [*names, "OFL.txt", "NOTICE"]}
 
 

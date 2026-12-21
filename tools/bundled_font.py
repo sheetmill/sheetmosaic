@@ -11,9 +11,9 @@ Sheetmosaic Sans; its copyright and licence fields are kept. Written once, at de
 the package ships the result as data and needs neither fontTools nor Brotli. The font files are
 read here only; the originals are never committed.
 
-Output: each style whole (``sheetmosaic-sans-<style>.woff2``, what a page links), each style cut
-into the fixed unicode-range slices of ``SLICES`` (``sheetmosaic-sans-<style>-<slice>.woff2``, what
-a page embeds, only those its text uses), and ``_bundled_font.py``: every mapped code point's
+Output: each style cut into the fixed unicode-range slices of ``SLICES``
+(``sheetmosaic-sans-<style>-<slice>.woff2``, which a page embeds or links, only those its text
+uses), and ``_bundled_font.py``: every mapped code point's
 advance in each style, the code points of each slice, and the vertical metrics.
 """
 
@@ -136,9 +136,6 @@ def main() -> None:
         elif mapped != codes:
             raise SystemExit(f"{path}: maps other code points than the regular style")
         advances[style] = [hmtx[cmap[c]][0] for c in codes]
-        (out / f"sheetmosaic-sans-{style}.woff2").write_bytes(
-            _woff2(_renamed(TTFont(io.BytesIO(data)), style), None)
-        )
         for key, members in slices.items():
             piece = _woff2(_renamed(TTFont(io.BytesIO(data)), style), set(members))
             (out / f"sheetmosaic-sans-{style}-{key}.woff2").write_bytes(piece)

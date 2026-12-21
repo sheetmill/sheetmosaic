@@ -195,8 +195,8 @@ def test_right_aligned_runs_are_anchored_by_their_end(tmp_path):
 
 
 def test_the_bundled_face_is_embedded_by_slice_linked_or_left_out(tmp_path):
-    # Each page embeds only the slices and styles its text uses; "link" names whole styles under
-    # font_url; "none" writes no rule and names the workbook's own face (§7.3).
+    # Each page embeds only the slices and styles its text uses; "link" links the same slices
+    # under font_url; "none" writes no rule and names the workbook's own face (§7.3).
     def build(ws):
         ws["A1"] = "plain"
         ws["A2"] = "\u03a9"  # Greek
@@ -213,7 +213,9 @@ def test_the_bundled_face_is_embedded_by_slice_linked_or_left_out(tmp_path):
     assert "font-weight: 700" in faces[0]
     assert "U+1F00" in faces[0]
     linked = page(tmp_path, build, fonts="link", font_url="fonts/")
-    assert 'src: url("fonts/sheetmosaic-sans-bold.woff2") format("woff2")' in linked
+    assert 'src: url("fonts/sheetmosaic-sans-bold-greek.woff2") format("woff2")' in linked
+    assert 'src: url("fonts/sheetmosaic-sans-regular-latin.woff2") format("woff2")' in linked
+    assert linked.count("unicode-range") == 2
     assert "base64" not in linked
     none = page(tmp_path, build, fonts="none")
     assert "@font-face" not in none
@@ -225,10 +227,11 @@ def test_font_files_hold_each_style_and_the_licence():
     from sheetmosaic.backends.html import font_files
 
     files = font_files()
-    assert sorted(files) == [
-        "NOTICE", "OFL.txt", "sheetmosaic-sans-bold.woff2", "sheetmosaic-sans-bold_italic.woff2",
-        "sheetmosaic-sans-italic.woff2", "sheetmosaic-sans-regular.woff2",
-    ]  # fmt: skip
+    from sheetmosaic import _bundled_font
+
+    styles = ("regular", "bold", "italic", "bold_italic")
+    slices = [f"sheetmosaic-sans-{s}-{k}.woff2" for s in styles for k in _bundled_font.SLICES]
+    assert sorted(files) == sorted(["NOTICE", "OFL.txt", *slices])
     assert all(files[n][:4] == b"wOF2" for n in files if n.endswith(".woff2"))
     assert b'Reserved Font Name "Carlito"' in files["OFL.txt"]
     assert b"Sheetmosaic Sans" in files["NOTICE"]

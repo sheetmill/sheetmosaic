@@ -12,8 +12,8 @@ src/sheetmosaic/fonts/sheetmosaic-sans-*.woff2
     Carlito-Bold.ttf        bb5d20f79b82599ec72983597437373a80f2d2085fa91fc144fd74e876a594db
     Carlito-BoldItalic.ttf  b32928186c119599e03ca6a1ffc680fdcb7fac95772f4b95d989cf6cd3861517
   The modifications, made by tools/bundled_font.py: the family is renamed Sheetmosaic Sans (the
-  Reserved Font Name is not used), each style is converted to WOFF2, and each is also cut into
-  unicode-range slices without kerning or ligatures. The copyright and licence fields are kept.
+  Reserved Font Name is not used), and each style is cut into unicode-range slices without
+  kerning or ligatures and converted to WOFF2. The copyright and licence fields are kept.
   src/sheetmosaic/_bundled_font.py holds the same font's advance widths and vertical metrics.
 
 The font is distributed under the SIL Open Font License, Version 1.1, not under sheetmosaic's

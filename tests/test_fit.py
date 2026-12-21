@@ -45,7 +45,7 @@ def test_the_shipped_face_is_renamed_and_keeps_its_licence():
     pytest.importorskip("brotli")
     folder = resources.files("sheetmosaic.fonts")
     names = [p.name for p in folder.iterdir() if p.name.endswith(".woff2")]
-    assert len(names) == 4 + 4 * len(_bundled_font.SLICES)
+    assert len(names) == 4 * len(_bundled_font.SLICES)
     for name in names:
         font = ttlib.TTFont(io.BytesIO(folder.joinpath(name).read_bytes()))
         table = font["name"]

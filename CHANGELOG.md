@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for
-  one style of Latin text), and the wheel by the face's files (1.6 MB). Pages no longer name
+  one style of Latin text), and the wheel by the face's files (0.8 MB). Pages no longer name
   `sheetmosaic-calibri`; the family is `sheetmosaic-sans`.
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its

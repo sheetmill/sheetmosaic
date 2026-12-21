@@ -3230,12 +3230,13 @@ points.
 - **Fonts.** The bundled face's `@font-face` rules follow each page's markup, written for the
   styles and the unicode-range slices (Latin, Latin Extended, Greek, Cyrillic, other) its text
   used, each once on a page of several sheets or blocks: `fonts="embed"` (the default) embeds the
-  slices as WOFF2 data URIs, about 29 KB of base64 for one style's Latin slice; `"link"` links each
-  whole style used under `font_url` (`font_files()` gives the files, with `OFL.txt` and `NOTICE`);
+  slices as WOFF2 data URIs, about 29 KB of base64 for one style's Latin slice; `"link"` links the
+  same slices under `font_url`, with the same `unicode-range` (`font_files()` gives the files,
+  with `OFL.txt` and `NOTICE`), so the package holds the face once;
   `"none"` writes none. The rules pin Calibri's ascent and descent (0.952 and 0.269 em). A run's
   `top` is its baseline less its face's baseline in a 1 em line box (`Face.baseline`: half the
   leading above the ascent, from the hhea metrics macOS ships for the own faces; unverified on
-  Windows' browsers). Kerning and ligatures are off, as in Excel. The slices and whole styles are
+  Windows' browsers). Kerning and ligatures are off, as in Excel. The slices are
   made once by `tools/bundled_font.py` (fontTools and Brotli, the `fonts` dependency group) and
   shipped as data: nothing is needed at run time.
 - **Paper, headings and colors.** Excel 16 for Mac keeps its cells white in dark mode, so the

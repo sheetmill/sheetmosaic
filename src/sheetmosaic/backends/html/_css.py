@@ -27,26 +27,22 @@ def _data(name: str) -> str:
 def font_faces(used: Iterable[tuple[str, str]], fonts: str, url: str) -> str:
     """The bundled face's ``@font-face`` rules for the styles and slices a page used.
 
-    ``fonts="embed"`` embeds each slice used as a data URI, with its ``unicode-range``;
-    ``"link"`` links each whole style used, under ``url``; ``"none"`` writes nothing. The ascent and
+    ``fonts="embed"`` embeds each slice used as a data URI, ``"link"`` links it under ``url``,
+    either with its ``unicode-range``; ``"none"`` writes nothing. The ascent and
     descent overrides pin Calibri's vertical metrics (0.952 and 0.269 em) on every platform.
     """
     if fonts == "none":
         return ""
     rules = []
-    pairs = sorted(set(used))
-    if fonts == "link":
-        pairs = sorted({(style, "") for style, _ in pairs})
-    for style, piece in pairs:
+    for style, piece in sorted(set(used)):
         weight, slant = _WEIGHTS[style]
-        if piece:
-            name = f"sheetmosaic-sans-{style}-{piece}.woff2"
-            source = f'url("data:font/woff2;base64,{_data(name)}") format("woff2")'
-            ranges = ", ".join(f"U+{r}" for r in _fit.slice_ranges()[piece].split(","))
-            extra = f" unicode-range: {ranges};"
+        name = f"sheetmosaic-sans-{style}-{piece}.woff2"
+        if fonts == "link":
+            source = f'url("{url}{name}") format("woff2")'
         else:
-            source = f'url("{url}sheetmosaic-sans-{style}.woff2") format("woff2")'
-            extra = ""
+            source = f'url("data:font/woff2;base64,{_data(name)}") format("woff2")'
+        ranges = ", ".join(f"U+{r}" for r in _fit.slice_ranges()[piece].split(","))
+        extra = f" unicode-range: {ranges};"
         rules.append(
             f'@font-face {{ font-family: "{_fit.BUNDLED}"; src: {source}; font-weight: {weight}; '
             f"font-style: {slant}; ascent-override: 95.2%; descent-override: 26.9%; "
