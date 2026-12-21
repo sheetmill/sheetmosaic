@@ -1,0 +1,72 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261220-190022-fit-text",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group fit_text: a window picture at zoom 100 of a budget table in Aptos Narrow, notes in Times New Roman wrapped, and Calibri text with accents and Greek letters (suite fit_text, text_style's group fit)",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "text_style_fit.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:J20",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:J20",
+     "props": [
+      "font.name",
+      "font.size",
+      "font.underline",
+      "align.horizontal",
+      "align.vertical"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "text_style_fit_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

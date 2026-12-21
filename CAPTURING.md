@@ -250,6 +250,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `borders` | 352 | route C, the screen: the 13 border line styles on four sides: device rows, dash runs, darkest ink, at zoom 100 and 200 |
 | `filters` | 30 | route C, the screen: filter and sort buttons on the sheet's filter and two tables: box, gaps, glyph (bitmap id), at zoom 100 and 200 |
 | `fills` | 82 | route C, the screen: the 19 pattern types in two color pairs: tile, share, extent, gridlines between patterned cells, at zoom 100 and 200 |
+| `fit_text` | 36 | route C, the screen: a budget table in Aptos Narrow, notes in Times New Roman wrapped, Calibri text with accents and Greek letters (`text_style`'s measures, group `fit`); the text's ink box and baseline, a wrapped cell's lines |
 | `text_style` | 234 | route C, the screen: vertical and horizontal alignment, distributed included, indent, reading order; shrink to fit; underlines, strike, super- and subscript; the width a wrapped line may take; lone distributed words |
 | `tables` | 2,726 | route C, the screen: table styles, all 60 presets and the rules around them: each table cell's display format, read exactly, and the device pixels across each of its edges, at zoom 100; Excel's refusal of a merge inside a table |
 | `theme_colors_more` | 76 | read from Excel: stored 16-bit tints on themes 0 to 9 against their round values, and tints of a third on black and on theme 3, as fill and font color |
@@ -349,6 +350,7 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/refit_rows` | 58 | the suite `refit_rows` by the job of the same name: each row's reported height, height and top: every row whose `ht` has no `customHeight` is refitted (§4.7) |
 | `windows/saved_rows` | 7 | the suite `saved_rows` by the job of the same name (`save_as`): the rows of the copy Excel for Windows saves, each fitted row's height written as its `ht` without `customHeight`, and `arial` fitted as Arial (§4.7) |
 | `windows/font_faces` | 22 | `font_cut`'s groups `faces_calibri` and `faces_times` by the job `font_faces`: "Hxg" in Arial, Aptos Narrow, Segoe UI, Tahoma and Calibri 11 at font-list entries 1 to 5 beside Arial 24 probes at entries 997 to 1,002, under a Calibri 11 or Times New Roman 10 Normal font and openpyxl's theme |
+| `windows/fit_text` | 36 | the Mac's `fit_text`, captured at zoom 100 by the job of the same name |
 | `windows/line_budget` | 136 | `text_style`'s group `line_budget` alone, captured at zoom 100 by the job of the same name: two words the cell less 6, 5 and 4 px; an "i"'s dots on Windows are a line band of their own (1 or 2 px), left out when lines are counted |
 | `windows/merge_width` | 150 | as the Mac's `merge_width`: numbers alone and merged across two to four columns, one hidden, at six widths |
 | `windows/error_width` | 56 | as the Mac's `error_width`: the seven error values at eight widths |

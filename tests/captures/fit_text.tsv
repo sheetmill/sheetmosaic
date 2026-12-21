@@ -1,0 +1,50 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-20
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: fit_text
+group	name	zoom	cell	row_height	cell_width	lines	line_tops	ink_left	ink_right	ink_top	ink_bottom	words	baseline	glyph_top	rule_offset	rule_thickness	rule_start	rule_end	width_ratio	height_ratio	ink_width	ref_width	font_name	font_size	underline	h_align	v_align	text	line_inks
+fit	title Aptos Narrow 14 bold centered	100	C4	19.0	132.0			101.5	-100	5.5	17.5		17.5	12									Aptos Narrow	14	underline style none	horizontal align center	vertical alignment bottom	Quarterly budget 2026 (thousands)	
+fit	header Department Aptos Narrow bold	100	C5	15.0	132.0			3.5	-72.5	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	Department	
+fit	header Q1 Aptos Narrow bold	100	D5	15.0	66.0			51.5	-2.5	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align right	vertical alignment bottom	Q1	
+fit	header Q2 Aptos Narrow bold	100	E5	15.0	66.0			51.5	-2.5	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align right	vertical alignment bottom	Q2	
+fit	header Q3 Aptos Narrow bold	100	F5	15.0	66.0			51.5	-2.5	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align right	vertical alignment bottom	Q3	
+fit	header Total Aptos Narrow bold	100	G5	15.0	66.0			41	-2	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align right	vertical alignment bottom	Total	
+fit	label Research and development Aptos Narrow	100	C6	15.0	132.0			4	-9	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	Research and development	
+fit	number 1234.5 Aptos Narrow	100	D6	15.0	66.0			23	-3	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,234.50	
+fit	number 1310.25 Aptos Narrow	100	E6	15.0	66.0			23	-3	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,310.25	
+fit	number 1408.0 Aptos Narrow	100	F6	15.0	66.0			23	-3	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,408.00	
+fit	total 3952.75 Aptos Narrow bold	100	G6	15.0	66.0			22.5	-2.5	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	3,952.75	
+fit	label Sales and marketing Aptos Narrow	100	C7	15.0	132.0			3.5	-41	4.5	14		14	9.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	Sales and marketing	
+fit	number 987.25 Aptos Narrow	100	D7	15.0	66.0			31.5	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	987.25	
+fit	number 1002.5 Aptos Narrow	100	E7	15.0	66.0			23	-3	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,002.50	
+fit	number 1150.75 Aptos Narrow	100	F7	15.0	66.0			23	-3	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,150.75	
+fit	total 3140.5 Aptos Narrow bold	100	G7	15.0	66.0			22.5	-2.5	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	3,140.50	
+fit	label General and administrative Aptos Narrow	100	C8	15.0	132.0			3.5	-13	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	General and administrative	
+fit	number 456.0 Aptos Narrow	100	D8	15.0	66.0			31	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	456.00	
+fit	number 470.5 Aptos Narrow	100	E8	15.0	66.0			31	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	470.50	
+fit	number 468.25 Aptos Narrow	100	F8	15.0	66.0			31	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	468.25	
+fit	total 1394.75 Aptos Narrow bold	100	G8	15.0	66.0			22.5	-2.5	4.5	13.5		13.5	9									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	1,394.75	
+fit	label Customer success Aptos Narrow	100	C9	15.0	132.0			3.5	-47.5	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	Customer success	
+fit	number 312.75 Aptos Narrow	100	D9	15.0	66.0			31.5	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	312.75	
+fit	number 330.0 Aptos Narrow	100	E9	15.0	66.0			31.5	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	330.00	
+fit	number 351.5 Aptos Narrow	100	F9	15.0	66.0			31.5	-3	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	351.50	
+fit	total 994.25 Aptos Narrow bold	100	G9	15.0	66.0			31	-2.5	4.5	12		12	7.5									Aptos Narrow	11	underline style none	horizontal align general	vertical alignment bottom	994.25	
+fit	note 11 Times New Roman 12 wrapped	100	C11	51.0	132.0	3	4.5+11 20.5+11 36.5+11																Times New Roman	12	underline style none	horizontal align general	vertical alignment top	Revenue grew in every region, led by renewals in the third quarter.	3+109 3+122 3+77
+fit	status Approved Times New Roman 12	100	D11	51.0	66.0			3	-15	39.5	50.5		50.5	11									Times New Roman	12	underline style none	horizontal align general	vertical alignment bottom	Approved	
+fit	note 12 Times New Roman 12 wrapped	100	C12	51.0	132.0	3	4.5+11 20.5+11 36.5+11																Times New Roman	12	underline style none	horizontal align general	vertical alignment top	Hiring slowed after March; two open roles were filled in Q3.	3+92 3+106.5 3+82
+fit	status Pending Times New Roman 12	100	D12	51.0	66.0			3	-24	39.5	50.5		50.5	11									Times New Roman	12	underline style none	horizontal align general	vertical alignment bottom	Pending	
+fit	note 13 Times New Roman 12 wrapped	100	C13	51.0	132.0	3	4.5+11 20.5+11 36.5+11																Times New Roman	12	underline style none	horizontal align general	vertical alignment top	Figures are unaudited and may change before the annual report.	3+122 3+106 3.5+63.5
+fit	status Draft Times New Roman 12	100	D13	51.0	66.0			3	-37.5	39.5	48		48	8.5									Times New Roman	12	underline style none	horizontal align general	vertical alignment bottom	Draft	
+fit	Calibri Café crème — résumé	100	C15	15.0	132.0			3.5	-33	4.5	12		12	7.5									Calibri	11	underline style none	horizontal align general	vertical alignment bottom	Café crème — résumé	
+fit	Calibri Ωmega and Δelta values	100	C16	15.0	132.0			3.5	-24	4.5	14		14	9.5									Calibri	11	underline style none	horizontal align general	vertical alignment bottom	Ωmega and Δelta values	
+fit	Calibri Straße naïve façade	100	C17	15.0	132.0			3.5	-43	4.5	14		14	9.5									Calibri	11	underline style none	horizontal align general	vertical alignment bottom	Straße naïve façade	
+fit	Calibri 1,234,567.89	100	C18	15.0	132.0			1	-67	1	13.5		13.5	12.5									Calibri	11	underline style none	horizontal align general	vertical alignment bottom	1,234,567.89	
