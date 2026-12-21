@@ -902,6 +902,15 @@ class _Drawer:
                     fill = self.fill(marker.fill, paint)
                     edge = self.line(marker.line, LineDraw(0.75, paint))
                     self.part(_marker(marker.symbol, ex + 11, y, float(marker.size)), fill, edge)
+            elif self.kind == "scatter":  # markers alone: the series' marker in the key's box
+                marker = own.marker if own is not None else None
+                symbol = marker.symbol if marker is not None else "circle"
+                if symbol not in ("none", "auto"):
+                    fill = self.fill(marker.fill if marker is not None else None, paint)
+                    edge = self.line(marker.line if marker is not None else None,
+                                     LineDraw(0.75, paint))  # fmt: skip
+                    size = float(marker.size) if marker is not None else 5.0
+                    self.part(_marker(symbol, ex + key / 2, y, size), fill, edge)
             else:
                 side_key = 5.2 * measured.size / 9
                 self.part(_rect(ex + 1, y - side_key / 2, side_key, side_key), paint, None)
