@@ -16,7 +16,9 @@ Groups, in :data:`GROUPS` order: ``kinds`` (each kind with each legend position 
 ``fonts`` (a face and a size per element, random), ``stacked`` (stacked and 100 % stacked columns,
 bars and lines, of one sign and of both, some labeled), ``labels`` (data labels at each position),
 ``categories`` (labels that fit, wrap, turn and are skipped), ``scales`` (narrow, negative,
-crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWriter).
+crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWriter),
+``axis_titles`` (axis titles of several lengths and fonts), ``writers_titled`` (openpyxl's charts
+with a title, which openpyxl writes without ``c:overlay``).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -247,13 +249,28 @@ def _axis_titles() -> list[Case]:
     return out
 
 
-GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles")
+def _writers_titled() -> list[Case]:
+    out = []
+    for kind in ("column", "bar", "line", "pie", "scatter"):
+        rows = _table(series=1 if kind == "pie" else 3)
+        if kind == "scatter":
+            rows = tuple([("x", "S1", "S2")] + [(x, (x * 7) % 23 + 3, (x * 5) % 17 + 8)
+                                                for x in (1, 2.5, 4, 7)])  # fmt: skip
+        out.append(Case(f"writers_titled_{kind}", "writers_titled", kind, rows,
+                        {"title": "Sales by region"}, writer="openpyxl"))  # fmt: skip
+    out.append(Case("writers_titled_column_no_legend", "writers_titled", "column", _table(),
+                    {"title": "Sales by region", "legend": None}, writer="openpyxl"))  # fmt: skip
+    return out
+
+
+GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
+          "writers_titled")  # fmt: skip
 
 
 def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
-            *_writers(), *_axis_titles()]  # fmt: skip
+            *_writers(), *_axis_titles(), *_writers_titled()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
@@ -267,9 +284,10 @@ def workbooks() -> list[tuple[str, list[Case]]]:
         for k in range(0, len(titled), CHUNK)
     ]
     out += [
-        (f"charts_{writer}.xlsx", [c for c in found if c.writer == writer])
+        (f"charts_{writer}.xlsx", [c for c in found if c.writer == writer and c.group == "writers"])
         for writer in ("openpyxl", "xlsxwriter")
     ]
+    out.append(("charts_openpyxl_titles.xlsx", [c for c in found if c.group == "writers_titled"]))
     return out
 
 
@@ -392,6 +410,10 @@ def _openpyxl(part: list[Case], path: Path) -> None:
             data = Reference(ws, min_col=2, min_row=1, max_col=columns, max_row=n)
             chart.add_data(data, titles_from_data=True)
             chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=n))
+        if "title" in case.args:
+            chart.title = case.args["title"]  # written without c:overlay
+        if "legend" in case.args and case.args["legend"] is None:
+            chart.legend = None
         ws.add_chart(chart, "E2")
     wb.save(path)
 
