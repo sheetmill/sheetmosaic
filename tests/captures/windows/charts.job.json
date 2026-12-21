@@ -1,8 +1,8 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261221-004417-charts",
+ "job_id": "sheetmosaic-20261221-091858-charts",
  "package": "sheetmosaic",
- "purpose": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with automatic layout (plot area, title, legend, axes and their scales, points and data labels), read from its chart object model, and window pictures of six of them (suite charts)",
+ "purpose": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with automatic layout (plot area, title, legend, axes and their scales, points and data labels), read from its chart object model, and window pictures of sixteen of them (suite charts)",
  "limits": {
   "job_seconds": 1800,
   "step_seconds": 600
@@ -378,6 +378,110 @@
      "id": "stacked_column_stacked",
      "sheet": "c24",
      "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_0",
+     "name": "fonts_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c4",
+     "select": "c4!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_4",
+     "name": "fonts_4.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c5",
+     "select": "c5!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_5",
+     "name": "fonts_5.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c8",
+     "select": "c8!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_8",
+     "name": "fonts_8.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c15",
+     "select": "c15!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_15",
+     "name": "fonts_15.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c17",
+     "select": "c17!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_17",
+     "name": "fonts_17.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c20",
+     "select": "c20!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_20",
+     "name": "fonts_20.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c23",
+     "select": "c23!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_fonts_23",
+     "name": "fonts_23.png"
     },
     {
      "op": "close",
@@ -1118,6 +1222,80 @@
      "id": "writers_xlsxwriter_scatter",
      "sheet": "c4",
      "chart": "Chart 1"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_openpyxl_titles.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_column",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_bar",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_line",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_pie",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_scatter",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "writers_titled_column_no_legend",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_writers_titled_column",
+     "name": "writers_titled_column.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c2",
+     "select": "c2!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_writers_titled_line",
+     "name": "writers_titled_line.png"
     },
     {
      "op": "close",
