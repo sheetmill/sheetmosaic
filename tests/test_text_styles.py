@@ -304,7 +304,7 @@ def test_superscript_is_drawn_smaller_in_html(tmp_path):
         ws["A1"] = "HHH"
         ws["A1"].font = Font(vertAlign="superscript")
 
-    assert "font:7pt 'sheetmosaic-sans'" in html(lay_out(tmp_path, build))
+    assert "font:7pt/1 'sheetmosaic-sans'" in html(lay_out(tmp_path, build))
 
 
 # Shrink to fit (suite text_style).

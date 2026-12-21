@@ -4,6 +4,8 @@ import re
 
 import openpyxl
 import pytest
+from openpyxl.cell.rich_text import CellRichText, TextBlock
+from openpyxl.cell.text import InlineFont
 from openpyxl.styles import Alignment, Font, PatternFill
 
 import sheetmosaic
@@ -90,7 +92,7 @@ def test_anchors(tmp_path):
     # 2 pt before the next gridline: 141 px less the rounded end, 139 px
     assert 'class="sm-run" style="right:2px;' in blocked
     assert '<span class="sm-clip"' not in tds(text, 2)[0]
-    assert "font:11pt 'Arial', 'Liberation Sans'" in tds(text, 2)[0]
+    assert "font:11pt/1 'Arial', 'Liberation Sans'" in tds(text, 2)[0]
     assert '<span class="sm-clip"' in tds(text, 3)[0]
 
 
@@ -109,7 +111,7 @@ def test_runs_are_scaled_to_excels_width(tmp_path):
     assert 'transform:scaleX(1.0762)">' in tds(text)[0]  # the class gives the origin, 0 0
     assert "letter-spacing" not in text
     arial = tds(text, 1)[0]
-    assert "font:11pt 'Arial', 'Liberation Sans', Arimo, Helvetica, sans-serif" in arial
+    assert "font:11pt/1 'Arial', 'Liberation Sans', Arimo, Helvetica, sans-serif" in arial
     assert "scaleX(" in arial
     third = tds(text, 2)[0]
     assert "scaleX(" in third
@@ -318,3 +320,18 @@ def test_no_class_or_id_carries_the_former_prefix(tmp_path):
     ):
         assert FORMER_PREFIX.search(stray), stray
     assert not FORMER_PREFIX.search(f'class="sm-rule w{OLD}x"')
+
+
+def test_a_runs_font_keeps_the_line_height_its_baseline_is_placed_by(tmp_path):
+    # The font shorthand resets line-height to normal, which would move the baseline off the 1 em
+    # line box the run's top is computed from (by 0.11 em in the bundled face): a run sets 1,
+    # a rich-text span 0, inside the shorthand itself.
+    def build(ws):
+        ws["A1"] = "bold"
+        ws["A1"].font = Font(bold=True)
+        ws["A2"] = CellRichText(["plain ", TextBlock(InlineFont(b=True, sz=14), "big")])
+
+    text = page(tmp_path, build)
+    assert "font:bold 11pt/1 'sheetmosaic-sans', sans-serif" in text
+    assert "font:bold 14pt/0 'sheetmosaic-sans'" in text or "font:11pt/0 " in text
+    assert not re.search(r"<span[^>]*font:[^;\"]*\d+pt '", text)  # every run's font sets one

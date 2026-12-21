@@ -34,6 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   are unchanged.
 
 ### Fixed
+- HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
+  drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
+  position was computed for. Measured against Excel's window, every face's baseline is now
+  within half a point of Excel's.
 - Excel for Mac 2011's page layout view state, a sheet extension under the URI
   `{64002731-A6B0-56B0-2670-7721B7C09600}` or `http://schemas.microsoft.com/office/mac/excel/2008/main`,
   is no longer reported as an unrecognized extension: the sheet view states the same view, which

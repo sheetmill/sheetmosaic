@@ -55,7 +55,7 @@ def run(page: Page, run: TextRun) -> str:
     baseline = page.y(run.y) - y0 - face.baseline * drawn * 4 / 3
     style = [anchor, f"top:{_number(baseline)}px"]
     if _face(run.font, drawn) != page.normal_face or face is not page.normal_drawn:
-        style.append(f"font:{_font(run.font, drawn, face)}")
+        style.append(f"font:{_font(run.font, drawn, face, '1')}")
     if run.direction == "rtl":
         style.append("direction:rtl")
     if run.color and run.color != "000000":  # the page's ink (--sheetmosaic-ink) is black
@@ -88,11 +88,19 @@ def _style(font: Font) -> str:
     return "italic" if font.italic else "regular"
 
 
-def _font(font: Font, size: float | None = None, face: _fit.Face | None = None) -> str:
+def _font(
+    font: Font, size: float | None = None, face: _fit.Face | None = None, line: str = ""
+) -> str:
+    """A CSS ``font`` shorthand, setting the line height ``line`` when given.
+
+    The shorthand resets the line height to ``normal`` otherwise, which would move a run's
+    baseline off the 1 em box its ``top`` is computed for.
+    """
     family = (face or _fit.face(font.name)).family
     weight = "bold " if font.bold else ""
     italic = "italic " if font.italic else ""
-    return f"{italic}{weight}{_number(font.size if size is None else size)}pt {family}"
+    height = f"/{line}" if line else ""
+    return f"{italic}{weight}{_number(font.size if size is None else size)}pt{height} {family}"
 
 
 def _anchor(page: Page, run: TextRun, x0: int, x1: int) -> tuple[str, str]:
@@ -195,7 +203,7 @@ def _spanned(page: Page, run: TextRun) -> str:
     outer = page.face(largest.font.name)
     face = (largest.font, page.size(largest.font.size * largest.scale * shrink))
     baseline = page.y(run.y) - y0 - outer.baseline * face[1] * 4 / 3
-    style = [anchor, f"top:{_number(baseline)}px", f"font:{_font(*face, outer)}"]
+    style = [anchor, f"top:{_number(baseline)}px", f"font:{_font(*face, outer, '1')}"]
     if run.direction == "rtl":
         style.append("direction:rtl")
     style += _transform(run, fitted.scale, outer.baseline * face[1] * 4 / 3)
@@ -240,7 +248,7 @@ def _span(page: Page, span: TextSpan, face: tuple[Font, float], shrink: float) -
     if _face(span.font, size) != _face(*face) or page.face(span.font.name) is not page.face(
         face[0].name
     ):
-        style.append(f"font:{_font(span.font, size, page.face(span.font.name))}")
+        style.append(f"font:{_font(span.font, size, page.face(span.font.name), '0')}")
     if span.font.color:
         style.append(f"color:#{span.font.color}")
     if span.shift:
