@@ -141,3 +141,10 @@ filterwarnings = [
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
   "ignore::sheetmosaic.NotShownWarning",
 ]
+
+[tool.uv.sources]
+# xlio's, xlformat's and xlrecalc's unreleased mains, for drawing charts and the duplicate
+# count; main pins PyPI.
+xlio = { path = "../xlio" }
+xlformat = { path = "../xlformat" }
+xlrecalc = { path = "../xlrecalc" }

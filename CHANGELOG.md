@@ -25,6 +25,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `fonts="none"` leaves the face to the viewer's fonts.
 
 ### Changed
+- In a file Excel did not save, a formula calling a function no Excel has (an add-in's
+  `_xll.` name, say) shows `#NAME?` on opening, as Excel computes it, where before the cell kept
+  its cached value and was reported uncomputed (xlrecalc's `unknown_names`).
+- Shapes' text in Courier New, Cambria, Tahoma, Verdana and Georgia, regular and bold, at their
+  kerning size is laid out with xlformat's kerning for them and no longer reported as
+  `shape.text` (kerning).
 - The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for
   one style of Latin text), and the wheel by the face's files (0.8 MB). Pages no longer name
   `sheetmosaic-calibri`; the family is `sheetmosaic-sans`.
