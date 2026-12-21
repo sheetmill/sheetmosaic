@@ -145,6 +145,7 @@ def value_labels(
     unit: float,
     number_format: str | None = None,
     platform: str = "windows",
+    chars: int = 9,
 ) -> list[str]:
     """The value axis's labels from its scale.
 
@@ -154,18 +155,25 @@ def value_labels(
     count = math.floor((maximum - minimum) / unit + 1e-6)
     digits = 15 if unit < 1e-3 else 12
     values = [round(minimum + k * unit, digits) for k in range(count + 1)]
-    return [format_label(v, number_format, platform) for v in values]
+    return [format_label(v, number_format, platform, chars) for v in values]
 
 
-def format_label(value: float, number_format: str | None, platform: str = "windows") -> str:
-    """One value as a chart's label writes it."""
+def format_label(
+    value: float, number_format: str | None, platform: str = "windows", chars: int = 9
+) -> str:
+    """One value as a chart's label writes it: General in ``chars`` characters.
+
+    An axis's own General takes nine characters on either axis (xlformat's capture); one linked
+    to its source takes eleven on a horizontal axis (the bar chart ``scales_bar_large`` of the
+    suite ``charts``, and earlier measurements), nine on a vertical one.
+    """
     if number_format is None or number_format == "General":
-        found = xlformat.format_value(value, "General", width=9, platform=platform)
+        found = xlformat.format_value(value, "General", width=chars, platform=platform)
     else:
         try:
             found = xlformat.format_value(value, number_format, platform=platform)
         except (ValueError, LookupError):
-            found = xlformat.format_value(value, "General", width=9, platform=platform)
+            found = xlformat.format_value(value, "General", width=chars, platform=platform)
     return found if isinstance(found, str) else str(getattr(found, "text", found))
 
 
@@ -320,7 +328,8 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
     edge = left
     left += take
     half = max(0.0, over - 6)
-    under_texts = vals if kind == "bar" else (cats if kind != "scatter" else x_text)
+    shown_x = x_text if spec.category_shown else []
+    under_texts = vals if kind == "bar" else (cats if kind != "scatter" else shown_x)
     band = _band(fonts[under], platform) - (MARGIN - EDGE) if under_texts else 0.0
     if kind != "bar" and crossing:
         low -= half
@@ -428,7 +437,9 @@ def count_limits(spec: Spec, platform: str) -> tuple[int, int, float]:
     return vertical, 10, bare[2]
 
 
-def horizontal_limit(room: float, high: float, low: float, font: Font, platform: str) -> int:
+def horizontal_limit(
+    room: float, high: float, low: float, font: Font, platform: str, chars: int = 9
+) -> int:
     """A horizontal value axis's most units.
 
     That is its room over 1.25 times the digits of its top value (at least 6) in digit widths; a
@@ -438,19 +449,21 @@ def horizontal_limit(room: float, high: float, low: float, font: Font, platform:
     digits = len(str(int(high))) if high > 0 else 1
     need = 1.25 * max(6, digits) * zero
     if low < 0:
-        need = max(need, width(format_label(low, None, platform), font, platform))
+        need = max(need, width(format_label(low, None, platform, chars), font, platform))
     return max(1, min(10, math.floor(room / need + 1e-3)))
 
 
 def horizontal_scale(
     low: float, high: float, room: float, font: Font, platform: str, below: float = 0.5,
-    ends: tuple[float, float] | None = None,
+    ends: tuple[float, float] | None = None, chars: int = 9,
 ) -> tuple[float, float, float]:  # fmt: skip
     """A horizontal axis's scale: the first count from 10 down whose own lowest label allows it."""
     a, b = ends or raw_ends(low, high, below)
     found = scale(low, high, 10, below, ends)
     for count in range(10, 0, -1):
         found = scale(low, high, count, below, ends)
-        if (b - a) / found[2] <= horizontal_limit(room, b, found[0], font, platform) * (1 + 1e-9):
+        if (b - a) / found[2] <= horizontal_limit(room, b, found[0], font, platform, chars) * (
+            1 + 1e-9
+        ):
             return found
     return found

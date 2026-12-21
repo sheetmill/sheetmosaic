@@ -71,36 +71,40 @@ def layouts(platform: str) -> dict[str, tuple[str, dict[str, object]]]:
 
 def compare(
     platform: str, excel: dict[str, dict[str, list[float] | None]]
-) -> dict[str, list[float]]:
-    """Each element's largest side error (points; a scale 0 when exact, else infinity), by
-    ``element kind``."""
-    errors: dict[str, list[float]] = defaultdict(list)
+) -> dict[str, list[tuple[str, float]]]:
+    """Each element's largest side error, case by case, by ``element kind`` (points; a scale
+    0 when exact, else infinity; a line's or scatter's point by its center)."""
+    errors: dict[str, list[tuple[str, float]]] = defaultdict(list)
+
+    def worst(ours: object, theirs: list[float]) -> float:
+        assert isinstance(ours, tuple | list)
+        return max(abs(a - b) for a, b in zip(ours, theirs[: len(ours)], strict=True))
+
     for case, (kind, layout) in layouts(platform).items():
         read = excel.get(case)
         if read is None:
             continue
         if not layout:
-            errors[f"not drawn {kind}"].append(math.inf)
+            errors[f"not drawn {kind}"].append((case, math.inf))
             continue
         for element, part in (("plot", "plot.inside"), ("title", "title"), ("legend", "legend")):
             ours, theirs = layout.get(element), read.get(part)
             if ours is None and theirs is None:
                 continue
             if ours is None or theirs is None:
-                errors[f"{element} presence {kind}"].append(math.inf)
+                errors[f"{element} presence {kind}"].append((case, math.inf))
                 continue
-            errors[f"{element} {kind}"].append(
-                max(abs(a - b) for a, b in zip(ours, theirs[:4], strict=True))
-            )  # type: ignore[arg-type]
+            errors[f"{element} {kind}"].append((case, worst(ours, theirs)))
         for element, part in (("value_scale", "value.scale"), ("x_scale", "category.scale")):
             ours, theirs = layout.get(element), read.get(part)
             if ours is None or theirs is None or kind == "pie":
                 continue
+            assert isinstance(ours, tuple)
             same = all(
                 math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-12)
                 for a, b in zip(ours, theirs[:3], strict=True)
-            )  # type: ignore[arg-type]
-            errors[f"{element} {kind}"].append(0.0 if same else math.inf)
+            )
+            errors[f"{element} {kind}"].append((case, 0.0 if same else math.inf))
         points = layout.get("points") or {}
         assert isinstance(points, dict)
         for key, ours in points.items():
@@ -109,16 +113,21 @@ def compare(
                 continue
             label = key.endswith(".label")
             if kind in ("line", "scatter") and not label:
-                center = (theirs[0] + theirs[2] / 2, theirs[1] + theirs[3] / 2)
-                errors[f"points {kind}"].append(
-                    max(abs(ours[0] - center[0]), abs(ours[1] - center[1]))
-                )
+                center = [theirs[0] + theirs[2] / 2, theirs[1] + theirs[3] / 2]
+                errors[f"points {kind}"].append((case, worst(ours[:2], center)))
             else:
-                name = "labels" if label else "bars"
-                errors[f"{name} {kind}"].append(
-                    max(abs(a - b) for a, b in zip(ours, theirs, strict=True))
+                errors[f"{'labels' if label else 'bars'} {kind}"].append(
+                    (case, worst(ours, theirs))
                 )
     return errors
+
+
+KNOWN = {
+    "categories_skipped_0": "skipped category labels: Excel's plot is 3.3 points narrower (its "
+    "right edge moves with the labels it shows; reported as chart.labels)",
+    "categories_skipped_1": "the same, 3.4 points",
+}
+"""Cases whose layout is off by more than :data:`CLOSE`, and why."""
 
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
@@ -128,5 +137,6 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
     if not path.exists():
         pytest.skip(f"no capture {path.name} for {platform} yet")
     errors = compare(platform, read_capture(path))
-    report = {k: (sum(e <= CLOSE for e in v), len(v)) for k, v in sorted(errors.items())}
-    assert report  # the scores, by element and kind
+    off = {(case, element) for element, found in errors.items() for case, e in found if e > CLOSE}
+    assert {x for x in off if x[0] not in KNOWN} == set()
+    assert sum(len(v) for v in errors.values()) > 1500  # every chart compared, its points too

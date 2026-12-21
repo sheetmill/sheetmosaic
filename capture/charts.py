@@ -258,9 +258,22 @@ def build(folder: Path) -> list[Path]:
             )
             if part[0].writer == "xlcraft":
                 _fonts_written(raw, part)
+            _without_author(raw)
             fixed_copy(raw, folder / name)
         written.append(folder / name)
     return written
+
+
+def _without_author(path: Path) -> None:
+    """The workbook without a ``lastModifiedBy`` (XlsxWriter writes one, empty)."""
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            if info.filename == "docProps/core.xml":
+                data = re.sub(rb"<cp:lastModifiedBy>[^<]*</cp:lastModifiedBy>|<cp:lastModifiedBy/>",
+                              b"", data)  # fmt: skip
+            z.writestr(info, data)
 
 
 def _last(rows: tuple[tuple[Any, ...], ...]) -> str:

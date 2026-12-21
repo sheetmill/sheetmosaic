@@ -2639,15 +2639,18 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 `RenderedSheet.objects`) and resolves it (`_chart_draw.resolve`); other outputs draw none and
 report the count (`chart`).
 
-The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its scripting
-on both platforms, which lay a chart out identically; unverified (no capture in this repository
-yet). The chart area is the frame less 4 points a side. Each element's heights and gaps are
+The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
+model: the suite `charts` (`capture/charts.py`, 116 charts in `tests/captures/charts/`, read on
+Windows by the capture job and on the Mac by its scripting) holds every box of the 116 within
+half a point and every scale exactly but for two charts whose category labels are skipped
+(`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
 
 - the title: its text kerned from 12 points, plus 6, wide; the line pitch plus 3 high; 2 points
   from the top, centered;
-- the legend: each entry its text, not kerned, plus `0.9 H` (a line or scatter chart's: plus 24);
+- the legend: each entry its text, not kerned, plus `0.9 H`, or plus 24 where the key is a line
+  (a line chart, or a scatter chart whose series draw lines; one of markers alone takes `0.9 H`);
   at the bottom or top, 1.2 times the entries' sum wide and `0.99 H + 6` high, 2 points from the
   edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
   each, 2 points from the edge, centered in the height under the title; a legend over the plot
@@ -2670,8 +2673,10 @@ end, negative data the mirror image; 100 % stacked data no headroom. The unit is
 2 or 5 times a power of ten for which the unrounded span is at most `N` units, the ends then
 rounded outward: `N` is the plot's height before its axis labels over the value labels' `H`,
 less 2, at most 10; on a horizontal axis its width over 1.25 times the top value's digits (at
-least 6) in digit widths. Labels in General take nine characters on either axis
-(`xlformat.format_value(..., width=9)`). A bound or unit the file fixes is taken; a bound fixed
+least 6) in digit widths. Labels in an axis's own General take nine characters on either axis
+(`xlformat.format_value(..., width=9)`, xlformat's capture of axes not linked to their source);
+General linked to the source, as Insert > Chart writes it, takes eleven on a horizontal axis
+(`scales_bar_large`: Excel writes `5000000000`) and nine on a vertical one. A bound or unit the file fixes is taken; a bound fixed
 with the other automatic is reported (`chart.scale`).
 
 Bars take the group's gap width and overlap (a stacked group's series in one bar where the
@@ -2679,7 +2684,9 @@ overlap is 100); stacks add each sign apart, 100 % stacks over the values' absol
 and markers stand at their categories' middles (at the plot's edges with `crossBetween`
 `midCat`), scatter points at their values, a pie's slices clockwise from its first slice's angle.
 A data label is centered at its point's place: 3 points inside or past a bar's end or base, 5.5
-right of a line's or scatter's point; it is the text plus 6 wide and the line pitch plus 3 high.
+right of a line's or scatter's point; it is the text plus 6 wide and the line pitch plus 3 high,
+in the font of the series' own labels where they have one; a centered label stays centered on a
+segment shorter than itself (`stacked_*_labeled`).
 Labels on stacks of both signs are reported (`chart.labels`).
 
 The look is what the file states for each part; where it states none, Excel's own for a chart it

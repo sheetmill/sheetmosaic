@@ -187,7 +187,7 @@ class _Drawer:
         value_axis, category_axis = self.axes()
         spec = rules.Spec(
             self.w - 2 * AREA_INSET, self.h - 2 * AREA_INSET, kind, title, legend_side,
-            tuple(names), kind in ("line", "scatter"), bool(source.legend_overlay),
+            tuple(names), self.line_key(), bool(source.legend_overlay),
             self.chart.categories if kind != "scatter" else (),
             value_axis is not None and not value_axis.delete,
             category_axis is not None and not category_axis.delete, fonts,
@@ -203,10 +203,12 @@ class _Drawer:
         value_scale, x_scale, value_format = scales
         value_text, x_text = [], []
         if value_scale:
-            value_text = rules.value_labels(*value_scale, value_format, self.platform)
+            chars = self.chars(value_axis, self.kind == "bar")
+            value_text = rules.value_labels(*value_scale, value_format, self.platform, chars)
         if x_scale:
             x_format = self.axis_format(category_axis)
-            x_text = rules.value_labels(*x_scale, x_format, self.platform)
+            chars = self.chars(category_axis, True)
+            x_text = rules.value_labels(*x_scale, x_format, self.platform, chars)
         found = rules.layout(spec, value_text, x_text, self.platform)
         out.layout.update(plot=found.plot, title=found.title, legend=found.legend,
                           value_scale=value_scale, x_scale=x_scale)  # fmt: skip
@@ -266,8 +268,11 @@ class _Drawer:
             if run.properties is not None:
                 title_format = xlio.ChartFormat(text=_body_of(run.properties, rich))
         value_axis, category_axis = self.axes()
-        labels = group.data_labels or next(
-            (s.data_labels for s in group.series if s.data_labels is not None), None)  # fmt: skip
+        own_labels = [x.data_labels for x in group.series if x.data_labels is not None]
+        labels = next((x for x in own_labels if x.format is not None), None) or (
+            group.data_labels if group.data_labels is not None else next(iter(own_labels), None)
+        )
+
         title_size = 14.0 if self.styled else 18.0
         base = 9.0 if self.styled else 10.0
         pairs = {
@@ -396,6 +401,14 @@ class _Drawer:
                                     spec.fonts["category"])  # fmt: skip
         return value_scale, x_scale, value_format
 
+    def chars(self, axis: xlio.ChartAxis | None, horizontal: bool) -> int:
+        """The characters General takes on an axis.
+
+        Eleven on a horizontal axis linked to its source, else nine (``format_label``).
+        """
+        linked = axis is None or axis.num_fmt is None or bool(axis.source_linked)
+        return 11 if horizontal and linked else 9
+
     def scale_of(
         self, axis: xlio.ChartAxis | None, low: float, high: float, vertical: int, room: float,
         horizontal: bool, below: float, ends: tuple[float, float] | None, font: rules.Font,
@@ -417,7 +430,9 @@ class _Drawer:
                 b = a + (unit or 1.0)
             ends = (a, b)
         if horizontal:
-            found = rules.horizontal_scale(low, high, room, font, self.platform, below, ends)
+            found = rules.horizontal_scale(
+                low, high, room, font, self.platform, below, ends, self.chars(axis, True)
+            )
         else:
             found = rules.scale(low, high, vertical, below, ends)
         lo, hi, u = found
@@ -742,7 +757,8 @@ class _Drawer:
         position = settings.position or ("ctr" if stacked else "outEnd")
         size = h if kind == "column" else w
         sign = 1 if u1 >= u0 else -1
-        effect = "inBase" if position != "outEnd" and abs(u1 - u0) < size + 6 else position
+        short = position in ("inEnd", "inBase") and abs(u1 - u0) < size + 6
+        effect = "inBase" if short else position
         c = {"ctr": (u0 + u1) / 2, "inEnd": u1 - sign * (3 + size / 2),
              "inBase": u0 + sign * (3 + size / 2),
              "outEnd": u1 + sign * (3 + size / 2)}.get(effect)  # fmt: skip
@@ -857,7 +873,7 @@ class _Drawer:
         left, top = left + o, top + o
         h = rules.height(measured, self.platform)
         row = 0.99 * h + 6
-        line_key = self.kind in ("line", "scatter")
+        line_key = self.line_key()
         key = 24.0 if line_key else 0.9 * h
         entries = [rules.width(n, measured, self.platform) + key for n in names]
         side = self.source.legend_pos in ("r", "l")
@@ -890,6 +906,22 @@ class _Drawer:
                 side_key = 5.2 * measured.size / 9
                 self.part(_rect(ex + 1, y - side_key / 2, side_key, side_key), paint, None)
             self.say(name, ex + key, self.baseline(measured, y), font, measured)
+
+    def line_key(self) -> bool:
+        """Whether the legend's keys are lines.
+
+        A line or scatter chart whose series draw their lines; a scatter chart of markers alone
+        takes a box key, ``0.9 H`` wide, as a column chart does (suite ``charts``).
+        """
+        if self.kind not in ("line", "scatter"):
+            return False
+        for own in self.group.series:
+            if own.line is None:
+                if self.kind == "line" or self.group.scatter_style not in ("marker",):
+                    return True
+            elif own.line.fill != "noFill":
+                return True
+        return False
 
     def series_source(self, index: int) -> xlio.ChartSeries | None:
         if self.kind == "pie":
