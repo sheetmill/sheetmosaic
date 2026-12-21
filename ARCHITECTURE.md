@@ -2643,10 +2643,11 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 345 charts in `tests/captures/charts/`, read on
+model: the suite `charts` (`capture/charts.py`, 357 charts in `tests/captures/charts/`, read on
 Windows by the capture job and on the Mac by its scripting) holds every box within half a point
 and every scale exactly but for six charts whose long category labels Excel cuts with an
-ellipsis, one radar chart's scale and one scale of a plot placed by hand
+ellipsis, one radar chart's scale, one radar chart's web (its category axis deleted) and one
+scale of a plot placed by hand
 (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
@@ -2763,7 +2764,9 @@ rules fitted on Excel for Windows' windows of 15 radar charts (`radar_*`, `radar
 faces at 8 to 14 points; the ink a median of 0.43 points from the category labels' anchored
 edges and 0.63 from the value labels' right edges, side bearings included:
 `tests/captures/windows/chart_ink.tsv`) and still
-reported (`chart.labels`), not being held out or seen on the Mac: each category label at a point
+reported (`chart.labels`): held out on Windows they come as close (`radar_held_*`, twelve
+charts: medians 0.39 and 0.51), but Excel for Mac's windows are not captured, and the ink, side
+bearings included, does not show each label within half a point: each category label at a point
 4 points out along its spoke, starting there on the right, ending there on the left, centered on
 it vertically, or straight up or down centered on it with its box's edge there; the value labels
 right-aligned two digit widths left of the first spoke, centered on their rings. A scale over
