@@ -118,6 +118,10 @@ def compare(
                 for a, b in zip(ours, theirs[:3], strict=True)
             )
             errors[f"{element} {kind}"].append((case, 0.0 if same else math.inf))
+        for k, ours in enumerate(layout.get("entries") or [], 1):  # type: ignore[arg-type]
+            theirs = read.get(f"legend.entry{k}")
+            if theirs is not None and not any(math.isnan(v) for v in theirs):
+                errors[f"legend entries {kind}"].append((case, worst(ours, theirs)))
         points = layout.get("points") or {}
         assert isinstance(points, dict)
         for key, ours in points.items():
@@ -135,10 +139,13 @@ def compare(
     return errors
 
 
-KNOWN = {
+KNOWN: dict[str | tuple[str, str], str] = {
     "categories_skipped_0": "skipped category labels: Excel's plot is 3.3 points narrower (its "
     "right edge moves with the labels it shows; reported as chart.labels)",
     "categories_skipped_1": "the same, 3.4 points",
+    ("fonts_22", "legend entries column"): "a legend in Georgia 11: Excel puts its third entry 1.4 "
+    "points farther than the equal spacing, the entries' widths it reports all equal (cause not "
+    "found)",
 }
 """Cases whose layout is off by more than :data:`CLOSE`, and why."""
 
@@ -151,7 +158,7 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
         pytest.skip(f"no capture {path.name} for {platform} yet")
     errors = compare(platform, read_capture(path))
     off = {(case, element) for element, found in errors.items() for case, e in found if e > CLOSE}
-    assert {x for x in off if x[0] not in KNOWN} == set()
+    assert {x for x in off if x[0] not in KNOWN and x not in KNOWN} == set()
     assert (
         sum(len(v) for v in errors.values()) > 1400
     )  # every chart, its points too (1,427 on the Mac)

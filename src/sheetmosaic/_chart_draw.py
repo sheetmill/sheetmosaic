@@ -905,13 +905,21 @@ class _Drawer:
         key = 24.0 if line_key else 0.9 * h
         entries = [rules.width(n, measured, self.platform) + key for n in names]
         side = self.source.legend_pos in ("r", "l")
-        x = left
+        # Excel's entries (suite charts): H high, 3 points under their row's top; at a side 1.5 in
+        # from the legend's left, at the bottom or top spaced by equal gaps before, between and
+        # after them
+        spacing = (box[2] - sum(entries)) / (len(entries) + 1)
+        x = left + spacing
         for k, (name, index) in enumerate(zip(names, keys, strict=True)):
             if side:
-                ex, y = left + 3, top + row * k + row / 2
+                ex, y = left + 1.5, top + row * k + 3 + h / 2
             else:
-                ex, y = x + 0.1 * entries[k], top + row / 2
-                x += 1.2 * entries[k]
+                ex, y = x, top + 3 + h / 2
+                x += entries[k] + spacing
+            box_entry = (ex - o, y - h / 2 - o, entries[k] + (3 if side else 0), h)
+            found_entries = self.out.layout.setdefault("entries", [])
+            assert isinstance(found_entries, list)
+            found_entries.append(box_entry)
             paint = self.series_paint(index)
             own = self.series_source(index)
             if self.kind == "pie" or (self.group.vary_colors and len(self.chart.series) == 1):
