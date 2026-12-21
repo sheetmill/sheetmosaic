@@ -24,7 +24,8 @@ Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 poin
 ``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
 or its own, each window captured: the labels Excel draws on a horizontal value axis) and
 ``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it) and
-``radar_text`` (radar charts in several faces and sizes, each window captured).
+``radar_text`` (radar charts in several faces and sizes, each window captured) and ``ellipsis``
+(category labels far too long, at six chart heights: where Excel cuts them).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -63,7 +64,8 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             "scales_bar_large", *(f"horizontal_{t}" for t in ("e7", "e9", "e10", "e11", "e13",
             "em7", "em9", "e9_own", "e11_own", "em9_own")),
             *(f"turned_{k}" for k in (0, 3, 5, 6, 9)),
-            *(f"radar_text_{k}" for k in range(12)))  # fmt: skip
+            *(f"radar_text_{k}" for k in range(12)),
+            *(f"ellipsis_{k}" for k in (0, 3, 6, 9)))  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -440,9 +442,26 @@ def _radar_text() -> list[Case]:
     return out
 
 
+def _ellipsis() -> list[Case]:
+    """Category labels far too long for their band, at six chart heights and two sizes.
+
+    Where Excel cuts a label turned 45 degrees with an ellipsis.
+    """
+    words = ("Northern", "regional", "distribution", "center", "operations", "and", "logistics",
+             "services", "for", "wholesale", "customers", "overseas")  # fmt: skip
+    out = []
+    for k, (height, size) in enumerate((h, z) for z in (9.0, 11.0)
+                                       for h in (200, 240, 280, 320, 360, 420)):  # fmt: skip
+        names = [" ".join(words[(j * 3) % 5 : (j * 3) % 5 + 9]) for j in range(8)]
+        out.append(Case(f"ellipsis_{k}", "ellipsis", "column",
+                        _table(series=1, count=8, label=lambda j, n=names: n[j]),
+                        {"width": 360, "height": height}, {"category": (size, None)}))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
-          "horizontal", "manual", "radar_text")  # fmt: skip
+          "horizontal", "manual", "radar_text", "ellipsis")  # fmt: skip
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -450,14 +469,15 @@ def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
-            *_label_bands(), *_horizontal(), *_manual(), *_radar_text()]  # fmt: skip
+            *_label_bands(), *_horizontal(), *_manual(), *_radar_text(),
+            *_ellipsis()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
     later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual",
-             "radar_text")  # fmt: skip
+             "radar_text", "ellipsis")  # fmt: skip
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -478,6 +498,7 @@ def workbooks() -> list[tuple[str, list[Case]]]:
             for k in range(0, len(bands), CHUNK)]  # fmt: skip
     out.append(("charts_horizontal.xlsx", [c for c in found if c.group == "horizontal"]))
     out.append(("charts_radar_text.xlsx", [c for c in found if c.group == "radar_text"]))
+    out.append(("charts_ellipsis.xlsx", [c for c in found if c.group == "ellipsis"]))
     placed = [c for c in found if c.group == "manual"]
     out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
             for k in range(0, len(placed), CHUNK)]  # fmt: skip
