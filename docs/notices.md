@@ -137,7 +137,7 @@ The layout reports these, in every output.
 | `chart.outside` | charts anchored outside the range laid out | sheet |
 | `chart.cut` | charts reaching past the range laid out | sheet |
 | `chart.labels` | chart labels Excel sets in ways not measured | sheet |
-| `chart.scale` | chart scales with one end fixed and the other automatic | sheet |
+| `chart.scale` | chart scales Excel sets in ways not measured | sheet |
 | `chart.look` | parts of charts' looks drawn approximately | sheet |
 | `slicer.outside` | slicers anchored outside the range laid out | sheet |
 | `slicer.cut` | slicers reaching past the range laid out | sheet |

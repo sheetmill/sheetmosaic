@@ -15,8 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   out, gridlines, axes, their labels (level, wrapped or turned 45 degrees) and titles, the title, the
   legend, bars clustered and stacked, lines, markers, slices and data labels, in the looks the
   file states or Excel's own; every line of text fitted to Excel's width. `Sheet.charts` lists a
-  sheet's charts (`Chart`: the kind drawn, or why not, with each series' data from its cells),
-  `RenderedSheet.charts` the charts placed (`ChartDraw`, `ChartTextDraw`).
+  sheet's charts (`Chart`: the kind drawn as a `ChartKind`, or why not, with each series' data
+  from its cells as `ChartSeriesData`), `RenderedSheet.charts` the charts placed (`ChartDraw`,
+  each line of its text a `ChartTextDraw`).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
   `chart.labels` (category labels skipped, or turned as not measured; data labels on stacks of
   both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
@@ -60,12 +61,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A `duplicateValues` or `uniqueValues` rule marks empty text as Excel does: a duplicate beside
   a blank or another empty text, where before such cells were left unmarked. The count takes
   time linear in the range (xlrecalc's `duplicate_counts`), where before every cell was compared
-  with every other: a public workbook whose rule covers a large range took more than five
-  minutes to render, and now takes four seconds.
+  with every other, so a rule over a large range could take minutes to render.
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
-  position was computed for. Measured against Excel's window, every face's baseline is now
-  within half a point of Excel's.
+  position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians
+  are now within half a point of Excel's in each face measured (ARCHITECTURE §7.3).
 - Excel for Mac 2011's page layout view state, a sheet extension under the URI
   `{64002731-A6B0-56B0-2670-7721B7C09600}` or `http://schemas.microsoft.com/office/mac/excel/2008/main`,
   is no longer reported as an unrecognized extension: the sheet view states the same view, which

@@ -2643,10 +2643,11 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 236 charts in `tests/captures/charts/`, read on
+model: the suite `charts` (`capture/charts.py`, 333 charts in `tests/captures/charts/`, read on
 Windows by the capture job and on the Mac by its scripting) holds every box within half a point
-and every scale exactly but for six charts whose long category labels turn into a band past
-about 112 points (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
+and every scale exactly but for six charts whose long category labels Excel cuts with an
+ellipsis, one radar chart's scale and one scale of a plot placed by hand
+(`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
 
@@ -2687,8 +2688,9 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   Mac; none at 90), and reported
   (`chart.labels`), as are turned labels whose band would pass 89.2 points: between 89.2 and
   118.9 Excel was not seen to choose (the chart is drawn with its plot placed approximately),
-  and past it Excel keeps the label whole in a band of 112 to 132 points (`turned_*`), by a rule
-  not yet found (drawn with the band of the widest word).
+  and past it Excel cuts each label with an ellipsis (Excel for Windows' windows of `turned_*`)
+  in a band of 112 to 132 points, at a length not yet found (drawn with the band of the widest
+  word).
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
