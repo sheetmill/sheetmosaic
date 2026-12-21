@@ -161,7 +161,7 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.ChartDraw
    :members:
-.. autoclass:: sheetmosaic.ChartText
+.. autoclass:: sheetmosaic.ChartTextDraw
    :members:
 .. autoclass:: sheetmosaic.PathDraw
    :members:

@@ -7,7 +7,7 @@ column widths, row heights and merged ranges of one worksheet. See ``ARCHITECTUR
 from __future__ import annotations
 
 from sheetmosaic._census import Presence
-from sheetmosaic._chart_model import Chart, ChartDraw, ChartKind, ChartSeriesData, ChartText
+from sheetmosaic._chart_model import Chart, ChartDraw, ChartKind, ChartSeriesData, ChartTextDraw
 from sheetmosaic._comment_model import Comment, NoteDraw, ThreadedComment
 from sheetmosaic._conditional_model import (
     Cfvo,
@@ -151,7 +151,7 @@ __all__ = [
     "ChartDraw",
     "ChartKind",
     "ChartSeriesData",
-    "ChartText",
+    "ChartTextDraw",
     "ColorScale",
     "Column",
     "Comment",

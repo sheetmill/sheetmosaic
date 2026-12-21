@@ -66,7 +66,7 @@ class Chart:
 
 
 @dataclass(frozen=True, slots=True)
-class ChartText:
+class ChartTextDraw:
     """One line of a chart's text, placed (§4.27).
 
     Attributes:
@@ -112,7 +112,7 @@ class ChartDraw:
     width: float
     height: float
     parts: tuple[PathDraw, ...] = ()
-    text: tuple[ChartText, ...] = ()
+    text: tuple[ChartTextDraw, ...] = ()
     _layout: dict[str, object] = field(default_factory=dict, repr=False, compare=False)
     """The layout's boxes and scales, in points from the chart area's corner (``plot``,
     ``title``, ``legend``, ``value_scale``, ``x_scale``), as Excel's object model reports them."""

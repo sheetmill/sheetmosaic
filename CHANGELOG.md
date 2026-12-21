@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   legend, bars clustered and stacked, lines, markers, slices and data labels, in the looks the
   file states or Excel's own; every line of text fitted to Excel's width. `Sheet.charts` lists a
   sheet's charts (`Chart`: the kind drawn, or why not, with each series' data from its cells),
-  `RenderedSheet.charts` the charts placed (`ChartDraw`, `ChartText`).
+  `RenderedSheet.charts` the charts placed (`ChartDraw`, `ChartTextDraw`).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
   `chart.labels` (category labels skipped, or turned as not measured; data labels on stacks of
   both signs), `chart.scale` (one bound fixed, the other automatic) and `chart.look` (gradients

@@ -16,7 +16,7 @@ from typing import Any
 import xlio
 
 from sheetmosaic import _chart_layout as rules
-from sheetmosaic._chart_model import Chart, ChartText
+from sheetmosaic._chart_model import Chart, ChartTextDraw
 from sheetmosaic._model import Font
 from sheetmosaic._shape_draw import color as _paint_of
 from sheetmosaic._shape_draw import paint as _fill_paint
@@ -49,7 +49,7 @@ class Resolved:
     """What ``resolve`` gives: the parts, the text, the codes to report and their details."""
 
     parts: list[PathDraw] = field(default_factory=list)
-    text: list[ChartText] = field(default_factory=list)
+    text: list[ChartTextDraw] = field(default_factory=list)
     codes: dict[str, str] = field(default_factory=dict)
     layout: dict[str, object] = field(default_factory=dict)
 
@@ -279,7 +279,7 @@ class _Drawer:
     def say(self, text: str, x: float, y: float, font: Font, measured: rules.Font,
             anchor: str = "start", angle: float = 0.0, kern: bool = False) -> None:  # fmt: skip
         width = rules.width(text, measured, self.platform, kern)
-        self.out.text.append(ChartText(text, x, y, width, anchor, font, angle))  # type: ignore[arg-type]
+        self.out.text.append(ChartTextDraw(text, x, y, width, anchor, font, angle))  # type: ignore[arg-type]
 
     def baseline(self, measured: rules.Font, center: float) -> float:
         """The baseline of a line of text centered on ``center`` (its ascent and descent)."""
