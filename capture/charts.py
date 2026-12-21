@@ -20,7 +20,9 @@ crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWri
 ``axis_titles`` (axis titles of several lengths and fonts), ``writers_titled`` (openpyxl's charts
 with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut``, ``radar`` and
 ``stock`` (each kind's groupings, holes, sizes, legends and fonts), ``skipped`` (category labels
-Excel skips) and ``turned`` (long labels, turned into bands of about 89 to 119 points).
+Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 points) and
+``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
+or its own, each window captured: the labels Excel draws on a horizontal value axis).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -55,7 +57,9 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             "categories_turned_1", "stacked_column_mixed",
             "fonts_0", "fonts_4", "fonts_5", "fonts_8", "fonts_15", "fonts_17", "fonts_20",
             "fonts_23", "writers_titled_column", "writers_titled_line", "area_0", "area_1",
-            "doughnut_0", "radar_0", "radar_1", "radar_2", "stock_0", "stock_1")  # fmt: skip
+            "doughnut_0", "radar_0", "radar_1", "radar_2", "stock_0", "stock_1",
+            "scales_bar_large", *(f"horizontal_{t}" for t in ("e7", "e9", "e10", "e11", "e13",
+            "em7", "em9", "e9_own", "e11_own", "em9_own")))  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -335,8 +339,26 @@ def _label_bands() -> list[Case]:
     return out
 
 
+def _horizontal() -> list[Case]:
+    """Bar charts of large and small values: the room a horizontal value axis's labels take."""
+    from xlcraft import ChartAxis
+
+    out = []
+    for power in (7, 9, 10, 11, 13, -7, -9):
+        digits = 12 - power if power < 0 else 0
+        values = [round(v * 10.0**power, digits) for v in (2.3, 4.1, 3.7, 1.2)]
+        rows = (("", "S1"), *((f"Q{j + 1}", v) for j, v in enumerate(values)))
+        tag = f"e{power}".replace("-", "m")
+        out.append(Case(f"horizontal_{tag}", "horizontal", "bar", rows))
+        if power in (9, 11, -9):
+            out.append(Case(f"horizontal_{tag}_own", "horizontal", "bar", rows,
+                            {"value_axis": ChartAxis(number_format="General")}))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
-          "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned")  # fmt: skip
+          "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
+          "horizontal")  # fmt: skip
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -344,13 +366,13 @@ def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
-            *_label_bands()]  # fmt: skip
+            *_label_bands(), *_horizontal()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    later = ("axis_titles", *NEW_KINDS, "skipped", "turned")  # in workbooks of their own
+    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal")  # own workbooks
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -369,6 +391,7 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     bands = [c for c in found if c.group in ("skipped", "turned")]
     out += [(f"charts_bands_{k // CHUNK}.xlsx", bands[k : k + CHUNK])
             for k in range(0, len(bands), CHUNK)]  # fmt: skip
+    out.append(("charts_horizontal.xlsx", [c for c in found if c.group == "horizontal"]))
     return out
 
 
