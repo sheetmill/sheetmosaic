@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261221-113355-charts",
+ "job_id": "sheetmosaic-20261221-114925-charts",
  "package": "sheetmosaic",
  "purpose": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with automatic layout (plot area, title, legend, axes and their scales, points and data labels), read from its chart object model, and window pictures of sixteen of them (suite charts)",
  "limits": {
@@ -1907,6 +1907,71 @@
      "chart": "Chart 1"
     },
     {
+     "op": "view",
+     "sheet": "c12",
+     "select": "c12!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_turned_0",
+     "name": "turned_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c15",
+     "select": "c15!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_turned_3",
+     "name": "turned_3.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c17",
+     "select": "c17!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_turned_5",
+     "name": "turned_5.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c18",
+     "select": "c18!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_turned_6",
+     "name": "turned_6.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c21",
+     "select": "c21!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_turned_9",
+     "name": "turned_9.png"
+    },
+    {
      "op": "close",
      "save": false
     }
@@ -2107,6 +2172,246 @@
      "op": "capture_window",
      "id": "shot_horizontal_em9_own",
      "name": "horizontal_em9_own.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "charts_radar_text.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_0",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_1",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_2",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_3",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_4",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_5",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_6",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_7",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_8",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_9",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_10",
+     "sheet": "c10",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "radar_text_11",
+     "sheet": "c11",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_0",
+     "name": "radar_text_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c1",
+     "select": "c1!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_1",
+     "name": "radar_text_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c2",
+     "select": "c2!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_2",
+     "name": "radar_text_2.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c3",
+     "select": "c3!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_3",
+     "name": "radar_text_3.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c4",
+     "select": "c4!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_4",
+     "name": "radar_text_4.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c5",
+     "select": "c5!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_5",
+     "name": "radar_text_5.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c6",
+     "select": "c6!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_6",
+     "name": "radar_text_6.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c7",
+     "select": "c7!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_7",
+     "name": "radar_text_7.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c8",
+     "select": "c8!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_8",
+     "name": "radar_text_8.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c9",
+     "select": "c9!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_9",
+     "name": "radar_text_9.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c10",
+     "select": "c10!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_10",
+     "name": "radar_text_10.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c11",
+     "select": "c11!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_radar_text_11",
+     "name": "radar_text_11.png"
     },
     {
      "op": "close",
