@@ -50,8 +50,11 @@ CHUNK = 25
 FACES = ("Aptos Narrow", "Calibri", "Arial", "Times New Roman", "Georgia", "Verdana", "Tahoma",
          "Cambria", "Courier New")  # fmt: skip
 PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatter",
-            "categories_turned_1", "stacked_column_mixed")  # fmt: skip
-"""Cases whose window Excel for Windows also captures."""
+            "categories_turned_1", "stacked_column_mixed",
+            "fonts_0", "fonts_4", "fonts_5", "fonts_8", "fonts_15", "fonts_17", "fonts_20",
+            "fonts_23", "writers_titled_column", "writers_titled_line")  # fmt: skip
+"""Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
+``fonts`` cases text in other faces and sizes."""
 
 
 @dataclass(frozen=True)
