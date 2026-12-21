@@ -615,10 +615,10 @@ class _Drawer:
     def under(self, measured: rules.Font, bottom: float) -> float:
         """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.
 
-        ``H`` past 2.5 points under it, its labels' right edge at the plot's left less the gap
-        (Excel's window, Aptos Narrow 9 on Windows: within a quarter point; other sizes not seen).
+        ``5/3 A`` under it, its descent ending at the category band's edge (``D + 5/3 A``):
+        Excel for Windows' windows of six faces at 8 to 14 points, within 0.55 points.
         """
-        return bottom + 2.5 + rules.height(measured, self.platform)
+        return bottom + 5 / 3 * rules.metrics(measured, self.platform)[0]
 
     def chart_mid(self) -> bool:
         _, category = self.axes()

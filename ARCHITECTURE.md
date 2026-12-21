@@ -2669,9 +2669,10 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   that length reported (`chart.labels`); a title under the plot is centered on its width
   (`axis_titles` in `charts`);
 - axis labels: a value label's right edge at the plot's left less the gap (half of `D + 5/3 A`),
-  centered on its gridline; a line of labels under the plot on a baseline 2.5 plus `H` under it
-  (measured in Excel for Windows' window pictures of `charts`, Aptos Narrow 9: within a pixel
-  at 96 dpi; other faces and sizes not seen);
+  centered on its gridline, in every face measured; a line of labels under the plot on a
+  baseline `5/3 A` under it, so that its descent ends at the band's edge (measured in Excel for
+  Windows' window pictures of `charts` at 96 dpi: Aptos Narrow, Arial, Cambria, Georgia, Tahoma
+  and Verdana at 8 to 14 points, within 0.55 points, about the pictures' pixel);
 - the plot area: 7 points from the edges, 11 under a title or beside a legend (or 5 plus half the
   value labels' `H` if more); the value labels' width plus half of `D + 5/3 A`, less 4.5; the
   category labels' band `D + 5/3 A`, less 4.5; a pie a square centered in the room left;
