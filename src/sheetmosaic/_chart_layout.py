@@ -1,0 +1,456 @@
+"""Excel's automatic layout of a chart: its boxes, its value scales and its category labels (§4.27).
+
+Every rule here holds on both platforms alike (the two lay charts out identically) and comes
+from Excel's own numbers for its charts, read from its scripting: the plot area's inside box, the
+title's and the legend's boxes, each axis's scale and each point's box, given the chart area (the
+frame less 8 points on each platform). Each element's height and gap is a multiple of its own
+font size through its face's ascent ``A`` and descent ``D`` (xlformat's drawing metrics, without
+the line gap; ``H = A + D``) or through its line pitch (with the line gap). Lengths in points.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from functools import lru_cache
+from typing import Literal
+
+import xlformat
+
+Box = tuple[float, float, float, float]
+"""Left, top, width and height."""
+
+Kind = Literal["column", "bar", "line", "pie", "scatter"]
+
+EDGE = 2.5
+"""How far a label's band reaches past the plot's margin of 7 points."""
+TITLE_GAP = 11.0
+"""The gap under a title or beside a legend, and over the plot under a top legend."""
+MARGIN = 7.0
+"""The plot's margin from the chart area's edges."""
+ROTATED_BANDS = (89.2, 118.9)
+"""Bands of turned labels between which Excel was not seen to break or keep a label (not drawn
+as claimed: reported)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Font:
+    """A chart element's font, as the layout measures it."""
+
+    face: str
+    size: float
+    bold: bool = False
+    italic: bool = False
+
+
+@lru_cache(maxsize=4096)
+def width(text: str, font: Font, platform: str, kern: bool = False) -> float:
+    """``text``'s width as Excel's charts measure it: kerned from 12 points where ``kern`` (titles).
+
+    A face or style xlformat has no kerning for is measured without it.
+    """
+    measured = xlformat.Font(font.face, font.size, font.bold, font.italic)
+    if kern:
+        try:
+            return float(xlformat.text_width(text, measured, platform=platform,
+                                             layout="drawing", kerning=12))  # fmt: skip
+        except LookupError:
+            pass
+    return float(xlformat.text_width(text, measured, platform=platform, layout="drawing"))
+
+
+@lru_cache(maxsize=256)
+def metrics(font: Font, platform: str) -> tuple[float, float, float]:
+    """The face's ascent, descent and line pitch at the font's size (xlformat, drawing layout)."""
+    found = xlformat.vertical_metrics(
+        xlformat.Font(font.face, 10.0, font.bold, font.italic), platform=platform, layout="drawing"
+    )
+    k = font.size / 10
+    ascent, descent = (found.layout_ascent or 0.0) * k, (found.layout_descent or 0.0) * k
+    return ascent, descent, (found.layout_line_pitch or ascent + descent) * k
+
+
+def height(font: Font, platform: str) -> float:
+    """``H``: ascent plus descent at the size, the line gap left out."""
+    ascent, descent, _ = metrics(font, platform)
+    return ascent + descent
+
+
+def pitch(font: Font, platform: str) -> float:
+    """The line pitch, its line gap included."""
+    return metrics(font, platform)[2]
+
+
+def _band(font: Font, platform: str) -> float:
+    """The category labels' band: descent plus 5/3 ascent.
+
+    The margin's 4.5 points past the band's edge are taken from it where it is used.
+    """
+    ascent, descent, _ = metrics(font, platform)
+    return descent + 5 / 3 * ascent
+
+
+# The scale ------------------------------------------------------------------------------------
+
+
+def raw_ends(low: float, high: float, below: float = 0.5) -> tuple[float, float]:
+    """The scale's ends before rounding, from the data's lowest and highest values.
+
+    Data from zero (the lowest at most 5/6 of the highest): 0 and the highest plus 5 %. Narrow data:
+    the lowest less ``below`` of the range (0.5 for columns, bars and lines, 0.05 for scatter's),
+    and the highest plus 5 % of the distance from there (scatter: of the range). Data crossing zero:
+    5 % of the range past each end. Negative data: the mirror image.
+    """
+    if high <= 0 and low < 0:
+        a, b = raw_ends(-high, -low, below)
+        return -b, -a
+    if low == high:
+        return 0.0, high * 1.05
+    spread = high - low
+    if low < 0:
+        return low - 0.05 * spread, high + 0.05 * spread
+    if low <= high * 5 / 6:
+        return 0.0, high * 1.05
+    a = low - below * spread
+    return a, high + 0.05 * (spread if below < 0.5 else high - a)
+
+
+def scale(
+    low: float, high: float, count: int, below: float = 0.5,
+    ends: tuple[float, float] | None = None,
+) -> tuple[float, float, float]:  # fmt: skip
+    """Minimum, maximum and major unit of a value scale.
+
+    The unit is the smallest 1, 2 or 5 times a power of ten for which the unrounded span is at
+    most ``count`` units; the ends are then rounded outward to it.
+    """
+    a, b = ends or raw_ends(low, high, below)
+    if b <= a:
+        b = a + 1.0
+    k = math.floor(math.log10((b - a) / count)) - 1
+    while True:
+        for m in (1, 2, 5):
+            unit = m * 10.0**k
+            if (b - a) / unit <= count * (1 + 1e-9):
+                digits = 12 - k if k < 0 else 0
+                lo = round(math.floor(a / unit + 1e-9) * unit, digits) + 0.0
+                hi = round(math.ceil(b / unit - 1e-9) * unit, digits) + 0.0
+                return lo, hi, unit
+        k += 1
+
+
+def value_labels(
+    minimum: float,
+    maximum: float,
+    unit: float,
+    number_format: str | None = None,
+    platform: str = "windows",
+) -> list[str]:
+    """The value axis's labels from its scale.
+
+    They are written in General as a chart writes it (nine characters on either axis, xlformat's
+    ``width=9``), or in the axis's number format.
+    """
+    count = math.floor((maximum - minimum) / unit + 1e-6)
+    digits = 15 if unit < 1e-3 else 12
+    values = [round(minimum + k * unit, digits) for k in range(count + 1)]
+    return [format_label(v, number_format, platform) for v in values]
+
+
+def format_label(value: float, number_format: str | None, platform: str = "windows") -> str:
+    """One value as a chart's label writes it."""
+    if number_format is None or number_format == "General":
+        found = xlformat.format_value(value, "General", width=9, platform=platform)
+    else:
+        try:
+            found = xlformat.format_value(value, number_format, platform=platform)
+        except (ValueError, LookupError):
+            found = xlformat.format_value(value, "General", width=9, platform=platform)
+    return found if isinstance(found, str) else str(getattr(found, "text", found))
+
+
+# The layout -----------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True, slots=True)
+class Spec:
+    """What the layout needs of a chart (in points; fonts by element).
+
+    Attributes:
+        width: The chart area's width: the frame less 8.
+        height: Its height.
+        kind: The chart's kind.
+        title: The title's text, or ``None`` without a title.
+        legend: The legend's side (``r``, ``l``, ``t``, ``b``), or ``None`` without one.
+        legend_names: The legend's entries' texts.
+        line_key: The legend keys are lines (line and scatter charts), else boxes.
+        legend_overlay: The legend is drawn over the plot area, taking no room.
+        categories: The category labels' texts (a scatter chart's: none).
+        value_shown: The value axis's labels are shown.
+        category_shown: The category axis's (a scatter chart's X axis's) labels are shown.
+        fonts: ``title``, ``category``, ``value``, ``legend`` and ``label`` (data labels).
+        mid: Categories at the plot's edges (``crossBetween`` ``midCat``).
+        title_overlay: The title is drawn over the plot area, taking no room.
+    """
+
+    width: float
+    height: float
+    kind: Kind
+    title: str | None
+    legend: str | None
+    legend_names: tuple[str, ...]
+    line_key: bool
+    legend_overlay: bool
+    categories: tuple[str, ...]
+    value_shown: bool
+    category_shown: bool
+    fonts: dict[str, Font] = field(hash=False)
+    mid: bool = False
+    title_overlay: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Labels:
+    """How Excel sets the category labels under a plot.
+
+    Attributes:
+        spacing: Every ``spacing``-th label is shown.
+        angle: 0 (level), 45 or 90 degrees counterclockwise.
+        lines: The most lines a wrapped label takes.
+        band: The height the labels add to the band under the plot, past one level line.
+        reach: How far the first label reaches left of its anchor.
+        room: The width a label may take before it wraps (the slots it spans).
+        broken: A turned label broken at its spaces (Excel's, past a band of 118.9 points).
+    """
+
+    spacing: int
+    angle: int
+    lines: int
+    band: float
+    reach: float
+    room: float
+    broken: bool = False
+
+
+@dataclass(frozen=True, slots=True)
+class Layout:
+    """The boxes Excel puts a chart's parts in, in points from the chart area's corner.
+
+    Attributes:
+        title: The title's box, or ``None``.
+        legend: The legend's box, or ``None``.
+        plot: The plot area's inside box (inside its axis labels), or ``None`` where the layout is
+            not known (category labels Excel would set in a way not measured).
+        labels: How the category labels are set, for a column or line chart.
+        claimed: Whether every box is within the measured rules.
+    """
+
+    title: Box | None
+    legend: Box | None
+    plot: Box | None
+    labels: Labels | None = None
+    claimed: bool = True
+
+
+def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) -> Layout:
+    """The boxes of a chart with automatic layout.
+
+    The chart's value labels (and a scatter chart's X axis labels) are given as its scale writes
+    them.
+    """
+    w_area, h_area, kind = spec.width, spec.height, spec.kind
+    fonts = spec.fonts
+
+    def text_w(text: str, element: str) -> float:
+        return width(text, fonts[element], platform, element == "title")
+
+    h_value = height(fonts["value"], platform)
+    title_box = None
+    title_bottom = None
+    if spec.title:
+        w = text_w(spec.title, "title") + 6
+        title_box = ((w_area - w) / 2, 2.0, w, pitch(fonts["title"], platform) + 3)
+        title_bottom = 2.0 + title_box[3]
+    over = h_value / 2 if kind not in ("bar",) and spec.value_shown else 0.0
+    if title_bottom is not None and not spec.title_overlay:
+        top = title_bottom + max(TITLE_GAP, 5 + over)
+    else:
+        top = max(MARGIN, 1 + over)
+    left, right, low = MARGIN, w_area - MARGIN, h_area - MARGIN
+    legend_box = None
+    names = spec.legend_names
+    if spec.legend and names:
+        h_legend = height(fonts["legend"], platform)
+        key = 24.0 if spec.line_key else 0.9 * h_legend
+        entries = [text_w(n, "legend") + key for n in names]
+        row = 0.99 * h_legend + 6
+        if spec.legend in ("b", "t"):
+            w = 1.2 * sum(entries)
+            lt = h_area - 2 - row if spec.legend == "b" else (
+                title_bottom + 6 if title_bottom is not None else 2.0)  # fmt: skip
+            legend_box = ((w_area - w) / 2, lt, w, row)
+            if not spec.legend_overlay:
+                if spec.legend == "b":
+                    low = lt - TITLE_GAP
+                else:
+                    top = lt + row + max(TITLE_GAP, 5 + over)
+        else:
+            w, h = max(entries) + 6, row * len(names)
+            lt = ((title_bottom + 4 if title_bottom is not None else 0.0) + h_area) / 2 - h / 2
+            legend_box = (w_area - 2 - w if spec.legend == "r" else 2.0, lt, w, h)
+            if not spec.legend_overlay:
+                if spec.legend == "r":
+                    right = w_area - 2 - w - TITLE_GAP
+                else:
+                    left = 2 + w + TITLE_GAP
+    if kind == "pie":
+        square = min(right - left, low - top)
+        plot = ((left + right - square) / 2, (top + low - square) / 2, square, square)
+        return Layout(title_box, legend_box, plot)
+    cats = list(spec.categories) if spec.category_shown else []
+    vals = value_text if spec.value_shown else []
+    side, under = ("category", "value") if kind == "bar" else ("value", "category")
+    side_texts = cats if kind == "bar" else vals
+    side_w = max((text_w(s, side) for s in side_texts), default=0.0)
+    crossing = bool(vals) and vals[0].startswith("-")
+    gap = _band(fonts[side], platform) / 2  # the value labels' gap: half the band
+    take = 0.0 if not side_texts or (kind == "bar" and crossing) else side_w + gap - (MARGIN - EDGE)
+    if kind == "bar" and vals:
+        take = max(take, text_w(vals[0], "value") / 2)
+    edge = left
+    left += take
+    half = max(0.0, over - 6)
+    under_texts = vals if kind == "bar" else (cats if kind != "scatter" else x_text)
+    band = _band(fonts[under], platform) - (MARGIN - EDGE) if under_texts else 0.0
+    if kind != "bar" and crossing:
+        low -= half
+    else:
+        low -= max(half, band)
+    if kind == "scatter" and x_text and spec.category_shown:
+        if x_text[0].startswith("-") and side_texts:
+            left -= side_w + gap - (MARGIN - EDGE)
+        floor = MARGIN if spec.legend != "l" or not names or spec.legend_overlay else left
+        left = max(left, floor + text_w(x_text[0], "category") / 2)
+        right -= text_w(x_text[-1], "category") / 2
+    if kind == "bar" and vals:
+        right -= text_w(vals[-1], "value") / 2
+    if spec.mid and cats:
+        left = max(left, edge + text_w(cats[0], "category") / 2)
+        right -= text_w(cats[-1], "category") / 2
+    labels = None
+    claimed = True
+    if kind in ("column", "line") and cats:
+        slots = len(cats) - (1 if spec.mid else 0)
+        labels = category_labels(cats, fonts["category"], (right - left) / max(slots, 1), platform)
+        if labels is None:
+            return Layout(title_box, legend_box, None, None, False)
+        claimed = labels.spacing == 1
+        low -= labels.band
+        if labels.angle == 45:  # the first label's reach (fitted): w/sqrt 2 - slot/2 + 7 - 12.55/n
+            h_cat = height(fonts["category"], platform)
+            first = min(labels.reach * 2**0.5 - h_cat, width(cats[0], fonts["category"], platform))
+            n = len(cats)
+            left = max(left, first / 2**0.5 - (right - left) / n / 2 + 7.0 - 12.55 / n)
+    if right - left <= 0 or low - top <= 0:
+        return Layout(title_box, legend_box, None, labels, False)
+    return Layout(title_box, legend_box, (left, top, right - left, low - top), labels, claimed)
+
+
+def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> Labels | None:
+    """How Excel sets category labels of slots ``slot`` wide, or ``None`` where not measured.
+
+    At the smallest spacing ``s`` (every ``s``-th label shown) at which one of these fits ``s``
+    slots: level, if the widest label fits; wrapped at spaces, if every word fits (each extra line
+    adds one line ``H`` to the band); 45 degrees, if the slot is at least ``H`` times the square
+    root of 2; 90, if at least ``H``. A turned label is never wrapped; past a band of 118.9 points
+    Excel breaks it at its spaces and the band follows its widest word; between 89.2 and 118.9
+    points it was not seen which (``None``).
+    """
+    h = height(font, platform)
+    widest = max(width(t, font, platform) for t in cats)
+    words = [x for t in cats for x in t.split()]
+    for s in range(1, 50):
+        room = s * slot
+        if widest <= room:
+            return Labels(s, 0, 1, 0.0, widest / 2, room)
+        if words and all(width(x, font, platform) <= room for x in words):
+            lines = max(len(wrap(t, font, room, platform)) for t in cats)
+            return Labels(s, 0, lines, (lines - 1) * h, room / 2, room)
+        if h <= room:
+            angle = 45 if h * 2**0.5 <= room else 90
+
+            def band(length: float, angle: int = angle) -> float:
+                return (length + h) / 2**0.5 - h if angle == 45 else length - h
+
+            def reach(length: float, angle: int = angle) -> float:
+                return (length + h) / 2**0.5 if angle == 45 else h / 2
+
+            if band(widest) <= ROTATED_BANDS[0]:
+                return Labels(s, angle, 1, band(widest), reach(widest), room)
+            if band(widest) >= ROTATED_BANDS[1] and words:
+                word = max(width(x, font, platform) for x in words)
+                return Labels(s, angle, 1, band(word), reach(word), room, broken=True)
+            return None
+    return None
+
+
+def wrap(text: str, font: Font, room: float, platform: str) -> list[str]:
+    """A category label's lines, broken at spaces where the next word would pass ``room``."""
+    lines: list[str] = []
+    current = ""
+    for word in text.split():
+        joined = f"{current} {word}" if current else word
+        if current and width(joined, font, platform) > room:
+            lines.append(current)
+            current = word
+        else:
+            current = joined
+    if current or not lines:
+        lines.append(current)
+    return lines
+
+
+def count_limits(spec: Spec, platform: str) -> tuple[int, int, float]:
+    """The value axis's most units: vertical, and the room a horizontal axis's count is taken from.
+
+    The plot box before any axis label is taken from it: vertically its height over the value
+    labels' ``H``, less 2, at most 10; horizontally (``horizontal_limit``) its width.
+    """
+    bare = layout(
+        Spec(spec.width, spec.height, "bar", spec.title, spec.legend, spec.legend_names,
+             spec.line_key, spec.legend_overlay, (), False, False, spec.fonts),
+        [], [], platform,
+    ).plot  # fmt: skip
+    if bare is None:
+        return 1, 1, 0.0
+    h = height(spec.fonts["value"], platform)
+    vertical = max(1, min(10, math.floor(bare[3] / h) - 2))
+    return vertical, 10, bare[2]
+
+
+def horizontal_limit(room: float, high: float, low: float, font: Font, platform: str) -> int:
+    """A horizontal value axis's most units.
+
+    That is its room over 1.25 times the digits of its top value (at least 6) in digit widths; a
+    negative axis's lowest label counts by its own width if more.
+    """
+    zero = width("0", font, platform)
+    digits = len(str(int(high))) if high > 0 else 1
+    need = 1.25 * max(6, digits) * zero
+    if low < 0:
+        need = max(need, width(format_label(low, None, platform), font, platform))
+    return max(1, min(10, math.floor(room / need + 1e-3)))
+
+
+def horizontal_scale(
+    low: float, high: float, room: float, font: Font, platform: str, below: float = 0.5,
+    ends: tuple[float, float] | None = None,
+) -> tuple[float, float, float]:  # fmt: skip
+    """A horizontal axis's scale: the first count from 10 down whose own lowest label allows it."""
+    a, b = ends or raw_ends(low, high, below)
+    found = scale(low, high, 10, below, ends)
+    for count in range(10, 0, -1):
+        found = scale(low, high, count, below, ends)
+        if (b - a) / found[2] <= horizontal_limit(room, b, found[0], font, platform) * (1 + 1e-9):
+            return found
+    return found

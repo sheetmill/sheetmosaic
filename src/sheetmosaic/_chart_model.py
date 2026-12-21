@@ -1,0 +1,115 @@
+"""Charts: the read model's type and the layout's (§4.27)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    import xlio
+
+    from sheetmosaic._model import Font
+    from sheetmosaic._shape_model import PathDraw
+    from sheetmosaic._shape_theme import ShapeTheme
+
+ChartKind = Literal["column", "bar", "line", "pie", "scatter"]
+"""The kinds of chart sheetmosaic draws."""
+
+
+@dataclass(frozen=True, slots=True)
+class ChartSeriesData:
+    """One series' data as Excel plots it (private to the layout, but plain data).
+
+    Attributes:
+        name: The series' name: its ``tx`` (a cell's text or one typed in), else Excel's
+            ``Series1`` by its index.
+        values: Its values in order, a blank or text ``None``.
+        x_values: A scatter series' X values, or ``None``.
+        number_format: The number format of its first value (the cache's or the cell's), for
+            labels linked to the source.
+    """
+
+    name: str
+    values: tuple[float | None, ...]
+    x_values: tuple[float | None, ...] | None = None
+    number_format: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Chart:
+    """A chart on the sheet (§4.27).
+
+    Attributes:
+        name: Its frame's name in the drawing.
+        kind: The kind drawn, or ``None`` for a chart sheetmosaic does not draw.
+        reason: Why it is not drawn (a kind or a feature outside Excel's measured layout), or
+            ``None`` where it is drawn.
+        anchor: Where it is: its frame's anchor in the drawing.
+        series: Its series' data, as Excel plots it.
+        categories: Its category labels' texts, as Excel shows them.
+    """
+
+    name: str
+    kind: ChartKind | None
+    reason: str | None
+    anchor: xlio.Anchor
+    series: tuple[ChartSeriesData, ...] = ()
+    categories: tuple[str, ...] = ()
+    _source: xlio.Chart | None = field(default=None, repr=False, compare=False)
+    """The chart part as xlio reads it."""
+    _hidden: bool = field(default=False, repr=False, compare=False)
+    """Its frame hidden: not drawn."""
+    _order: int | None = field(default=None, repr=False, compare=False)
+    """Its frame's place among the drawing's objects."""
+    _theme: ShapeTheme | None = field(default=None, repr=False, compare=False)
+    """The book's theme, which its colors and fonts resolve through."""
+
+
+@dataclass(frozen=True, slots=True)
+class ChartText:
+    """One line of a chart's text, placed (§4.27).
+
+    Attributes:
+        text: The characters drawn.
+        x: Where the line is anchored, in points from the chart's box's left edge.
+        y: Its baseline there, in points from the box's top edge.
+        width: Its width as Excel measures it, to which an output fits the line.
+        anchor: Which point of the line ``x`` is: its start, middle or end.
+        font: Its font, its color resolved (``Font.color``).
+        angle: Degrees counterclockwise the line is turned about ``(x, y)``.
+    """
+
+    text: str
+    x: float
+    y: float
+    width: float
+    anchor: Literal["start", "middle", "end"]
+    font: Font
+    angle: float = 0.0
+
+
+@dataclass(frozen=True, slots=True)
+class ChartDraw:
+    """A chart placed and resolved for an output to draw (§4.27).
+
+    In points from the rendered range's top-left corner, as Excel lays the chart out on the
+    sheet's platform.
+
+    Attributes:
+        chart: The chart.
+        left: Its box's left edge (its frame's).
+        top: Its box's top edge.
+        width: Its box's width.
+        height: Its box's height.
+        parts: What it draws, back to front, in points from its box's top-left corner: the chart
+            area, the plot area, gridlines, axis lines, bars, slices, lines, markers, legend keys.
+        text: Its title, axis labels, legend entries and data labels.
+    """
+
+    chart: Chart
+    left: float
+    top: float
+    width: float
+    height: float
+    parts: tuple[PathDraw, ...] = ()
+    text: tuple[ChartText, ...] = ()

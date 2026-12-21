@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING, Literal, TypeAlias
 import xlformat
 import xlio
 
+from sheetmosaic._chart_draw import resolve as resolve_chart
+from sheetmosaic._chart_model import Chart, ChartDraw
 from sheetmosaic._control_draw import resolve as resolve_control
 from sheetmosaic._control_model import Control, ControlDraw
 from sheetmosaic._metafile import RefusedError, unwrap
@@ -36,6 +38,7 @@ from sheetmosaic._shape_draw import codes as shape_codes
 from sheetmosaic._shape_draw import resolve
 from sheetmosaic._shape_model import GroupLevel, Shape, ShapeDraw, ShapeTextDraw, ShapeTextLine
 from sheetmosaic._shape_text import FALLBACKS, lay_out
+from sheetmosaic._shape_theme import NO_THEME
 from sheetmosaic._slicer_draw import resolve as resolve_slicer
 from sheetmosaic._slicer_model import Slicer, SlicerDraw, Timeline, TimelineDraw
 from sheetmosaic._timeline_draw import resolve as resolve_timeline
@@ -53,6 +56,9 @@ METAFILE_TYPES = frozenset({"image/x-emf", "image/emf"})
 """The content types whose bitmap the layout unwraps (``_metafile``)."""
 
 Kind: TypeAlias = Literal["image", "linked", "format", "unread"]
+
+
+_Placed: TypeAlias = "PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw | ChartDraw"
 
 
 def kind(picture: Picture) -> Kind:
@@ -95,6 +101,7 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
             "control": sum(1 for c in sheet.controls if not c.hidden),
             "slicer": sum(1 for s in sheet.slicers if not s._hidden),
             "timeline": sum(1 for t in sheet.timelines if not t._hidden),
+            "chart": sum(1 for c in sheet.charts if not c._hidden and c.kind is not None),
         }
     counts = {
         "picture": len(rendered.pictures),
@@ -104,6 +111,7 @@ def presence(rendered: RenderedSheet) -> dict[str, int]:
         "control": len(rendered.controls),
         "slicer": len(rendered.slicers),
         "timeline": len(rendered.timelines),
+        "chart": len(rendered.charts),
         "shape.gradient": 0,
         "shape.pattern": 0,
         "shape.effect": 0,
@@ -140,12 +148,13 @@ def pictures_pass(draft: Draft) -> None:
     and the object is drawn as far as the range's edge and reported.
     """
     sheet = draft.sheet
-    listed: list[Picture | Shape | Control | Slicer | Timeline] = [
+    listed: list[Picture | Shape | Control | Slicer | Timeline | Chart] = [
         *sheet.pictures,
         *(s for s in sheet.shapes if s._drawn),
         *sheet.controls,
         *sheet.slicers,
         *sheet.timelines,
+        *(c for c in sheet.charts if c.kind is not None),
     ]
     # A control with an entry in the drawing part takes its place there (captured on both
     # platforms, controls). One of VML only goes after every drawing object
@@ -166,7 +175,7 @@ def pictures_pass(draft: Draft) -> None:
     rows = _Axis([(r.index, r.y_pt or 0.0, r.height_pt or 0.0) for r in draft.rows],
                  row_height(Row(1), sheet))  # an unlisted row  # fmt: skip
     corner = (draft.columns[0].index, draft.rows[0].index)
-    placed: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw] = []
+    placed: list[_Placed] = []
     conversions = sheet._conversions or Conversions(None)
     platform = sheet.platform.name
     for item in objects:
@@ -202,6 +211,12 @@ def pictures_pass(draft: Draft) -> None:
                 draft.notes.add("slicer.header", "approximated", "not_implemented",
                                 detail=item.name)  # fmt: skip
             placed.append(SlicerDraw(item, *box, parts, text))
+            continue
+        if isinstance(item, Chart):
+            found_chart = resolve_chart(item, box[2], box[3], platform, item._theme or NO_THEME)
+            for code, detail in found_chart.codes.items():
+                draft.notes.add(code, "approximated", "not_implemented", detail=detail)
+            placed.append(ChartDraw(item, *box, tuple(found_chart.parts), tuple(found_chart.text)))
             continue
         if isinstance(item, Timeline):
             parts, text, fallback = resolve_timeline(item, *box, platform, sheet.theme_colors)
@@ -246,6 +261,7 @@ def pictures_pass(draft: Draft) -> None:
     draft.extra["controls"] = tuple(d for d in placed if isinstance(d, ControlDraw))
     draft.extra["slicers"] = tuple(d for d in placed if isinstance(d, SlicerDraw))
     draft.extra["timelines"] = tuple(d for d in placed if isinstance(d, TimelineDraw))
+    draft.extra["charts"] = tuple(d for d in placed if isinstance(d, ChartDraw))
     draft.extra["objects"] = tuple(placed)
 
 
@@ -349,9 +365,9 @@ def _unwrapped(
 
 
 def _converted(
-    placed: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw],
+    placed: list[_Placed],
     conversions: Conversions,
-) -> list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw]:
+) -> list[_Placed]:
     """The placed objects, with the caller's converter's image where a browser draws none.
 
     An image part is converted once a book, at the largest box its pictures have on the sheet.
@@ -365,7 +381,7 @@ def _converted(
         if isinstance(draw, PictureDraw) and draw.image is None and kind(draw.picture) == "format":
             w, h = sizes.get(_key(draw.picture), (0.0, 0.0))
             sizes[_key(draw.picture)] = (max(w, draw.width), max(h, draw.height))
-    out: list[PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw] = []
+    out: list[_Placed] = []
     for draw in placed:
         if not isinstance(draw, PictureDraw) or _key(draw.picture) not in sizes or (
                 draw.image is not None):  # fmt: skip
@@ -569,7 +585,9 @@ def _at(marker: xlio.Marker, columns: _Axis, rows: _Axis) -> tuple[float, float]
     return x, y
 
 
-def _kind(item: Picture | Shape | Control | Slicer | Timeline) -> str:
+def _kind(item: Picture | Shape | Control | Slicer | Timeline | Chart) -> str:
+    if isinstance(item, Chart):
+        return "chart"
     if isinstance(item, Picture):
         return "picture"
     if isinstance(item, Shape):
@@ -670,7 +688,7 @@ def reach(
     rows: Callable[[int], float],
     from_a1: bool,
 ) -> tuple[int, int, int, int] | None:
-    """The cells the sheet's shown objects cover (pictures to timelines), or ``None`` without one.
+    """The cells the sheet's shown objects cover (pictures to charts), or ``None`` without one.
 
     First column, first row, last column and last row, 1-based; ``columns`` and ``rows`` give an
     index's size in points.
@@ -679,12 +697,13 @@ def reach(
     the sheet's grid, so that no number in the file can ask for more of it.
     """
     found = None
-    shown: tuple[Picture | Shape | Control | Slicer | Timeline, ...] = (
+    shown: tuple[Picture | Shape | Control | Slicer | Timeline | Chart, ...] = (
         *sheet.pictures,
         *(s for s in sheet.shapes if s._drawn),
         *sheet.controls,
         *sheet.slicers,
         *sheet.timelines,
+        *(c for c in sheet.charts if c.kind is not None),
     )
     for item in shown:
         anchor = item.anchor

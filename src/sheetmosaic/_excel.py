@@ -546,6 +546,7 @@ def _picture_edges(
         or sheet.controls
         or sheet.slicers
         or sheet.timelines
+        or any(c.kind is not None for c in sheet.charts)
         or sheet.sparkline_groups
         or (notes != "off" and (sheet.comments or sheet.threaded_comments))
     )
@@ -595,6 +596,7 @@ def _picture_edges(
             *(s.anchor for s in sheet.shapes),
             *(s.anchor for s in sheet.slicers),
             *(t.anchor for t in sheet.timelines),
+            *(c.anchor for c in sheet.charts if c.kind is not None),
         ]
         if any(anchor.kind == "absolute" for anchor in anchors):
             c0 = r0 = 1  # placed from the sheet's corner, so the range starts there

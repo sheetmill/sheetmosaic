@@ -1,0 +1,184 @@
+"""Charts: their scales, their layout, what HTML draws and what is reported (§4.27)."""
+
+import pytest
+
+import sheetmosaic
+from sheetmosaic import _chart_layout as rules
+
+openpyxl = pytest.importorskip("openpyxl")
+from openpyxl.chart import (  # noqa: E402
+    AreaChart,
+    BarChart,
+    LineChart,
+    PieChart,
+    Reference,
+    ScatterChart,
+    Series,
+)
+
+from tests.workbooks import save  # noqa: E402
+
+ROWS = [["", "North", "South"], ["Q1", 37, 45], ["Q2", 24, 58], ["Q3", 90, 49], ["Q4", 71, 81]]
+
+
+def test_the_scale_starts_at_zero_and_takes_five_percent_of_headroom():
+    assert rules.scale(24, 90, 8) == (0.0, 100.0, 20.0)
+    assert rules.scale(24, 90, 10) == (0.0, 100.0, 10.0)
+
+
+def test_narrow_data_start_half_its_range_below_and_scatter_five_percent():
+    assert rules.raw_ends(9200, 9300) == (9150.0, 9300 + 0.05 * 150)
+    low, high = rules.raw_ends(9200, 9300, below=0.05)
+    assert low == pytest.approx(9195.0)
+    assert high == pytest.approx(9305.0)
+
+
+def test_data_crossing_zero_take_five_percent_past_each_end_and_negative_data_mirror():
+    assert rules.raw_ends(-10, 30) == (-12.0, 32.0)
+    assert rules.raw_ends(-90, -24) == (-94.5, 0.0)
+
+
+def test_general_on_an_axis_is_written_in_nine_characters():
+    # 500000000 takes nine characters and stays; 5000000000 takes ten and turns scientific
+    assert rules.value_labels(0, 1e9, 5e8) == ["0", "500000000", "1E+09"]
+    assert rules.value_labels(0, 1e10, 5e9) == ["0", "5E+09", "1E+10"]
+    assert rules.format_label(0.25, "0%") == "25%"
+
+
+def test_level_wrapped_and_turned_category_labels():
+    font = rules.Font("Aptos Narrow", 9.0)
+    assert rules.category_labels(["Q1", "Q2"], font, 60, "windows").angle == 0
+    wrapped = rules.category_labels(["North America", "South America"], font, 40, "windows")
+    assert wrapped.angle == 0
+    assert wrapped.lines == 2
+    turned = rules.category_labels(["Septentrional"] * 12, font, 20, "windows")
+    assert turned.angle == 45
+
+
+def _with_data(chart, ws, rows, pie=False):
+    n = len(rows)
+    chart.add_data(
+        Reference(ws, min_col=2, min_row=1, max_col=2 if pie else len(rows[0]), max_row=n),
+        titles_from_data=True,
+    )
+    chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=n))
+    return chart
+
+
+def _book(tmp_path, make, rows=ROWS):
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for row in rows:
+        ws.append(row)
+    ws.add_chart(make(ws), "E2")
+    return save(wb, tmp_path / "chart.xlsx")
+
+
+def _render(path, to="html"):
+    found = []
+    page = sheetmosaic.render(path, to, on_notice=found.append)
+    return page, {n.code: n for n in found}
+
+
+@pytest.mark.parametrize("kind", ["column", "bar", "line", "pie"])
+def test_openpyxl_s_charts_are_read_with_their_data_from_the_cells(tmp_path, kind):
+    def make(ws):
+        chart = {"column": BarChart, "bar": BarChart, "line": LineChart, "pie": PieChart}[kind]()
+        if kind == "bar":
+            chart.type = "bar"
+        return _with_data(chart, ws, ROWS, pie=kind == "pie")
+
+    sheet = sheetmosaic.read(_book(tmp_path, make))
+    (chart,) = sheet.charts
+    assert chart.kind == kind
+    assert chart.reason is None
+    assert chart.categories == ("Q1", "Q2", "Q3", "Q4")
+    assert chart.series[0].name == "North"
+    assert chart.series[0].values == (37.0, 24.0, 90.0, 71.0)
+
+
+def test_a_scatter_chart_takes_its_x_values(tmp_path):
+    rows = [["x", "y"], [1, 4], [2.5, 9], [4, 1]]
+
+    def make(ws):
+        chart = ScatterChart()
+        xs = Reference(ws, min_col=1, min_row=2, max_row=4)
+        chart.series.append(Series(Reference(ws, min_col=2, min_row=1, max_row=4), xs,
+                                   title_from_data=True))  # fmt: skip
+        return chart
+
+    (chart,) = sheetmosaic.read(_book(tmp_path, make, rows)).charts
+    assert chart.series[0].x_values == (1.0, 2.5, 4.0)
+
+
+def test_html_draws_a_chart_as_svg_with_its_text_fitted(tmp_path):
+    page, found = _render(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)))
+    assert 'class="sm-chart"' in page
+    assert 'lengthAdjust="spacingAndGlyphs"' in page
+    assert ">North<" in page
+    assert ">Q3<" in page
+    assert "chart" not in found
+    assert "drawing.chart" not in found
+
+
+def test_other_outputs_report_the_chart(tmp_path):
+    _, found = _render(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)), "text")
+    assert found["chart"].outcome == "omitted"
+
+
+def test_a_kind_not_drawn_is_reported_with_its_reason(tmp_path):
+    page, found = _render(_book(tmp_path, lambda ws: _with_data(AreaChart(), ws, ROWS)))
+    assert 'class="sm-chart"' not in page
+    assert "area chart" in found["drawing.chart"].message
+
+
+def test_openpyxl_s_deleted_axes_leave_the_plot_its_margins(tmp_path):
+    sheet = sheetmosaic.read(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)))
+    rendered = sheet.layout(mode="excel")
+    (draw,) = rendered.charts
+    # openpyxl writes its axes deleted: no labels, the plot at the 7-point margins
+    assert not any(t.text in ("0", "100") for t in draw.text)
+    assert any(t.text == "North" for t in draw.text)
+
+
+def _notices(path, ref=None):
+    sheet = sheetmosaic.read(path, ref=ref)
+    return {n.code: n for n in sheet.layout("excel").notices}
+
+
+def test_a_chart_past_the_range_is_reported_outside_or_cut(tmp_path):
+    path = _book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS))
+    assert "chart.outside" in _notices(path, "A1:A2")
+    assert "chart.cut" in _notices(path, "A1:C3")
+
+
+def test_excel_s_own_markers_are_reported_as_an_approximate_look(tmp_path):
+    def make(ws):
+        chart = _with_data(LineChart(), ws, ROWS)
+        for series in chart.series:
+            series.marker.symbol = "auto"
+        return chart
+
+    found = _notices(_book(tmp_path, make))
+    assert "markers" in found["chart.look"].message
+
+
+def test_a_fixed_bound_with_the_other_automatic_is_reported(tmp_path):
+    def make(ws):
+        chart = _with_data(BarChart(), ws, ROWS)
+        chart.y_axis.scaling.min = 10
+        return chart
+
+    assert "chart.scale" in _notices(_book(tmp_path, make))
+
+
+def test_skipped_category_labels_are_reported(tmp_path):
+    rows = [["", "Values"]] + [[f"Category {k}", k] for k in range(1, 60)]
+
+    def make(ws):
+        chart = _with_data(BarChart(), ws, rows)
+        chart.x_axis.delete = False
+        chart.width, chart.height = 6, 5
+        return chart
+
+    assert "chart.labels" in _notices(_book(tmp_path, make, rows))

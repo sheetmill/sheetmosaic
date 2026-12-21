@@ -152,6 +152,17 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. autoclass:: sheetmosaic.TimelineDraw
    :members:
+.. autoclass:: sheetmosaic.Chart
+   :members:
+.. py:data:: sheetmosaic.ChartKind
+
+   The kinds of chart drawn: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+.. autoclass:: sheetmosaic.ChartSeriesData
+   :members:
+.. autoclass:: sheetmosaic.ChartDraw
+   :members:
+.. autoclass:: sheetmosaic.ChartText
+   :members:
 .. autoclass:: sheetmosaic.PathDraw
    :members:
 .. autoclass:: sheetmosaic.Comment

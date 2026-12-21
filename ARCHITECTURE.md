@@ -2617,6 +2617,81 @@ drawn, `timeline.parts`); a slicer style's hovered buttons (never shown on openi
 either kind underlines, strikethrough, sizes and fills other than solid (`slicer.style`,
 `timeline.style`).
 
+### 4.27 Charts
+
+xlio reads each chart the drawing shows (`Sheet.charts` of `Chart`; `_read_charts`): its kind,
+its series' data and its categories, and the reason it is not drawn, if any. Excel plots a
+series' cells, so its values and names come from the cells its references name (on any
+worksheet of the book) and from the series' cache only where the reference cannot be read; the
+category labels come from the cache, which holds them as Excel formatted them, else from the
+cells. X values of text are plotted at 1, 2, 3 and so on. Of an `mc:AlternateContent` frame Excel
+shows the first branch, so a `Fallback`'s chart is left out.
+
+Drawn: column, bar, line, pie and scatter charts of one chart group, with Excel's automatic
+layout. Not drawn, and reported with its reason (`drawing.chart`): another kind or several chart
+groups, Excel 2016's newer kinds, a pivot chart, manual layout of the plot area, title, legend or
+a data label, a legend in a corner, secondary axes, a date axis, a
+logarithmic or reversed axis, axis titles, an axis crossing elsewhere than at zero, axis labels
+set low or high, a data table, drop lines, high-low lines and up-down bars, trendlines, error
+bars, multi-level categories, data labels other than values, and data labels on a pie. A chart
+in a group is not drawn either. The `excel` layout places each drawn chart in z-order with the
+pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `ChartDraw`, in
+`RenderedSheet.objects`) and resolves it (`_chart_draw.resolve`); other outputs draw none and
+report the count (`chart`).
+
+The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its scripting
+on both platforms, which lay a chart out identically; unverified (no capture in this repository
+yet). The chart area is the frame less 4 points a side. Each element's heights and gaps are
+multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
+metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
+
+- the title: its text kerned from 12 points, plus 6, wide; the line pitch plus 3 high; 2 points
+  from the top, centered;
+- the legend: each entry its text, not kerned, plus `0.9 H` (a line or scatter chart's: plus 24);
+  at the bottom or top, 1.2 times the entries' sum wide and `0.99 H + 6` high, 2 points from the
+  edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
+  each, 2 points from the edge, centered in the height under the title; a legend over the plot
+  area takes no room;
+- the plot area: 7 points from the edges, 11 under a title or beside a legend (or 5 plus half the
+  value labels' `H` if more); the value labels' width plus half of `D + 5/3 A`, less 4.5; the
+  category labels' band `D + 5/3 A`, less 4.5; a pie a square centered in the room left;
+- category labels: at the smallest spacing at which they fit, level if the widest fits, wrapped
+  at spaces if every word fits (a line `H` each), else turned 45 degrees if the slot is at least
+  `H` times the square root of 2, else 90; at 45 degrees the plot's left edge moves to `w1 / sqrt
+  2 - slot / 2 + 7 - 12.55 / n` (`w1` the first label's width, `n` the categories). Skipped labels
+  are drawn as Excel's spacing says and reported (`chart.labels`), as are turned labels whose band
+  falls between 89.2 and 118.9 points, where Excel was not seen to choose (the chart then is
+  drawn with its plot placed approximately).
+
+The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
+plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
+highest plus 5 % of the distance from there; data crossing zero take 5 % of the range past each
+end, negative data the mirror image; 100 % stacked data no headroom. The unit is the smallest 1,
+2 or 5 times a power of ten for which the unrounded span is at most `N` units, the ends then
+rounded outward: `N` is the plot's height before its axis labels over the value labels' `H`,
+less 2, at most 10; on a horizontal axis its width over 1.25 times the top value's digits (at
+least 6) in digit widths. Labels in General take nine characters on either axis
+(`xlformat.format_value(..., width=9)`). A bound or unit the file fixes is taken; a bound fixed
+with the other automatic is reported (`chart.scale`).
+
+Bars take the group's gap width and overlap (a stacked group's series in one bar where the
+overlap is 100); stacks add each sign apart, 100 % stacks over the values' absolute sum. Lines
+and markers stand at their categories' middles (at the plot's edges with `crossBetween`
+`midCat`), scatter points at their values, a pie's slices clockwise from its first slice's angle.
+A data label is centered at its point's place: 3 points inside or past a bar's end or base, 5.5
+right of a line's or scatter's point; it is the text plus 6 wide and the line pitch plus 3 high.
+Labels on stacks of both signs are reported (`chart.labels`).
+
+The look is what the file states for each part; where it states none, Excel's own for a chart it
+inserts: the theme's accents in order (then darker and lighter), text in text 1 at 65 %, data
+labels at 75 %, gridlines and the category axis in text 1 at 15 %, three-quarter-point lines,
+2.25-point series lines, the chart area white. A chart that states no text properties (openpyxl
+writes none) takes 10-point text, an 18-point bold title, and text 1. Gradients and patterns drawn
+solid, Excel's own markers drawn by the series' index, a title over the plot area (placed as
+one that takes room, the plot not moved down) and text in a face xlformat does not measure
+(measured as Calibri) are reported (`chart.look`). Every
+line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
+
 ## 5. Reading
 
 sheetmosaic reads a workbook through xlio (`xlio==0.11.*`), the sheetmill project's xlsx reader, after a check

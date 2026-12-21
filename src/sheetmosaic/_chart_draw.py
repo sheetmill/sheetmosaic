@@ -1,0 +1,1041 @@
+"""A chart resolved for drawing: its scales, its layout, and each part and line of text (§4.27).
+
+The layout is ``_chart_layout``'s; this module takes a chart's settings from xlio's model, works
+out its scales as Excel does, and resolves the look: what the file states (each element's shape
+and text properties), else Excel's own look for a chart it inserts, which its files write out
+(theme accents in order, text in text 1 at 65 %, gridlines and the category axis in text 1 at
+15 %, lines 2.25 points wide).
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, field
+from typing import Any
+
+import xlio
+
+from sheetmosaic import _chart_layout as rules
+from sheetmosaic._chart_model import Chart, ChartText
+from sheetmosaic._model import Font
+from sheetmosaic._shape_draw import color as _paint_of
+from sheetmosaic._shape_draw import paint as _fill_paint
+from sheetmosaic._shape_model import LineDraw, Paint, PathCommand, PathDraw
+from sheetmosaic._shape_theme import ShapeTheme
+from sheetmosaic._shape_theme import color as _resolve
+from sheetmosaic._shape_theme import fill as _resolve_fill
+
+AREA_INSET = 4.0
+"""The chart area's layout starts 4 points inside the frame on each side (the object less 8)."""
+
+_TEXT = (("lumMod", "65000"), ("lumOff", "35000"))
+_LABEL_TEXT = (("lumMod", "75000"), ("lumOff", "25000"))
+_GRID = (("lumMod", "15000"), ("lumOff", "85000"))
+_ACCENT_SHADES: tuple[tuple[tuple[str, str], ...], ...] = (
+    (),
+    (("lumMod", "60000"),),
+    (("lumMod", "80000"), ("lumOff", "20000")),
+    (("lumMod", "80000"),),
+    (("lumMod", "60000"), ("lumOff", "40000")),
+    (("lumMod", "50000"),),
+)
+"""Excel's automatic series colors: the six accents, then the six again darker or lighter."""
+_MARKERS = ("diamond", "square", "triangle", "x", "star", "circle", "plus", "dot", "dash")
+"""Excel's own markers, by the series' index."""
+
+
+@dataclass
+class Resolved:
+    """What ``resolve`` gives: the parts, the text, the codes to report and their details."""
+
+    parts: list[PathDraw] = field(default_factory=list)
+    text: list[ChartText] = field(default_factory=list)
+    codes: dict[str, str] = field(default_factory=dict)
+
+
+def resolve(
+    chart: Chart, width: float, height: float, platform: str, theme: ShapeTheme
+) -> Resolved:
+    """Resolve a chart drawn in a frame ``width`` by ``height`` points."""
+    out = Resolved()
+    source = chart._source
+    assert source is not None
+    assert chart.kind is not None
+    drawer = _Drawer(chart, source, width, height, platform, theme, out)
+    drawer.draw()
+    return out
+
+
+class _Drawer:
+    def __init__(
+        self, chart: Chart, source: xlio.Chart, width: float, height: float, platform: str,
+        theme: ShapeTheme, out: Resolved,
+    ) -> None:  # fmt: skip
+        self.chart, self.source, self.platform, self.theme, self.out = (
+            chart, source, platform, theme, out)  # fmt: skip
+        self.w, self.h = width, height
+        assert chart.kind is not None
+        self.kind: rules.Kind = chart.kind
+        self.group = source.groups[0]
+        self.styled = _has_text_properties(source)
+
+    # Colors and fonts ------------------------------------------------------------------------
+
+    def scheme(self, slot: str, modifiers: tuple[tuple[str, str], ...] = ()) -> Paint:
+        found = _resolve(xlio.DrawingColor("schemeClr", slot, None, modifiers), self.theme)
+        return _paint_of(found) or Paint("000000")
+
+    def color(self, found: xlio.DrawingColor | None) -> Paint | None:
+        return _paint_of(_resolve(found, self.theme)) if found is not None else None
+
+    def fill(self, found: xlio.DrawingFill | None, default: Paint | None) -> Paint | None:
+        """A part's fill: the file's (``noFill`` none), else ``default``."""
+        if found is None:
+            return default
+        if found.kind == "noFill":
+            return None
+        if found.kind != "solidFill":
+            self.out.codes.setdefault("chart.look", "a gradient or pattern fill drawn solid")
+        resolved = _resolve_fill(found, self.theme)
+        return _fill_paint(resolved) if resolved is not None else default
+
+    def line(self, found: xlio.DrawingLine | None, default: LineDraw | None) -> LineDraw | None:
+        """A part's line: the file's, its width and color each falling back to ``default``'s."""
+        if found is None:
+            return default
+        if found.fill == "noFill":
+            return None
+        width = found.width / 12700 if found.width is not None else (
+            default.width if default is not None else 0.75)  # fmt: skip
+        paint = self.color(found.color) if found.color is not None else None
+        if paint is None:
+            if default is None:
+                return None
+            paint = default.paint
+        dash = () if found.dash in (None, "solid") else _dash(found.dash, width)
+        return LineDraw(width, paint, dash, "round", "round")
+
+    def font(
+        self, element: xlio.ChartFormat | None, size: float, kind: str
+    ) -> tuple[Font, rules.Font]:
+        """An element's font: its text properties, else the chart's, else Excel's default."""
+        own = _defaults(element)
+        base = _defaults(self.source.format)
+        face = (own.latin if own and own.latin else None) or (
+            base.latin if base and base.latin else None
+        )
+        face = self._face(face)
+        measured_face = face
+        try:
+            rules.width("0", rules.Font(face, 10.0), self.platform)
+        except LookupError:
+            measured_face = "Calibri"
+            self.out.codes.setdefault(
+                "chart.look", "text in a face not measured, measured as Calibri"
+            )
+        found_size = (own.size if own and own.size else None) or (
+            base.size if base and base.size and kind != "title" else None) or size  # fmt: skip
+        bold = (
+            own.bold
+            if own and own.bold is not None
+            else (
+                base.bold if base and base.bold is not None else kind == "title" and not self.styled
+            )
+        )
+        italic = bool(
+            own.italic if own and own.italic is not None else base.italic if base else False
+        )
+        paint = None
+        for props in (own, base):
+            if props is not None and props.fill is not None and paint is None:
+                paint = self.fill(props.fill, None)
+        if paint is None:
+            if self.styled:
+                paint = self.scheme("tx1", _LABEL_TEXT if kind == "label" else _TEXT)
+            else:
+                paint = self.scheme("tx1")
+        return (
+            Font(face, found_size, bool(bold), italic, color=paint.color),
+            rules.Font(measured_face, found_size, bool(bold), italic),
+        )
+
+    def _face(self, face: str | None) -> str:
+        if face is None or face in ("+mn-lt", "+mn-ea", "+mn-cs"):
+            return self.theme.minor_font or "Calibri"
+        if face in ("+mj-lt", "+mj-ea", "+mj-cs"):
+            return self.theme.major_font or "Calibri Light"
+        return face
+
+    def series_paint(self, index: int) -> Paint:
+        slot = f"accent{index % 6 + 1}"
+        return self.scheme(slot, _ACCENT_SHADES[(index // 6) % len(_ACCENT_SHADES)])
+
+    # The chart -------------------------------------------------------------------------------
+
+    def draw(self) -> None:
+        source, kind, out = self.source, self.kind, self.out
+        area_line = LineDraw(0.75, self.scheme("tx1", _GRID), (), "round", "round")
+        area = source.format
+        fill = self.fill(area.fill if area else None, self.scheme("bg1"))
+        line = self.line(area.line if area else None, area_line)
+        self.part(_rect(0, 0, self.w, self.h, inset=(line.width / 2 if line else 0)), fill, line)
+        fonts, drawn = self.fonts()
+        title = self.title_text()
+        names, keys = self.legend_entries()
+        legend_side = source.legend_pos if source.legend and names else None
+        value_axis, category_axis = self.axes()
+        spec = rules.Spec(
+            self.w - 2 * AREA_INSET, self.h - 2 * AREA_INSET, kind, title, legend_side,
+            tuple(names), kind in ("line", "scatter"), bool(source.legend_overlay),
+            self.chart.categories if kind != "scatter" else (),
+            value_axis is not None and not value_axis.delete,
+            category_axis is not None and not category_axis.delete, fonts,
+            mid=kind == "line" and category_axis is not None
+            and category_axis.cross_between == "midCat",
+            title_overlay=bool(source.title is not None and source.title.overlay),
+        )  # fmt: skip
+        if spec.title_overlay:
+            out.codes.setdefault("chart.look", "a title over the plot area, placed as not measured")
+        scales = self.scales(spec, value_axis, category_axis)
+        if scales is None:
+            return
+        value_scale, x_scale, value_format = scales
+        value_text, x_text = [], []
+        if value_scale:
+            value_text = rules.value_labels(*value_scale, value_format, self.platform)
+        if x_scale:
+            x_format = self.axis_format(category_axis)
+            x_text = rules.value_labels(*x_scale, x_format, self.platform)
+        found = rules.layout(spec, value_text, x_text, self.platform)
+        if not found.claimed:
+            out.codes.setdefault(
+                "chart.labels", "category labels skipped or turned as not measured"
+            )
+        if found.plot is None:
+            out.codes["chart.labels"] = (
+                "category labels set in a way not measured: the plot placed approximately"
+            )
+            return
+        o = AREA_INSET
+        plot = (found.plot[0] + o, found.plot[1] + o, found.plot[2], found.plot[3])
+        if kind != "pie":
+            plot_format = source.plot_format
+            plot_fill = self.fill(plot_format.fill if plot_format else None, None)
+            plot_line = self.line(plot_format.line if plot_format else None, None)
+            if plot_fill is not None or plot_line is not None:
+                self.part(_rect(*plot), plot_fill, plot_line)
+        if found.title is not None and title:
+            self.title(found.title, title, drawn["title"], fonts["title"])
+        if kind == "pie":
+            self.pie(plot)
+        else:
+            assert value_scale is not None
+            self.grid_and_axes(plot, value_scale, x_scale, value_axis, category_axis,
+                               value_text, x_text, found, drawn, fonts)  # fmt: skip
+            self.series(plot, value_scale, x_scale, drawn, fonts)
+        if found.legend is not None:
+            self.legend(found.legend, names, keys, drawn["legend"], fonts["legend"])
+
+    def part(
+        self, path: tuple[PathCommand, ...], fill: Paint | None, line: LineDraw | None
+    ) -> None:
+        if fill is not None or line is not None:
+            self.out.parts.append(PathDraw(path, fill, line))
+
+    def say(self, text: str, x: float, y: float, font: Font, measured: rules.Font,
+            anchor: str = "start", angle: float = 0.0, kern: bool = False) -> None:  # fmt: skip
+        width = rules.width(text, measured, self.platform, kern)
+        self.out.text.append(ChartText(text, x, y, width, anchor, font, angle))  # type: ignore[arg-type]
+
+    def baseline(self, measured: rules.Font, center: float) -> float:
+        """The baseline of a line of text centered on ``center`` (its ascent and descent)."""
+        ascent, descent, _ = rules.metrics(measured, self.platform)
+        return center + (ascent - descent) / 2
+
+    def fonts(self) -> tuple[dict[str, rules.Font], dict[str, Font]]:
+        source, group = self.source, self.group
+        title_format = source.title.format if source.title is not None else None
+        rich = source.title.rich_text if source.title is not None else None
+        if rich is not None and rich.paragraphs and rich.paragraphs[0].runs:
+            run = rich.paragraphs[0].runs[0]
+            run_format = xlio.ChartFormat(text=rich) if run.properties is None else None
+            title_format = title_format if run_format is None else run_format
+            if run.properties is not None:
+                title_format = xlio.ChartFormat(text=_body_of(run.properties, rich))
+        value_axis, category_axis = self.axes()
+        labels = group.data_labels or next(
+            (s.data_labels for s in group.series if s.data_labels is not None), None)  # fmt: skip
+        title_size = 14.0 if self.styled else 18.0
+        base = 9.0 if self.styled else 10.0
+        pairs = {
+            "title": self.font(title_format, title_size, "title"),
+            "value": self.font(value_axis.format if value_axis else None, base, "axis"),
+            "category": self.font(category_axis.format if category_axis else None, base, "axis"),
+            "legend": self.font(source.legend_format, base, "legend"),
+            "label": self.font(labels.format if labels else None, base, "label"),
+        }
+        return {k: v[1] for k, v in pairs.items()}, {k: v[0] for k, v in pairs.items()}
+
+    def title_text(self) -> str | None:
+        source = self.source
+        title = source.title
+        series = self.chart.series
+        if title is None:
+            if source.auto_title_deleted is False and len(series) == 1:
+                return series[0].name
+            return None
+        if title.rich_text is not None:
+            lines = ["".join(r.text for r in p.runs) for p in title.rich_text.paragraphs]
+            if len(lines) > 1:
+                self.out.codes.setdefault("chart.look", "a title of several lines drawn on one")
+            return " ".join(x for x in lines if x)
+        if title.tx is not None:
+            cache = title.tx.cache
+            if isinstance(cache, xlio.StrCache) and cache.points:
+                return " ".join(p.text for p in cache.points)
+            return title.tx.text
+        if len(series) == 1:
+            return series[0].name
+        return "Chart Title"
+
+    def legend_entries(self) -> tuple[list[str], list[int]]:
+        """The legend's texts and each entry's series (or point) index, in the legend's order."""
+        chart, group = self.chart, self.group
+        by_point = self.kind == "pie" or (bool(group.vary_colors) and len(chart.series) == 1
+                                          and self.kind in ("column", "bar", "line", "scatter")
+                                          and self.kind != "scatter")  # fmt: skip
+        names = list(chart.categories) if by_point else [s.name for s in chart.series]
+        hidden = {e.idx for e in self.source.legend_entries if e.delete}
+        entries = [(n, k) for k, n in enumerate(names) if k not in hidden]
+        if self.kind == "bar" and self.source.legend_pos in ("r", "l") and not by_point:
+            entries.reverse()  # a bar chart lists its first series at the bottom
+        return [n for n, _ in entries], [k for _, k in entries]
+
+    def axes(self) -> tuple[xlio.ChartAxis | None, xlio.ChartAxis | None]:
+        """The value axis and the category axis (a scatter chart's X axis)."""
+        axes = self.source.axes
+        if self.kind == "scatter":
+            x = next((a for a in axes if a.ax_pos in ("b", "t")), axes[0] if axes else None)
+            y = next((a for a in axes if a is not x), None)
+            return y, x
+        value = next((a for a in axes if a.type == "valAx"), None)
+        category = next((a for a in axes if a.type in ("catAx", "dateAx")), None)
+        return value, category
+
+    def axis_format(
+        self, axis: xlio.ChartAxis | None, data_format: str | None = None
+    ) -> str | None:
+        if axis is None or axis.num_fmt is None or axis.source_linked:
+            return data_format if data_format and data_format != "General" else None
+        return axis.num_fmt
+
+    # Scales ----------------------------------------------------------------------------------
+
+    def stacked_values(self) -> list[float]:
+        """The values the value axis covers: each point, or each stack's sums by sign."""
+        grouping = self.group.grouping
+        series = [s.values for s in self.chart.series]
+        flat = [v for s in series for v in s if v is not None]
+        if grouping not in ("stacked", "percentStacked") or self.kind not in (
+            "column",
+            "bar",
+            "line",
+        ):
+            return flat
+        count = max((len(s) for s in series), default=0)
+        out = []
+        for j in range(count):
+            column = [v if (v := s[j] if j < len(s) else None) is not None else 0.0 for s in series]
+            total = sum(map(abs, column)) if grouping == "percentStacked" else 1.0
+            if total == 0:
+                continue
+            if self.kind == "line":
+                running = 0.0
+                for v in column:
+                    running += v
+                    out.append(running / total)
+            else:
+                for sign in (1, -1):
+                    part = [v for v in column if v * sign > 0]
+                    if part:
+                        out.append(sum(part) / total)
+        return out
+
+    def scales(
+        self,
+        spec: rules.Spec,
+        value_axis: xlio.ChartAxis | None,
+        category_axis: xlio.ChartAxis | None,
+    ) -> (
+        tuple[tuple[float, float, float] | None, tuple[float, float, float] | None, str | None]
+        | None
+    ):
+        if self.kind == "pie":
+            return None, None, None
+        values = self.stacked_values()
+        percent = self.group.grouping == "percentStacked" and self.kind != "scatter"
+        data_format = self.chart.series[0].number_format if self.chart.series else None
+        value_format = "0%" if percent and (value_axis is None or value_axis.source_linked
+                                            or value_axis.num_fmt is None) else self.axis_format(
+            value_axis, data_format)  # fmt: skip
+        vertical, _, room = rules.count_limits(spec, self.platform)
+        below = 0.05 if self.kind == "scatter" else 0.5
+        low, high = (min(values), max(values)) if values else (0.0, 0.0)
+        ends = (min(0.0, low), max(0.0, high)) if percent else None
+        value_scale = self.scale_of(value_axis, low, high, vertical, room, self.kind == "bar",
+                                    below, ends, spec.fonts["value"])  # fmt: skip
+        x_scale = None
+        if self.kind == "scatter":
+            xs = [x for s in self.chart.series for x in (s.x_values or _ordinals(s.values))
+                  if x is not None]  # fmt: skip
+            x_low, x_high = (min(xs), max(xs)) if xs else (0.0, 0.0)
+            x_scale = self.scale_of(category_axis, x_low, x_high, vertical, room, True, 0.05, None,
+                                    spec.fonts["category"])  # fmt: skip
+        return value_scale, x_scale, value_format
+
+    def scale_of(
+        self, axis: xlio.ChartAxis | None, low: float, high: float, vertical: int, room: float,
+        horizontal: bool, below: float, ends: tuple[float, float] | None, font: rules.Font,
+    ) -> tuple[float, float, float]:  # fmt: skip
+        fixed_min = axis.min if axis is not None else None
+        fixed_max = axis.max if axis is not None else None
+        unit = (
+            axis.major_unit
+            if axis is not None and axis.major_unit and axis.major_unit > 0
+            else None
+        )
+        if fixed_min is not None or fixed_max is not None:
+            raw = ends or rules.raw_ends(low, high, below)
+            a = fixed_min if fixed_min is not None else raw[0]
+            b = fixed_max if fixed_max is not None else raw[1]
+            if (fixed_min is None) != (fixed_max is None):
+                self.out.codes.setdefault("chart.scale", "a fixed bound with the other automatic")
+            if b <= a:
+                b = a + (unit or 1.0)
+            ends = (a, b)
+        if horizontal:
+            found = rules.horizontal_scale(low, high, room, font, self.platform, below, ends)
+        else:
+            found = rules.scale(low, high, vertical, below, ends)
+        lo, hi, u = found
+        if unit is not None:
+            u = unit
+            lo = fixed_min if fixed_min is not None else math.floor(lo / u + 1e-9) * u
+            hi = fixed_max if fixed_max is not None else math.ceil(hi / u - 1e-9) * u
+        if fixed_min is not None:
+            lo = fixed_min
+        if fixed_max is not None:
+            hi = fixed_max
+        if hi <= lo:
+            hi = lo + u
+        return lo, hi, u
+
+    # Parts -----------------------------------------------------------------------------------
+
+    def title(self, box: rules.Box, text: str, font: Font, measured: rules.Font) -> None:
+        o = AREA_INSET
+        left, top, width, height = box
+        self.say(text, o + left + width / 2, self.baseline(measured, o + top + height / 2), font,
+                 measured, "middle", kern=True)  # fmt: skip
+
+    def grid_and_axes(
+        self, plot: rules.Box, value_scale: tuple[float, float, float],
+        x_scale: tuple[float, float, float] | None, value_axis: xlio.ChartAxis | None,
+        category_axis: xlio.ChartAxis | None, value_text: list[str], x_text: list[str],
+        found: rules.Layout, drawn: dict[str, Font], fonts: dict[str, rules.Font],
+    ) -> None:  # fmt: skip
+        left, top, width, height = plot
+        kind = self.kind
+        grid = LineDraw(0.75, self.scheme("tx1", _GRID), (), "round", "round")
+        lo, hi, unit = value_scale
+        count = max(1, round((hi - lo) / unit))
+        horizontal = kind == "bar"
+        for k in range(count + 1):
+            share = k / count
+            at = left + share * width if horizontal else top + height - share * height
+            if value_axis is not None and value_axis.major_gridlines is not None:
+                look = self.line(value_axis.major_gridlines.line, grid)
+                path = (
+                    _segment(at, top, at, top + height)
+                    if horizontal
+                    else _segment(left, at, left + width, at)
+                )
+                self.part(path, None, look)
+        if (
+            x_scale is not None
+            and category_axis is not None
+            and category_axis.major_gridlines is not None
+        ):
+            xlo, xhi, xunit = x_scale
+            n = max(1, round((xhi - xlo) / xunit))
+            look = self.line(category_axis.major_gridlines.line, grid)
+            for k in range(n + 1):
+                x = left + k / n * width
+                self.part(_segment(x, top, x, top + height), None, look)
+        # the category axis's line, at the value axis's zero (or its low end)
+        zero = min(max(0.0, lo), hi)
+        share = (zero - lo) / (hi - lo)
+        if category_axis is not None and not category_axis.delete:
+            axis_line = LineDraw(
+                0.75, self.scheme("tx1", (("lumMod", "50000"), ("lumOff", "50000")))
+            )
+            look = self.line(category_axis.format.line if category_axis.format else None,
+                             grid if self.styled else axis_line)  # fmt: skip
+            if kind == "bar":
+                x = left + share * width
+                self.part(_segment(x, top, x, top + height), None, look)
+            elif kind != "scatter":
+                y = top + height - share * height
+                self.part(_segment(left, y, left + width, y), None, look)
+        if value_axis is not None and not value_axis.delete and value_axis.format is not None:
+            look = self.line(value_axis.format.line, None)
+            if look is not None:
+                if kind != "bar":
+                    self.part(_segment(left, top, left, top + height), None, look)
+                else:
+                    self.part(_segment(left, top + height, left + width, top + height), None, look)
+        # value labels
+        if value_axis is not None and not value_axis.delete and value_text:
+            font, measured = drawn["value"], fonts["value"]
+            gap = (rules._band(measured, self.platform)) / 2
+            for k, text in enumerate(value_text):
+                share = k / count
+                if horizontal:
+                    x = left + share * width
+                    y = self.baseline(measured, top + height + gap - 4.0)
+                    self.say(text, x, y, font, measured, "middle")
+                else:
+                    y = self.baseline(measured, top + height - share * height)
+                    self.say(text, left - gap + 4.0, y, font, measured, "end")
+        if category_axis is None or category_axis.delete:
+            return
+        font, measured = drawn["category"], fonts["category"]
+        if kind == "scatter" and x_scale is not None:
+            xlo, xhi, xunit = x_scale
+            n = max(1, round((xhi - xlo) / xunit))
+            for k, text in enumerate(x_text):
+                x = left + k / n * width
+                self.say(
+                    text,
+                    x,
+                    self.baseline(
+                        measured, top + height + 2.5 + rules.height(measured, self.platform) / 2
+                    ),
+                    font,
+                    measured,
+                    "middle",
+                )
+            return
+        cats = self.chart.categories
+        m = max(1, len(cats))
+        labels = found.labels
+        spacing = labels.spacing if labels is not None else 1
+        h_cat = rules.height(measured, self.platform)
+        ascent = rules.metrics(measured, self.platform)[0]
+        for j, text in enumerate(cats):
+            if j % spacing:
+                continue
+            if kind == "bar":
+                y = top + height - (j + 0.5) * height / m
+                gap = rules._band(fonts["category"], self.platform) / 2
+                self.say(text, left - gap + 4.0, self.baseline(measured, y), font, measured, "end")
+                continue
+            slots = m - 1 if self.chart_mid() else m
+            x = left + (j if self.chart_mid() else j + 0.5) * width / max(slots, 1)
+            if labels is not None and labels.angle:
+                angle = labels.angle
+                if angle == 45:
+                    self.say(
+                        text, x + 3, top + height + 4 + ascent * 0.7, font, measured, "end", 45.0
+                    )
+                else:
+                    self.say(
+                        text,
+                        x + (ascent - h_cat / 2) / 2,
+                        top + height + 4,
+                        font,
+                        measured,
+                        "end",
+                        90.0,
+                    )
+                continue
+            texts = [text]
+            if labels is not None and labels.lines > 1:
+                texts = rules.wrap(text, measured, labels.room, self.platform)
+            for n, piece in enumerate(texts):
+                center = top + height + 2.5 + h_cat / 2 + n * h_cat
+                self.say(piece, x, self.baseline(measured, center), font, measured, "middle")
+
+    def chart_mid(self) -> bool:
+        _, category = self.axes()
+        return self.kind == "line" and category is not None and category.cross_between == "midCat"
+
+    def series(
+        self, plot: rules.Box, value_scale: tuple[float, float, float],
+        x_scale: tuple[float, float, float] | None, drawn: dict[str, Font],
+        fonts: dict[str, rules.Font],
+    ) -> None:  # fmt: skip
+        left, top, width, height = plot
+        lo, hi, _ = value_scale
+        kind, group = self.kind, self.group
+        grouping = group.grouping
+        stacked = grouping in ("stacked", "percentStacked")
+        series = list(self.chart.series)
+        n = len(series)
+        m = max((len(s.values) for s in series), default=0)
+        m = max(m, len(self.chart.categories)) if kind != "scatter" else m
+
+        def share(v: float) -> float:
+            return (min(max(v, lo), hi) - lo) / (hi - lo)
+
+        sources = sorted(group.series, key=lambda s: (s.order is None, s.order))
+        mixed = False
+        labels_all: list[tuple[str, float, float, str]] = []
+        for s, data in enumerate(series):
+            own = sources[s] if s < len(sources) else None
+            paint = self.series_paint(own.idx if own is not None and own.idx is not None else s)
+            label_settings = (own.data_labels if own is not None and own.data_labels is not None
+                              else group.data_labels)  # fmt: skip
+            show = bool(label_settings and label_settings.show_val and not label_settings.delete)
+            if kind in ("column", "bar"):
+                fill = self.fill(own.fill if own else None, paint)
+                line = self.line(own.line if own else None, None)
+                gap = group.gap_width if group.gap_width is not None else 150
+                overlap = group.overlap if group.overlap is not None else 0
+                long_side, short_side = (width, height) if kind == "column" else (height, width)
+                slot = long_side / max(m, 1)
+                if stacked:
+                    bw = slot / (1 + gap / 100)
+                    at_base = (slot - bw) / 2
+                else:
+                    bw = slot / (n - (n - 1) * overlap / 100 + gap / 100)
+                    at_base = bw * gap / 200 + s * bw * (1 - overlap / 100)
+                for j, x in enumerate(data.values):
+                    if x is None:
+                        continue
+                    if stacked:
+                        column = _column(series, j)
+                        total = sum(map(abs, column)) if grouping == "percentStacked" else 1.0
+                        total = total or 1.0
+                        a0 = sum(q for q in column[:s] if q * x > 0) / total
+                        a1 = a0 + x / total
+                        if any(q < 0 for q in column) and any(q > 0 for q in column):
+                            mixed = True
+                    else:
+                        a0, a1 = min(max(0.0, lo), hi), x
+                    u0, u1 = share(a0) * short_side, share(a1) * short_side
+                    at = j * slot + at_base
+                    if kind == "column":
+                        box = (left + at, top + height - max(u0, u1), bw, abs(u1 - u0))
+                    else:
+                        box = (left + min(u0, u1), top + height - at - bw, abs(u1 - u0), bw)
+                    point_paint = self.point_paint(own, j, fill, s)
+                    self.part(_rect(*box), point_paint, line)
+                    if show and label_settings is not None:
+                        self.bar_label(
+                            x, data, label_settings, box, u0, u1, kind, stacked, drawn, fonts
+                        )
+                continue
+            # lines and points
+            points: list[tuple[float, float] | None] = []
+            for j, x in enumerate(data.values):
+                if x is None:
+                    points.append(None)
+                    continue
+                if stacked and kind == "line":
+                    column = _column(series, j)
+                    total = (sum(map(abs, column)) if grouping == "percentStacked" else 1.0) or 1.0
+                    yv = sum(column[: s + 1]) / total
+                else:
+                    yv = x
+                if kind == "scatter":
+                    xs = data.x_values or _ordinals(data.values)
+                    xv = xs[j] if j < len(xs) else None
+                    if xv is None or x_scale is None:
+                        points.append(None)
+                        continue
+                    px = left + (xv - x_scale[0]) / (x_scale[1] - x_scale[0]) * width
+                else:
+                    px = left + (j if self.chart_mid() else j + 0.5) * width / max(
+                        m - (1 if self.chart_mid() else 0), 1
+                    )
+                points.append((px, top + height - share(yv) * height))
+            self.line_series(own, s, paint, points)
+            if show and label_settings is not None:
+                for p, x in zip(points, data.values, strict=True):
+                    if p is None or x is None:
+                        continue
+                    shown = self.label_format(label_settings, data)
+                    text = rules.format_label(x, shown, self.platform)
+                    position = label_settings.position or "r"
+                    font, measured = drawn["label"], fonts["label"]
+                    if position == "ctr":
+                        self.say(
+                            text, p[0], self.baseline(measured, p[1]), font, measured, "middle"
+                        )
+                    elif position in ("r", None):
+                        self.say(
+                            text, p[0] + 5.5 + 3, self.baseline(measured, p[1]), font, measured
+                        )
+                    else:
+                        self.out.codes.setdefault(
+                            "chart.labels", f"data labels at position {position}"
+                        )
+                        self.say(
+                            text, p[0] + 5.5 + 3, self.baseline(measured, p[1]), font, measured
+                        )
+        if (mixed and any((s.data_labels and s.data_labels.show_val) for s in sources)) or (
+            mixed and group.data_labels is not None and group.data_labels.show_val
+        ):
+            self.out.codes.setdefault("chart.labels", "data labels on stacks of both signs")
+        del labels_all
+
+    def point_paint(
+        self, own: xlio.ChartSeries | None, j: int, fill: Paint | None, s: int
+    ) -> Paint | None:
+        """A point's own fill (``dPt``), or a varied color, else the series'."""
+        if own is not None:
+            for point in own.points:
+                if point.idx == j and point.format is not None:
+                    return self.fill(point.format.fill, fill)
+        if self.group.vary_colors and len(self.chart.series) == 1:
+            return self.series_paint(j)
+        return fill
+
+    def label_format(self, settings: xlio.ChartDataLabels, data: Any) -> str | None:
+        if settings.num_fmt and not settings.source_linked:
+            return settings.num_fmt
+        if self.group.grouping == "percentStacked":
+            return None
+        return (
+            data.number_format if data.number_format and data.number_format != "General" else None
+        )
+
+    def bar_label(
+        self, value: float, data: Any, settings: xlio.ChartDataLabels, box: rules.Box, u0: float,
+        u1: float, kind: str, stacked: bool, drawn: dict[str, Font], fonts: dict[str, rules.Font],
+    ) -> None:  # fmt: skip
+        font, measured = drawn["label"], fonts["label"]
+        text = rules.format_label(value, self.label_format(settings, data), self.platform)
+        h = rules.pitch(measured, self.platform) + 3
+        w = rules.width(text, measured, self.platform) + 6
+        position = settings.position or ("ctr" if stacked else "outEnd")
+        size = h if kind == "column" else w
+        sign = 1 if u1 >= u0 else -1
+        effect = "inBase" if position != "outEnd" and abs(u1 - u0) < size + 6 else position
+        c = {"ctr": (u0 + u1) / 2, "inEnd": u1 - sign * (3 + size / 2),
+             "inBase": u0 + sign * (3 + size / 2),
+             "outEnd": u1 + sign * (3 + size / 2)}.get(effect)  # fmt: skip
+        if c is None:
+            self.out.codes.setdefault("chart.labels", f"data labels at position {position}")
+            c = (u0 + u1) / 2
+        left, top, width, height = box
+        if kind == "column":
+            plot_bottom = top + height + (min(u0, u1))
+            x, y = left + width / 2, plot_bottom - c
+        else:
+            plot_left = left - min(u0, u1)
+            x, y = plot_left + c, top + height / 2
+        self.say(text, x, self.baseline(measured, y), font, measured, "middle")
+
+    def line_series(
+        self,
+        own: xlio.ChartSeries | None,
+        s: int,
+        paint: Paint,
+        points: list[tuple[float, float] | None],
+    ) -> None:
+        kind = self.kind
+        default_line: LineDraw | None = LineDraw(2.25, paint, (), "round", "round")
+        scatter_style = self.group.scatter_style
+        if (
+            kind == "scatter"
+            and scatter_style in ("marker",)
+            and own is not None
+            and own.line is None
+        ):
+            default_line = None
+        line = self.line(own.line if own else None, default_line)
+        smooth = bool(own.smooth) if own is not None else False
+        if line is not None:
+            runs: list[list[tuple[float, float]]] = [[]]
+            for p in points:
+                if p is None:
+                    if self.source.disp_blanks_as in ("span",):
+                        continue
+                    runs.append([])
+                else:
+                    runs[-1].append(p)
+            for run in runs:
+                if len(run) >= 2:
+                    self.part(_polyline(run, smooth), None, line)
+        marker = own.marker if own is not None else None
+        symbol = marker.symbol if marker is not None else "auto"
+        if self.kind == "line" and self.group.marker is False and marker is None:
+            symbol = "none"
+        if symbol == "none":
+            return
+        size = float(marker.size) if marker is not None else 7.0
+        if symbol == "auto":
+            symbol = _MARKERS[
+                (own.idx if own is not None and own.idx is not None else s) % len(_MARKERS)
+            ]
+            self.out.codes.setdefault(
+                "chart.look", "Excel's own markers drawn by the series' index"
+            )
+        fill = self.fill(marker.fill if marker is not None else None, paint)
+        edge = self.line(marker.line if marker is not None else None, LineDraw(0.75, paint))
+        for p in points:
+            if p is not None:
+                self.part(
+                    _marker(symbol, p[0], p[1], size),
+                    fill if symbol not in ("x", "plus", "star", "dash") else None,
+                    edge,
+                )
+
+    def pie(self, plot: rules.Box) -> None:
+        left, top, width, height = plot
+        cx, cy, r = left + width / 2, top + height / 2, width / 2
+        series = self.chart.series[0] if self.chart.series else None
+        if series is None:
+            return
+        values = [abs(v) if v is not None else 0.0 for v in series.values]
+        total = sum(values)
+        if total <= 0:
+            return
+        own = self.group.series[0] if self.group.series else None
+        start = math.radians(self.group.first_slice_ang or 0)
+        line = self.line(own.line if own else None, LineDraw(1.5, self.scheme("lt1")))
+        angle = start
+        for j, v in enumerate(values):
+            if v <= 0:
+                continue
+            sweep = v / total * 2 * math.pi
+            fill: Paint | None = (self.series_paint(j) if self.group.vary_colors is not False
+                                  else self.series_paint(0))  # fmt: skip
+            if own is not None:
+                if own.fill is not None and not self.group.vary_colors:
+                    fill = self.fill(own.fill, fill)
+                fill = self.point_paint(own, j, fill, 0)
+            self.part(_slice(cx, cy, r, angle, sweep), fill, line)
+            angle += sweep
+
+    def legend(
+        self, box: rules.Box, names: list[str], keys: list[int], font: Font, measured: rules.Font
+    ) -> None:
+        o = AREA_INSET
+        left, top, _width, _height = box
+        left, top = left + o, top + o
+        h = rules.height(measured, self.platform)
+        row = 0.99 * h + 6
+        line_key = self.kind in ("line", "scatter")
+        key = 24.0 if line_key else 0.9 * h
+        entries = [rules.width(n, measured, self.platform) + key for n in names]
+        side = self.source.legend_pos in ("r", "l")
+        x = left
+        for k, (name, index) in enumerate(zip(names, keys, strict=True)):
+            if side:
+                ex, y = left + 3, top + row * k + row / 2
+            else:
+                ex, y = x + 0.1 * entries[k], top + row / 2
+                x += 1.2 * entries[k]
+            paint = self.series_paint(index)
+            own = self.series_source(index)
+            if self.kind == "pie" or (self.group.vary_colors and len(self.chart.series) == 1):
+                own_series = self.group.series[0] if self.group.series else None
+                paint = self.point_paint(own_series, index, paint, 0) or paint
+            if own is not None and own.fill is not None and self.kind in ("column", "bar"):
+                paint = self.fill(own.fill, paint) or paint
+            if line_key:
+                line = self.line(
+                    own.line if own else None, LineDraw(2.25, paint, (), "round", "round")
+                )
+                if line is not None:
+                    self.part(_segment(ex + 3, y, ex + 19, y), None, line)
+                marker = own.marker if own is not None else None
+                if marker is not None and marker.symbol not in ("none", "auto"):
+                    fill = self.fill(marker.fill, paint)
+                    edge = self.line(marker.line, LineDraw(0.75, paint))
+                    self.part(_marker(marker.symbol, ex + 11, y, float(marker.size)), fill, edge)
+            else:
+                side_key = 5.2 * measured.size / 9
+                self.part(_rect(ex + 1, y - side_key / 2, side_key, side_key), paint, None)
+            self.say(name, ex + key, self.baseline(measured, y), font, measured)
+
+    def series_source(self, index: int) -> xlio.ChartSeries | None:
+        if self.kind == "pie":
+            return None
+        for found in self.group.series:
+            if found.idx == index:
+                return found
+        ordered = sorted(self.group.series, key=lambda s: (s.order is None, s.order))
+        return ordered[index] if index < len(ordered) else None
+
+
+# Helpers ------------------------------------------------------------------------------------
+
+
+def _has_text_properties(chart: xlio.Chart) -> bool:
+    """Whether the chart states any text properties (Excel's own files do, openpyxl's not)."""
+    if chart.format is not None and chart.format.text is not None:
+        return True
+    if (
+        chart.title is not None
+        and chart.title.format is not None
+        and chart.title.format.text is not None
+    ):
+        return True
+    return any(a.format is not None and a.format.text is not None for a in chart.axes)
+
+
+def _defaults(element: xlio.ChartFormat | None) -> xlio.TextRunProperties | None:
+    body = element.text if element is not None else None
+    if body is None or not body.paragraphs:
+        return None
+    first = body.paragraphs[0]
+    if first.properties is not None and first.properties.defaults is not None:
+        return first.properties.defaults
+    return None
+
+
+def _body_of(run: xlio.TextRunProperties, rich: xlio.TextBody) -> xlio.TextBody:
+    """A text body whose first paragraph takes a run's own properties over its defaults."""
+    first = rich.paragraphs[0]
+    defaults = first.properties.defaults if first.properties is not None else None
+    merged = run
+    if defaults is not None:
+        import dataclasses
+
+        merged = dataclasses.replace(
+            defaults, **{f.name: getattr(run, f.name) for f in dataclasses.fields(run)
+                         if getattr(run, f.name) is not None and f.name != "source"}
+        )  # fmt: skip
+    import dataclasses
+
+    props = xlio.TextParagraphProperties(defaults=merged)
+    return dataclasses.replace(rich, paragraphs=(dataclasses.replace(first, properties=props),))
+
+
+def _column(series: list[Any], j: int) -> list[float]:
+    """The ``j``-th value of each series, a blank or a missing one 0."""
+    out = []
+    for q in series:
+        v = q.values[j] if j < len(q.values) else None
+        out.append(v if v is not None else 0.0)
+    return out
+
+
+def _ordinals(values: tuple[float | None, ...]) -> tuple[float | None, ...]:
+    return tuple(float(k + 1) for k in range(len(values)))
+
+
+def _dash(name: str | None, width: float) -> tuple[float, ...]:
+    pattern = {"dash": (4, 3), "sysDash": (3, 1), "sysDot": (1, 1), "dot": (1, 3),
+               "lgDash": (8, 3), "dashDot": (4, 3, 1, 3), "lgDashDot": (8, 3, 1, 3),
+               "lgDashDotDot": (8, 3, 1, 3, 1, 3), "sysDashDot": (3, 1, 1, 1),
+               "sysDashDotDot": (3, 1, 1, 1, 1, 1)}.get(name or "", ())  # fmt: skip
+    return tuple(p * width for p in pattern)
+
+
+def _rect(
+    left: float, top: float, width: float, height: float, inset: float = 0.0
+) -> tuple[PathCommand, ...]:
+    x0, y0, x1, y1 = left + inset, top + inset, left + width - inset, top + height - inset
+    return (
+        ("move", (x0, y0)),
+        ("line", (x1, y0)),
+        ("line", (x1, y1)),
+        ("line", (x0, y1)),
+        ("close", ()),
+    )
+
+
+def _segment(x0: float, y0: float, x1: float, y1: float) -> tuple[PathCommand, ...]:
+    return (("move", (x0, y0)), ("line", (x1, y1)))
+
+
+def _polyline(points: list[tuple[float, float]], smooth: bool) -> tuple[PathCommand, ...]:
+    path: list[PathCommand] = [("move", points[0])]
+    if not smooth or len(points) < 3:
+        path.extend(("line", p) for p in points[1:])
+        return tuple(path)
+    for k in range(len(points) - 1):  # a Catmull-Rom curve through the points, as Bézier steps
+        p0 = points[k - 1] if k > 0 else points[k]
+        p1, p2 = points[k], points[k + 1]
+        p3 = points[k + 2] if k + 2 < len(points) else p2
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6)
+        c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        path.append(("cubic", (*c1, *c2, *p2)))
+    return tuple(path)
+
+
+def _slice(cx: float, cy: float, r: float, start: float, sweep: float) -> tuple[PathCommand, ...]:
+    """A pie slice from ``start`` (radians clockwise from the top) through ``sweep``."""
+    path: list[PathCommand] = []
+    if sweep < 2 * math.pi - 1e-9:
+        path.append(("move", (cx, cy)))
+        path.append(("line", (cx + r * math.sin(start), cy - r * math.cos(start))))
+    else:
+        path.append(("move", (cx + r * math.sin(start), cy - r * math.cos(start))))
+    steps = max(1, math.ceil(sweep / (math.pi / 2)))
+    step = sweep / steps
+    k = 4 / 3 * math.tan(step / 4)
+    a = start
+    for _ in range(steps):
+        b = a + step
+        x0, y0 = cx + r * math.sin(a), cy - r * math.cos(a)
+        x1, y1 = cx + r * math.sin(b), cy - r * math.cos(b)
+        c1 = (x0 + k * r * math.cos(a), y0 + k * r * math.sin(a))
+        c2 = (x1 - k * r * math.cos(b), y1 - k * r * math.sin(b))
+        path.append(("cubic", (*c1, *c2, x1, y1)))
+        a = b
+    path.append(("close", ()))
+    return tuple(path)
+
+
+def _marker(symbol: str, x: float, y: float, size: float) -> tuple[PathCommand, ...]:
+    h = size / 2
+    if symbol == "circle" or symbol == "dot":
+        if symbol == "dot":
+            h = size / 4
+        k = 0.5523 * h
+        return (("move", (x + h, y)), ("cubic", (x + h, y + k, x + k, y + h, x, y + h)),
+                ("cubic", (x - k, y + h, x - h, y + k, x - h, y)),
+                ("cubic", (x - h, y - k, x - k, y - h, x, y - h)),
+                ("cubic", (x + k, y - h, x + h, y - k, x + h, y)), ("close", ()))  # fmt: skip
+    if symbol == "diamond":
+        return (
+            ("move", (x, y - h)),
+            ("line", (x + h, y)),
+            ("line", (x, y + h)),
+            ("line", (x - h, y)),
+            ("close", ()),
+        )
+    if symbol == "triangle":
+        return (
+            ("move", (x, y - h)),
+            ("line", (x + h, y + h)),
+            ("line", (x - h, y + h)),
+            ("close", ()),
+        )
+    if symbol == "x":
+        return (
+            ("move", (x - h, y - h)),
+            ("line", (x + h, y + h)),
+            ("move", (x - h, y + h)),
+            ("line", (x + h, y - h)),
+        )
+    if symbol == "plus":
+        return (
+            ("move", (x - h, y)),
+            ("line", (x + h, y)),
+            ("move", (x, y - h)),
+            ("line", (x, y + h)),
+        )
+    if symbol == "star":
+        return (("move", (x - h, y - h)), ("line", (x + h, y + h)),
+                ("move", (x - h, y + h)), ("line", (x + h, y - h)),
+                ("move", (x, y - h)), ("line", (x, y + h)))  # fmt: skip
+    if symbol == "dash":
+        return (("move", (x - h, y)), ("line", (x + h, y)))
+    return _rect(x - h, y - h, size, size)

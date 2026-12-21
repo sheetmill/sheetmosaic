@@ -62,6 +62,7 @@ from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
 from sheetmosaic._platform import PlatformLike, font_face, regional
 from sheetmosaic._platform import resolve as resolve_platform
+from sheetmosaic._read_charts import read_charts
 from sheetmosaic._read_comments import read_comments
 from sheetmosaic._read_conditional import read_conditional
 from sheetmosaic._read_controls import read_controls
@@ -540,6 +541,16 @@ class Book:
                 slicers, timelines = (
                     read_slicers(self._book, source, notes, self._context) if shown else ((), ())
                 )
+                charts = (
+                    read_charts(source, order, lambda other: self._data_sheet(source, other),
+                                self._shapes_theme, self._platform.name)
+                    if shown
+                    else ()
+                )  # fmt: skip
+                for chart in charts:
+                    if chart.reason is not None and not chart._hidden:
+                        notes.add("drawing.chart", "omitted", "not_implemented",
+                                  detail=chart.reason)  # fmt: skip
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
@@ -589,6 +600,7 @@ class Book:
             autofilters=autofilters,
             tables=tables,
             conditional_formats=conditional,
+            charts=charts,
             pictures=pictures,
             shapes=shapes,
             controls=controls,
