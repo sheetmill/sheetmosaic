@@ -23,7 +23,8 @@ with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut
 Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 points) and
 ``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
 or its own, each window captured: the labels Excel draws on a horizontal value axis) and
-``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it).
+``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it) and
+``radar_text`` (radar charts in several faces and sizes, each window captured).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -60,7 +61,9 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             "fonts_23", "writers_titled_column", "writers_titled_line", "area_0", "area_1",
             "doughnut_0", "radar_0", "radar_1", "radar_2", "stock_0", "stock_1",
             "scales_bar_large", *(f"horizontal_{t}" for t in ("e7", "e9", "e10", "e11", "e13",
-            "em7", "em9", "e9_own", "e11_own", "em9_own")))  # fmt: skip
+            "em7", "em9", "e9_own", "e11_own", "em9_own")),
+            *(f"turned_{k}" for k in (0, 3, 5, 6, 9)),
+            *(f"radar_text_{k}" for k in range(12)))  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -420,9 +423,26 @@ def _manual() -> list[Case]:
     return out
 
 
+def _radar_text() -> list[Case]:
+    """Radar charts whose labels' places the windows show: faces, sizes and category counts."""
+    rnd = random.Random(20261226)
+    out = []
+    for k in range(12):
+        count = (3, 4, 5, 6, 7, 8, 10, 12)[k % 8]
+        fonts = {
+            "category": (float(rnd.choice((8, 9, 10, 11, 12, 14))), FACES[k % len(FACES)]),
+            "value": (float(rnd.choice((8, 9, 10, 11, 12))), FACES[(k * 5 + 2) % len(FACES)]),
+        }
+        out.append(Case(f"radar_text_{k}", "radar_text", "radar",
+                        _table(rnd.choice((1, 2)), count),
+                        {"legend": "right", "width": rnd.choice((360, 420, 480)),
+                         "height": rnd.choice((260, 300))}, fonts))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
-          "horizontal", "manual")  # fmt: skip
+          "horizontal", "manual", "radar_text")  # fmt: skip
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -430,13 +450,14 @@ def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
-            *_label_bands(), *_horizontal(), *_manual()]  # fmt: skip
+            *_label_bands(), *_horizontal(), *_manual(), *_radar_text()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual")
+    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual",
+             "radar_text")  # fmt: skip
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -456,6 +477,7 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     out += [(f"charts_bands_{k // CHUNK}.xlsx", bands[k : k + CHUNK])
             for k in range(0, len(bands), CHUNK)]  # fmt: skip
     out.append(("charts_horizontal.xlsx", [c for c in found if c.group == "horizontal"]))
+    out.append(("charts_radar_text.xlsx", [c for c in found if c.group == "radar_text"]))
     placed = [c for c in found if c.group == "manual"]
     out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
             for k in range(0, len(placed), CHUNK)]  # fmt: skip
