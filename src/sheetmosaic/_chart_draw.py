@@ -51,6 +51,7 @@ class Resolved:
     parts: list[PathDraw] = field(default_factory=list)
     text: list[ChartText] = field(default_factory=list)
     codes: dict[str, str] = field(default_factory=dict)
+    layout: dict[str, object] = field(default_factory=dict)
 
 
 def resolve(
@@ -207,6 +208,8 @@ class _Drawer:
             x_format = self.axis_format(category_axis)
             x_text = rules.value_labels(*x_scale, x_format, self.platform)
         found = rules.layout(spec, value_text, x_text, self.platform)
+        out.layout.update(plot=found.plot, title=found.title, legend=found.legend,
+                          value_scale=value_scale, x_scale=x_scale)  # fmt: skip
         if not found.claimed:
             out.codes.setdefault(
                 "chart.labels", "category labels skipped or turned as not measured"
@@ -631,9 +634,20 @@ class _Drawer:
                         box = (left + min(u0, u1), top + height - at - bw, abs(u1 - u0), bw)
                     point_paint = self.point_paint(own, j, fill, s)
                     self.part(_rect(*box), point_paint, line)
+                    self.mark(f"s{s + 1}.p{j + 1}", box)
                     if show and label_settings is not None:
                         self.bar_label(
-                            x, data, label_settings, box, u0, u1, kind, stacked, drawn, fonts
+                            x,
+                            data,
+                            label_settings,
+                            box,
+                            u0,
+                            u1,
+                            kind,
+                            stacked,
+                            drawn,
+                            fonts,
+                            f"s{s + 1}.p{j + 1}.label",
                         )
                 continue
             # lines and points
@@ -660,15 +674,20 @@ class _Drawer:
                         m - (1 if self.chart_mid() else 0), 1
                     )
                 points.append((px, top + height - share(yv) * height))
+                self.mark(f"s{s + 1}.p{j + 1}", (px, points[-1][1], 0.0, 0.0))  # type: ignore[index]
             self.line_series(own, s, paint, points)
             if show and label_settings is not None:
-                for p, x in zip(points, data.values, strict=True):
+                for j, (p, x) in enumerate(zip(points, data.values, strict=True)):
                     if p is None or x is None:
                         continue
                     shown = self.label_format(label_settings, data)
                     text = rules.format_label(x, shown, self.platform)
                     position = label_settings.position or "r"
                     font, measured = drawn["label"], fonts["label"]
+                    w = rules.width(text, measured, self.platform) + 6
+                    h = rules.pitch(measured, self.platform) + 3
+                    left_edge = p[0] - w / 2 if position == "ctr" else p[0] + 5.5
+                    self.mark(f"s{s + 1}.p{j + 1}.label", (left_edge, p[1] - h / 2, w, h))
                     if position == "ctr":
                         self.say(
                             text, p[0], self.baseline(measured, p[1]), font, measured, "middle"
@@ -714,6 +733,7 @@ class _Drawer:
     def bar_label(
         self, value: float, data: Any, settings: xlio.ChartDataLabels, box: rules.Box, u0: float,
         u1: float, kind: str, stacked: bool, drawn: dict[str, Font], fonts: dict[str, rules.Font],
+        key: str = "",
     ) -> None:  # fmt: skip
         font, measured = drawn["label"], fonts["label"]
         text = rules.format_label(value, self.label_format(settings, data), self.platform)
@@ -736,7 +756,16 @@ class _Drawer:
         else:
             plot_left = left - min(u0, u1)
             x, y = plot_left + c, top + height / 2
+        self.mark(key, (x - w / 2, y - h / 2, w, h))
         self.say(text, x, self.baseline(measured, y), font, measured, "middle")
+
+    def mark(self, key: str, box: rules.Box) -> None:
+        """Record a point's or a data label's box in the chart area's points (Excel's report)."""
+        if key:
+            left, top, width, height = box
+            points = self.out.layout.setdefault("points", {})
+            assert isinstance(points, dict)
+            points[key] = (left - AREA_INSET, top - AREA_INSET, width, height)
 
     def line_series(
         self,

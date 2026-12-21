@@ -22,6 +22,12 @@
 --                              follow the first one, and read the active sheet and cell after
 --                              it; one record a property. For links into the workbook only: a
 --                              link to a URL or a file would open another application
+--   chart NAME SHEET SERIES POINTS
+--                              the layout of SHEET's first chart: its chart area, its plot area
+--                              (outside and inside), its title, its legend and its entries, each
+--                              axis's place and scale, and the box of each of the first POINTS
+--                              points of each of the first SERIES series and of its data label;
+--                              one record a part, "ERR" and the message where Excel has none
 -- Non-interactive: display alerts are off while a workbook opens, closes or saves, and restored
 -- on every exit path. Opens only the workbook it is given; uses no clipboard.
 on run argv
@@ -51,6 +57,8 @@ on run argv
 		return my readCells(item 2 of argv, items 3 thru -1 of argv)
 	else if request is "follow" then
 		return my followLink(item 2 of argv, item 3 of argv, item 4 of argv, item 5 of argv)
+	else if request is "chart" then
+		return my readChart(item 2 of argv, item 3 of argv, (item 4 of argv) as integer, (item 5 of argv) as integer)
 	end if
 	error "unknown request: " & request
 end run
@@ -343,3 +351,98 @@ on geometryPart(xlCell, partName)
 	end tell
 	return "ERR unknown partName"
 end geometryPart
+
+-- The layout of a sheet's first chart (request "chart"): one record a part, its key and its
+-- numbers joined by commas as Excel returns them.
+on readChart(xlName, sheetName, seriesCount, pointCount)
+	set us to character id 31
+	set rs to character id 30
+	set output to ""
+	tell application "Microsoft Excel"
+		set ch to chart of chart object 1 of worksheet sheetName of workbook xlName
+		set output to output & "object" & us & my boxOf(chart object 1 of worksheet sheetName of workbook xlName, false) & rs
+		set output to output & "area" & us & my boxOf(chart area object of ch, false) & rs
+		set output to output & "plot" & us & my boxOf(plot area object of ch, false) & rs
+		set output to output & "plot.inside" & us & my boxOf(plot area object of ch, true) & rs
+		set output to output & "title" & us & my boxOf(chart title of ch, false) & rs
+		set output to output & "legend" & us & my boxOf(legend object of ch, false) & rs
+		try
+			set entryCount to count of legend entries of legend object of ch
+		on error
+			set entryCount to 0
+		end try
+		repeat with k from 1 to entryCount
+			set output to output & "legend.entry" & k & us & my boxOf(legend entry k of legend object of ch, false) & rs
+		end repeat
+		repeat with axisKind in {"value", "category"}
+			try
+				if (axisKind as string) is "value" then
+					set ax to get axis ch axis type value axis
+				else
+					set ax to get axis ch axis type category axis
+				end if
+				set output to output & axisKind & us & my boxOf(ax, false) & rs
+				set output to output & axisKind & ".scale" & us & my scaleOf(ax) & rs
+			on error errText
+				set output to output & axisKind & us & "ERR " & errText & rs
+			end try
+		end repeat
+		repeat with s from 1 to seriesCount
+			repeat with j from 1 to pointCount
+				try
+					set pt to series point j of series s of ch
+					set output to output & "s" & s & ".p" & j & us & my boxOf(pt, false) & rs
+					try
+						if has data label of pt then
+							set output to output & "s" & s & ".p" & j & ".label" & us & my boxOf(data label object of pt, false) & rs
+						end if
+					end try
+				on error
+					exit repeat
+				end try
+			end repeat
+		end repeat
+	end tell
+	return output
+end readChart
+
+-- An object's left, top, width and height (inside ones for a plot area's inside box), or "ERR".
+on boxOf(target, inside)
+	set saved to AppleScript's text item delimiters
+	set AppleScript's text item delimiters to ","
+	tell application "Microsoft Excel"
+		try
+			if inside then
+				set found to {inside left of target, inside top of target, inside width of target, inside height of target}
+			else
+				set found to {left position of target, top of target, width of target, height of target}
+			end if
+			set answer to found as string
+		on error errText
+			set answer to "ERR " & errText
+		end try
+	end tell
+	set AppleScript's text item delimiters to saved
+	return answer
+end boxOf
+
+-- An axis's minimum, maximum, major unit and tick label spacing, or "ERR".
+on scaleOf(ax)
+	set saved to AppleScript's text item delimiters
+	set AppleScript's text item delimiters to ","
+	tell application "Microsoft Excel"
+		try
+			set found to {minimum scale of ax, maximum scale of ax, major unit of ax}
+			try
+				set end of found to tick label spacing of ax
+			on error
+				set end of found to ""
+			end try
+			set answer to found as string
+		on error errText
+			set answer to "ERR " & errText
+		end try
+	end tell
+	set AppleScript's text item delimiters to saved
+	return answer
+end scaleOf

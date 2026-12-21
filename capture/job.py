@@ -34,6 +34,9 @@ Groups:
   groups, read into ``tests/captures/windows/shrink_fonts.tsv`` (``text_steps``'s columns).
 - ``fit_text``: ``capture/fit_text.py``'s window (``text_style``'s group ``fit``), as
   ``line_budget`` is captured, read into ``tests/captures/windows/fit_text.tsv``.
+- ``charts``: ``capture/charts.py``'s committed workbooks (``tests/captures/charts/``), each
+  chart read (``read_chart``) and six charts' windows captured, read into
+  ``tests/captures/windows/charts.tsv`` (the Mac suite's parts).
 - ``font_cut``: the suite ``font_cut``, a workbook a group (``font_cut_<group>.xlsx``, the
   theme groups' themes rewritten before the copy), at zoom 100, with the displayed font and its
   color read for every cell; Excel's standard font is in the result's header.
@@ -148,6 +151,7 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    charts,
     controls,
     drawing_layers,
     empty_styles,
@@ -216,6 +220,7 @@ GROUPS = {
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
+    "charts": ("charts",),
     "cf_bars": ("cf_bars",),
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
@@ -397,6 +402,9 @@ PURPOSES = {
     "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
+    "charts": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with "
+    "automatic layout (plot area, title, legend, axes and their scales, points and data labels), "
+    "read from its chart object model, and window pictures of six of them (suite charts)",
     "cf_scales": "sheetmosaic capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
@@ -1128,6 +1136,31 @@ def _cf_scales_workbook(files: Path) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def _read_charts(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+) -> list[Path]:
+    """``charts.tsv`` in the Mac suite's parts, from each ``read_chart``; a chart Excel did not read
+    is a part ``error`` with the step's message. The window pictures go to the build folder."""
+    rows: list[tuple[str, str, str]] = []
+    for workbook in outcome["workbooks"]:
+        for step in workbook.get("steps", []):
+            if step.get("op") != "read_chart":
+                continue
+            if step.get("status") != "ok":
+                message = re.sub(r"[\t\r\n]", " ", str(step.get("error")))[:300]
+                rows.append((step["id"], "error", f"ERR {message}"))
+                continue
+            rows.extend(charts.windows_rows(step["id"], step.get("result") or {}))
+    pictures = charts.BUILD_DIR / "windows"
+    pictures.mkdir(parents=True, exist_ok=True)
+    for png in result.rglob("*.png"):
+        shutil.copyfile(png, pictures / png.name)
+    _, lines = _job_lines("charts", outcome, manifest_doc, "read_chart (capture job)")
+    path = folder / "charts.tsv"
+    charts.write_parts(path, list(lines), rows)
+    return [path]
+
+
 def _read_cf_scales(
     outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
 ) -> list[Path]:
@@ -1655,6 +1688,11 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_stacking_workbook(files)]
     elif group == "cf_scales":
         books = [_cf_scales_workbook(files)]
+    elif group == "charts":
+        books = []
+        for name, part in charts.workbooks():
+            shutil.copyfile(charts.FILES / name, files / name)
+            books.append({"file": name, "steps": charts.windows_steps(name, part)})
     else:
         books = [_cells_workbook(files)]
     doc = manifest(group, job_id, books)
@@ -1845,6 +1883,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "cf_rules",
         "cf_stacking",
         "cf_scales",
+        "charts",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1868,6 +1907,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_stacking(outcome, manifest_doc, folder)
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
+        elif group == "charts":
+            written = _read_charts(outcome, manifest_doc, result, folder)
         else:
             if group == "smartart":
                 _keep_smartart(result)

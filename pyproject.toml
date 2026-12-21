@@ -59,6 +59,7 @@ dev = [
 capture = [
   "openpyxl>=3.1",
   "pdfminer-six>=20250506",
+  "xlcraft>=0.4",  # builds charts as Excel's Insert > Chart does (capture/charts.py)
 ]
 # Development only (tools/bundled_font.py): writes the bundled face's WOFF2 data once.
 fonts = [

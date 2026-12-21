@@ -113,3 +113,6 @@ class ChartDraw:
     height: float
     parts: tuple[PathDraw, ...] = ()
     text: tuple[ChartText, ...] = ()
+    _layout: dict[str, object] = field(default_factory=dict, repr=False, compare=False)
+    """The layout's boxes and scales, in points from the chart area's corner (``plot``,
+    ``title``, ``legend``, ``value_scale``, ``x_scale``), as Excel's object model reports them."""
