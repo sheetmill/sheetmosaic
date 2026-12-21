@@ -1,8 +1,8 @@
 # platform: windows
 # excel_build: 16.0.20527.20196
 # job: charts.job.json
-# job_id: sheetmosaic-20261221-122328-charts
-# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"charts_0.xlsx": {"bytes": 100962, "sha256": "7653f05c993b2d27dd5902fb11064ca4f63f3440b32816ef49b26ebcd4e4ce7a"}, "charts_1.xlsx": {"bytes": 100407, "sha256": "6485dda40d8bdc26e2d306a102a56c50b748a8a3111142fb2f2da31def57c764"}, "charts_2.xlsx": {"bytes": 104298, "sha256": "3891e62ed5bf9470a1b6db6cdc1526f0efdcc9ab78b17a3ad19810f43200c587"}, "charts_3.xlsx": {"bytes": 102312, "sha256": "25bdfc400043a17178f699276f88623ef693748f514c3f08498f2c986b2bc189"}, "charts_4.xlsx": {"bytes": 24386, "sha256": "d498b76f4c218004b1e28238fb87559447bb916ff423d2a581e11bea7bc4139b"}, "charts_bands_0.xlsx": {"bytes": 97597, "sha256": "e8ea29511dec05e053b5756bf5c5ee7c266c5b4797aa9079117268816901d1cc"}, "charts_ellipsis.xlsx": {"bytes": 52305, "sha256": "40022c5d05c0205837135218c92e5d5cbcbf497a7cedb024a1b0925ae8c15940"}, "charts_horizontal.xlsx": {"bytes": 42862, "sha256": "9632678a47515e48eff448847a4ee95752aa3e8f0f808910c34579f4f13e6a55"}, "charts_kinds_0.xlsx": {"bytes": 99621, "sha256": "91cfec0859b642e70fbda8e6cad003e810401953492341e1a4e9d38d86d89b8a"}, "charts_kinds_1.xlsx": {"bytes": 102261, "sha256": "606d46151800a47bd016352823289e36401be861fe28cd7322b0520f494fb0ab"}, "charts_kinds_2.xlsx": {"bytes": 13735, "sha256": "9fc86f86f8800deec93af3fbe9fd08197d51ee5ae7a849f432a8615e65a097d7"}, "charts_manual_0.xlsx": {"bytes": 101044, "sha256": "8cd1980ed4bce52a9f647b5f47b4176001342c624f8a6f8064edb9f2be731e48"}, "charts_manual_1.xlsx": {"bytes": 102330, "sha256": "55fd36c2d151e1d18100910a00caf72538f6e4db9a7258842c8827e4e53ad493"}, "charts_manual_2.xlsx": {"bytes": 102099, "sha256": "1f6d42e816b37e01ef771d7b30b9008e97fca08f1b05ba507bc800bd65fb4dbb"}, "charts_manual_3.xlsx": {"bytes": 9393, "sha256": "ad3283ade9438f7d5497e17befebf64a1ecc9a48391a4ddbf73f6a3be22e56f0"}, "charts_openpyxl.xlsx": {"bytes": 15031, "sha256": "ea476d75a29562c00f57cb6a1a17f1c937774fe612223a7afb85d527f5f97afd"}, "charts_openpyxl_titles.xlsx": {"bytes": 17546, "sha256": "fb01f7a4a53ba5a48a16bd5ae17ec49d78409028bf0b24d78ed91130a4f52089"}, "charts_radar_text.xlsx": {"bytes": 51410, "sha256": "ecaf0ca3d8dd3ea6deaa2d1432372172e08c7a54255032c68a5dc85f295aeb3e"}, "charts_titles_0.xlsx": {"bytes": 101110, "sha256": "db44969cac1651bb5915455bcad96f5cb4a141d1a8956185cf35a105977c8d4c"}, "charts_titles_1.xlsx": {"bytes": 63371, "sha256": "23546caa29549be179cbf0078fb42132603f7639605cbc675e1b05ed751f5a5a"}, "charts_xlsxwriter.xlsx": {"bytes": 17703, "sha256": "da023583e818dff21faf0c0d2c19e3cd4fe4e5711f9a8fc924f9587393a23a02"}}, "job_id": "sheetmosaic-20261221-122328-charts", "manifest_sha256": "7952a30fd786857e5ce989254d179d89ff15586bfbf895b6554a2e7098692ea1", "runner_version": "0.1.126"}
+# job_id: sheetmosaic-20261221-143531-charts
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"charts_0.xlsx": {"bytes": 100962, "sha256": "7653f05c993b2d27dd5902fb11064ca4f63f3440b32816ef49b26ebcd4e4ce7a"}, "charts_1.xlsx": {"bytes": 100407, "sha256": "6485dda40d8bdc26e2d306a102a56c50b748a8a3111142fb2f2da31def57c764"}, "charts_2.xlsx": {"bytes": 104298, "sha256": "3891e62ed5bf9470a1b6db6cdc1526f0efdcc9ab78b17a3ad19810f43200c587"}, "charts_3.xlsx": {"bytes": 102312, "sha256": "25bdfc400043a17178f699276f88623ef693748f514c3f08498f2c986b2bc189"}, "charts_4.xlsx": {"bytes": 24386, "sha256": "d498b76f4c218004b1e28238fb87559447bb916ff423d2a581e11bea7bc4139b"}, "charts_bands_0.xlsx": {"bytes": 97597, "sha256": "e8ea29511dec05e053b5756bf5c5ee7c266c5b4797aa9079117268816901d1cc"}, "charts_ellipsis.xlsx": {"bytes": 52305, "sha256": "40022c5d05c0205837135218c92e5d5cbcbf497a7cedb024a1b0925ae8c15940"}, "charts_horizontal.xlsx": {"bytes": 42862, "sha256": "9632678a47515e48eff448847a4ee95752aa3e8f0f808910c34579f4f13e6a55"}, "charts_kinds_0.xlsx": {"bytes": 99621, "sha256": "91cfec0859b642e70fbda8e6cad003e810401953492341e1a4e9d38d86d89b8a"}, "charts_kinds_1.xlsx": {"bytes": 102261, "sha256": "606d46151800a47bd016352823289e36401be861fe28cd7322b0520f494fb0ab"}, "charts_kinds_2.xlsx": {"bytes": 13735, "sha256": "9fc86f86f8800deec93af3fbe9fd08197d51ee5ae7a849f432a8615e65a097d7"}, "charts_manual_0.xlsx": {"bytes": 101044, "sha256": "8cd1980ed4bce52a9f647b5f47b4176001342c624f8a6f8064edb9f2be731e48"}, "charts_manual_1.xlsx": {"bytes": 102330, "sha256": "55fd36c2d151e1d18100910a00caf72538f6e4db9a7258842c8827e4e53ad493"}, "charts_manual_2.xlsx": {"bytes": 102099, "sha256": "1f6d42e816b37e01ef771d7b30b9008e97fca08f1b05ba507bc800bd65fb4dbb"}, "charts_manual_3.xlsx": {"bytes": 9393, "sha256": "ad3283ade9438f7d5497e17befebf64a1ecc9a48391a4ddbf73f6a3be22e56f0"}, "charts_openpyxl.xlsx": {"bytes": 15031, "sha256": "ea476d75a29562c00f57cb6a1a17f1c937774fe612223a7afb85d527f5f97afd"}, "charts_openpyxl_titles.xlsx": {"bytes": 17546, "sha256": "fb01f7a4a53ba5a48a16bd5ae17ec49d78409028bf0b24d78ed91130a4f52089"}, "charts_radar_held.xlsx": {"bytes": 52226, "sha256": "06a50ff3efab64c294601de0332aa8c1abeb66b154d771cc51f37e83d3fc20ce"}, "charts_radar_text.xlsx": {"bytes": 51410, "sha256": "ecaf0ca3d8dd3ea6deaa2d1432372172e08c7a54255032c68a5dc85f295aeb3e"}, "charts_titles_0.xlsx": {"bytes": 101110, "sha256": "db44969cac1651bb5915455bcad96f5cb4a141d1a8956185cf35a105977c8d4c"}, "charts_titles_1.xlsx": {"bytes": 63371, "sha256": "23546caa29549be179cbf0078fb42132603f7639605cbc675e1b05ed751f5a5a"}, "charts_xlsxwriter.xlsx": {"bytes": 17703, "sha256": "da023583e818dff21faf0c0d2c19e3cd4fe4e5711f9a8fc924f9587393a23a02"}}, "job_id": "sheetmosaic-20261221-143531-charts", "manifest_sha256": "9f38cb691b2239d16fd9f02c954cf435a75821350456b8dc20a0aadcd6c79fa8", "runner_version": "0.1.126"}
 # frame not found, not measured: writers_titled_column, writers_titled_line
 # method: Excel's window pictures of the suite charts, measured by capture/chart_ink.py; points from the chart frame's top-left
 case	text	role	face	size	spoke	left	right	top	bottom	bottom_half	last_bottom
@@ -655,3 +655,130 @@ ellipsis_3	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
 ellipsis_6	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
 ellipsis_6	100	value	Aptos Narrow	9.0		21.75	23.25	33.75	39.0	38.649	nan
 ellipsis_9	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
+radar_held_0	0	radar_value	Verdana	12.0		115.5	121.5	148.5	157.5	157.494	155.05
+radar_held_0	20	radar_value	Verdana	12.0		108.0	121.5	126.75	135.75	135.75	135.305
+radar_held_0	40	radar_value	Verdana	12.0		21.0	121.5	102.75	114.75	113.506	113.584
+radar_held_0	60	radar_value	Verdana	12.0		107.25	121.5	83.25	92.25	92.25	92.25
+radar_held_0	80	radar_value	Verdana	12.0		63.0	121.5	54.75	70.5	70.262	70.5
+radar_held_0	100	radar_value	Verdana	12.0		100.5	136.5	33.0	48.75	48.75	36.75
+radar_held_0	Q1	radar_category	Calibri	8.0	0.0	132.75	141.75	31.5	37.5	36.75	36.75
+radar_held_0	Q2	radar_category	Calibri	8.0	32.727	198.75	207.75	54.75	60.75	60.0	60.0
+radar_held_0	Q3	radar_category	Calibri	8.0	65.455	240.75	249.0	102.75	108.75	108.0	108.0
+radar_held_0	Q4	radar_category	Calibri	8.0	98.182	249.75	258.75	165.75	171.75	170.852	170.605
+radar_held_0	Q5	radar_category	Calibri	8.0	130.909	223.5	231.75	224.25	230.25	229.5	229.169
+radar_held_0	Q6	radar_category	Calibri	8.0	163.636	169.5	178.5	258.75	264.75	264.0	263.725
+radar_held_0	Q7	radar_category	Calibri	8.0	196.364	96.75	105.0	258.75	264.75	263.78	261.967
+radar_held_0	Q8	radar_category	Calibri	8.0	229.091	42.75	51.75	224.25	230.25	229.5	229.343
+radar_held_0	Q9	radar_category	Calibri	8.0	261.818	16.5	24.75	165.75	171.75	171.0	170.587
+radar_held_0	Q10	radar_category	Calibri	8.0	294.545	21.0	34.5	102.75	108.75	108.0	108.0
+radar_held_0	Q11	radar_category	Calibri	8.0	327.273	63.0	76.5	54.75	60.75	60.0	60.0
+radar_held_1	Q1	radar_category	Times New Roman	8.0	0.0	202.5	211.5	30.0	37.5	37.024	36.0
+radar_held_1	Q2	radar_category	Times New Roman	8.0	60.0	324.75	334.5	102.0	109.5	108.948	108.0
+radar_held_1	Q3	radar_category	Times New Roman	8.0	120.0	324.75	333.75	237.75	245.25	244.732	243.75
+radar_held_1	Q4	radar_category	Times New Roman	8.0	180.0	202.5	212.25	309.75	317.25	316.761	315.375
+radar_held_1	Q5	radar_category	Times New Roman	8.0	240.0	81.0	90.0	237.75	245.25	244.72	243.337
+radar_held_1	Q6	radar_category	Times New Roman	8.0	300.0	81.0	90.0	102.0	109.5	109.005	107.669
+radar_held_2	0	radar_value	Verdana	11.0		180.0	185.25	117.75	126.0	125.901	124.423
+radar_held_2	20	radar_value	Verdana	11.0		172.5	185.25	102.75	111.0	111.0	110.622
+radar_held_2	40	radar_value	Verdana	11.0		172.5	185.25	87.75	96.0	95.622	95.695
+radar_held_2	60	radar_value	Verdana	11.0		172.5	185.25	72.75	81.0	80.882	80.695
+radar_held_2	80	radar_value	Verdana	11.0		172.5	185.25	57.0	65.25	65.25	64.945
+radar_held_2	100	radar_value	Verdana	11.0		166.5	199.5	35.25	50.25	50.25	40.875
+radar_held_2	Q1	radar_category	Times New Roman	10.0	0.0	194.25	205.5	33.75	42.0	41.454	40.5
+radar_held_2	Q2	radar_category	Times New Roman	10.0	120.0	268.5	280.5	157.5	165.75	164.25	164.25
+radar_held_2	Q3	radar_category	Times New Roman	10.0	240.0	120.0	131.25	157.5	165.75	165.198	164.092
+radar_held_3	0	radar_value	Verdana	11.0		139.5	145.5	169.5	177.75	177.75	176.056
+radar_held_3	10	radar_value	Verdana	11.0		133.5	145.5	154.5	162.75	162.75	162.351
+radar_held_3	20	radar_value	Verdana	11.0		132.75	145.5	139.5	147.75	147.75	147.351
+radar_held_3	30	radar_value	Verdana	11.0		132.75	145.5	124.5	132.75	132.723	132.351
+radar_held_3	40	radar_value	Verdana	11.0		132.0	145.5	102.0	117.75	117.325	117.294
+radar_held_3	50	radar_value	Verdana	11.0		132.75	145.5	87.0	102.75	102.613	102.351
+radar_held_3	60	radar_value	Verdana	11.0		132.75	145.5	72.0	87.75	87.66	87.351
+radar_held_3	70	radar_value	Verdana	11.0		132.75	145.5	64.5	72.75	72.361	72.351
+radar_held_3	80	radar_value	Verdana	11.0		132.75	145.5	48.75	57.0	57.0	56.601
+radar_held_3	90	radar_value	Verdana	11.0		132.75	145.5	33.75	42.0	41.901	41.601
+radar_held_4	0	radar_value	Arial	12.0		158.25	163.5	147.75	156.75	156.75	155.015
+radar_held_4	20	radar_value	Arial	12.0		150.75	163.5	127.5	136.5	136.5	136.173
+radar_held_4	40	radar_value	Arial	12.0		70.5	163.5	100.5	115.5	115.131	115.131
+radar_held_4	60	radar_value	Arial	12.0		70.5	163.5	86.25	99.75	99.237	95.25
+radar_held_4	80	radar_value	Arial	12.0		151.5	163.5	66.0	75.0	75.0	74.725
+radar_held_4	100	radar_value	Arial	12.0		145.5	177.0	38.25	54.0	53.888	44.578
+radar_held_4	Q1	radar_category	Tahoma	12.0	0.0	161.25	183.75	33.75	46.5	44.467	42.75
+radar_held_4	Q2	radar_category	Tahoma	12.0	60.0	270.0	284.25	94.5	105.75	105.234	103.5
+radar_held_4	Q3	radar_category	Tahoma	12.0	120.0	270.0	284.25	201.75	213.0	212.532	210.75
+radar_held_4	Q4	radar_category	Tahoma	12.0	180.0	170.25	184.5	262.5	273.75	273.201	271.054
+radar_held_4	Q5	radar_category	Tahoma	12.0	240.0	70.5	84.0	201.75	213.0	212.509	210.25
+radar_held_4	Q6	radar_category	Tahoma	12.0	300.0	70.5	84.0	94.5	105.75	105.335	103.342
+radar_held_5	Q1	radar_category	Cambria	12.0	0.0	201.0	213.0	35.25	45.0	44.482	42.75
+radar_held_5	Q2	radar_category	Cambria	12.0	32.727	255.0	267.75	56.25	66.0	65.439	63.75
+radar_held_5	Q3	radar_category	Cambria	12.0	65.455	287.25	299.25	93.0	102.75	102.244	100.438
+radar_held_5	Q4	radar_category	Cambria	12.0	98.182	294.0	306.75	141.75	151.5	148.973	148.988
+radar_held_5	Q5	radar_category	Cambria	12.0	130.909	273.75	286.5	185.25	195.75	195.207	193.028
+radar_held_5	Q6	radar_category	Cambria	12.0	163.636	232.5	245.25	212.25	222.0	221.481	219.615
+radar_held_5	Q7	radar_category	Cambria	12.0	196.364	169.5	182.25	212.25	222.0	219.377	215.469
+radar_held_5	Q8	radar_category	Cambria	12.0	229.091	128.25	141.0	186.0	195.75	195.243	193.139
+radar_held_5	Q9	radar_category	Cambria	12.0	261.818	108.0	120.75	141.75	151.5	151.016	148.152
+radar_held_5	Q10	radar_category	Cambria	12.0	294.545	108.0	127.5	93.0	102.75	100.5	100.491
+radar_held_5	Q11	radar_category	Cambria	12.0	327.273	140.25	159.0	56.25	66.0	63.75	63.75
+radar_held_6	0	radar_value	Georgia	8.0		182.25	189.75	133.5	144.75	144.303	144.445
+radar_held_6	10	radar_value	Georgia	8.0		181.5	190.5	123.0	134.25	134.214	133.877
+radar_held_6	20	radar_value	Georgia	8.0		180.75	189.75	113.25	123.75	123.75	123.75
+radar_held_6	30	radar_value	Georgia	8.0		180.75	189.75	102.75	115.5	115.059	114.0
+radar_held_6	40	radar_value	Georgia	8.0		180.75	190.5	92.25	105.0	103.5	102.387
+radar_held_6	50	radar_value	Georgia	8.0		109.5	190.5	81.75	94.5	94.031	94.088
+radar_held_6	60	radar_value	Georgia	8.0		108.75	189.75	72.0	85.5	84.465	82.377
+radar_held_6	70	radar_value	Georgia	8.0		181.5	189.75	61.5	73.5	72.368	72.468
+radar_held_6	80	radar_value	Georgia	8.0		180.75	189.75	51.0	62.25	62.25	61.968
+radar_held_6	90	radar_value	Georgia	8.0		180.75	189.75	47.25	53.25	52.702	51.75
+radar_held_6	Q1	radar_category	Arial	12.0	0.0	192.75	205.5	32.25	42.0	41.25	40.895
+radar_held_6	Q2	radar_category	Arial	12.0	51.429	276.0	290.25	75.75	85.5	84.75	84.75
+radar_held_6	Q3	radar_category	Arial	12.0	102.857	294.75	309.0	157.5	167.25	166.5	166.5
+radar_held_6	Q4	radar_category	Arial	12.0	154.286	242.25	257.25	222.75	232.5	231.621	231.198
+radar_held_6	Q5	radar_category	Arial	12.0	205.714	142.5	157.5	222.75	232.5	231.75	231.447
+radar_held_6	Q6	radar_category	Arial	12.0	257.143	90.75	105.0	157.5	167.25	166.5	166.332
+radar_held_6	Q7	radar_category	Arial	12.0	308.571	108.75	123.75	75.75	85.5	84.529	79.047
+radar_held_7	0	radar_value	Arial	11.0		182.25	187.5	117.0	125.25	125.25	123.483
+radar_held_7	20	radar_value	Arial	11.0		175.5	187.5	99.75	108.0	108.0	107.622
+radar_held_7	40	radar_value	Arial	11.0		175.5	187.5	83.25	91.5	91.111	91.223
+radar_held_7	60	radar_value	Arial	11.0		175.5	187.5	66.0	74.25	74.25	73.973
+radar_held_7	80	radar_value	Arial	11.0		176.25	187.5	49.5	57.75	57.75	57.473
+radar_held_7	100	radar_value	Arial	11.0		170.25	187.5	32.25	40.5	40.5	40.5
+radar_held_8	0	radar_value	Aptos Narrow	12.0		120.0	147.0	109.5	125.25	124.722	125.25
+radar_held_8	20	radar_value	Aptos Narrow	12.0		120.0	147.0	94.5	111.75	110.25	110.109
+radar_held_8	40	radar_value	Aptos Narrow	12.0		122.25	152.25	79.5	98.25	94.791	94.162
+radar_held_8	60	radar_value	Aptos Narrow	12.0		87.75	147.0	63.75	80.25	80.027	80.227
+radar_held_8	80	radar_value	Aptos Narrow	12.0		130.5	147.0	48.75	64.5	64.175	64.5
+radar_held_8	100	radar_value	Aptos Narrow	12.0		130.5	159.0	33.75	49.5	49.5	39.0
+radar_held_8	Q1	radar_category	Calibri	9.0	0.0	155.25	165.0	33.0	39.75	39.0	39.0
+radar_held_8	Q2	radar_category	Calibri	9.0	51.429	222.0	231.75	69.0	75.75	75.0	75.0
+radar_held_8	Q3	radar_category	Calibri	9.0	102.857	237.75	246.75	135.75	142.5	141.75	141.475
+radar_held_8	Q4	radar_category	Calibri	9.0	154.286	186.75	204.75	165.0	195.75	194.837	193.5
+radar_held_8	Q5	radar_category	Calibri	9.0	205.714	115.5	125.25	189.0	195.75	195.0	194.742
+radar_held_8	Q6	radar_category	Calibri	9.0	257.143	72.75	82.5	135.75	142.5	141.75	141.419
+radar_held_8	Q7	radar_category	Calibri	9.0	308.571	87.75	97.5	69.0	75.75	74.797	72.967
+radar_held_9	Q1	radar_category	Georgia	11.0	0.0	194.25	206.25	31.5	42.0	41.49	39.75
+radar_held_9	Q2	radar_category	Georgia	11.0	72.0	304.5	318.0	114.0	124.5	124.016	122.25
+radar_held_9	Q3	radar_category	Georgia	11.0	144.0	264.75	278.25	236.25	246.75	246.75	246.445
+radar_held_9	Q4	radar_category	Georgia	11.0	216.0	121.5	135.75	236.25	246.75	246.307	246.203
+radar_held_9	Q5	radar_category	Georgia	11.0	288.0	82.5	96.0	114.0	124.5	124.45	124.008
+radar_held_10	0	radar_value	Cambria	9.0		139.5	150.0	144.0	156.0	155.565	155.697
+radar_held_10	10	radar_value	Cambria	9.0		127.5	150.0	138.75	144.75	144.75	144.584
+radar_held_10	20	radar_value	Cambria	9.0		51.75	150.0	120.75	132.75	132.67	132.75
+radar_held_10	30	radar_value	Cambria	9.0		51.75	150.0	115.5	123.75	123.288	121.5
+radar_held_10	40	radar_value	Cambria	9.0		140.25	150.0	103.5	109.5	109.174	108.562
+radar_held_10	50	radar_value	Cambria	9.0		140.25	150.0	92.25	98.25	98.169	97.805
+radar_held_10	60	radar_value	Cambria	9.0		140.25	150.0	80.25	86.25	86.192	85.805
+radar_held_10	70	radar_value	Cambria	9.0		141.0	150.0	63.0	75.0	74.609	74.555
+radar_held_10	80	radar_value	Cambria	9.0		140.25	150.0	57.75	63.75	63.661	63.305
+radar_held_10	90	radar_value	Cambria	9.0		140.25	159.0	39.75	51.75	51.442	41.546
+radar_held_10	Q1	radar_category	Verdana	11.0	0.0	153.0	167.25	33.0	43.5	42.963	41.25
+radar_held_10	Q2	radar_category	Verdana	11.0	72.0	263.25	278.25	115.5	126.0	125.476	123.75
+radar_held_10	Q3	radar_category	Verdana	11.0	144.0	224.25	239.25	236.25	246.75	246.28	244.462
+radar_held_10	Q4	radar_category	Verdana	11.0	216.0	81.0	96.75	236.25	246.75	246.257	244.082
+radar_held_10	Q5	radar_category	Verdana	11.0	288.0	42.0	57.0	115.5	126.0	125.45	123.364
+radar_held_11	0	radar_value	Calibri	9.0		147.0	150.75	118.5	124.5	124.5	122.903
+radar_held_11	20	radar_value	Calibri	9.0		142.5	150.75	101.25	107.25	107.25	106.875
+radar_held_11	40	radar_value	Calibri	9.0		131.25	151.5	83.25	90.75	90.332	90.75
+radar_held_11	60	radar_value	Calibri	9.0		142.5	150.75	67.5	73.5	73.5	73.125
+radar_held_11	80	radar_value	Calibri	9.0		141.75	150.75	51.0	57.0	57.0	56.672
+radar_held_11	100	radar_value	Calibri	9.0		138.0	150.75	33.75	39.75	39.75	39.475
