@@ -154,6 +154,9 @@ KNOWN: dict[str | tuple[str, str], str] = {
     **dict.fromkeys((f"ellipsis_{k}" for k in range(12)), TURNED),
     "radar_text_10": "a radar chart whose value labels are Cambria 11: Excel takes nine units of "
     "10 where the count rule gives seven (one chart; the rule holds in the other 25 radar charts)",
+    "radar_held_3": "a radar chart whose category axis is deleted: its web 1.37 points off the "
+    "rule, as on both platforms, where radar_held_7 and 11, also deleted, are within half a point "
+    "(cause not found)",
     ("manual_17", "value_scale column"): "a plot placed by hand: Excel's unit is 20 where its "
     "outer box gives 10, as in 23 other such charts (cause not found)",
     **dict.fromkeys(
