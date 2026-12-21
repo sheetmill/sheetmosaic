@@ -193,3 +193,11 @@ def test_a_chart_style_s_own_palette_is_reported(tmp_path):
     assert "style 5" in _notices(_book(tmp_path, make))["chart.look"].message
     plain = _notices(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)))
     assert "chart.look" not in plain
+
+
+def test_chart_text_of_several_lines_is_measured_by_its_widest_line():
+    font = rules.Font("Aptos Narrow", 9.0)
+    assert rules.width("North\nSouth America", font, "windows") == rules.width(
+        "South America", font, "windows"
+    )
+    assert rules.width("a\tb", font, "windows") == rules.width("a b", font, "windows")

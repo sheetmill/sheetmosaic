@@ -54,8 +54,12 @@ class Font:
 def width(text: str, font: Font, platform: str, kern: bool = False) -> float:
     """``text``'s width as Excel's charts measure it: kerned from 12 points where ``kern`` (titles).
 
-    A face or style xlformat has no kerning for is measured without it.
+    A face or style xlformat has no kerning for is measured without it. Text of several lines is
+    as wide as its widest line, a tab as a space (approximated).
     """
+    if "\n" in text or "\r" in text or "\t" in text:
+        lines = text.replace("\t", " ").replace("\r\n", "\n").replace("\r", "\n").split("\n")
+        return max(width(line, font, platform, kern) for line in lines)
     measured = xlformat.Font(font.face, font.size, font.bold, font.italic)
     if kern:
         try:
