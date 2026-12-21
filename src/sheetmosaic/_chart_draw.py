@@ -1062,8 +1062,8 @@ class _Drawer:
             for k in range(1, count + 1):
                 ring = [at(radius * k / count, j) for j in range(m)]
                 self.part(_polyline([*ring, ring[0]], False), None, look)
-        if category_axis is not None and not category_axis.delete:
-            look = self.line(category_axis.format.line if category_axis.format else None, grid)
+        if category_axis is not None and category_axis.major_gridlines is not None:
+            look = self.line(category_axis.major_gridlines.line, grid)  # spokes: its gridlines
             for j in range(m):
                 self.part(_segment(cx, cy, *at(radius, j)), None, look)
         if value_axis is not None and not value_axis.delete and value_text:
