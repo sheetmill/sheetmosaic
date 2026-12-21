@@ -116,7 +116,7 @@ CSS = """\
 .sheetmosaic .sm-clip { position: absolute; overflow: hidden; }
 .sheetmosaic .sm-run {
   position: absolute; white-space: pre; line-height: 1;
-  font-kerning: none; font-variant-ligatures: none;
+  font-kerning: none; font-variant-ligatures: none; transform-origin: 0 0;
 }
 .sheetmosaic .sm-center { transform: translateX(-50%); }
 .sheetmosaic .sm-rule { position: absolute; height: 1px; background: currentColor; }

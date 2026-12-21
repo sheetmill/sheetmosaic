@@ -119,9 +119,12 @@ def _transform(run: TextRun, scale: float, baseline: float) -> list[str]:
         parts.append(f"scaleX({scale:.4f})")
     if not parts or parts == ["translateX(-50%)"]:
         return []
-    origin = "0px" if run.angle else {"left": "0", "right": "100%", "center": "50%"}[run.align]
-    y = _number(baseline) + "px" if run.angle else "0"
-    return [f"transform:{' '.join(parts)}", f"transform-origin:{origin} {y}"]
+    transform = f"transform:{' '.join(parts)}"
+    if run.angle:
+        return [transform, f"transform-origin:0px {_number(baseline)}px"]
+    if run.align == "left":  # the class's origin, 0 0
+        return [transform]
+    return [transform, f"transform-origin:{'100%' if run.align == 'right' else '50%'} 0"]
 
 
 def _quoted(name: str) -> str:

@@ -27,6 +27,10 @@ LABELS: dict[str, tuple[str, ...]] = {
     "src/sheetmosaic/_notices.py": (
         "97; that Excel draws the glyphs in that face is unverified). A substituted notice is for",
     ),
+    "src/sheetmosaic/_fit.py": (
+        "# metrics from the faces' hhea tables as macOS ships them (unverified on Windows' "
+        "browsers, which",
+    ),
     "src/sheetmosaic/_conditional_model.py": (
         "either end scaled with the size: both unverified (no capture in this repository yet).",
         "vertical alignment (``justify`` and ``distributed`` as ``top``, unverified: no capture "

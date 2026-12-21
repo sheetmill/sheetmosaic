@@ -106,7 +106,7 @@ def test_runs_are_scaled_to_excels_width(tmp_path):
         ws["A4"] = "\u6f22\u5b57"  # characters the bundled face lacks: drawn unfitted
 
     text = page(tmp_path, build, ref="A1:A4")
-    assert "transform:scaleX(1.0762);transform-origin:0 0" in tds(text)[0]
+    assert 'transform:scaleX(1.0762)">' in tds(text)[0]  # the class gives the origin, 0 0
     assert "letter-spacing" not in text
     arial = tds(text, 1)[0]
     assert "font:11pt 'Arial', 'Liberation Sans', Arimo, Helvetica, sans-serif" in arial
