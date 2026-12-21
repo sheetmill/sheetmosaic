@@ -341,6 +341,8 @@ class _Drawer:
                 step, unit, certain = int(stated), own, True
             else:
                 certain = False
+        elif axis is not None and axis.delete:  # no labels to make room for
+            step, unit, certain = 1, across.base, True
         if not certain:
             self.out.codes.setdefault("chart.scale", "a date axis's unit, near where Excel changes")
         self.ticks = across.ticks(step, unit)

@@ -173,6 +173,11 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "radar_held_3": "a radar chart whose category axis is deleted: its web 1.37 points off the "
     "rule, as on both platforms, where radar_held_7 and 11, also deleted, are within half a point "
     "(cause not found)",
+    **dict.fromkeys(
+        (("dates_held_19", "value_scale stock"), ("dates_held_19", "bars stock")),
+        "a stock chart whose unit is 20 where the count rule gives 10 (one of the suite's; cause "
+        "not found)",
+    ),
     ("manual_17", "value_scale column"): "a plot placed by hand: Excel's unit is 20 where its "
     "outer box gives 10, as in 23 other such charts (cause not found)",
     **dict.fromkeys(
@@ -200,7 +205,6 @@ NOT_DRAWN = {
     "dates_axis_blank": "a date axis over cells that are not all dates",
     "dates_axis_bounds": "a date axis with bounds of its own",
     "dates_axis_bounds_line": "a date axis with bounds of its own",
-    "dates_held_some_text": "a date axis over cells that are not all dates",
 }  # fmt: skip
 """Charts over dates that are not drawn (``drawing.chart``), and the reason reported."""
 

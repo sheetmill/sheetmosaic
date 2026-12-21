@@ -18,10 +18,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   sheet's charts (`Chart`: the kind drawn as a `ChartKind`, or why not, with each series' data
   from its cells as `ChartSeriesData`), `RenderedSheet.charts` the charts placed (`ChartDraw`,
   each line of its text a `ChartTextDraw`).
+- HTML draws date axes on column, line, area and stock charts: a slot for each day, month or year,
+  the major unit Excel works out or the file states, and its labels level, wrapped or turned, in
+  their cells' number format (the short date the platform's en-US one) or the axis's own. As in
+  Excel, a category axis over dates is a date axis unless the file says it is not, whichever kind
+  it writes (openpyxl's and XlsxWriter's charts over dates).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
-  `chart.labels` (category labels skipped, or turned as not measured; data labels on stacks of
+  `chart.labels` (category or date labels skipped, or turned as not measured; data labels on stacks of
   both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
-  radar chart's scale over narrow data) and `chart.look` (gradients drawn solid, Excel's own
+  radar chart's scale over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients drawn solid, Excel's own
   markers, a face not measured, a chart style's palette, up-down bars, a legend placed by hand).
 - HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
   width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure
@@ -41,7 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `drawing.chart` now reports only the charts HTML does not draw (another kind, a plot area
-  placed by offsets, a date axis and the other features listed in ARCHITECTURE §4.27), each with its
+  placed by offsets, a date axis of a bar chart and the other features listed in ARCHITECTURE §4.27), each with its
   reason; before, every chart.
 - In a file Excel did not save, a formula calling a function no Excel has (an add-in's
   `_xll.` name, say) shows `#NAME?` on opening, as Excel computes it, where before the cell kept

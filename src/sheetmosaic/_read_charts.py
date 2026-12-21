@@ -164,13 +164,14 @@ def _dates(
     """A date axis's dates, and why the chart is not drawn, else ``None``.
 
     Excel works an automatic axis's type (``c:auto``) out from its cells, whichever type the
-    file writes: numbers in a format that shows a date make a date axis, anything else a text
-    axis (suite ``charts``, ``dates_axis_text_*`` and ``dates_axis_names``).
+    file writes, and so where it states neither: numbers in a format that shows a date make a
+    date axis, any text among them a text axis (suite ``charts``, ``dates_axis_text_*``,
+    ``dates_held_openpyxl_*`` and ``dates_held_some_text``).
     """
     axis = next((a for a in chart.axes if a.type in ("dateAx", "catAx")), None)
     if axis is None or kind not in ("column", "bar", *LINE_LIKE):
         return None, None
-    if axis.type == "catAx" and not axis.auto:
+    if axis.type == "catAx" and axis.auto is False:
         return None, None
     group = chart.groups[0]
     first = min(group.series, key=lambda s: (s.order is None, s.order or 0), default=None)
@@ -178,7 +179,9 @@ def _dates(
     cells = _cells(data, sheet_values)
     values: list[Any]
     code = None
+    text = False
     if cells is not None:
+        text = any(c is not None and isinstance(c.value, str | bool) for c in cells)
         values = [
             c.value if c is not None and c.type == "n" and not isinstance(c.value, bool) else None
             for c in cells
@@ -192,7 +195,7 @@ def _dates(
         code = cache.format_code if isinstance(cache, xlio.NumCache) else None
     if not any(isinstance(v, int | float) for v in values):
         return None, None if axis.auto is not False else "a date axis over no dates"
-    if axis.auto is not False and not shows_date(code or "General"):
+    if axis.auto is not False and (text or not shows_date(code or "General")):
         return None, None
     if any(not isinstance(v, int | float) or date_of(v, date1904) is None for v in values):
         return None, "a date axis over cells that are not all dates"
@@ -200,7 +203,7 @@ def _dates(
         return None, "a date axis of a bar chart"
     if axis.num_fmt is not None and not axis.source_linked:
         code = axis.num_fmt
-    elif code in (None, "General", _SHORT_DATE):
+    elif code in (None, _SHORT_DATE):
         # a cache names the short date as Windows' en-US writes it, whatever shows the chart
         code = xlformat.builtin_format(14, platform=platform)
     return (

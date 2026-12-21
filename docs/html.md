@@ -181,13 +181,13 @@ a shape's outline, fill, line, text, shadow, glow and reflection, a control in t
 shows on opening, a slicer's buttons and a timeline's period blocks in their style. Sparklines
 are one SVG under the drawn objects (`sm-sparklines`).
 
-Charts of five kinds (column, bar, line, pie and scatter) with Excel's automatic layout are drawn
-in the same layer and z-order, as inline SVG in their box (`sm-chart`): the chart and plot areas,
+Charts of nine kinds (column, bar, line, pie, scatter, area, doughnut, radar and stock) are drawn,
+with Excel's automatic layout or as placed by hand, over categories or on a date axis, in the same layer and z-order, as inline SVG in their box (`sm-chart`): the chart and plot areas,
 the scales Excel works out, gridlines, axes and their labels, bars, lines, markers, slices, the
 title, the legend and data labels, in the looks the file states or Excel's own. Each line of a
 chart's text is drawn in the face the fitting rule chooses and fitted to Excel's width
 (`textLength`), whatever the face. A chart of another kind, or with a feature whose layout was not
-measured (a date axis, trendlines, a plot area placed by offsets, among others), is not drawn and
+measured (secondary axes, trendlines, a plot area placed by offsets, among others), is not drawn and
 is reported with its reason (`drawing.chart`); other outputs draw no chart and report the count
 (`chart`).
 

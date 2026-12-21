@@ -2625,14 +2625,15 @@ its series' data and its categories, and the reason it is not drawn, if any. Exc
 series' cells, so its values and names come from the cells its references name (on any
 worksheet of the book) and from the series' cache only where the reference cannot be read; the
 category labels come from the cache, which holds them as Excel formatted them, else from the
-cells. X values of text are plotted at 1, 2, 3 and so on. Of an `mc:AlternateContent` frame Excel
+cells, a number written in the axis's own number format, else its cell's; so is a series' name. X values of text are plotted at 1, 2, 3 and so on. Of an `mc:AlternateContent` frame Excel
 shows the first branch, so a `Fallback`'s chart is left out.
 
 Drawn: column, bar, line, pie, scatter, area, doughnut, radar and stock charts of one chart
 group, with Excel's automatic layout. Not drawn, and reported with its reason (`drawing.chart`):
 another kind (bubble, surface, the 3-D kinds, a pie of a pie) or several chart
 groups, Excel 2016's newer kinds, a pivot chart, a plot area placed by offsets (manual layout's
-`factor` mode) or a radar chart's placed by hand, a data label placed by hand, a legend in a corner, secondary axes, a date axis, a
+`factor` mode) or a radar chart's placed by hand, a data label placed by hand, a legend in a corner, secondary axes, a date axis of a bar
+chart, with bounds of its own or over cells that are not all dates, a
 logarithmic or reversed axis, an axis crossing elsewhere than at zero, axis labels
 set low or high, a data table, drop lines, high-low lines and up-down bars but on a stock chart,
 trendlines, error bars, multi-level categories, data labels other than values, and data labels
@@ -2643,11 +2644,11 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 357 charts in `tests/captures/charts/`, read on
+model: the suite `charts` (`capture/charts.py`, 721 charts in `tests/captures/charts/`, read on
 Windows by the capture job and on the Mac by its scripting) holds every box within half a point
 and every scale exactly but for six charts whose long category labels Excel cuts with an
-ellipsis, one radar chart's scale, one radar chart's web (its category axis deleted) and one
-scale of a plot placed by hand
+ellipsis, one radar chart's scale, one radar chart's web (its category axis deleted), the scale
+of one plot placed by hand and of one stock chart, and charts over dates that are reported
 (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
@@ -2696,6 +2697,43 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   a length fitted on the twelve `ellipsis_*` charts from their height and font size missed four of
   the five `turned_*` charts Excel cuts, held out; and its 45-degree left edge measures the first
   label without the ellipsis. Such charts are drawn with the band of the widest word.
+
+Date axes (`_chart_dates`; column, line, area and stock charts; suite `charts`, `dates_*`,
+`dates_axis_*`, `dates_more_*` and `dates_held_*`). Excel works an automatic axis's type
+(`c:auto`, or no such element, as openpyxl writes) out from its cells, whether the file writes a
+`dateAx` or a `catAx`: numbers in a format that shows a date make a date axis, any text among them
+or another format a text axis. The axis has a slot for
+every base unit from its first date to its last, whether or not a date falls in it; each point
+stands in its date's slot, and lines and areas join their points by date. The base unit is the
+file's `baseTimeUnit`, else what the smallest gap between two dates gives: a year from 365 days, a
+month from 28, else a day. An axis of months runs from the first day of a month, one of years from
+a 1 January. Its labels stand every major unit from its first date; months over an axis of days
+keep the first date's day or, where they are shorter, their last. The major unit is the file's
+(`majorUnit`, `majorTimeUnit`), else the first of 1, 2, 7 and 14 days, 1 to 12 months and any
+number of years whose labels, set upright, fit the plot's width before they move its edges, each
+taking `1.2 H`, a last part of a step counting as a label. Over an axis of days, 7 and 14 days are
+taken only where a month of 31 days holds two labels level, `2 x 1.2` times the widest word of the
+labels, and 2 months or more only where a year does. A unit near those limits, and three months
+and more over an axis of days, are reported (`chart.scale`).
+
+Date labels take 1.2 times the room a text axis's take, each its even share of the plot's width:
+level where the first label's width fits so, wrapped where its widest word does, else at 45 degrees
+where `1.2 H` times the square root of 2 fits, else at 90. Between the categories' slots
+(`crossBetween` `between`) only labels at 45 degrees move an edge: the left one is at least
+`w1 / sqrt 2 - s / 2 + 7`, and the right one moves in by `H / sqrt 2 - s / 2` where that is more
+than nothing (`s` the plot's right edge plus 5, over the slots). With the categories at the plot's
+edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
+`w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
+by `H / sqrt 2` and by nothing. Turned labels deeper than 0.3 of the chart area's height, which
+Excel was seen to cut, labels wrapped on three lines, and labels on more than 80 slots near the
+room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand whose date labels
+are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
+each labeled slot and at the axis's end.
+
+A label linked to its source is written in its cell's number format; number format 14, the
+system's short date, is the platform's en-US one (`m/d/yyyy` on Windows, `m/d/yy` on the Mac).
+Excel takes the short date from the regional settings of the system it runs on; sheetmosaic reads
+no such setting.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the

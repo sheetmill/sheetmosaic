@@ -141,8 +141,26 @@ def test_a_date_axis_with_bounds_of_its_own_is_not_drawn(tmp_path):
     assert chart.reason == "a date axis with bounds of its own"
 
 
+@pytest.mark.parametrize("auto", ["", '<auto val="1"/>', '<auto val="0"/>'])
+def test_a_text_axis_over_dates_is_a_date_axis_unless_it_says_not(tmp_path, auto):
+    def edit(text):
+        text = re.sub("(</?)dateAx>", r"\1catAx>", text)
+        return re.sub('<auto val="[^"]*"/>', "", text).replace("</catAx>", auto + "</catAx>")
+
+    chart, drawn, _ = _drawn(_book(tmp_path, DAYS, edit=edit))
+    assert chart.reason is None
+    assert (drawn._layout.get("date_scale") is None) == ("0" in auto)
+
+
+def test_text_among_the_dates_makes_a_text_axis(tmp_path):
+    chart, drawn, _ = _drawn(_book(tmp_path, [DAYS[0], "later", DAYS[2]]))
+    assert chart.reason is None
+    assert "later" in [t.text for t in drawn.text]
+    assert "date_scale" not in drawn._layout
+
+
 def test_cells_that_are_not_all_dates_are_not_drawn(tmp_path):
-    chart, _, _ = _drawn(_book(tmp_path, [DAYS[0], "later", DAYS[2]]))
+    chart, _, _ = _drawn(_book(tmp_path, [DAYS[0], None, DAYS[2]]))
     assert chart.reason == "a date axis over cells that are not all dates"
     chart, _, _ = _drawn(_book(tmp_path, [DAYS[0], -5, DAYS[2]]))
     assert chart.reason == "a date axis over cells that are not all dates"
