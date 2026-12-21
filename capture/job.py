@@ -32,6 +32,8 @@ Groups:
   for every cell; the gray is measured on D1.
 - ``shrink_fonts``: ``text_steps``'s group of that name alone, as ``text_steps`` captures its
   groups, read into ``tests/captures/windows/shrink_fonts.tsv`` (``text_steps``'s columns).
+- ``fit_text``: ``capture/fit_text.py``'s window (``text_style``'s group ``fit``), as
+  ``line_budget`` is captured, read into ``tests/captures/windows/fit_text.tsv``.
 - ``font_cut``: the suite ``font_cut``, a workbook a group (``font_cut_<group>.xlsx``, the
   theme groups' themes rewritten before the copy), at zoom 100, with the displayed font and its
   color read for every cell; Excel's standard font is in the result's header.
@@ -150,6 +152,7 @@ from capture import (
     drawing_layers,
     empty_styles,
     fills,
+    fit_text,
     font_cut,
     group_nesting,
     merge_rows,
@@ -197,6 +200,7 @@ GROUPS = {
     "text_style": ("text_style",),
     "shrink_fonts": ("shrink_fonts",),
     "line_budget": ("line_budget",),
+    "fit_text": ("fit_text",),
     "row_labels": ("row_labels",),
     "stored_rows": ("stored_rows",),
     "refit_rows": ("refit_rows",),
@@ -298,6 +302,9 @@ PURPOSES = {
     "line_budget": "sheetmosaic capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
+    "fit_text": "sheetmosaic capture group fit_text: a window picture at zoom 100 of a budget "
+    "table in Aptos Narrow, notes in Times New Roman wrapped, and Calibri text with accents and "
+    "Greek letters (suite fit_text, text_style's group fit)",
     "cf_package": "sheetmosaic capture group cf_package: a window picture at zoom 100 of "
     "conditional formats in Excel 2010's extension under other spellings of its URI and of a "
     "rule's id (suite cf_package)",
@@ -938,6 +945,7 @@ WINDOWS_OF = {
         _text_style_window(group) for group in text_style.GROUPS if group != "line_budget"
     ),
     "line_budget": (_text_style_window("line_budget", "line_budget"),),
+    "fit_text": (_text_style_window(fit_text.GROUP, "fit_text"),),
     "row_labels": (
         Window(
             "row_labels",
