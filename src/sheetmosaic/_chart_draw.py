@@ -454,18 +454,6 @@ class _Drawer:
         ends = (min(0.0, low), max(0.0, high)) if percent else None
         value_scale = self.scale_of(value_axis, low, high, vertical, room, self.kind == "bar",
                                     below, ends, spec.fonts["value"])  # fmt: skip
-        if spec.placed_plot is not None and self.kind != "scatter":
-            # a plot placed by hand: the counts from the box round its labels, which the
-            # automatic scale's labels size
-            chars = self.chars(value_axis, self.kind == "bar")
-            labels = rules.value_labels(*value_scale, value_format, self.platform, chars)
-            outer = rules.outer_box(spec, labels, self.platform)
-            if outer is not None:
-                h_value = rules.height(spec.fonts["value"], self.platform)
-                vertical = max(1, min(10, math.floor(outer[3] / h_value) - 2))
-                value_scale = self.scale_of(value_axis, low, high, vertical, outer[2],
-                                            self.kind == "bar", below, ends,
-                                            spec.fonts["value"])  # fmt: skip
         x_scale = None
         if self.kind == "scatter":
             xs = [x for s in self.chart.series for x in (s.x_values or _ordinals(s.values))
@@ -473,6 +461,25 @@ class _Drawer:
             x_low, x_high = (min(xs), max(xs)) if xs else (0.0, 0.0)
             x_scale = self.scale_of(category_axis, x_low, x_high, vertical, room, True, 0.05, None,
                                     spec.fonts["category"])  # fmt: skip
+        if spec.placed_plot is not None:
+            # a plot placed by hand: the counts from the box round its labels, which the
+            # automatic scales' labels size
+            chars = self.chars(value_axis, self.kind == "bar")
+            labels = rules.value_labels(*value_scale, value_format, self.platform, chars)
+            x_labels = (rules.value_labels(*x_scale, self.axis_format(category_axis),
+                                           self.platform, 11) if x_scale else [])  # fmt: skip
+            outer = rules.outer_box(spec, labels, self.platform, x_labels)
+            if outer is not None:
+                # a horizontal axis's room stops short of its last label's overhang
+                across = outer[2] - rules.label_room(spec, labels, self.platform, x_labels)[2]
+                h_value = rules.height(spec.fonts["value"], self.platform)
+                vertical = max(1, min(10, math.floor(outer[3] / h_value) - 2))
+                value_scale = self.scale_of(value_axis, low, high, vertical, across,
+                                            self.kind == "bar", below, ends,
+                                            spec.fonts["value"])  # fmt: skip
+                if x_scale is not None:
+                    x_scale = self.scale_of(category_axis, x_low, x_high, vertical, across,
+                                            True, 0.05, None, spec.fonts["category"])  # fmt: skip
         return value_scale, x_scale, value_format
 
     def chars(self, axis: xlio.ChartAxis | None, horizontal: bool) -> int:

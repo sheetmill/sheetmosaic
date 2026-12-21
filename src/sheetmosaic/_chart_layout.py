@@ -348,7 +348,7 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         legend = _moved(spec.placed_legend, legend, frame)
     if spec.placed_plot is None:
         return replace(found, title=title, legend=legend)
-    plot, labels, claimed = placed_plot(spec, value_text, platform)
+    plot, labels, claimed = placed_plot(spec, value_text, platform, x_text)
     return Layout(title, legend, plot, labels, claimed and found.claimed)
 
 
@@ -361,13 +361,14 @@ def _moved(placed: Placed, auto: Box, frame: tuple[float, float]) -> Box:
 
 
 def label_room(
-    spec: Spec, value_text: list[str], platform: str
+    spec: Spec, value_text: list[str], platform: str, x_text: list[str] | None = None
 ) -> tuple[float, float, float, float]:
     """The room a plot keeps between its inside box and the box round its labels.
 
     Left, top, right and bottom: the side labels' widest plus their gap plus 1.5; half the top
-    value label's line (but on a bar chart); on a bar chart half the last value label plus 6;
-    the band under the plot plus 1.5.
+    value label's line (but on a bar chart); on a bar chart half the last value label plus 6,
+    with categories at the plot's edges half the last category label plus 6; the band under the
+    plot plus 1.5.
     """
     fonts, kind = spec.fonts, spec.kind
     cats = list(spec.categories) if spec.category_shown else []
@@ -375,6 +376,8 @@ def label_room(
     side, under = ("category", "value") if kind == "bar" else ("value", "category")
     side_texts = cats if kind == "bar" else vals
     under_texts = vals if kind == "bar" else cats
+    if kind == "scatter":
+        under_texts = list(x_text or []) if spec.category_shown else []
     left = top = right = bottom = 0.0
     if side_texts:
         widest = max(width(t, fonts[side], platform) for t in side_texts)
@@ -385,11 +388,15 @@ def label_room(
         top = height(fonts["value"], platform) / 2
     if kind == "bar" and vals:
         right = width(vals[-1], fonts["value"], platform) / 2 + 6
+    if spec.mid and cats:  # categories at the plot's edges: the last label's half past it
+        right = width(cats[-1], fonts["category"], platform) / 2 + 6
+    if kind == "scatter" and under_texts:
+        right = width(under_texts[-1], fonts["category"], platform) / 2 + 6
     return left, top, right, bottom
 
 
 def placed_plot(
-    spec: Spec, value_text: list[str], platform: str
+    spec: Spec, value_text: list[str], platform: str, x_text: list[str] | None = None
 ) -> tuple[Box | None, Labels | None, bool]:
     """A plot placed by hand at an edge: its inside box, its category labels, and whether claimed.
 
@@ -404,9 +411,9 @@ def placed_plot(
         side = min(box[2], box[3])
         return (box[0] + (box[2] - side) / 2, box[1] + (box[3] - side) / 2, side, side), None, True
     if placed.inner:
-        inner = box
+        inner = (_clamped(spec, value_text, box[0], platform), box[1], box[2], box[3])
     else:
-        left, top, right, bottom = label_room(spec, value_text, platform)
+        left, top, right, bottom = label_room(spec, value_text, platform, x_text)
         inner = (box[0] + left, box[1] + top, box[2] - left - right, box[3] - top - bottom)
     if inner[2] <= 0 or inner[3] <= 0:
         return None, None, False
@@ -424,7 +431,9 @@ def placed_plot(
     return inner, labels, claimed
 
 
-def outer_box(spec: Spec, value_text: list[str], platform: str) -> Box | None:
+def outer_box(
+    spec: Spec, value_text: list[str], platform: str, x_text: list[str] | None = None
+) -> Box | None:
     """A plot placed by hand at an edge: the box round its labels, which its scale is taken from."""
     placed = spec.placed_plot
     if placed is None or spec.kind in ROUND:
@@ -432,8 +441,20 @@ def outer_box(spec: Spec, value_text: list[str], platform: str) -> Box | None:
     box = placed.box(spec.frame, (0.0, 0.0))
     if not placed.inner:
         return box
-    left, top, right, bottom = label_room(spec, value_text, platform)
-    return box[0] - left, box[1] - top, box[2] + left + right, box[3] + top + bottom
+    left, top, right, bottom = label_room(spec, value_text, platform, x_text)
+    x = _clamped(spec, value_text, box[0], platform)
+    return x - left, box[1] - top, box[2] + left + right, box[3] + top + bottom
+
+
+def _clamped(spec: Spec, value_text: list[str], left: float, platform: str) -> float:
+    """An inside box's left edge: moved right where its labels' room would pass the frame.
+
+    Measured on a column chart (``manual_42``); a bar chart's category labels' room by hand is
+    narrower than :func:`label_room` gives (``manual_32``), so it is left where the file puts it.
+    """
+    if spec.kind == "bar":
+        return left
+    return max(left, -4 + label_room(spec, value_text, platform)[0])
 
 
 def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: str) -> Layout:

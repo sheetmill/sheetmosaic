@@ -2631,8 +2631,8 @@ shows the first branch, so a `Fallback`'s chart is left out.
 Drawn: column, bar, line, pie, scatter, area, doughnut, radar and stock charts of one chart
 group, with Excel's automatic layout. Not drawn, and reported with its reason (`drawing.chart`):
 another kind (bubble, surface, the 3-D kinds, a pie of a pie) or several chart
-groups, Excel 2016's newer kinds, a pivot chart, manual layout of the plot area, title, legend or
-a data label, a legend in a corner, secondary axes, a date axis, a
+groups, Excel 2016's newer kinds, a pivot chart, a plot area placed by offsets (manual layout's
+`factor` mode) or a radar chart's placed by hand, a data label placed by hand, a legend in a corner, secondary axes, a date axis, a
 logarithmic or reversed axis, an axis crossing elsewhere than at zero, axis labels
 set low or high, a data table, drop lines, high-low lines and up-down bars but on a stock chart,
 trendlines, error bars, multi-level categories, data labels other than values, and data labels
@@ -2717,6 +2717,26 @@ right of a line's or scatter's point; it is the text plus 6 wide and the line pi
 in the font of the series' own labels where they have one; a centered label stays centered on a
 segment shorter than itself (`stacked_*_labeled`).
 Labels on stacks of both signs are reported (`chart.labels`).
+
+Manual layout (`manualLayout`; suite `charts`, `manual_*`: 76 charts of seven kinds in several
+sizes and fonts, every box of those drawn within half a point on both platforms). An element
+placed at an edge sits at its fractions of the frame, `(x W - 4, y H - 4)` in the chart area (`W`
+and `H` the frame), its size `w W` by `h H` or to its right and bottom edges (`edge` widths), or
+its automatic size where the file gives none; a title or legend placed by offsets sits `x W` and
+`y H` from its automatic place. Nothing else moves: a title or legend placed by hand leaves the
+plot where it would be with that element in its automatic place, and a plot placed by hand
+leaves the title and legend in theirs. A plot's box is its inside box (`layoutTarget` `inner`)
+or the box round its axis labels (`outer`); between the two Excel keeps the labels' room: the
+side labels' widest plus their gap plus 1.5 on the left, half the top value label's line on top
+(but on a bar chart), the band under the plot plus 1.5 at the bottom, and on the right half the
+last label plus 6 on a bar chart (its last value label), a scatter chart (its last X label) or
+one whose categories sit at the plot's edges; an inside box whose labels' room would pass the
+frame's left edge moves right (`manual_42`; not seen on a bar chart, whose category labels' room
+by hand is narrower: `manual_32`). The value scales are counted from the outer box: its height,
+and its width short of the right-hand room. A pie or doughnut is a square centered in its box.
+A legend placed by hand has its entries placed as not measured (`chart.look`). A plot placed by
+offsets keeps the file's size but sits from a base that eleven charts do not settle, so it is
+not drawn; one unit differs (`manual_17`: 20 where the outer box gives 10, the 23 others alike).
 
 Area, doughnut, radar and stock charts take the five kinds' rules for the title, the legend
 (area, stock and a filled radar keyed by boxes, other radars by lines), the room they leave and

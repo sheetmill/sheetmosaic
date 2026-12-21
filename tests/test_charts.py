@@ -243,3 +243,32 @@ def test_chart_text_of_several_lines_is_measured_by_its_widest_line():
         "South America", font, "windows"
     )
     assert rules.width("a\tb", font, "windows") == rules.width("a b", font, "windows")
+
+
+def test_a_plot_placed_by_hand_takes_the_frames_fractions(tmp_path):
+    from openpyxl.chart.layout import Layout, ManualLayout
+
+    def make(ws):
+        chart = _with_data(BarChart(), ws, ROWS)
+        chart.width, chart.height = 12.7, 7.62  # cm: 360 by 216 points
+        placed = ManualLayout(layoutTarget="inner", xMode="edge", yMode="edge", x=0.1, y=0.2,
+                              w=0.6, h=0.5)  # fmt: skip
+        chart.layout = Layout(placed)
+        return chart
+
+    (draw,) = sheetmosaic.read(_book(tmp_path, make)).layout("excel").charts
+    left, top, width, height = draw._layout["plot"]
+    assert (left, top) == pytest.approx((0.1 * 360 - 4, 0.2 * 216 - 4), abs=0.05)
+    assert (width, height) == pytest.approx((0.6 * 360, 0.5 * 216), abs=0.05)
+
+
+def test_a_plot_placed_by_offsets_is_reported_not_drawn(tmp_path):
+    from openpyxl.chart.layout import Layout, ManualLayout
+
+    def make(ws):
+        chart = _with_data(BarChart(), ws, ROWS)
+        chart.layout = Layout(ManualLayout(xMode="factor", yMode="factor", x=0.05, y=0))
+        return chart
+
+    (chart,) = sheetmosaic.read(_book(tmp_path, make)).charts
+    assert chart.reason == "manual layout of the plot area by offsets"

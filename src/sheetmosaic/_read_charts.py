@@ -91,8 +91,8 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
         return kind, "a pivot chart"
     plot = chart.plot_layout
     if plot is not None and plot.x is not None:
-        if kind in ("scatter", "radar"):
-            return kind, "manual layout of a scatter or radar chart's plot area"
+        if kind == "radar":
+            return kind, "manual layout of a radar chart's plot area"
         if plot.x_mode != "edge" or plot.y_mode != "edge":
             return kind, "manual layout of the plot area by offsets"
     if chart.legend and chart.legend_pos not in ("r", "l", "t", "b"):

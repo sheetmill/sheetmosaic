@@ -187,7 +187,7 @@ the scales Excel works out, gridlines, axes and their labels, bars, lines, marke
 title, the legend and data labels, in the looks the file states or Excel's own. Each line of a
 chart's text is drawn in the face the fitting rule chooses and fitted to Excel's width
 (`textLength`), whatever the face. A chart of another kind, or with a feature whose layout was not
-measured (manual layout, a date axis, trendlines, among others), is not drawn and
+measured (a date axis, trendlines, a plot area placed by offsets, among others), is not drawn and
 is reported with its reason (`drawing.chart`); other outputs draw no chart and report the count
 (`chart`).
 
