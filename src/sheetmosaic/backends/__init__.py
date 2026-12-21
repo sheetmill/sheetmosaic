@@ -284,7 +284,12 @@ def _laid_out(
 def _all_notices(rendered: RenderedSheet, backend: Backend) -> tuple[Notice, ...]:
     from sheetmosaic._census import declared_support, output_notices
 
-    return rendered.notices + output_notices(rendered, backend.name, declared_support(backend))
+    return rendered.notices + output_notices(
+        rendered,
+        backend.name,
+        declared_support(backend),
+        viewer_faces=getattr(backend, "fonts", None) == "none",
+    )
 
 
 __all__ = [

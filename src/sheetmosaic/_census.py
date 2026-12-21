@@ -41,12 +41,16 @@ class Presence:
 
 
 def census(
-    rendered: RenderedSheet, follows: Callable[[Hyperlink], bool] | None = None
+    rendered: RenderedSheet,
+    follows: Callable[[Hyperlink], bool] | None = None,
+    viewer_faces: bool = False,
 ) -> dict[str, Presence]:
     """What the laid-out sheet uses, by feature code, in registry order.
 
     ``follows`` tells the links to other places in the workbook that the output goes to (the
-    workbook page's links to its other sheets); they count as ``link.internal``.
+    workbook page's links to its other sheets); they count as ``link.internal``. With
+    ``viewer_faces`` the output leaves the faces the bundled face draws to the viewer's fonts
+    (HTML's ``fonts="none"``), so their text counts as ``font.unfitted`` too.
     """
     sheet = rendered.sheet
     normal = sheet.normal_font
@@ -111,20 +115,19 @@ def census(
             if style.indent:
                 add("align.indent", row, column)
 
-    # Text that the rule of §7.3 cannot fit to Excel's widths (a character whose width in the
-    # drawn face is not known), and text in the faces the bundled face draws: from the runs,
-    # which only excel mode lays out.
-    unfitted, bundled = set(), set()
+    # Text not fitted to Excel's widths (§7.3): a character whose width in the drawn face is not
+    # known, or, with viewer_faces, text the bundled face would draw. From the runs, which only
+    # excel mode lays out.
+    unfitted = set()
     for rendered_row in rendered.rows:
         for run in rendered_row.runs:
             parts = [(s.font, s.text) for s in run.spans] or [(run.font, run.text)]
-            if not all(_fit.fitted_text(t, f.name, f.bold, f.italic) for f, t in parts):
+            if not all(_fit.fitted_text(t, f.name, f.bold, f.italic) for f, t in parts) or (
+                viewer_faces and any(_fit.face(f.name).bundled for f, _ in parts)
+            ):
                 unfitted.add(run.source)
-            if any(_fit.face(f.name).bundled for f, _ in parts):
-                bundled.add(run.source)
-    for code, sources in (("font.spacing", unfitted), ("font.bundled", bundled)):
-        for row, column in sorted(sources):
-            add(code, row, column)
+    for row, column in sorted(unfitted):
+        add("font.unfitted", row, column)
 
     found: dict[str, Presence] = {}
     for code, cells in sets.items():
@@ -224,13 +227,14 @@ def output_notices(
     output: str,
     support: Mapping[str, Support] | None,
     follows: Callable[[Hyperlink], bool] | None = None,
+    viewer_faces: bool = False,
 ) -> tuple[Notice, ...]:
     """What ``output`` leaves out or approximates of what the sheet uses.
 
-    ``follows`` is as for :func:`census`.
+    ``follows`` and ``viewer_faces`` are as for :func:`census`.
     """
     notices = []
-    for code, presence in census(rendered, follows).items():
+    for code, presence in census(rendered, follows, viewer_faces).items():
         declared = support.get(code) if support is not None else None
         context: dict[str, str | int | float] = {}
         outcome: Outcome

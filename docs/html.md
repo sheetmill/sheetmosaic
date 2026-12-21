@@ -299,8 +299,8 @@ links its files under `font_url`, which `sheetmosaic.backends.html.font_files()`
 licence; `"none"` leaves it out and names the workbook's own faces, unfitted.
 `font_faces={"Calibri": "Inter, sans-serif"}` draws a workbook face in a family list of your own,
 or in a font file (a value ending in `.woff2`, `.woff`, `.ttf` or `.otf`), unfitted. Text the page
-cannot fit (a character the drawn face lacks) is reported with the notice `font.spacing`; with
-`fonts="none"`, the faces the bundled face would draw are reported with `font.bundled`.
+cannot fit (a character the drawn face lacks), and with `fonts="none"` the text the bundled face
+would draw, is reported with the notice `font.unfitted`.
 `sheetmosaic view --fonts` sets the same.
 
 ## Where the measurements come from

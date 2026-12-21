@@ -124,18 +124,15 @@ def html(
     """The HTML output (``excel`` mode)."""
     return {
         "font.name": SHOWN,
-        "font.spacing": _approx(
-            "drawn in its face's own widths, unfitted: a character's width in the drawn face is "
-            "not known, so the text can end short of or past where Excel ends it"
-        ),
-        "font.bundled": (
-            _approx(
-                "drawn in the viewer's fonts, unfitted (fonts='none'): the text can end short of "
-                "or past where Excel ends it",
-                "option",
+        "font.unfitted": _approx(
+            "drawn in its face's own widths: a character's width in the drawn face is not known"
+            + (
+                ", or the face is left to the viewer's fonts (fonts='none')"
+                if fonts == "none"
+                else ""
             )
-            if fonts == "none"
-            else SHOWN
+            + "; the text can end short of or past where Excel ends it",
+            "option" if fonts == "none" else "not_representable",
         ),
         "font.size": SHOWN,
         "font.bold": SHOWN,
@@ -251,8 +248,7 @@ def rich(
     terminal = _approx("in the terminal's colors")
     return {
         "font.name": _omit(),
-        "font.spacing": SHOWN,  # laid out in characters: no runs to space
-        "font.bundled": SHOWN,
+        "font.unfitted": SHOWN,  # laid out in characters: no runs to fit
         "font.size": _omit(),
         "font.bold": SHOWN,
         "font.italic": SHOWN,
@@ -294,8 +290,7 @@ def text(*, headings: bool, buttons: str = "static") -> dict[str, Support]:
     plain = _omit()
     return {
         "font.name": plain,
-        "font.spacing": SHOWN,  # laid out in characters: no runs to space
-        "font.bundled": SHOWN,
+        "font.unfitted": SHOWN,  # laid out in characters: no runs to fit
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,
@@ -338,8 +333,7 @@ def markdown(*, emphasis: bool, letters: bool, local_links: bool = False) -> dic
     emphasized = SHOWN if emphasis else _omit("option", "emphasis is off")
     return {
         "font.name": plain,
-        "font.spacing": SHOWN,  # laid out in characters: no runs to space
-        "font.bundled": SHOWN,
+        "font.unfitted": SHOWN,  # laid out in characters: no runs to fit
         "font.size": plain,
         "font.bold": emphasized,
         "font.italic": emphasized,
@@ -389,8 +383,7 @@ def delimited() -> dict[str, Support]:
     plain = _omit()
     return {
         "font.name": plain,
-        "font.spacing": SHOWN,  # laid out in characters: no runs to space
-        "font.bundled": SHOWN,
+        "font.unfitted": SHOWN,  # laid out in characters: no runs to fit
         "font.size": plain,
         "font.bold": plain,
         "font.italic": plain,

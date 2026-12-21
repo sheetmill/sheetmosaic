@@ -216,7 +216,8 @@ class HTMLBackend:
                 notices = merge(
                     n
                     for s in sheets
-                    for n in s.notices + output_notices(s, self.name, self.support)
+                    for n in s.notices
+                    + output_notices(s, self.name, self.support, viewer_faces=self.fonts == "none")
                 )
             write_notices(None, self, out, notices)
         if not self.fragment:

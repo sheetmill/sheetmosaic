@@ -346,7 +346,9 @@ def _sheet_notices(
     from sheetmosaic._census import output_notices
 
     own = tuple(n for n in rendered.notices if n.code != "sheet.tab_color")
-    return own + output_notices(rendered, backend.name, backend.support, follows)
+    return own + output_notices(
+        rendered, backend.name, backend.support, follows, viewer_faces=backend.fonts == "none"
+    )
 
 
 def _book_notices(book: Any, infos: tuple[SheetInfo, ...], drawn: list[str]) -> tuple[Notice, ...]:

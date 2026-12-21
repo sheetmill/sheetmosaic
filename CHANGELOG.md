@@ -20,9 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   text uses, `"link"` links its files under `font_url` (`backends.html.font_files()` gives them),
   `"none"` leaves it out and names the workbook's faces. `font_faces` maps a workbook face to a
   family list or a font file of the caller's. `sheetmosaic view --fonts`.
-- The notices `font.spacing` (approximated, HTML): text whose width in the face drawing it is not
-  known (a character the face lacks), drawn unfitted; and `font.bundled`: text in the faces the
-  bundled face draws, approximated only with `fonts="none"`.
+- The notice `font.unfitted` (approximated, HTML): text not fitted to Excel's widths, because a
+  character's width in the face drawing it is not known (a character the face lacks), or because
+  `fonts="none"` leaves the face to the viewer's fonts.
 
 ### Changed
 - The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for

@@ -3220,8 +3220,8 @@ points.
     the text selectable and copyable as it is.
   - **Unfitted:** a run with a character whose width in the drawn face is not known (outside the
     bundled face, or outside cp1252 for an own face) is drawn in its face's own widths and
-    reported as `font.spacing`; with `fonts="none"` the bundled face's faces are named as the
-    workbook names them and drawn unfitted (`font.bundled`, approximated); a face the caller maps
+    reported as `font.unfitted`; with `fonts="none"` the bundled face's faces are named as the
+    workbook names them, drawn unfitted and reported the same way; a face the caller maps
     (`font_faces`) is drawn unfitted, as the caller chose. A script could fit such runs in the
     viewer's fonts (about 1.5 KB and a width attribute a run, measuring with canvas `measureText`
     once fonts load); it is not built, and a page stays static. SVG text a run would fit any face

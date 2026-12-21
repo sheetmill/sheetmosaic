@@ -27,7 +27,9 @@ def write_notices(
 
     if notices is None:
         assert sheet is not None
-        notices = sheet.notices + output_notices(sheet, backend.name, backend.support)
+        notices = sheet.notices + output_notices(
+            sheet, backend.name, backend.support, viewer_faces=backend.fonts == "none"
+        )
     if not notices:
         return
     out.write(

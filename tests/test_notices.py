@@ -41,7 +41,7 @@ REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 # Registered codes the every-feature workbook cannot hold, each tested where it can arise.
 ELSEWHERE = {
-    "font.spacing": "only with a character the drawn face lacks; tests/test_notices.py",
+    "font.unfitted": "only with a character the drawn face lacks; tests/test_notices.py",
     "shape.text": "only with shape text measured approximately; tests/test_shape_text.py",
     "picture.converted": "only with a picture_converter; tests/test_pictures.py",
     "picture.converter_error": "only with a picture_converter; tests/test_pictures.py",
@@ -935,7 +935,7 @@ def test_text_the_rule_cannot_fit_is_reported_in_html(tmp_path):
     # Every run is drawn in a face whose widths are known and fitted to Excel's (§7.3): the bundled
     # face for Calibri and the faces viewers lack, its own face for Times New Roman and the faces
     # every system has. Only a character whose width in the drawn face is not known leaves a run
-    # unfitted (font.spacing), cell by cell, once however many lines it wraps to.
+    # unfitted (font.unfitted), cell by cell, once however many lines it wraps to.
     wb = openpyxl.Workbook()
     ws = wb.active
     ws["A1"] = "plain Calibri, café, \u03a9"
@@ -951,10 +951,14 @@ def test_text_the_rule_cannot_fit_is_reported_in_html(tmp_path):
     ws["A6"].alignment = Alignment(wrap_text=True)
     path = save(wb, tmp_path / "faces.xlsx")
     found = [n for n in sheetmosaic.notices(path, "html") if n.code.startswith("font.")]
-    assert [(n.code, n.outcome, n.count) for n in found] == [("font.spacing", "approximated", 2)]
+    assert [(n.code, n.outcome, n.count) for n in found] == [("font.unfitted", "approximated", 2)]
     assert found[0].cells == (sheetmosaic.CellRange.parse("A5:A6"),)
     # With the bundled face left out, its faces are drawn unfitted in the viewer's fonts.
     loose = sheetmosaic.render(path, HTMLBackend(fonts="none", notices=True), on_notice="ignore")
-    assert "text in faces drawn by the bundled face approximated in html (4 cells)" in loose
+    found = [
+        n for n in sheetmosaic.notices(path, HTMLBackend(fonts="none")) if n.code == "font.unfitted"
+    ]
+    assert [(n.count, n.reason) for n in found] == [(5, "option")]  # A1, A3 to A6: not A2
+    assert "text not fitted to Excel" in loose
     for name in ("text", "markdown", "csv"):
-        assert not {"font.spacing", "font.bundled"} & codes(sheetmosaic.notices(path, name))
+        assert "font.unfitted" not in codes(sheetmosaic.notices(path, name))
