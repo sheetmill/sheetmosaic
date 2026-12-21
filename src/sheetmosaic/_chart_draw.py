@@ -10,11 +10,13 @@ and text properties), else Excel's own look for a chart it inserts, which its fi
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Any
 
+import xlformat
 import xlio
 
+from sheetmosaic import _chart_dates as dates
 from sheetmosaic import _chart_layout as rules
 from sheetmosaic._chart_model import Chart, ChartTextDraw
 from sheetmosaic._model import Font
@@ -27,6 +29,11 @@ from sheetmosaic._shape_theme import fill as _resolve_fill
 
 AREA_INSET = 4.0
 """The chart area's layout starts 4 points inside the frame on each side (the object less 8)."""
+
+MAX_DATE_LABELS = 1000
+"""The most labels a date axis's stated unit may give it; past them the unit is Excel's own."""
+TICK = 4.0
+"""How far a date axis's tick marks reach outside it."""
 
 _TEXT = (("lumMod", "65000"), ("lumOff", "35000"))
 _LABEL_TEXT = (("lumMod", "75000"), ("lumOff", "25000"))
@@ -79,6 +86,16 @@ class _Drawer:
         self.kind: rules.Kind = chart.kind
         self.group = source.groups[0]
         self.styled = _has_text_properties(source)
+        self.dates: dates.DateAxis | None = None
+        self.places: tuple[int, ...] = ()
+        self.ticks: list[int] = []
+        if chart._dates is not None:
+            found = chart._dates
+            base = found.base or dates.base_unit(list(found.serials), found.date1904)
+            self.dates = dates.DateAxis(
+                min(found.serials), max(found.serials), base, found.date1904
+            )
+            self.places = tuple(self.dates.index(serial) for serial in found.serials)
 
     # Colors and fonts ------------------------------------------------------------------------
 
@@ -195,7 +212,7 @@ class _Drawer:
         spec = rules.Spec(
             self.w - 2 * AREA_INSET, self.h - 2 * AREA_INSET, kind, title, legend_side,
             tuple(names), self.line_key(), bool(source.legend_overlay),
-            self.chart.categories if kind != "scatter" else (),
+            self.category_texts() if kind != "scatter" else (),
             value_axis is not None and not value_axis.delete,
             category_axis is not None and not category_axis.delete, fonts,
             mid=self.chart_mid(),
@@ -226,6 +243,8 @@ class _Drawer:
             chars = self.chars(category_axis, True)
             x_text = rules.value_labels(*x_scale, x_format, self.platform)
             x_room = rules.value_labels(*x_scale, x_format, self.platform, chars)
+        if self.dates is not None:
+            spec = self.date_spec(spec, value_room, category_axis)
         found = rules.layout(spec, value_room, x_room, self.platform)
         out.layout.update(side_title=found.side_title, under_title=found.under_title)
         out.layout.update(plot=found.plot, title=found.title, legend=found.legend,
@@ -282,6 +301,62 @@ class _Drawer:
             self.series(plot, value_scale, x_scale, drawn, fonts)
         if found.legend is not None:
             self.legend(found.legend, names, keys, drawn["legend"], fonts["legend"])
+
+    def category_texts(self) -> tuple[str, ...]:
+        """The category labels' texts; on a date axis its two ends', until its unit is known."""
+        if self.dates is None:
+            return self.chart.categories
+        return self.date_text(self.dates.first), self.date_text(self.dates.last)
+
+    def date_text(self, serial: int) -> str:
+        found = self.chart._dates
+        assert found is not None
+        text = xlformat.format_value(
+            serial, found.code, platform=self.platform, date1904=found.date1904
+        )
+        return text if isinstance(text, str) else str(getattr(text, "text", text))
+
+    def date_spec(
+        self, spec: rules.Spec, value_room: list[str], axis: xlio.ChartAxis | None
+    ) -> rules.Spec:
+        """The layout's input with the date axis's labels: the dates its major unit falls on."""
+        found, across = self.chart._dates, self.dates
+        assert found is not None
+        assert across is not None
+        font = spec.fonts["category"]
+        room = rules.date_room(spec, value_room, self.platform)
+        texts = {self.date_text(serial) for serial in set(found.serials)}
+        word = max(
+            (rules.width(x, font, self.platform) for t in texts for x in t.split()), default=0.0
+        )
+        step, unit, certain = dates.major_unit(
+            across, room, rules.height(font, self.platform), word
+        )
+        stated = axis.major_unit if axis is not None else None
+        if stated is not None and stated >= 1:
+            own = found.unit or across.base
+            if across.count(own) / stated <= MAX_DATE_LABELS:
+                step, unit, certain = int(stated), own, True
+            else:
+                certain = False
+        if not certain:
+            self.out.codes.setdefault("chart.scale", "a date axis's unit, near where Excel changes")
+        self.ticks = across.ticks(step, unit)
+        self.out.layout["date_scale"] = (across.first, across.last, step, unit)
+        return replace(
+            spec,
+            categories=tuple(self.date_text(serial) for serial in self.ticks),
+            date_slots=across.slots,
+            date_step=across.apart(step, unit),
+        )
+
+    def slots(self, count: int) -> int:
+        """The category axis's slots: a date axis's base units, else its ``count`` categories."""
+        return self.dates.slots if self.dates is not None else count
+
+    def slot(self, j: int) -> int:
+        """The slot category ``j`` stands in."""
+        return self.places[j] if j < len(self.places) else j
 
     def part(
         self, path: tuple[PathCommand, ...], fill: Paint | None, line: LineDraw | None
@@ -620,12 +695,17 @@ class _Drawer:
             return
         cats = self.chart.categories
         m = max(1, len(cats))
+        shown = list(enumerate(cats))
+        if self.dates is not None:
+            m = self.dates.slots
+            shown = [(self.dates.index(s), self.date_text(s)) for s in self.ticks]
+            self.date_ticks(plot, category_axis, [place for place, _ in shown])
         labels = found.labels
         spacing = labels.spacing if labels is not None else 1
         h_cat = rules.height(measured, self.platform)
         ascent = rules.metrics(measured, self.platform)[0]
-        for j, text in enumerate(cats):
-            if j % spacing:
+        for j, text in shown:
+            if self.dates is None and j % spacing:
                 continue
             if kind == "bar":
                 y = top + height - (j + 0.5) * height / m
@@ -658,6 +738,25 @@ class _Drawer:
                 base = self.under(measured, top + height) + n * h_cat
                 self.say(piece, x, base, font, measured, "middle")
 
+    def date_ticks(self, plot: rules.Box, axis: xlio.ChartAxis, places: list[int]) -> None:
+        """A date axis's major tick marks, where the file has them outside or across the axis.
+
+        One at the start of each labeled slot (at the date itself where the categories stand at
+        the plot's edges), and one at the axis's end.
+        """
+        if axis.major_tick_mark not in ("out", "cross") or self.dates is None:
+            return
+        left, top, width, height = plot
+        look = self.line(axis.format.line if axis.format else None,
+                         LineDraw(0.75, self.scheme("tx1", _GRID)))  # fmt: skip
+        slots = self.dates.slots
+        ends = max(slots - 1, 1) if self.chart_mid() else slots
+        at = [p / ends for p in places] + ([] if self.chart_mid() else [1.0])
+        rise = TICK if axis.major_tick_mark == "cross" else 0.0
+        for share in at:
+            x = left + share * width
+            self.part(_segment(x, top + height - rise, x, top + height + TICK), None, look)
+
     def under(self, measured: rules.Font, bottom: float) -> float:
         """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.
 
@@ -687,6 +786,7 @@ class _Drawer:
         n = len(series)
         m = max((len(s.values) for s in series), default=0)
         m = max(m, len(self.chart.categories)) if kind != "scatter" else m
+        slots = self.slots(m)
 
         def share(v: float) -> float:
             return (min(max(v, lo), hi) - lo) / (hi - lo)
@@ -706,7 +806,7 @@ class _Drawer:
                 gap = group.gap_width if group.gap_width is not None else 150
                 overlap = group.overlap if group.overlap is not None else 0
                 long_side, short_side = (width, height) if kind == "column" else (height, width)
-                slot = long_side / max(m, 1)
+                slot = long_side / max(slots, 1)
                 if stacked:
                     bw = slot / (1 + gap / 100)
                     at_base = (slot - bw) / 2
@@ -727,7 +827,7 @@ class _Drawer:
                     else:
                         a0, a1 = min(max(0.0, lo), hi), x
                     u0, u1 = share(a0) * short_side, share(a1) * short_side
-                    at = j * slot + at_base
+                    at = self.slot(j) * slot + at_base
                     if kind == "column":
                         box = (left + at, top + height - max(u0, u1), bw, abs(u1 - u0))
                     else:
@@ -773,12 +873,10 @@ class _Drawer:
                         continue
                     px = left + (xv - x_scale[0]) / (x_scale[1] - x_scale[0]) * width
                 else:
-                    px = left + (j if self.chart_mid() else j + 0.5) * width / max(
-                        m - (1 if self.chart_mid() else 0), 1
-                    )
+                    px = self.at_category(plot, j, m)
                 points.append((px, top + height - share(yv) * height))
                 self.mark(f"s{s + 1}.p{j + 1}", (px, points[-1][1], 0.0, 0.0))  # type: ignore[index]
-            self.line_series(own, s, paint, points)
+            self.line_series(own, s, paint, self.in_order(points))
             if show and label_settings is not None:
                 for j, (p, x) in enumerate(zip(points, data.values, strict=True)):
                     if p is None or x is None:
@@ -965,9 +1063,16 @@ class _Drawer:
     def at_category(self, plot: rules.Box, j: int, m: int) -> float:
         """The x of category ``j`` of ``m``: at the slots' middles, or at their edges (midCat)."""
         left, _, width, _ = plot
+        j, m = self.slot(j), self.slots(m)
         if self.chart_mid():
             return left + j * width / max(m - 1, 1)
         return left + (j + 0.5) * width / max(m, 1)
+
+    def in_order(self, points: list[Any]) -> list[Any]:
+        """A series' points in the order they are joined: by date on a date axis."""
+        if self.dates is None:
+            return points
+        return [points[j] for j in sorted(range(len(points)), key=self.slot)]
 
     def area_series(
         self, own: xlio.ChartSeries | None, s: int, paint: Paint, series: list[Any],
@@ -997,6 +1102,7 @@ class _Drawer:
             self.mark(f"s{s + 1}.p{j + 1}", (x, min(y0, y1), 0.0, abs(y0 - y1)))
         if not tops:
             return
+        tops, bases = self.in_order(tops), self.in_order(bases)
         path: list[PathCommand] = [("move", tops[0])]
         path += [("line", p) for p in tops[1:]]
         path += [("line", p) for p in reversed(bases)]
@@ -1034,7 +1140,7 @@ class _Drawer:
                 continue
             self.out.codes.setdefault("chart.look", "up-down bars placed as not measured")
             gap = bars.gap_width if bars.gap_width is not None else 150
-            bw = width / max(m, 1) / (1 + gap / 100)
+            bw = width / max(self.slots(m), 1) / (1 + gap / 100)
             up = b > a
             bar = bars.up if up else bars.down
             fill = self.fill(bar.fill if bar else None,

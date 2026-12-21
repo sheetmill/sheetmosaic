@@ -1142,6 +1142,7 @@ def _read_charts(
     """``charts.tsv`` in the Mac suite's parts, from each ``read_chart``; a chart Excel did not read
     is a part ``error`` with the step's message. The window pictures go to the build folder."""
     rows: list[tuple[str, str, str]] = []
+    dated = {c.name for c in charts.cases() if c.group in charts.DATED}
     for workbook in outcome["workbooks"]:
         for step in workbook.get("steps", []):
             if step.get("op") != "read_chart":
@@ -1150,7 +1151,8 @@ def _read_charts(
                 message = re.sub(r"[\t\r\n]", " ", str(step.get("error")))[:300]
                 rows.append((step["id"], "error", f"ERR {message}"))
                 continue
-            rows.extend(charts.windows_rows(step["id"], step.get("result") or {}))
+            points = charts.DATED_POINTS if step["id"] in dated else None
+            rows.extend(charts.windows_rows(step["id"], step.get("result") or {}, points))
     pictures = charts.BUILD_DIR / "windows"
     pictures.mkdir(parents=True, exist_ok=True)
     for png in result.rglob("*.png"):

@@ -383,6 +383,9 @@ on readChart(xlName, sheetName, seriesCount, pointCount)
 				end if
 				set output to output & axisKind & us & my boxOf(ax, false) & rs
 				set output to output & axisKind & ".scale" & us & my scaleOf(ax) & rs
+				if (axisKind as string) is "category" then
+					set output to output & "category.dates" & us & my datesOf(ax) & rs
+				end if
 				try
 					if has title of ax then
 						set output to output & axisKind & ".title" & us & my boxOf(axis title of ax, false) & rs
@@ -430,6 +433,21 @@ on boxOf(target, inside)
 	set AppleScript's text item delimiters to saved
 	return answer
 end boxOf
+
+-- A category axis's type, and a date axis's base unit and major unit's scale, or "ERR".
+on datesOf(ax)
+	set saved to AppleScript's text item delimiters
+	set AppleScript's text item delimiters to ","
+	tell application "Microsoft Excel"
+		try
+			set answer to {category type of ax as string, base unit of ax as string, major unit scale of ax as string} as string
+		on error errText
+			set answer to "ERR " & errText
+		end try
+	end tell
+	set AppleScript's text item delimiters to saved
+	return answer
+end datesOf
 
 -- An axis's minimum, maximum, major unit and tick label spacing, or "ERR".
 on scaleOf(ax)

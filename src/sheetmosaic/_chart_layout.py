@@ -17,6 +17,8 @@ from typing import Literal
 
 import xlformat
 
+from sheetmosaic import _chart_dates as dates
+
 Box = tuple[float, float, float, float]
 """Left, top, width and height."""
 
@@ -44,6 +46,14 @@ SKIPPED_NARROWER = 3.0
 """How much narrower Excel's plot is where it skips level or 45-degree category labels (fitted on
 the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on the Mac; not
 where they turn 90 degrees)."""
+DATE_BAND = 0.3
+"""The share of the chart area's height past which turned date labels were seen cut (reported)."""
+DATE_WEEKS = 1.15
+"""Labels 7 or 14 days apart were seen turned 90 degrees, not 45, up to this much more room than
+45 degrees takes (and not always: reported)."""
+DATE_ACROSS = 5.0
+"""Added to the plot's right edge for the length a date axis's slot is taken from where its labels
+turn 45 degrees."""
 ROTATED_BANDS = (89.2, 118.9)
 """Bands of turned labels between which Excel was not seen to break or keep a label (not drawn
 as claimed: reported)."""
@@ -257,6 +267,9 @@ class Spec:
         side_title: The title of the axis at the plot's left (turned), or ``None``.
         under_title: The title of the axis under the plot, or ``None``.
         frame: The chart's frame (width and height): what manual layout's fractions are of.
+        date_slots: A date axis's slots (its base units from the first date to the last), the
+            ``categories`` then the texts of the dates it labels; 0 for a text axis.
+        date_step: The slots from one of a date axis's labels to the next.
         placed_plot: The plot area placed by hand, or ``None``.
         placed_title: The title placed by hand, or ``None``.
         placed_legend: The legend placed by hand, or ``None``.
@@ -279,6 +292,8 @@ class Spec:
     side_title: str | None = None
     under_title: str | None = None
     frame: tuple[float, float] = (0.0, 0.0)
+    date_slots: int = 0
+    date_step: float = 1.0
     placed_plot: Placed | None = None
     placed_title: Placed | None = None
     placed_legend: Placed | None = None
@@ -422,7 +437,11 @@ def placed_plot(
     cats = list(spec.categories) if spec.category_shown else []
     if spec.kind in ("column", *LINE_LIKE) and cats:
         slots = len(cats) - (1 if spec.mid else 0)
-        labels = category_labels(cats, spec.fonts["category"], inner[2] / max(slots, 1), platform)
+        if spec.date_slots:
+            labels = date_labels(spec, inner[2], platform)[0]
+        else:
+            labels = category_labels(cats, spec.fonts["category"], inner[2] / max(slots, 1),
+                                     platform)  # fmt: skip
         claimed = (
             claimed
             and labels is not None
@@ -569,12 +588,18 @@ def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: s
         right -= text_w(x_text[-1], "category") / 2
     if kind == "bar" and vals:
         right -= text_w(vals[-1], "value") / 2
-    if spec.mid and cats:
-        left = max(left, edge + text_w(cats[0], "category") / 2)
-        right -= text_w(cats[-1], "category") / 2
     labels = None
     claimed = True
-    if kind in ("column", *LINE_LIKE) and cats:
+    if spec.date_slots and cats:
+        labels, claimed = date_labels(spec, right - left, platform)
+        if labels is None:
+            return Layout(title_box, legend_box, None, None, False)
+        low -= labels.band
+        left, right = _date_edges(spec, labels, edge, left, right, platform)
+    elif spec.mid and cats:
+        left = max(left, edge + text_w(cats[0], "category") / 2)
+        right -= text_w(cats[-1], "category") / 2
+    if not spec.date_slots and kind in ("column", *LINE_LIKE) and cats:
         slots = len(cats) - (1 if spec.mid else 0)
         labels = category_labels(cats, fonts["category"], (right - left) / max(slots, 1), platform)
         if labels is None:
@@ -597,6 +622,29 @@ def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: s
         under_box = (left + (right - left) / 2 - under_box[2] / 2, *under_box[1:])
     return Layout(title_box, legend_box, (left, top, right - left, low - top), labels, claimed,
                   side_box, under_box, tuple(side_lines))  # fmt: skip
+
+
+def _date_edges(
+    spec: Spec, labels: Labels, edge: float, left: float, right: float, platform: str
+) -> tuple[float, float]:
+    """The plot's left and right edges as a date axis's labels move them.
+
+    ``edge`` is the plot's margin at the left, ``left`` its edge right of the value labels.
+    """
+    font, cats, slots = spec.fonts["category"], spec.categories, spec.date_slots
+    h, root = height(font, platform), 2**0.5
+    first, last = width(cats[0], font, platform), width(cats[-1], font, platform)
+    if spec.mid:
+        if labels.angle == 0:
+            return max(left, edge + first / 2), right - last / 2
+        if labels.angle == 45:
+            return max(left, edge + first / root), right - h / root
+        return max(left, edge + h / 2), right
+    if labels.angle == 45:
+        half = (right + DATE_ACROSS) / slots / 2
+        left = max(left, edge + first / root - half)
+        right -= max(0.0, h / root - half)
+    return left, right
 
 
 def _radar(
@@ -666,6 +714,46 @@ def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> 
                 return Labels(s, angle, 1, band(word), reach(word), room, broken=True)
             return None
     return None
+
+
+def date_room(spec: Spec, value_text: list[str], platform: str) -> float:
+    """A date axis's length before its labels move the plot's edges.
+
+    Its major unit is taken from it. 0 where the chart leaves no plot.
+    """
+    plot = layout(replace(spec, categories=(), date_slots=0), value_text, [], platform).plot
+    return plot[2] if plot is not None else 0.0
+
+
+def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, bool]:
+    """How Excel sets a date axis's labels in a plot ``room`` wide before they move its edges.
+
+    With it, whether the choice is certain. Each label has its even share of the room and takes
+    1.2 times its extent there, the first label standing for all: level where 1.2 times its width
+    fits; wrapped at spaces where 1.2 times its widest word does; else turned 45 degrees where 1.2
+    times ``H`` times the square root of 2 does, else 90. None is skipped: the major unit has
+    made the room.
+    """
+    cats, font = list(spec.categories), spec.fonts["category"]
+    h = height(font, platform)
+    each = room / len(cats)
+    share = each / dates.ROOM
+    widest = max(width(t, font, platform) for t in cats)
+    if width(cats[0], font, platform) <= share:
+        return Labels(1, 0, 1, 0.0, widest / 2, each), True
+    if " " in cats[0] and all(width(x, font, platform) <= share for x in cats[0].split()):
+        lines = max(len(wrap(t, font, each, platform)) for t in cats)
+        return Labels(1, 0, lines, (lines - 1) * h, each / 2, each), lines < 3
+    level = h * 2**0.5
+    angle = 45 if level <= share else 90
+    band = (widest + h) / 2**0.5 - h if angle == 45 else widest - h
+    if band > ROTATED_BANDS[0]:
+        return None, False
+    apart = room / spec.date_slots * spec.date_step / dates.ROOM  # from one label to the next
+    certain = (level <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
+    if spec.date_step in (7, 14) and level <= apart < DATE_WEEKS * level:
+        certain = False
+    return Labels(1, angle, 1, band, (widest + h) / 2**0.5 if angle == 45 else h / 2, each), certain
 
 
 def wrap(text: str, font: Font, room: float, platform: str, kern: bool = False) -> list[str]:

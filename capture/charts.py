@@ -36,6 +36,8 @@ line a part: case, part, the numbers as Excel returns them, joined by commas.
 
 from __future__ import annotations
 
+import calendar
+import datetime as dt
 import os
 import random
 import re
@@ -43,6 +45,7 @@ import shutil
 import sys
 import tempfile
 import zipfile
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -67,7 +70,11 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             *(f"turned_{k}" for k in (0, 3, 5, 6, 9)),
             *(f"radar_text_{k}" for k in range(12)),
             *(f"ellipsis_{k}" for k in (0, 3, 6, 9)),
-            *(f"radar_held_{k}" for k in range(12)))  # fmt: skip
+            *(f"radar_held_{k}" for k in range(12)),
+            *(f"dates_{k}" for k in range(0, 48, 4)), "dates_axis_month_ends",
+            "dates_axis_month_ends_text", "dates_axis_ticks_cross", "dates_axis_ticks_in",
+            "dates_axis_unsorted", "dates_axis_mid", "dates_axis_bar_daily",
+            *(f"dates_more_long_{k}" for k in range(0, 8, 2)))  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -90,6 +97,11 @@ class Case:
     """Elements placed by hand (``plot``, ``title``, ``legend``): ``manualLayout``'s values."""
     deleted: tuple[str, ...] = ()
     """Axes written deleted after the build (``catAx``, ``valAx``), where xlcraft does not."""
+    edits: tuple[tuple[str, str], ...] = ()
+    """Replacements made once each in the chart part after the build: a regular expression and
+    its replacement, each of which must match."""
+    cell_format: str | None = None
+    """A number format for the categories' cells; ``None``: xlcraft's for their values."""
 
 
 def _table(series: int = 3, count: int = 4, label: Any = None, scale: float = 1.0,
@@ -481,9 +493,239 @@ def _ellipsis() -> list[Case]:
     return out
 
 
+def _dates(start: dt.date, gap: str, count: int, rnd: random.Random) -> list[dt.date]:
+    """``count`` dates from ``start``: every day, weekday, week, month, quarter or year, or by
+    gaps of 1 to 9 days."""
+    if gap in ("monthly", "quarterly", "yearly"):
+        step = {"monthly": 1, "quarterly": 3, "yearly": 12}[gap]
+        months = [start.year * 12 + start.month - 1 + step * k for k in range(count)]
+        return [
+            dt.date(
+                m // 12, m % 12 + 1, min(start.day, calendar.monthrange(m // 12, m % 12 + 1)[1])
+            )
+            for m in months
+        ]
+    out, day = [], start
+    while len(out) < count:
+        if gap != "weekdays" or day.weekday() < 5:
+            out.append(day)
+        days = {"daily": 1, "weekdays": 1, "weekly": 7}.get(gap) or rnd.choice((1, 2, 3, 5, 9))
+        day += dt.timedelta(days=days)
+    return out
+
+
+def _dated(
+    dates: Sequence[Any], series: int, rnd: random.Random, stock: bool = False
+) -> tuple[tuple[Any, ...], ...]:
+    """A table over ``dates``: random values, a stock chart's high, low and close in order."""
+    rows: list[tuple[Any, ...]] = [("Date", *(f"S{s + 1}" for s in range(series)))]
+    for day in dates:
+        if stock:
+            low, close, high = sorted(round(rnd.uniform(20, 80), 1) for _ in range(3))
+            rows.append((day, high, low, close))
+        else:
+            rows.append((day, *(round(rnd.uniform(5, 95), 1) for _ in range(series))))
+    return tuple(rows)
+
+
+DATE_FORMATS = ("mmm-yy", "d-mmm", "yyyy", "m/d/yy", "dd/mm/yyyy", "mmm yyyy", "yyyy-mm-dd")
+DATE_GAPS = ("daily", "daily", "weekdays", "weekly", "monthly", "monthly", "quarterly", "yearly",
+             "irregular")  # fmt: skip
+
+
+def _own_format(code: str) -> tuple[str, str]:
+    """The edit giving a category axis a number format of its own (xlcraft writes none)."""
+    return (
+        r"(?s)(<c:(?:date|cat)Ax>.*?)<c:numFmt [^>]*/>",
+        rf'\g<1><c:numFmt formatCode="{code}" sourceLinked="0"/>',
+    )
+
+
+def _date_axes() -> list[Case]:
+    """Charts over dates, at random: their kinds, gaps, lengths, sizes, fonts and formats."""
+    rnd = random.Random(20261225)
+    out = []
+    for k in range(150):
+        kind = ("column", "line", "area", "stock", "line", "column")[k % 6]
+        gap = rnd.choice(DATE_GAPS)
+        count = rnd.choice((3, 5, 7, 10, 14, 19, 26, 35, 48, 65, 85))
+        if gap in ("quarterly", "yearly"):
+            count = min(count, 40)
+        start = dt.date(
+            rnd.choice((1998, 2016, 2021, 2024)), rnd.randint(1, 12), rnd.randint(1, 28)
+        )
+        series = 3 if kind == "stock" else rnd.choice((1, 1, 2))
+        args: dict[str, Any] = {"width": rnd.choice((280, 330, 390, 450, 510, 590)),
+                                "height": rnd.choice((190, 230, 280, 330))}  # fmt: skip
+        if rnd.random() < 0.3:
+            args["legend"] = rnd.choice(("right", "top", None))
+        if rnd.random() < 0.2:
+            args["title"] = None
+        if kind in ("column", "area") and series > 1 and rnd.random() < 0.4:
+            args["grouping"] = "stacked"
+        edits = (_own_format(rnd.choice(DATE_FORMATS)),) if rnd.random() < 0.5 else ()
+        fonts: dict[str, tuple[float, str | None]] = {}
+        if rnd.random() < 0.6:
+            for element in ("category", "value"):
+                fonts[element] = (float(rnd.choice((8, 9, 10, 11, 12, 13, 14))), rnd.choice(FACES))
+        out.append(Case(f"dates_{k}", "dates", kind,
+                        _dated(_dates(start, gap, count, rnd), series, rnd, kind == "stock"),
+                        args, fonts, edits=edits))  # fmt: skip
+    return out
+
+
+_TO_TEXT_AXIS = (
+    (r"<c:dateAx>", "<c:catAx>"),
+    (r"</c:dateAx>", "</c:catAx>"),
+    (r'<c:lblOffset val="100"/><c:baseTimeUnit val="\w+"/>',
+     '<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/>'),
+)  # fmt: skip
+"""A date axis written as a text axis (``catAx``) over the same dates."""
+_TO_DATE_AXIS = (
+    (r"<c:catAx>", "<c:dateAx>"),
+    (r"</c:catAx>", "</c:dateAx>"),
+    (r'<c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/>',
+     '<c:lblOffset val="100"/><c:baseTimeUnit val="days"/>'),
+)  # fmt: skip
+"""A text axis written as a date axis."""
+_FORCED = (r'<c:auto val="1"/>', '<c:auto val="0"/>')
+"""The axis's type stated, not worked out from its cells."""
+
+
+def _date_axis_settings() -> list[Case]:
+    """What a file may say of a date axis: its type, its units, its format, its dates' order."""
+    rnd = random.Random(20261226)
+    out: list[Case] = []
+
+    def add(
+        name: str,
+        dates: Sequence[Any],
+        edits: tuple[tuple[str, str], ...] = (),
+        kind: str = "column",
+        args: dict[str, Any] | None = None,
+        **more: Any,
+    ) -> None:
+        out.append(Case(f"dates_axis_{name}", "dates_axis", kind,
+                        _dated(dates, 1, rnd), args or {}, edits=edits, **more))  # fmt: skip
+
+    def unit(base: str | None = None, major: tuple[int, str] | None = None) -> tuple[str, str]:
+        text = f'<c:baseTimeUnit val="{base}"/>' if base else ""
+        if major is not None:
+            text += f'<c:majorUnit val="{major[0]}"/><c:majorTimeUnit val="{major[1]}"/>'
+        return r'<c:baseTimeUnit val="\w+"/>', text
+
+    day = dt.date(2024, 3, 11)
+    daily, monthly = _dates(day, "daily", 20, rnd), _dates(day, "monthly", 14, rnd)
+    hundred, years = _dates(day, "daily", 85, rnd), _dates(day, "yearly", 9, rnd)
+    add("forced_daily", daily, (_FORCED,))
+    add("forced_monthly", monthly, (_FORCED,))
+    add("text_daily", daily, _TO_TEXT_AXIS)
+    add("text_monthly", monthly, _TO_TEXT_AXIS)
+    add("text_forced_daily", daily, (*_TO_TEXT_AXIS, _FORCED))
+    add("text_forced_monthly", monthly, (*_TO_TEXT_AXIS, _FORCED))
+    numbers = [45, 47, 48, 52, 60, 61]
+    add("numbers", numbers, _TO_DATE_AXIS)
+    add("numbers_forced", numbers, (*_TO_DATE_AXIS, _FORCED))
+    names = ["North", "South", "East", "West"]
+    add("names", names, _TO_DATE_AXIS)
+    add("names_forced", names, (*_TO_DATE_AXIS, _FORCED))
+    for name, dates, base in (("daily_as_months", hundred, "months"),
+                              ("monthly_as_days", monthly, "days"),
+                              ("monthly_as_years", monthly, "years"),
+                              ("yearly_as_months", years, "months"),
+                              ("monthly_unstated", monthly, None),
+                              ("yearly_unstated", years, None)):  # fmt: skip
+        add(f"base_{name}", dates, (unit(base),))
+        add(f"base_{name}_forced", dates, (unit(base), _FORCED))
+    for number, scale in ((14, "days"), (10, "days"), (3, "days"), (1, "months"), (2, "months")):
+        add(f"major_{number}_{scale}", hundred, (unit("days", (number, scale)),))
+    for number, scale in ((3, "months"), (1, "years"), (5, "months"), (1, "months")):
+        add(f"major_monthly_{number}_{scale}", monthly, (unit("months", (number, scale)),))
+    add("format_own_short", daily, (_own_format("m/d/yyyy"),))
+    add("format_own_general", daily, (_own_format("General"),))
+    add("format_cells", daily, cell_format="d mmm")
+    add("format_cells_short", daily, cell_format="m/d/yyyy")
+    mixed = [daily[k] for k in (5, 0, 9, 3, 14, 7, 1)]
+    add("unsorted", mixed, kind="line")
+    add("unsorted_area", mixed, kind="area")
+    add("repeated", [daily[k] for k in (0, 0, 1, 4, 4, 4, 9)], kind="line")
+    ends = _dates(dt.date(2024, 1, 31), "monthly", 9, rnd)
+    add("month_ends", ends, args={"width": 520})
+    add("month_ends_text", ends, (unit("days"),), args={"width": 520})
+    add("blank", [*daily[:4], None, *daily[5:9]])
+    add("one", daily[:1])
+    add("two_far", [dt.date(2001, 5, 4), dt.date(2024, 3, 11)])
+    ticks = r'<c:majorTickMark val="out"/>'
+    for mark in ("cross", "in", "none"):
+        add(f"ticks_{mark}", monthly, ((ticks, f'<c:majorTickMark val="{mark}"/>'),))
+    mid = (r'<c:crossBetween val="between"/>', '<c:crossBetween val="midCat"/>')
+    add("mid", monthly, (mid,), kind="line")
+    add("mid_daily", hundred, (mid,), kind="line")
+    add("mid_level", daily[:5], (mid,), kind="line")
+    bounds = (r'<c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="b"/>',
+              '<c:orientation val="minMax"/><c:max val="45375"/><c:min val="45365"/></c:scaling>'
+              '<c:delete val="0"/><c:axPos val="b"/>')  # fmt: skip
+    add("bounds", daily, (bounds,))
+    add("bounds_line", daily, (bounds,), kind="line")
+    for gap, count in (("daily", 12), ("daily", 60), ("monthly", 10), ("monthly", 40),
+                       ("yearly", 8), ("weekly", 30)):  # fmt: skip
+        add(f"bar_{gap}" + ("" if count < 30 else "_long"), _dates(day, gap, count, rnd),
+            kind="bar")  # fmt: skip
+    edge = {"x": "edge", "y": "edge", "xv": 0.14, "yv": 0.2, "wv": 0.78, "hv": 0.55}
+    for name, dates, kind in (
+        ("daily", daily, "column"),
+        ("monthly", monthly, "line"),
+        ("hundred", hundred, "area"),
+        ("yearly", years, "column"),
+    ):
+        for target in ("inner", "outer"):
+            placed = {"plot": {"target": target, **edge}}
+            add(f"placed_{name}_{target}", dates, kind=kind, placed=placed)
+    return out
+
+
+def _dates_more() -> list[Case]:
+    """Date axes near where Excel changes its mind, and longer than the others' (exploratory)."""
+    rnd = random.Random(20261227)
+    out = []
+    for k in range(24):  # days over years: the units past two months
+        dates = _dates(dt.date(2009 + k % 5, 1 + k % 12, 1 + k), "irregular", 3, rnd)
+        dates.append(
+            dates[-1] + dt.timedelta(days=(500, 800, 1100, 1500, 2200, 3300, 5000, 9000)[k % 8])
+        )
+        args = {"width": (300, 420, 560)[k // 8], "height": 230}
+        fonts = {"category": (float((9, 12)[k % 2]), None)}
+        out.append(Case(f"dates_more_span_{k}", "dates_more", "line", _dated(dates, 1, rnd), args,
+                        fonts))  # fmt: skip
+    for k in range(24):  # days or months: about 2.4 label widths a month
+        size, code = float((8, 9, 10, 12)[k % 4]), ("m/d/yy", "mmm-yy", "yyyy-mm-dd")[k % 3]
+        width = (290, 370, 450, 530)[k // 6]
+        start = dt.date(2023, 1 + k % 12, 5)
+        # digits about half their size wide, so many days that a month takes 2 to 2.8 labels
+        label = 0.5 * size * len({"m/d/yy": "1/11/24", "mmm-yy": "Mar-24"}.get(code, code))
+        count = round(31 * (width - 35) / (label * (2.0 + 0.8 * (k % 6) / 5)))
+        out.append(Case(f"dates_more_switch_{k}", "dates_more", "line",
+                        _dated([start + dt.timedelta(days=d)
+                                for d in (*range(0, count - 1, 3), count - 1, count)], 1, rnd),
+                        {"width": width, "height": 230}, {"category": (size, None)},
+                        edits=(_own_format(code),)))  # fmt: skip
+    written = _own_format("dddd, mmmm d, yyyy")
+    out += [
+        Case(f"dates_more_long_{k}", "dates_more", "column",
+             _dated(_dates(dt.date(2024, 9, 1), ("monthly", "daily")[k % 2], 12, rnd), 1, rnd),
+             {"width": 380, "height": (200, 260, 320, 400)[k // 2]}, edits=(written,))
+        for k in range(8)  # labels written out, at four heights
+    ]  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
-          "horizontal", "manual", "radar_text", "ellipsis", "radar_held")  # fmt: skip
+          "horizontal", "manual", "radar_text", "ellipsis", "radar_held", "dates",
+          "dates_axis", "dates_more")  # fmt: skip
+DATED = ("dates", "dates_axis", "dates_more")
+DATED_POINTS = 3
+"""The points read of each series of a chart over dates."""
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
 
 
@@ -492,14 +734,15 @@ def cases() -> list[Case]:
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
             *_label_bands(), *_horizontal(), *_manual(), *_radar_text(),
-            *_ellipsis(), *_radar_held()]  # fmt: skip
+            *_ellipsis(), *_radar_held(), *_date_axes(), *_date_axis_settings(),
+            *_dates_more()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
     later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual",
-             "radar_text", "ellipsis", "radar_held")  # fmt: skip
+             "radar_text", "ellipsis", "radar_held", *DATED)  # fmt: skip
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
     titled = [c for c in found if c.group == "axis_titles"]
@@ -525,6 +768,10 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     placed = [c for c in found if c.group == "manual"]
     out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
             for k in range(0, len(placed), CHUNK)]  # fmt: skip
+    for group in DATED:
+        dated = [c for c in found if c.group == group]
+        out += [(f"charts_{group}_{k // CHUNK}.xlsx", dated[k : k + CHUNK])
+                for k in range(0, len(dated), CHUNK)]  # fmt: skip
     return out
 
 
@@ -553,6 +800,8 @@ def build(folder: Path) -> list[Path]:
                 _layouts_written(raw, part)
             if any(c.deleted for c in part):
                 _deletions_written(raw, part)
+            if any(c.edits for c in part):
+                _edits_written(raw, part)
             _without_author(raw)
             fixed_copy(raw, folder / name)
         written.append(folder / name)
@@ -583,11 +832,13 @@ def _xlcraft(part: list[Case], path: Path) -> None:
     for k, case in enumerate(part):
         ws = wb["c0"] if k == 0 else wb.create_sheet(f"c{k}")
         ws.set_values("A1", [list(r) for r in case.rows])
+        if case.cell_format is not None:
+            ws.format(f"A2:A{len(case.rows)}", number_format=case.cell_format)
         ws.add_chart("E2", case.kind, f"A1:{_last(case.rows)}", **case.args)
     wb.save(path)
 
 
-_TAGS = {"title": r"<c:title>.*?</c:title>", "category": r"<c:catAx>.*?</c:catAx>",
+_TAGS = {"title": r"<c:title>.*?</c:title>", "category": r"<c:(catAx|dateAx)>.*?</c:\1>",
          "value": r"<c:valAx>.*?</c:valAx>", "legend": r"<c:legend>.*?</c:legend>",
          "label": r"<c:dLbls>.*?</c:dLbls>",
          "axis_title": r"<c:(?:catAx|valAx)>.*?</c:(?:catAx|valAx)>"}  # fmt: skip
@@ -652,6 +903,21 @@ def _deletions_written(path: Path, part: list[Case]) -> None:
                 assert inner != text[start:end], axis
                 text = text[:start] + inner + text[end:]
             z.writestr(info, text.encode("utf-8") if text is not None else data)
+
+
+def _edits_written(path: Path, part: list[Case]) -> None:
+    """Each case's ``edits`` made in its chart part."""
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    by_part = {f"xl/charts/chart{k + 1}.xml": c for k, c in enumerate(part)}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            case = by_part.get(info.filename)
+            for pattern, new in case.edits if case else ():
+                text, made = re.subn(pattern, new, data.decode("utf-8"), count=1)
+                assert made, (case.name if case else "", pattern)
+                data = text.encode("utf-8")
+            z.writestr(info, data)
 
 
 def _layouts_written(path: Path, part: list[Case]) -> None:
@@ -760,7 +1026,8 @@ def run() -> None:
                 for k, case in enumerate(part):
                     series, points = _counts(case)
                     for key, value in session.read_chart(f"c{k}", series, points):
-                        rows.append((case.name, key, value))
+                        if key != "category.dates" or case.group in DATED:
+                            rows.append((case.name, key, value))
         finally:
             path.unlink(missing_ok=True)
     head = ["# platform: mac"] + [
@@ -768,9 +1035,24 @@ def run() -> None:
         for key in ("excel", "build", "edition", "channel", "macos", "date")
         if key in found
     ]
+    regional = regional_settings()
+    if regional is not None:
+        head.append(f"# locale: {regional}")
     head.append("# method: Excel's chart object model (AppleScript), the workbooks read unchanged")
     write_parts(BUILD_DIR / "parts.tsv", head, rows)
     write()
+
+
+def regional_settings() -> str | None:
+    """The machine's regional settings, as JSON, where what runs the capture gives them.
+
+    Excel takes the short date a date axis shows from them. They come in an environment
+    variable whose name ends in ``_LOCALE``.
+    """
+    for name, value in os.environ.items():
+        if name.endswith("_LOCALE") and value.startswith("{") and "short_date" in value:
+            return " ".join(value.split())
+    return None
 
 
 def write(parts: Path | None = None, output: Path = OUTPUT) -> None:
@@ -787,7 +1069,8 @@ def _counts(case: Case) -> tuple[int, int]:
     """How many series and points the case's chart has."""
     if case.kind == "pie":
         return 1, len(case.rows) - 1
-    return len(case.rows[0]) - 1, len(case.rows) - 1
+    points = len(case.rows) - 1
+    return len(case.rows[0]) - 1, min(points, DATED_POINTS) if case.group in DATED else points
 
 
 def write_parts(output: Path, head: list[str], rows: list[tuple[str, str, str]]) -> None:
@@ -800,6 +1083,7 @@ def write_parts(output: Path, head: list[str], rows: list[tuple[str, str, str]])
             "legend, legend.entry<k>, value, category, value.title, category.title (each a box: "
             "left, top, width, height), "
             "value.scale and category.scale (minimum, maximum, major unit, tick label spacing), "
+            "category.dates (a date axis's type, base unit and major unit's scale, the Mac only), "
             "s<i>.p<j> and s<i>.p<j>.label (a point's box and its data label's); ERR where Excel "
             "has no such part\n"
         )
@@ -824,8 +1108,10 @@ def windows_steps(name: str, part: list[Case]) -> list[dict[str, Any]]:
     return steps
 
 
-def windows_rows(case: str, result: dict[str, Any]) -> list[tuple[str, str, str]]:
-    """``read_chart``'s result as the parts the Mac's read gives."""
+def windows_rows(
+    case: str, result: dict[str, Any], points: int | None = None
+) -> list[tuple[str, str, str]]:
+    """``read_chart``'s result as the parts the Mac's read gives, each series' first ``points``."""
     rows: list[tuple[str, str, str]] = []
 
     def box(
@@ -856,7 +1142,8 @@ def windows_rows(case: str, result: dict[str, Any]) -> list[tuple[str, str, str]
         if axis.get("title"):
             box(f"{key}.title", axis["title"])
     for s, series in enumerate(result.get("series") or [], 1):
-        for j, point in enumerate(series.get("points") or [], 1):
+        found = series.get("points") or []
+        for j, point in enumerate(found[:points] if points else found, 1):
             box(f"s{s}.p{j}", point)
             if point.get("data_label"):
                 box(f"s{s}.p{j}.label", point["data_label"])

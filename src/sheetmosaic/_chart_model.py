@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, Literal
 if TYPE_CHECKING:
     import xlio
 
+    from sheetmosaic._chart_dates import Unit
     from sheetmosaic._model import Font
     from sheetmosaic._shape_model import PathDraw
     from sheetmosaic._shape_theme import ShapeTheme
@@ -33,6 +34,25 @@ class ChartSeriesData:
     values: tuple[float | None, ...]
     x_values: tuple[float | None, ...] | None = None
     number_format: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChartDates:
+    """What a chart's date axis is drawn from (private to the layout).
+
+    Attributes:
+        serials: Each category's date, in the workbook's date system.
+        code: The number format its labels are written in.
+        date1904: The workbook's dates count from 1904.
+        base: The base unit the file states, or ``None``.
+        unit: The major unit's scale the file states, or ``None``.
+    """
+
+    serials: tuple[int, ...]
+    code: str
+    date1904: bool = False
+    base: Unit | None = None
+    unit: Unit | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,6 +83,8 @@ class Chart:
     """Its frame's place among the drawing's objects."""
     _theme: ShapeTheme | None = field(default=None, repr=False, compare=False)
     """The book's theme, which its colors and fonts resolve through."""
+    _dates: ChartDates | None = field(default=None, repr=False, compare=False)
+    """Its category axis's dates, where it is a date axis."""
 
 
 @dataclass(frozen=True, slots=True)

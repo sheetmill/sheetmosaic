@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable
 from typing import Any
@@ -9,7 +10,9 @@ from typing import Any
 import xlformat
 import xlio
 
-from sheetmosaic._chart_model import Chart, ChartKind, ChartSeriesData
+from sheetmosaic._chart_dates import UNITS, Unit, date_of
+from sheetmosaic._chart_layout import LINE_LIKE
+from sheetmosaic._chart_model import Chart, ChartDates, ChartKind, ChartSeriesData
 from sheetmosaic._model import CellRange
 from sheetmosaic._read_pictures import chart_order
 from sheetmosaic._shape_theme import ShapeTheme
@@ -22,6 +25,8 @@ _REFERENCE = re.compile(
     r"^(?:(?:'((?:[^']|'')+)'|([^'!\[\]]+))!)?\$?([A-Za-z]{1,3}\$?\d+(?::\$?[A-Za-z]{1,3}\$?\d+)?)$"
 )
 """A series' range: an optional sheet name, quoted or not, and a cell or a range."""
+_SHORT_DATE = "m/d/yyyy"
+"""How a chart part writes number format 14, the system's short date."""
 
 _KINDS: dict[tuple[str, str | None], ChartKind] = {
     ("barChart", "col"): "column",
@@ -42,13 +47,16 @@ def read_charts(
     sheet_values: Callable[[str | None], Any],
     theme: ShapeTheme | None = None,
     platform: str = "windows",
+    format_of: Callable[[int], str] | None = None,
+    date1904: bool = False,
 ) -> tuple[Chart, ...]:
     """The sheet's charts, each with the kind drawn or the reason it is not.
 
     ``order`` is ``read_drawing``'s third part (a chart frame's place in the z-order);
     ``sheet_values(name)`` gives the xlio worksheet a range names (``None``: this sheet), or
     ``None``. A frame's ``mc:AlternateContent`` lists the chart of each branch: Excel shows the
-    first (``Choice``), so a ``Fallback``'s chart is left out.
+    first (``Choice``), so a ``Fallback``'s chart is left out. ``format_of(style)`` gives a cell
+    style's number format as Excel on ``platform`` shows it (the short date is the platform's).
     """
     out = []
     for chart in getattr(source, "charts", ()) or ():
@@ -63,12 +71,16 @@ def read_charts(
             reason = "in a group"
         series: tuple[ChartSeriesData, ...] = ()
         categories: tuple[str, ...] = ()
+        dates = None
         if reason is None:
-            series, categories = _data(chart, kind, sheet_values, platform)
+            series, categories = _data(chart, kind, sheet_values, platform, format_of, date1904)
+            dates, reason = _dates(chart, sheet_values, platform, format_of, date1904)
+            if dates is not None and any(len(s.values) > len(dates.serials) for s in series):
+                reason = "a date axis with fewer dates than its series has values"
         out.append(Chart(
             name=frame.name or "", kind=kind if reason is None else None, reason=reason,
             anchor=frame.anchor, series=series, categories=categories, _source=chart,
-            _hidden=frame.hidden, _order=place, _theme=theme,
+            _hidden=frame.hidden, _order=place, _theme=theme, _dates=dates,
         ))  # fmt: skip
     return tuple(out)
 
@@ -101,8 +113,10 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
     if len(axes) > 2:
         return kind, "secondary axes"
     for axis in axes:
-        if axis.type == "dateAx":
-            return kind, "a date axis"
+        if axis.type == "dateAx" and kind not in ("column", *LINE_LIKE):
+            return kind, f"a date axis of a {kind} chart"
+        if axis.type == "dateAx" and (axis.min is not None or axis.max is not None):
+            return kind, "a date axis with bounds of its own"
         if axis.log_base is not None:
             return kind, "a logarithmic scale"
         if axis.orientation == "maxMin":
@@ -141,6 +155,68 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
     return kind, None
 
 
+def _dates(
+    chart: xlio.Chart,
+    sheet_values: Callable[[str | None], Any],
+    platform: str,
+    format_of: Callable[[int], str] | None,
+    date1904: bool,
+) -> tuple[ChartDates | None, str | None]:
+    """A date axis's dates, and why the chart is not drawn, else ``None``.
+
+    An automatic date axis (``c:auto``) over text is drawn as the text axis Excel makes of it.
+    """
+    axis = next((a for a in chart.axes if a.type == "dateAx"), None)
+    if axis is None:
+        return None, None
+    group = chart.groups[0]
+    first = min(group.series, key=lambda s: (s.order is None, s.order or 0), default=None)
+    data = first.cat if first is not None else None
+    cells = _cells(data, sheet_values)
+    values: list[Any]
+    code = None
+    if cells is not None:
+        values = [
+            c.value if c is not None and c.type == "n" and not isinstance(c.value, bool) else None
+            for c in cells
+        ]
+        style = next((c.style for c in cells if c is not None and c.value is not None), None)
+        code = format_of(style or 0) if format_of is not None else None
+    else:
+        points = _cached(data)
+        values = [p.value if p is not None else None for p in points]
+        cache = data.cache if data is not None else None
+        code = cache.format_code if isinstance(cache, xlio.NumCache) else None
+    if not any(isinstance(v, int | float) for v in values):
+        return None, None if axis.auto is not False else "a date axis over no dates"
+    if any(not isinstance(v, int | float) or date_of(v, date1904) is None for v in values):
+        return None, "a date axis over cells that are not all dates"
+    if axis.num_fmt is not None and not axis.source_linked:
+        code = axis.num_fmt
+    elif code in (None, "General", _SHORT_DATE):
+        # a cache names the short date as Windows' en-US writes it, whatever shows the chart
+        code = xlformat.builtin_format(14, platform=platform)
+    return (
+        ChartDates(
+            tuple(math.floor(v) for v in values),
+            code or _SHORT_DATE,
+            date1904,
+            _time_unit(chart, "baseTimeUnit"),
+            _time_unit(chart, "majorTimeUnit"),
+        ),
+        None,
+    )
+
+
+def _time_unit(chart: xlio.Chart, name: str) -> Unit | None:
+    """A date axis's unit of time as the file states it (``days`` where it gives no value)."""
+    for found in chart.unparsed:
+        if found.path.endswith(f"/dateAx/{name}"):
+            value = found.element.get("val", "days")
+            return next((u for u in UNITS if u == value), None)
+    return None
+
+
 def _labels(group: xlio.ChartGroup) -> list[xlio.ChartDataLabels]:
     found = [group.data_labels] + [s.data_labels for s in group.series]
     return [x for x in found if x is not None]
@@ -151,6 +227,8 @@ def _data(
     kind: ChartKind | None,
     sheet_values: Callable[[str | None], Any],
     platform: str,
+    format_of: Callable[[int], str] | None = None,
+    date1904: bool = False,
 ) -> tuple[tuple[ChartSeriesData, ...], tuple[str, ...]]:
     """Each series' data and the categories.
 
@@ -173,7 +251,7 @@ def _data(
             ):
                 x_values = None  # X values of text: Excel plots the points at 1, 2, 3 ...
         elif position == 0 and found.cat is not None:
-            categories = _texts(found.cat, sheet_values, platform)
+            categories = _texts(found.cat, sheet_values, platform, format_of, date1904)
         name = _name(found.tx, sheet_values, platform) or f"Series{(found.idx or position) + 1}"
         series.append(ChartSeriesData(name, values, x_values, number_format))
     if kind not in ("scatter",) and not categories:
@@ -244,26 +322,41 @@ def _numbers(
 
 
 def _texts(
-    data: xlio.ChartData, sheet_values: Callable[[str | None], Any], platform: str
+    data: xlio.ChartData,
+    sheet_values: Callable[[str | None], Any],
+    platform: str,
+    format_of: Callable[[int], str] | None = None,
+    date1904: bool = False,
 ) -> tuple[str, ...]:
-    """Category labels: the cache's texts, as Excel formatted them, else the cells' values."""
+    """Category labels: the cache's texts, as Excel formatted them, else the cells' values.
+
+    A number in the cache is written in the format the cache gives it, the short date as the
+    cell's own format has it on this platform.
+    """
     points = _cached(data)
+    cells = _cells(data, sheet_values)
     if points and any(p is not None for p in points):
         code = data.cache.format_code if isinstance(data.cache, xlio.NumCache) else None
-        return tuple(_point_text(p, code, platform) for p in points)
-    cells = _cells(data, sheet_values)
+        texts = []
+        for j, point in enumerate(points):
+            own = (point.format_code if point is not None else None) or code
+            cell = cells[j] if cells is not None and j < len(cells) else None
+            if own == _SHORT_DATE and cell is not None and format_of is not None:
+                own = format_of(cell.style or 0)
+            texts.append(_point_text(point, own, platform, date1904))
+        return tuple(texts)
     if cells is None:
         return ()
     return tuple(_cell_text(c, platform) for c in cells)
 
 
-def _point_text(point: xlio.CachePoint | None, code: str | None, platform: str) -> str:
+def _point_text(
+    point: xlio.CachePoint | None, code: str | None, platform: str, date1904: bool = False
+) -> str:
     if point is None:
         return ""
-    if point.value is not None and (point.format_code or code):
-        found = xlformat.format_value(
-            point.value, point.format_code or code or "General", platform=platform
-        )
+    if point.value is not None and code:
+        found = xlformat.format_value(point.value, code, platform=platform, date1904=date1904)
         return found if isinstance(found, str) else str(getattr(found, "text", found))
     return point.text
 
