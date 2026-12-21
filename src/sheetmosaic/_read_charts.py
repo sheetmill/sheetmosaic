@@ -81,7 +81,8 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
     group = chart.groups[0]
     kind = _KINDS.get((group.type, group.bar_dir if group.type == "barChart" else None))
     if kind is None:
-        return None, f"a {group.type.removesuffix('Chart')} chart"
+        name = group.type.removesuffix("Chart")
+        return None, f"{'an' if name[:1] in 'aeiou' else 'a'} {name} chart"
     if chart.pivot_source is not None:
         return kind, "a pivot chart"
     if any(x is not None for x in (chart.plot_layout, chart.legend_layout)) or (
