@@ -2643,7 +2643,7 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 333 charts in `tests/captures/charts/`, read on
+model: the suite `charts` (`capture/charts.py`, 345 charts in `tests/captures/charts/`, read on
 Windows by the capture job and on the Mac by its scripting) holds every box within half a point
 and every scale exactly but for six charts whose long category labels Excel cuts with an
 ellipsis, one radar chart's scale and one scale of a plot placed by hand
@@ -2672,10 +2672,12 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   that length reported (`chart.labels`); a title under the plot is centered on its width
   (`axis_titles` in `charts`);
 - axis labels: a value label's right edge at the plot's left less the gap (half of `D + 5/3 A`),
-  centered on its gridline, in every face measured; a line of labels under the plot on a
-  baseline `5/3 A` under it, so that its descent ends at the band's edge (measured in Excel for
-  Windows' window pictures of `charts` at 96 dpi: Aptos Narrow, Arial, Cambria, Georgia, Tahoma
-  and Verdana at 8 to 14 points, within 0.55 points, about the pictures' pixel);
+  centered on its gridline, in every face measured (Aptos Narrow 9: the ink ends 0.44 to 0.68
+  points inside it, a side bearing); a line of labels under the plot on a baseline `5/3 A` under
+  it, so that its descent ends at the band's edge (Aptos Narrow, Arial, Cambria, Georgia, Tahoma
+  and Verdana at 8 to 14 points: a median of 0.19 points, all within 0.82). Both measured in
+  Excel for Windows' window pictures of `charts` at 96 dpi, a pixel 0.75 points
+  (`tests/captures/windows/chart_ink.tsv`, by `capture/chart_ink.py`; `tests/test_chart_ink.py`);
 - the plot area: 7 points from the edges, 11 under a title or beside a legend (or 5 plus half the
   value labels' `H` if more); the value labels' width plus half of `D + 5/3 A`, less 4.5; the
   category labels' band `D + 5/3 A`, less 4.5; a pie a square centered in the room left;
@@ -2689,11 +2691,10 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   (`chart.labels`), as are turned labels whose band would pass 89.2 points: between 89.2 and
   118.9 Excel was not seen to choose (the chart is drawn with its plot placed approximately),
   and past it Excel cuts each label at a word and adds an ellipsis (Excel for Windows' windows of
-  `turned_*` and `ellipsis_*`), at a length not yet found: within one chart size and font the
-  length grows with the chart's height (`ellipsis_*`: 0.712 times the chart area's height less
-  3 times the font size less 20.3 fits all twelve), but that fit misses four of the five
-  `turned_*` charts Excel cuts, held out, by 6 to 13 points; and its 45-degree left edge measures
-  the first label without the ellipsis. Such charts are drawn with the band of the widest word.
+  `turned_*` and `ellipsis_*`), at a length not yet found: it grows with the chart's height, but
+  a length fitted on the twelve `ellipsis_*` charts from their height and font size missed four of
+  the five `turned_*` charts Excel cuts, held out; and its 45-degree left edge measures the first
+  label without the ellipsis. Such charts are drawn with the band of the widest word.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
@@ -2759,7 +2760,9 @@ the pie's room without the half value label over the plot; its web is that squar
 the top, its scale from zero to the highest value with no headroom in at most
 `(R + 2H) / 1.25 H` units (at most 10, `H` of the value labels' font). Its labels are placed by
 rules fitted on Excel for Windows' windows of 15 radar charts (`radar_*`, `radar_text_*`; nine
-faces at 8 to 14 points; within about half a point plus the glyphs' side bearings) and still
+faces at 8 to 14 points; the ink a median of 0.43 points from the category labels' anchored
+edges and 0.63 from the value labels' right edges, side bearings included:
+`tests/captures/windows/chart_ink.tsv`) and still
 reported (`chart.labels`), not being held out or seen on the Mac: each category label at a point
 4 points out along its spoke, starting there on the right, ending there on the left, centered on
 it vertically, or straight up or down centered on it with its box's edge there; the value labels
