@@ -2688,9 +2688,12 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   Mac; none at 90), and reported
   (`chart.labels`), as are turned labels whose band would pass 89.2 points: between 89.2 and
   118.9 Excel was not seen to choose (the chart is drawn with its plot placed approximately),
-  and past it Excel cuts each label with an ellipsis (Excel for Windows' windows of `turned_*`)
-  in a band of 112 to 132 points, at a length not yet found (drawn with the band of the widest
-  word).
+  and past it Excel cuts each label at a word and adds an ellipsis (Excel for Windows' windows of
+  `turned_*` and `ellipsis_*`), at a length not yet found: within one chart size and font the
+  length grows with the chart's height (`ellipsis_*`: 0.712 times the chart area's height less
+  3 times the font size less 20.3 fits all twelve), but that fit misses four of the five
+  `turned_*` charts Excel cuts, held out, by 6 to 13 points; and its 45-degree left edge measures
+  the first label without the ellipsis. Such charts are drawn with the band of the widest word.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the

@@ -140,9 +140,9 @@ def compare(
 
 
 TURNED = (
-    "long category labels at 45 degrees: Excel cuts them with an ellipsis at a length not found "
-    "yet (windows of turned_0, 3, 5, 6 and 9), a band of 112 to 132 points; sheetmosaic reports "
-    "the chart (chart.labels)"
+    "long category labels at 45 degrees: Excel cuts them at a word with an ellipsis, at a length "
+    "not found yet (windows of turned_* and ellipsis_*); sheetmosaic reports the chart "
+    "(chart.labels)"
 )
 KNOWN: dict[str | tuple[str, str], str] = {
     "turned_0": TURNED,
@@ -151,6 +151,7 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "turned_5": TURNED,
     "turned_6": TURNED,
     "turned_9": TURNED,
+    **dict.fromkeys((f"ellipsis_{k}" for k in range(12)), TURNED),
     "radar_text_10": "a radar chart whose value labels are Cambria 11: Excel takes nine units of "
     "10 where the count rule gives seven (one chart; the rule holds in the other 25 radar charts)",
     ("manual_17", "value_scale column"): "a plot placed by hand: Excel's unit is 20 where its "
