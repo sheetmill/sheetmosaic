@@ -125,6 +125,19 @@ def test_labels_linked_to_the_cells_take_the_platforms_short_date(tmp_path, plat
     assert text in [t.text for t in drawn.text]
 
 
+def test_a_format_typed_like_the_short_date_is_written_as_typed(tmp_path):
+    wb = openpyxl.load_workbook(_book(tmp_path, DAYS, edit=_linked))
+    for row in range(2, 6):
+        wb.active.cell(row, 1).number_format = "m/d/yyyy"  # a custom format, not id 14
+    chart = BarChart()
+    chart.add_data(Reference(wb.active, min_col=2, min_row=1, max_row=5), titles_from_data=True)
+    chart.set_categories(Reference(wb.active, min_col=1, min_row=2, max_row=5))
+    chart.x_axis.delete = False
+    wb.active._charts = [chart]
+    _, drawn, _ = _drawn(save(wb, tmp_path / "typed.xlsx"), "mac")
+    assert "3/11/2024" in [t.text for t in drawn.text]
+
+
 def test_a_line_joins_its_points_by_date(tmp_path):
     mixed = [DAYS[k] for k in (2, 0, 3, 1)]
     _, drawn, _ = _drawn(_book(tmp_path, mixed, kind=LineChart))

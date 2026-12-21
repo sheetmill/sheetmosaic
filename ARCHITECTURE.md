@@ -2725,9 +2725,9 @@ than nothing (`s` the plot's right edge plus 5, over the slots). With the catego
 edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
 `w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
 by `H / sqrt 2` and by nothing. Turned labels deeper than 0.3 of the chart area's height, which
-Excel was seen to cut, labels wrapped on three lines, and labels on more than 80 slots near the
-room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand whose date labels
-are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
+Excel was seen to cut, labels wrapped on three lines, and labels on more than 75 slots near the
+room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
+whose date labels are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
 each labeled slot and at the axis's end.
 
 A label linked to its source is written in its cell's number format; number format 14, the

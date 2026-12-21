@@ -193,6 +193,9 @@ def _dates(
         values = [p.value if p is not None else None for p in points]
         cache = data.cache if data is not None else None
         code = cache.format_code if isinstance(cache, xlio.NumCache) else None
+        if code in (None, _SHORT_DATE):
+            # a cache names the short date as Windows' en-US writes it, whatever shows the chart
+            code = xlformat.builtin_format(14, platform=platform)
     if not any(isinstance(v, int | float) for v in values):
         return None, None if axis.auto is not False else "a date axis over no dates"
     if axis.auto is not False and (text or not shows_date(code or "General")):
@@ -203,13 +206,10 @@ def _dates(
         return None, "a date axis of a bar chart"
     if axis.num_fmt is not None and not axis.source_linked:
         code = axis.num_fmt
-    elif code in (None, _SHORT_DATE):
-        # a cache names the short date as Windows' en-US writes it, whatever shows the chart
-        code = xlformat.builtin_format(14, platform=platform)
     return (
         ChartDates(
             tuple(math.floor(v) for v in values),
-            code or _SHORT_DATE,
+            code or "General",
             date1904,
             _time_unit(chart, "baseTimeUnit"),
             _time_unit(chart, "majorTimeUnit"),

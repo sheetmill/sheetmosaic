@@ -48,7 +48,7 @@ the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on 
 where they turn 90 degrees)."""
 DATE_BAND = 0.3
 """The share of the chart area's height past which turned date labels were seen cut (reported)."""
-DATE_CROWDED = (80, 2, 1.15)
+DATE_CROWDED = (75, 2, 1.15)
 """On an axis of more slots than the first, labels more slots apart than the second were seen
 turned 90 degrees, not 45, up to the third's share of the room 45 degrees takes (and not always:
 reported)."""
@@ -451,6 +451,7 @@ def placed_plot(
             claimed
             and labels is not None
             and (labels.spacing, labels.angle, labels.lines) == (1, 0, 1)
+            and (placed.inner or not spec.date_slots)
         )
     return inner, labels, claimed
 
