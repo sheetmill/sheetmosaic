@@ -29,6 +29,10 @@ _KINDS: dict[tuple[str, str | None], ChartKind] = {
     ("lineChart", None): "line",
     ("pieChart", None): "pie",
     ("scatterChart", None): "scatter",
+    ("areaChart", None): "area",
+    ("doughnutChart", None): "doughnut",
+    ("radarChart", None): "radar",
+    ("stockChart", None): "stock",
 }
 
 
@@ -107,7 +111,7 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
             return kind, "axis labels low or high"
     if any(u.path.endswith("dTable") for u in chart.unparsed):
         return kind, "a data table"
-    if group.drop_lines or group.hi_low_lines or group.up_down_bars:
+    if group.drop_lines or (kind != "stock" and (group.hi_low_lines or group.up_down_bars)):
         return kind, "drop lines, high-low lines or up-down bars"
     for series in group.series:
         if series.trendlines:
@@ -125,8 +129,11 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
         if any((labels.show_cat_name, labels.show_ser_name, labels.show_percent,
                 labels.show_legend_key)):  # fmt: skip
             return kind, "data labels other than values"
-        if labels.show_val and kind == "pie":
-            return kind, "data labels on a pie"
+        if labels.show_val and kind in ("pie", "area", "doughnut", "radar", "stock"):
+            return (
+                kind,
+                "data labels on a pie" if kind == "pie" else f"data labels on {kind} charts",
+            )
         if labels.layout is not None or any(p.layout is not None for p in labels.points):
             return kind, "manual layout"
     return kind, None

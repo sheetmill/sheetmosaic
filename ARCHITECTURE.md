@@ -2628,13 +2628,15 @@ category labels come from the cache, which holds them as Excel formatted them, e
 cells. X values of text are plotted at 1, 2, 3 and so on. Of an `mc:AlternateContent` frame Excel
 shows the first branch, so a `Fallback`'s chart is left out.
 
-Drawn: column, bar, line, pie and scatter charts of one chart group, with Excel's automatic
-layout. Not drawn, and reported with its reason (`drawing.chart`): another kind or several chart
+Drawn: column, bar, line, pie, scatter, area, doughnut, radar and stock charts of one chart
+group, with Excel's automatic layout. Not drawn, and reported with its reason (`drawing.chart`):
+another kind (bubble, surface, the 3-D kinds, a pie of a pie) or several chart
 groups, Excel 2016's newer kinds, a pivot chart, manual layout of the plot area, title, legend or
 a data label, a legend in a corner, secondary axes, a date axis, a
 logarithmic or reversed axis, an axis crossing elsewhere than at zero, axis labels
-set low or high, a data table, drop lines, high-low lines and up-down bars, trendlines, error
-bars, multi-level categories, data labels other than values, and data labels on a pie. A chart
+set low or high, a data table, drop lines, high-low lines and up-down bars but on a stock chart,
+trendlines, error bars, multi-level categories, data labels other than values, and data labels
+on a pie, an area, doughnut, radar or stock chart. A chart
 in a group is not drawn either. The `excel` layout places each drawn chart in z-order with the
 pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `ChartDraw`, in
 `RenderedSheet.objects`) and resolves it (`_chart_draw.resolve`); other outputs draw none and
@@ -2706,6 +2708,23 @@ right of a line's or scatter's point; it is the text plus 6 wide and the line pi
 in the font of the series' own labels where they have one; a centered label stays centered on a
 segment shorter than itself (`stacked_*_labeled`).
 Labels on stacks of both signs are reported (`chart.labels`).
+
+Area, doughnut, radar and stock charts take the five kinds' rules for the title, the legend
+(area, stock and a filled radar keyed by boxes, other radars by lines), the room they leave and
+the fonts; unverified (no capture in this repository yet). An area or stock chart is laid out
+and scaled as a line chart of its data (stacked area as stacked lines; a stock chart over every
+series): an area's categories at the plot's edges (`crossBetween` `midCat`, which Excel writes
+for them), each series filled down to the axis or the stack below; a stock chart's high-low
+lines from each category's highest value to its lowest, its up-down bars from the first series
+to the last, as wide as columns of their gap (reported: their place is not in Excel's object
+model). A doughnut takes the pie's square, its hole `holeSize` of the radius (the schema's 10
+where the file has none), its rings the rest, the first series innermost. A radar chart takes
+the pie's room without the half value label over the plot; its web is that square inset by
+`m = D + 4/3 A - 5.25` of the category labels' font on every side, its spokes clockwise from
+the top, its scale from zero to the highest value with no headroom in at most
+`(R + 2H) / 1.25 H` units (at most 10, `H` of the value labels' font). Its labels round the web
+are placed approximately and reported (`chart.labels`), as is a scale over data all within its
+top sixth (`chart.scale`).
 
 The look is what the file states for each part; where it states none, Excel's own for a chart it
 inserts: the theme's accents in order (then darker and lighter), text in text 1 at 65 %, data

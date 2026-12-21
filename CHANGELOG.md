@@ -8,7 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- HTML draws charts: column, bar, line, pie and scatter charts with Excel's automatic layout, as
+- HTML draws charts: column, bar, line, pie, scatter, area, doughnut, radar and stock charts
+  (high-low lines and up-down bars included) with Excel's automatic layout, as
   SVG in the drawing's z-order, on both platforms. The plot area, the value scales Excel works
   out, gridlines, axes, their labels (level, wrapped or turned 45 degrees) and titles, the title, the
   legend, bars clustered and stacked, lines, markers, slices and data labels, in the looks the
@@ -17,9 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `RenderedSheet.charts` the charts placed (`ChartDraw`, `ChartTextDraw`).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
   `chart.labels` (category labels skipped, or turned as not measured; data labels on stacks of
-  both signs), `chart.scale` (one bound fixed, the other automatic) and `chart.look` (gradients
-  drawn solid, Excel's own markers, a face not measured, a chart
-  style's palette).
+  both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
+  radar chart's scale over narrow data) and `chart.look` (gradients drawn solid, Excel's own
+  markers, a face not measured, a chart style's palette, up-down bars).
 - HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
   width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure
   in a bundled face, Sheetmosaic Sans (Carlito, which is metric-compatible with Calibri, renamed as

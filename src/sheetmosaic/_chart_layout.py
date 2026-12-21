@@ -20,7 +20,12 @@ import xlformat
 Box = tuple[float, float, float, float]
 """Left, top, width and height."""
 
-Kind = Literal["column", "bar", "line", "pie", "scatter"]
+Kind = Literal["column", "bar", "line", "pie", "scatter", "area", "doughnut", "radar", "stock"]
+
+LINE_LIKE = ("line", "area", "stock")
+"""Kinds laid out as a line chart: categories along the bottom, a value axis at the left."""
+ROUND = ("pie", "doughnut")
+"""Kinds drawn in the pie's square."""
 
 EDGE = 2.5
 """How far a label's band reaches past the plot's margin of 7 points."""
@@ -299,7 +304,8 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         w = text_w(spec.title, "title") + 6
         title_box = ((w_area - w) / 2, 2.0, w, pitch(fonts["title"], platform) + 3)
         title_bottom = 2.0 + title_box[3]
-    over = h_value / 2 if kind not in ("bar",) and spec.value_shown else 0.0
+    # half the top value label over the plot; none on a radar chart, whose labels sit inside
+    over = h_value / 2 if kind not in ("bar", *ROUND, "radar") and spec.value_shown else 0.0
     if title_bottom is not None and not spec.title_overlay:
         top = title_bottom + max(TITLE_GAP, 5 + over)
     else:
@@ -325,8 +331,10 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         else:
             w, h = max(entries) + 6, row * len(names)
             # centered under the title, or in the whole height beside a title over the plot
-            under = title_bottom is not None and not spec.title_overlay
-            lt = ((title_bottom + 4 if under else 0.0) + h_area) / 2 - h / 2
+            beneath = (
+                title_bottom + 4 if title_bottom is not None and not spec.title_overlay else 0.0
+            )
+            lt = (beneath + h_area) / 2 - h / 2
             legend_box = (w_area - 2 - w if spec.legend == "r" else 2.0, lt, w, h)
             if not spec.legend_overlay:
                 if spec.legend == "r":
@@ -335,7 +343,7 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
                     left = 2 + w + TITLE_GAP
     side_box = under_box = None
     side_lines: list[str] = []
-    if spec.side_title and kind != "pie":
+    if spec.side_title and kind not in (*ROUND, "radar"):
         side_lines = [spec.side_title]
         longest = AXIS_TITLE_WRAP * h_area - 6
         if text_w(spec.side_title, "side_title") > longest:  # wrapped at spaces (estimated)
@@ -344,7 +352,7 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         tall = max(text_w(x, "side_title") for x in side_lines) + 6
         side_box = (left - MARGIN + AXIS_TITLE_EDGE, 0.0, w, tall)
         left = side_box[0] + w + AXIS_TITLE_GAP
-    if spec.under_title and kind != "pie":
+    if spec.under_title and kind not in (*ROUND, "radar"):
         h = pitch(fonts["under_title"], platform) + 3
         under_box = (
             0.0,
@@ -353,10 +361,12 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
             h,
         )
         low = under_box[1] - AXIS_TITLE_GAP
-    if kind == "pie":
+    if kind in (*ROUND, "radar"):
         square = min(right - left, low - top)
         plot = ((left + right - square) / 2, (top + low - square) / 2, square, square)
-        return Layout(title_box, legend_box, plot)
+        if kind != "radar":
+            return Layout(title_box, legend_box, plot)
+        return _radar(spec, plot, (right - left), title_box, legend_box, platform)
     cats = list(spec.categories) if spec.category_shown else []
     vals = value_text if spec.value_shown else []
     side, under = ("category", "value") if kind == "bar" else ("value", "category")
@@ -390,7 +400,7 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         right -= text_w(cats[-1], "category") / 2
     labels = None
     claimed = True
-    if kind in ("column", "line") and cats:
+    if kind in ("column", *LINE_LIKE) and cats:
         slots = len(cats) - (1 if spec.mid else 0)
         labels = category_labels(cats, fonts["category"], (right - left) / max(slots, 1), platform)
         if labels is None:
@@ -411,6 +421,37 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
         under_box = (left + (right - left) / 2 - under_box[2] / 2, *under_box[1:])
     return Layout(title_box, legend_box, (left, top, right - left, low - top), labels, claimed,
                   side_box, under_box, tuple(side_lines))  # fmt: skip
+
+
+def _radar(
+    spec: Spec, room: Box, room_width: float, title: Box | None, legend: Box | None, platform: str
+) -> Layout:
+    """A radar chart's boxes: the pie's square, its drawing inset by ``m`` on every side.
+
+    ``m = D + 4/3 A - 5.25`` of the category labels' font: the labels round the web take that
+    much of the square. Labels wider than 0.6 of the room beside the square may be wrapped,
+    which the rule leaves out: such a chart is not claimed. Unverified (no capture in this
+    repository yet), as is :func:`radar_count`.
+    """
+    left, top, side, _ = room
+    font = spec.fonts["category"]
+    ascent, descent, _ = metrics(font, platform)
+    m = descent + 4 / 3 * ascent - 5.25 if spec.category_shown else 0.0
+    inner = side - 2 * m
+    if inner <= 0:
+        return Layout(title, legend, None, None, False)
+    widest = max((width(c, font, platform) for c in spec.categories), default=0.0)
+    claimed = not spec.category_shown or widest <= 0.6 * (room_width - side) / 2
+    return Layout(title, legend, (left + m, top + m, inner, inner), None, claimed)
+
+
+def radar_count(radius: float, font: Font, platform: str) -> int:
+    """A radar chart's most value units: ``(R + 2H) / 1.25 H``, at most 10.
+
+    ``H`` is its value labels' font's.
+    """
+    h = height(font, platform)
+    return max(1, min(10, math.floor((radius + 2 * h) / (1.25 * h))))
 
 
 def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> Labels | None:

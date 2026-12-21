@@ -9,12 +9,17 @@ openpyxl = pytest.importorskip("openpyxl")
 from openpyxl.chart import (  # noqa: E402
     AreaChart,
     BarChart,
+    BubbleChart,
+    DoughnutChart,
     LineChart,
     PieChart,
+    RadarChart,
     Reference,
     ScatterChart,
     Series,
+    StockChart,
 )
+from openpyxl.chart.label import DataLabelList  # noqa: E402
 
 from tests.workbooks import save  # noqa: E402
 
@@ -126,10 +131,47 @@ def test_other_outputs_report_the_chart(tmp_path):
     assert found["chart"].outcome == "omitted"
 
 
+STOCK = [["", "High", "Low", "Close"], ["A", 40, 30, 35], ["B", 44, 33, 41], ["C", 39, 31, 33]]
+
+
+@pytest.mark.parametrize("kind", ["area", "doughnut", "radar", "stock"])
+def test_area_doughnut_radar_and_stock_charts_are_drawn(tmp_path, kind):
+    def make(ws):
+        chart = {"area": AreaChart, "doughnut": DoughnutChart, "radar": RadarChart,
+                 "stock": StockChart}[kind]()  # fmt: skip
+        return _with_data(chart, ws, STOCK if kind == "stock" else ROWS)
+
+    path = _book(tmp_path, make, STOCK if kind == "stock" else ROWS)
+    (chart,) = sheetmosaic.read(path).charts
+    assert (chart.kind, chart.reason) == (kind, None)
+    page, found = _render(path)
+    assert 'class="sm-chart"' in page
+    assert "drawing.chart" not in found
+    (draw,) = sheetmosaic.read(path).layout("excel").charts
+    points = draw._layout["points"]
+    assert "s1.p1" in points
+    if kind == "doughnut":  # the first series innermost, its slices as rings
+        assert points["s1.p1"][2] < points["s2.p1"][2]
+    if kind == "radar":  # the first category at the top of the web
+        plot = draw._layout["plot"]
+        assert points["s1.p1"][0] == pytest.approx(plot[0] + plot[2] / 2)
+
+
+def test_data_labels_on_the_new_kinds_are_reported_not_drawn(tmp_path):
+    def make(ws):
+        chart = _with_data(DoughnutChart(), ws, ROWS)
+        chart.dataLabels = DataLabelList(showVal=True)
+        return chart
+
+    (chart,) = sheetmosaic.read(_book(tmp_path, make)).charts
+    assert chart.kind is None
+    assert chart.reason == "data labels on doughnut charts"
+
+
 def test_a_kind_not_drawn_is_reported_with_its_reason(tmp_path):
-    page, found = _render(_book(tmp_path, lambda ws: _with_data(AreaChart(), ws, ROWS)))
+    page, found = _render(_book(tmp_path, lambda ws: _with_data(BubbleChart(), ws, ROWS)))
     assert 'class="sm-chart"' not in page
-    assert "area chart" in found["drawing.chart"].message
+    assert "bubble chart" in found["drawing.chart"].message
 
 
 def test_openpyxl_s_deleted_axes_leave_the_plot_its_margins(tmp_path):

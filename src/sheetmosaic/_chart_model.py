@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from sheetmosaic._shape_model import PathDraw
     from sheetmosaic._shape_theme import ShapeTheme
 
-ChartKind = Literal["column", "bar", "line", "pie", "scatter"]
+ChartKind = Literal["column", "bar", "line", "pie", "scatter", "area", "doughnut", "radar", "stock"]
 """The kinds of chart sheetmosaic draws."""
 
 

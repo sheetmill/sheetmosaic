@@ -198,8 +198,7 @@ class _Drawer:
             self.chart.categories if kind != "scatter" else (),
             value_axis is not None and not value_axis.delete,
             category_axis is not None and not category_axis.delete, fonts,
-            mid=kind == "line" and category_axis is not None
-            and category_axis.cross_between == "midCat",
+            mid=self.chart_mid(),
             title_overlay=bool(source.title is not None and source.title.overlay),
             side_title=_title_of(self.titled_axes()[0]),
             under_title=_title_of(self.titled_axes()[1]),
@@ -231,7 +230,7 @@ class _Drawer:
             return
         o = AREA_INSET
         plot = (found.plot[0] + o, found.plot[1] + o, found.plot[2], found.plot[3])
-        if kind != "pie":
+        if kind not in rules.ROUND:
             plot_format = source.plot_format
             plot_fill = self.fill(plot_format.fill if plot_format else None, None)
             plot_line = self.line(plot_format.line if plot_format else None, None)
@@ -260,6 +259,11 @@ class _Drawer:
             self.title(found.title, title, drawn["title"], fonts["title"])
         if kind == "pie":
             self.pie(plot)
+        elif kind == "doughnut":
+            self.doughnut(plot)
+        elif kind == "radar":
+            assert value_scale is not None
+            self.radar(plot, value_scale, value_axis, category_axis, value_text, drawn, fonts)
         else:
             assert value_scale is not None
             self.grid_and_axes(plot, value_scale, x_scale, value_axis, category_axis,
@@ -347,7 +351,7 @@ class _Drawer:
     def legend_entries(self) -> tuple[list[str], list[int]]:
         """The legend's texts and each entry's series (or point) index, in the legend's order."""
         chart, group = self.chart, self.group
-        by_point = self.kind == "pie" or (bool(group.vary_colors) and len(chart.series) == 1
+        by_point = self.kind in rules.ROUND or (bool(group.vary_colors) and len(chart.series) == 1
                                           and self.kind in ("column", "bar", "line", "scatter")
                                           and self.kind != "scatter")  # fmt: skip
         names = list(chart.categories) if by_point else [s.name for s in chart.series]
@@ -386,6 +390,7 @@ class _Drawer:
             "column",
             "bar",
             "line",
+            "area",
         ):
             return flat
         count = max((len(s) for s in series), default=0)
@@ -395,7 +400,7 @@ class _Drawer:
             total = sum(map(abs, column)) if grouping == "percentStacked" else 1.0
             if total == 0:
                 continue
-            if self.kind == "line":
+            if self.kind in ("line", "area"):
                 running = 0.0
                 for v in column:
                     running += v
@@ -416,9 +421,17 @@ class _Drawer:
         tuple[tuple[float, float, float] | None, tuple[float, float, float] | None, str | None]
         | None
     ):
-        if self.kind == "pie":
+        if self.kind in rules.ROUND:
             return None, None, None
         values = self.stacked_values()
+        if self.kind == "radar":
+            return (
+                self.radar_scale(spec, values, value_axis),
+                None,
+                self.axis_format(
+                    value_axis, self.chart.series[0].number_format if self.chart.series else None
+                ),
+            )
         percent = self.group.grouping == "percentStacked" and self.kind != "scatter"
         data_format = self.chart.series[0].number_format if self.chart.series else None
         value_format = "0%" if percent and (value_axis is None or value_axis.source_linked
@@ -621,8 +634,11 @@ class _Drawer:
         return bottom + 5 / 3 * rules.metrics(measured, self.platform)[0]
 
     def chart_mid(self) -> bool:
-        _, category = self.axes()
-        return self.kind == "line" and category is not None and category.cross_between == "midCat"
+        """Categories at the plot's edges: the value axis crosses at them (``midCat``)."""
+        value, _ = self.axes()
+        return (
+            self.kind in ("line", "area") and value is not None and value.cross_between == "midCat"
+        )
 
     def series(
         self, plot: rules.Box, value_scale: tuple[float, float, float],
@@ -701,13 +717,16 @@ class _Drawer:
                             f"s{s + 1}.p{j + 1}.label",
                         )
                 continue
+            if kind == "area":
+                self.area_series(own, s, paint, series, plot, share, (lo, hi))
+                continue
             # lines and points
             points: list[tuple[float, float] | None] = []
             for j, x in enumerate(data.values):
                 if x is None:
                     points.append(None)
                     continue
-                if stacked and kind == "line":
+                if stacked and kind in ("line", "area"):
                     column = _column(series, j)
                     total = (sum(map(abs, column)) if grouping == "percentStacked" else 1.0) or 1.0
                     yv = sum(column[: s + 1]) / total
@@ -754,6 +773,8 @@ class _Drawer:
                         self.say(
                             text, p[0] + 5.5 + 3, self.baseline(measured, p[1]), font, measured
                         )
+        if kind == "stock":
+            self.stock_parts(plot, series, share, m)
         if (mixed and any((s.data_labels and s.data_labels.show_val) for s in sources)) or (
             mixed and group.data_labels is not None and group.data_labels.show_val
         ):
@@ -825,6 +846,7 @@ class _Drawer:
         s: int,
         paint: Paint,
         points: list[tuple[float, float] | None],
+        closed: bool = False,
     ) -> None:
         kind = self.kind
         default_line: LineDraw | None = LineDraw(2.25, paint, (), "round", "round")
@@ -847,12 +869,18 @@ class _Drawer:
                     runs.append([])
                 else:
                     runs[-1].append(p)
+            if closed and len(runs) == 1 and len(runs[0]) >= 3:
+                runs[0].append(runs[0][0])  # a radar's series returns to its first point
             for run in runs:
                 if len(run) >= 2:
                     self.part(_polyline(run, smooth), None, line)
         marker = own.marker if own is not None else None
         symbol = marker.symbol if marker is not None else "auto"
-        if self.kind == "line" and self.group.marker is False and marker is None:
+        if (
+            self.kind in ("line", "stock", "radar")
+            and self.group.marker is False
+            and marker is None
+        ):
             symbol = "none"
         if symbol == "none":
             return
@@ -901,6 +929,223 @@ class _Drawer:
             self.part(_slice(cx, cy, r, angle, sweep), fill, line)
             angle += sweep
 
+    def at_category(self, plot: rules.Box, j: int, m: int) -> float:
+        """The x of category ``j`` of ``m``: at the slots' middles, or at their edges (midCat)."""
+        left, _, width, _ = plot
+        if self.chart_mid():
+            return left + j * width / max(m - 1, 1)
+        return left + (j + 0.5) * width / max(m, 1)
+
+    def area_series(
+        self, own: xlio.ChartSeries | None, s: int, paint: Paint, series: list[Any],
+        plot: rules.Box, share: Any, ends: tuple[float, float],
+    ) -> None:  # fmt: skip
+        """An area series: from its values (or its stack's tops) down to the axis or the stack.
+
+        Each point's box runs from its top to the base under it, as Excel reports it.
+        """
+        _, top, _, height = plot
+        grouping = self.group.grouping
+        stacked = grouping in ("stacked", "percentStacked")
+        m = max((len(q.values) for q in series), default=0)
+        m = max(m, len(self.chart.categories))
+        lo, hi = ends
+        tops, bases = [], []
+        for j in range(m):
+            column = _column(series, j)
+            total = (sum(map(abs, column)) if grouping == "percentStacked" else 1.0) or 1.0
+            value = column[s] if s < len(column) else 0.0
+            base = sum(column[:s]) / total if stacked else min(max(0.0, lo), hi)
+            high = base + value / total if stacked else value
+            x = self.at_category(plot, j, m)
+            y1, y0 = top + height - share(high) * height, top + height - share(base) * height
+            tops.append((x, y1))
+            bases.append((x, y0))
+            self.mark(f"s{s + 1}.p{j + 1}", (x, min(y0, y1), 0.0, abs(y0 - y1)))
+        if not tops:
+            return
+        path: list[PathCommand] = [("move", tops[0])]
+        path += [("line", p) for p in tops[1:]]
+        path += [("line", p) for p in reversed(bases)]
+        path.append(("close", ()))
+        fill = self.fill(own.fill if own else None, paint)
+        self.part(tuple(path), fill, self.line(own.line if own else None, None))
+
+    def stock_parts(self, plot: rules.Box, series: list[Any], share: Any, m: int) -> None:
+        """A stock chart's high-low lines and up-down bars.
+
+        High-low lines run from each category's highest value to its lowest, up-down bars from
+        its first series to its last, as wide as columns of the bars' gap. Drawn from the
+        points: their look is the file's, else Excel's as it writes it for a new stock chart;
+        where the up-down bars sit is not in Excel's object model (reported).
+        """
+        _, top, width, height = plot
+        group = self.group
+        for j in range(m):
+            column = [v for q in series if j < len(q.values) and (v := q.values[j]) is not None]
+            if len(column) < 2:
+                continue
+            x = self.at_category(plot, j, m)
+            if group.hi_low_lines is not None:
+                look = self.line(group.hi_low_lines.line,
+                                 LineDraw(0.75, self.scheme("tx1", _LABEL_TEXT)))  # fmt: skip
+                y_high = top + height - share(max(column)) * height
+                y_low = top + height - share(min(column)) * height
+                self.part(_segment(x, y_high, x, y_low), None, look)
+            bars = group.up_down_bars
+            first, last = series[0].values, series[-1].values
+            if bars is None or j >= len(first) or j >= len(last):
+                continue
+            a, b = first[j], last[j]
+            if a is None or b is None or a == b:
+                continue
+            self.out.codes.setdefault("chart.look", "up-down bars placed as not measured")
+            gap = bars.gap_width if bars.gap_width is not None else 150
+            bw = width / max(m, 1) / (1 + gap / 100)
+            up = b > a
+            bar = bars.up if up else bars.down
+            fill = self.fill(bar.fill if bar else None,
+                             self.scheme("bg1") if up else self.scheme("tx1", _TEXT))  # fmt: skip
+            edge = self.line(bar.line if bar else None,
+                             LineDraw(0.75, self.scheme("tx1", _TEXT)))  # fmt: skip
+            y0 = top + height - share(max(a, b)) * height
+            y1 = top + height - share(min(a, b)) * height
+            self.part(_rect(x - bw / 2, y0, bw, y1 - y0), fill, edge)
+
+    def radar_scale(
+        self, spec: rules.Spec, values: list[float], axis: xlio.ChartAxis | None
+    ) -> tuple[float, float, float]:
+        """A radar chart's scale, in at most ``_chart_layout.radar_count`` units.
+
+        It runs from zero (or the lowest value below it) to the highest, with no headroom.
+        """
+        found = rules.layout(spec, [], [], self.platform).plot
+        radius = found[2] / 2 if found is not None else 0.0
+        count = rules.radar_count(radius, spec.fonts["value"], self.platform)
+        low, high = (min(values), max(values)) if values else (0.0, 0.0)
+        if low > 0 and low > high * 5 / 6:
+            self.out.codes.setdefault("chart.scale", "a radar chart's scale over narrow data")
+        ends = (min(0.0, low), max(0.0, high))
+        return self.scale_of(axis, low, high, count, 0.0, False, 0.0, ends, spec.fonts["value"])
+
+    def radar(
+        self, plot: rules.Box, value_scale: tuple[float, float, float],
+        value_axis: xlio.ChartAxis | None, category_axis: xlio.ChartAxis | None,
+        value_text: list[str], drawn: dict[str, Font], fonts: dict[str, rules.Font],
+    ) -> None:  # fmt: skip
+        """A radar chart: its web, its labels and its series.
+
+        A ring a unit and a spoke a category, the first at the top, clockwise; the value labels
+        up the first spoke, the category labels round the web; each series' points at their
+        share of the radius (or the area they enclose, filled).
+        """
+        left, top, side, _ = plot
+        cx, cy, radius = left + side / 2, top + side / 2, side / 2
+        lo, hi, unit = value_scale
+        count = max(1, round((hi - lo) / unit))
+        cats = self.chart.categories
+        m = max(1, len(cats), max((len(q.values) for q in self.chart.series), default=0))
+
+        def at(r: float, j: int) -> tuple[float, float]:
+            a = 2 * math.pi * j / m
+            return cx + r * math.sin(a), cy - r * math.cos(a)
+
+        grid = LineDraw(0.75, self.scheme("tx1", _GRID), (), "round", "round")
+        if value_axis is not None and value_axis.major_gridlines is not None:
+            look = self.line(value_axis.major_gridlines.line, grid)
+            for k in range(1, count + 1):
+                ring = [at(radius * k / count, j) for j in range(m)]
+                self.part(_polyline([*ring, ring[0]], False), None, look)
+        if category_axis is not None and not category_axis.delete:
+            look = self.line(category_axis.format.line if category_axis.format else None, grid)
+            for j in range(m):
+                self.part(_segment(cx, cy, *at(radius, j)), None, look)
+        if value_axis is not None and not value_axis.delete and value_text:
+            font, measured = drawn["value"], fonts["value"]
+            gap = rules._band(measured, self.platform) / 2
+            for k, text in enumerate(value_text):
+                y = self.baseline(measured, cy - radius * k / count)
+                self.say(text, cx - gap, y, font, measured, "end")
+        if category_axis is not None and not category_axis.delete and cats:
+            self.out.codes.setdefault(
+                "chart.labels", "a radar chart's labels placed as not measured"
+            )
+            font, measured = drawn["category"], fonts["category"]
+            ascent, descent, _ = rules.metrics(measured, self.platform)
+            for j, text in enumerate(cats):
+                x, y = at(radius + 3, j)
+                a = 2 * math.pi * j / m
+                anchor = "start" if math.sin(a) > 0.1 else "end" if math.sin(a) < -0.1 else "middle"
+                if math.cos(a) > 0.1:
+                    base = y - descent
+                elif math.cos(a) < -0.1:
+                    base = y + ascent
+                else:
+                    base = self.baseline(measured, y)
+                self.say(text, x, base, font, measured, anchor)
+        filled = self.group.radar_style == "filled"
+        sources = sorted(self.group.series, key=lambda q: (q.order is None, q.order))
+        for s, data in enumerate(self.chart.series):
+            own = sources[s] if s < len(sources) else None
+            paint = self.series_paint(own.idx if own is not None and own.idx is not None else s)
+            points: list[tuple[float, float] | None] = []
+            for j, v in enumerate(data.values):
+                if v is None:
+                    points.append(None)
+                    continue
+                r = radius * (min(max(v, lo), hi) - lo) / (hi - lo)
+                point = at(r, j)
+                points.append(point)
+                self.mark(f"s{s + 1}.p{j + 1}", (*point, 0.0, 0.0))
+            if filled:
+                shown = [p for p in points if p is not None]
+                if len(shown) >= 3:
+                    path = (*_polyline(shown, False), ("close", ()))
+                    self.part(path, self.fill(own.fill if own else None, paint),
+                              self.line(own.line if own else None, None))  # fmt: skip
+                continue
+            self.line_series(own, s, paint, points, closed=True)
+
+    def doughnut(self, plot: rules.Box) -> None:
+        """A doughnut: rings from the hole out, the first series innermost.
+
+        The hole is ``holeSize`` of the radius; each slice runs clockwise from ``firstSliceAng``
+        as a pie's; a point's box is that of its slice's four corners, as Excel reports it.
+        """
+        left, top, width, height = plot
+        cx, cy, outer = left + width / 2, top + height / 2, width / 2
+        series = list(self.chart.series)
+        if not series:
+            return
+        hole = self.group.hole_size if self.group.hole_size is not None else 10  # the schema's
+        inner = outer * hole / 100
+        ring = (outer - inner) / len(series)
+        sources = sorted(self.group.series, key=lambda q: (q.order is None, q.order))
+        for s, data in enumerate(series):
+            own = sources[s] if s < len(sources) else None
+            values = [abs(v) if v is not None else 0.0 for v in data.values]
+            total = sum(values)
+            if total <= 0:
+                continue
+            r0, r1 = inner + s * ring, inner + (s + 1) * ring
+            line = self.line(own.line if own else None, LineDraw(0.75, self.scheme("lt1")))
+            angle = math.radians(self.group.first_slice_ang or 0)
+            for j, v in enumerate(values):
+                if v <= 0:
+                    continue
+                sweep = v / total * 2 * math.pi
+                fill: Paint | None = (self.series_paint(j) if self.group.vary_colors is not False
+                                      else self.series_paint(s))  # fmt: skip
+                if own is not None:
+                    fill = self.point_paint(own, j, fill, s)
+                self.part(_sector(cx, cy, r0, r1, angle, sweep), fill, line)
+                corners = [(cx + r * math.sin(a), cy - r * math.cos(a))
+                           for r in (r0, r1) for a in (angle, angle + sweep)]  # fmt: skip
+                xs, ys = [c[0] for c in corners], [c[1] for c in corners]
+                self.mark(f"s{s + 1}.p{j + 1}", (min(xs), min(ys), max(xs) - min(xs),
+                                                 max(ys) - min(ys)))  # fmt: skip
+                angle += sweep
+
     def legend(
         self, box: rules.Box, names: list[str], keys: list[int], font: Font, measured: rules.Font
     ) -> None:
@@ -932,10 +1177,10 @@ class _Drawer:
             found_entries.append(box_entry)
             paint = self.series_paint(index)
             own = self.series_source(index)
-            if self.kind == "pie" or (self.group.vary_colors and len(self.chart.series) == 1):
+            if self.kind in rules.ROUND or (self.group.vary_colors and len(self.chart.series) == 1):
                 own_series = self.group.series[0] if self.group.series else None
                 paint = self.point_paint(own_series, index, paint, 0) or paint
-            if own is not None and own.fill is not None and self.kind in ("column", "bar"):
+            if own is not None and own.fill is not None and self.kind in ("column", "bar", "area"):
                 paint = self.fill(own.fill, paint) or paint
             if line_key:
                 line = self.line(
@@ -976,6 +1221,8 @@ class _Drawer:
         A line or scatter chart whose series draw their lines; a scatter chart of markers alone
         takes a box key, ``0.9 H`` wide, as a column chart does (suite ``charts``).
         """
+        if self.kind == "radar":  # lines, but a filled radar's boxes
+            return self.group.radar_style != "filled"
         if self.kind not in ("line", "scatter"):
             return False
         for own in self.group.series:
@@ -987,7 +1234,7 @@ class _Drawer:
         return False
 
     def series_source(self, index: int) -> xlio.ChartSeries | None:
-        if self.kind == "pie":
+        if self.kind in rules.ROUND:
             return None
         for found in self.group.series:
             if found.idx == index:
@@ -1138,6 +1385,49 @@ def _slice(cx: float, cy: float, r: float, start: float, sweep: float) -> tuple[
         c2 = (x1 - k * r * math.cos(b), y1 - k * r * math.sin(b))
         path.append(("cubic", (*c1, *c2, x1, y1)))
         a = b
+    path.append(("close", ()))
+    return tuple(path)
+
+
+def _arc(cx: float, cy: float, r: float, start: float, sweep: float) -> list[PathCommand]:
+    """Cubic steps along a circle from ``start`` through ``sweep``.
+
+    Radians clockwise from the top; a negative sweep runs back.
+    """
+    steps = max(1, math.ceil(abs(sweep) / (math.pi / 2)))
+    step = sweep / steps
+    k = 4 / 3 * math.tan(step / 4)
+    out: list[PathCommand] = []
+    a = start
+    for _ in range(steps):
+        b = a + step
+        x0, y0 = cx + r * math.sin(a), cy - r * math.cos(a)
+        x1, y1 = cx + r * math.sin(b), cy - r * math.cos(b)
+        c1 = (x0 + k * r * math.cos(a), y0 + k * r * math.sin(a))
+        c2 = (x1 - k * r * math.cos(b), y1 - k * r * math.sin(b))
+        out.append(("cubic", (*c1, *c2, x1, y1)))
+        a = b
+    return out
+
+
+def _sector(
+    cx: float, cy: float, r0: float, r1: float, start: float, sweep: float
+) -> tuple[PathCommand, ...]:
+    """A ring's slice between radii ``r0`` and ``r1``.
+
+    A whole ring is two circles run in opposite directions, so that its hole stays empty under
+    either fill rule.
+    """
+    whole = sweep >= 2 * math.pi - 1e-9
+    path: list[PathCommand] = [("move", (cx + r1 * math.sin(start), cy - r1 * math.cos(start)))]
+    path += _arc(cx, cy, r1, start, sweep)
+    end = start + sweep
+    if whole:
+        path.append(("close", ()))
+        path.append(("move", (cx + r0 * math.sin(end), cy - r0 * math.cos(end))))
+    else:
+        path.append(("line", (cx + r0 * math.sin(end), cy - r0 * math.cos(end))))
+    path += _arc(cx, cy, r0, end, -sweep)
     path.append(("close", ()))
     return tuple(path)
 
