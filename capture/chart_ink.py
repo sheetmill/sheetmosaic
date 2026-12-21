@@ -107,8 +107,11 @@ def _rows(case: str, path: Path, workbook: Path, sheet: str) -> list[tuple[Any, 
     picture = _Picture(path)
     with sheetmosaic.open(workbook, platform="windows") as book:
         found = book.sheet(sheet)
-        draw = found.layout("excel").charts[0]
+        drawn = found.layout("excel").charts
         chart = found.charts[0]
+    if not drawn:  # not a chart sheetmosaic draws: no layout says where its text is
+        return []
+    draw = drawn[0]
     out: list[tuple[Any, ...]] = []
 
     def add(text: str, role: str, font: Any, spoke: float | str, ink: list[float] | None) -> None:
@@ -146,7 +149,8 @@ def _rows(case: str, path: Path, workbook: Path, sheet: str) -> list[tuple[Any, 
         ]
         size = line.font.size
         role = {"end": "value", "middle": "category"}.get(line.anchor, "legend")
-        if line.text in chart.categories and line.anchor == "middle":
+        dated = chart._dates is not None and line.anchor == "middle" and line.y > draw.height / 2
+        if (line.text in chart.categories or dated) and line.anchor == "middle":
             role = "category"
         elif line.anchor == "middle" and line.y < 4 + 2 * size:
             role = "title"

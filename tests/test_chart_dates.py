@@ -111,7 +111,9 @@ def test_bars_stand_at_their_dates_and_every_day_is_labeled(tmp_path):
     chart, drawn, _ = _drawn(_book(tmp_path, DAYS))
     assert chart.reason is None
     texts = [t.text for t in drawn.text]
-    assert [t for t in texts if "/" in t] == [f"3/{d}/2024" for d in range(11, 16)]
+    assert list(dict.fromkeys(t for t in texts if "/" in t)) == [
+        f"3/{d}/2024" for d in range(11, 16)
+    ]
     points = drawn._layout["points"]
     first, second, third = (points[f"s1.p{j}"][0] for j in (1, 2, 3))
     assert third - second == pytest.approx(2 * (second - first))

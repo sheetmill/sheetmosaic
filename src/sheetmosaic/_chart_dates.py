@@ -11,6 +11,7 @@ import calendar
 import datetime as dt
 import itertools
 import math
+import re
 from dataclasses import dataclass
 from typing import Literal
 
@@ -22,12 +23,14 @@ ROOM = 1.2
 turned (a text axis's labels take 1)."""
 DAYS = {"days": 1.0, "months": 30.4375, "years": 365.25}
 """The days of each unit, on average."""
-MONTH = 31
-"""The days a month is taken to have where Excel chooses between days and months."""
+MONTH, YEAR = 31, 366
+"""The days a month and a year are taken to have where Excel chooses between units."""
 NEAR = (2.1, 2.7)
-"""A month's room in label widths between which the choice of days or months is not certain."""
+"""A month's or year's room in label widths between which the choice of unit is not certain."""
 LAST = 2_958_465
 """The last serial Excel shows as a date, 31 December 9999 (in the 1904 system, 1,462 less)."""
+_QUOTED = re.compile(r'"[^"]*"|\\.|_.|\*.|\[[^\]]*\]')
+"""What a number format shows as it stands, and its bracketed parts."""
 _EPOCH_1900 = dt.date(1899, 12, 30)
 _EPOCH_1904 = dt.date(1904, 1, 1)
 
@@ -43,6 +46,14 @@ def date_of(serial: float, date1904: bool = False) -> dt.date | None:
     if date1904:
         return _EPOCH_1904 + dt.timedelta(days=days)
     return _EPOCH_1900 + dt.timedelta(days=days if days > 60 else days + 1)
+
+
+def shows_date(code: str) -> bool:
+    """Whether a number format shows a day, month or year (its first section)."""
+    first = _QUOTED.sub("", code).split(";")[0].lower()
+    if "general" in first:
+        return False
+    return bool(re.search("[dy]", first)) or ("m" in first and not re.search("[hs]", first))
 
 
 def _months(day: dt.date) -> int:
@@ -111,6 +122,23 @@ class DateAxis:
         return step * DAYS[unit] if self.base == "days" else float(step)
 
 
+def axis_of(serials: list[int], base: Unit, date1904: bool = False) -> DateAxis:
+    """The date axis over ``serials``: from the first's day, month's or year's first day on.
+
+    To the last's likewise: an axis of months runs from the first day of a month to the first of
+    another, one of years from a 1 January to a 1 January.
+    """
+
+    def start(serial: int) -> int:
+        day = date_of(serial, date1904)
+        assert day is not None
+        if base == "months":
+            return serial - (day - day.replace(day=1)).days
+        return serial - (day - day.replace(month=1, day=1)).days if base == "years" else serial
+
+    return DateAxis(start(min(serials)), start(max(serials)), base, date1904)
+
+
 def base_unit(serials: list[int], date1904: bool = False) -> Unit:
     """The base unit Excel takes by itself: by the smallest gap between two dates.
 
@@ -127,8 +155,9 @@ def major_unit(axis: DateAxis, room: float, height: float, word: float) -> tuple
     The first of 1, 2, 7 and 14 days, 1 to 12 months and any number of years whose labels, set
     upright, fit in ``room``: at most ``room / 1.2 H`` of them, a last part of a step counted as
     one. 7 and 14 days are taken only where a month's room holds two labels level, each 1.2 times
-    ``word`` wide (the widest word of the labels), else months. Three months and more over an
-    axis of days were hardly seen (not certain).
+    ``word`` wide (the widest word of the labels), else months; over days, 2 months and more
+    likewise only where a year's room does, else years (three months were hardly seen: not
+    certain).
 
     Args:
         axis: The axis.
@@ -153,10 +182,15 @@ def major_unit(axis: DateAxis, room: float, height: float, word: float) -> tuple
                 if widths >= 2 * ROOM:
                     return step, "days", certain
                 break
+        year = YEAR * room / axis.slots / word if word > 0 else math.inf
         for step in range(1, 13):
             if math.ceil(axis.slots / (step * DAYS["months"])) <= most:
-                return step, "months", certain and step < 3
-        certain = False
+                if step == 1:
+                    return step, "months", certain
+                certain = certain and step < 3 and not NEAR[0] < year < NEAR[1]
+                if year >= 2 * ROOM:
+                    return step, "months", certain
+                break
     elif axis.base == "months":
         for step in range(1, 13):
             if fits(step, "months"):

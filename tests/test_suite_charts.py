@@ -8,6 +8,7 @@ compared side by side within 0.5 points, scales exactly; a line or scatter point
 
 from __future__ import annotations
 
+import functools
 import math
 from collections import defaultdict
 from pathlib import Path
@@ -58,6 +59,11 @@ def cases() -> list[tuple[str, str, str, str]]:
     ]
 
 
+REPORTS = {"chart.labels", "chart.scale"}
+"""The notices that say a chart's layout is not Excel's for certain."""
+
+
+@functools.cache
 def layouts(platform: str) -> dict[str, tuple[str, dict[str, object]]]:
     """Each case's kind and the layout sheetmosaic gives its chart on ``platform``."""
     out: dict[str, tuple[str, dict[str, object]]] = {}
@@ -69,13 +75,18 @@ def layouts(platform: str) -> dict[str, tuple[str, dict[str, object]]]:
             for case, sheet in listed:
                 found = book.sheet(sheet)
                 kind = (found.charts[0].kind or "none") if found.charts else "none"
-                draws = found.layout("excel").charts
-                out[case] = (kind, dict(draws[0]._layout) if draws else {})
+                placed = found.layout("excel")
+                layout = dict(placed.charts[0]._layout) if placed.charts else {}
+                if layout:
+                    layout["reported"] = {n.code for n in placed.notices} & REPORTS
+                out[case] = (kind, layout)
     return out
 
 
 def compare(
-    platform: str, excel: dict[str, dict[str, list[float] | None]]
+    platform: str,
+    excel: dict[str, dict[str, list[float] | None]],
+    drawn: dict[str, tuple[str, dict[str, object]]] | None = None,
 ) -> dict[str, list[tuple[str, float]]]:
     """Each element's largest side error, case by case, by ``element kind`` (points; a scale
     0 when exact, else infinity; a line's or scatter's point by its center)."""
@@ -87,7 +98,7 @@ def compare(
         pairs = zip(ours, theirs[: len(ours)], strict=True)
         return max((abs(a - b) for a, b in pairs if not math.isnan(b)), default=0.0)
 
-    for case, (kind, layout) in layouts(platform).items():
+    for case, (kind, layout) in (drawn or layouts(platform)).items():
         read = excel.get(case)
         if read is None:
             continue
@@ -118,6 +129,11 @@ def compare(
                 for a, b in zip(ours, theirs[:3], strict=True)
             )
             errors[f"{element} {kind}"].append((case, 0.0 if same else math.inf))
+        dates, theirs = layout.get("date_scale"), read.get("category.scale")
+        if dates is not None and theirs is not None:  # its ends, its major unit
+            assert isinstance(dates, tuple)
+            same = all(a == b for a, b in zip(dates[:3], theirs[:3], strict=True))
+            errors[f"date_scale {kind}"].append((case, 0.0 if same else math.inf))
         for k, ours in enumerate(layout.get("entries") or [], 1):  # type: ignore[arg-type]
             theirs = read.get(f"legend.entry{k}")
             if theirs is not None and not any(math.isnan(v) for v in theirs):
@@ -173,7 +189,25 @@ PLACED_LEGEND = (
 """Why a case whose legend is placed by hand may have its entries off."""
 
 
+NOT_DRAWN = {
+    **dict.fromkeys(
+        (f"dates_axis_bar_{k}" for k in ("daily", "daily_long", "monthly", "monthly_long",
+                                         "yearly", "weekly_long")),
+        "a date axis of a bar chart",
+    ),
+    "dates_axis_names_forced": "a date axis over no dates",
+    "dates_axis_numbers_forced": "a date axis over no dates",
+    "dates_axis_blank": "a date axis over cells that are not all dates",
+    "dates_axis_bounds": "a date axis with bounds of its own",
+    "dates_axis_bounds_line": "a date axis with bounds of its own",
+    "dates_held_some_text": "a date axis over cells that are not all dates",
+}  # fmt: skip
+"""Charts over dates that are not drawn (``drawing.chart``), and the reason reported."""
+
+
 def _known(case: str, element: str) -> bool:
+    if case in NOT_DRAWN:
+        return element.startswith("not drawn")
     if case in KNOWN or (case, element) in KNOWN:
         return True
     from capture import charts
@@ -188,9 +222,23 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
     path = CAPTURES[platform]
     if not path.exists():
         pytest.skip(f"no capture {path.name} for {platform} yet")
-    errors = compare(platform, read_capture(path))
+    drawn = layouts(platform)
+    errors = compare(platform, read_capture(path), drawn)
     off = {(case, element) for element, found in errors.items() for case, e in found if e > CLOSE}
+    # a chart over dates may be off only where sheetmosaic reports it
+    off = {(c, e) for c, e in off if not (c.startswith("dates_") and drawn[c][1].get("reported"))}
     assert {x for x in off if not _known(*x)} == set()
     assert (
         sum(len(v) for v in errors.values()) > 1400
     )  # every chart, its points too (1,427 on the Mac)
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_few_charts_over_dates_are_reported(platform):
+    """What is claimed is most of what was captured at random: 9 charts in 10."""
+    pytest.importorskip("openpyxl")
+    drawn = {c: v for c, (_, v) in layouts(platform).items() if c.startswith("dates_")}
+    assert {c for c, v in drawn.items() if not v} == set(NOT_DRAWN)
+    random = [v for c, v in drawn.items() if c.removeprefix("dates_").isdigit()]
+    assert len(random) == 150
+    assert sum(not v["reported"] for v in random) >= 135

@@ -32,8 +32,9 @@ AREA_INSET = 4.0
 
 MAX_DATE_LABELS = 1000
 """The most labels a date axis's stated unit may give it; past them the unit is Excel's own."""
-TICK = 4.0
-"""How far a date axis's tick marks reach outside it."""
+TICK = 1.875
+"""How far a date axis's tick marks reach from it: 2.25 points with their round ends (Excel for
+Windows' windows of ``dates_axis_ticks_*``: 3 pixels)."""
 
 _TEXT = (("lumMod", "65000"), ("lumOff", "35000"))
 _LABEL_TEXT = (("lumMod", "75000"), ("lumOff", "25000"))
@@ -88,13 +89,14 @@ class _Drawer:
         self.styled = _has_text_properties(source)
         self.dates: dates.DateAxis | None = None
         self.places: tuple[int, ...] = ()
+        self.ranks: tuple[int, ...] = ()
         self.ticks: list[int] = []
         if chart._dates is not None:
             found = chart._dates
             base = found.base or dates.base_unit(list(found.serials), found.date1904)
-            self.dates = dates.DateAxis(
-                min(found.serials), max(found.serials), base, found.date1904
-            )
+            self.dates = dates.axis_of(list(found.serials), base, found.date1904)
+            order = sorted(range(len(found.serials)), key=lambda j: found.serials[j])
+            self.ranks = tuple(sorted(range(len(order)), key=order.__getitem__))
             self.places = tuple(self.dates.index(serial) for serial in found.serials)
 
     # Colors and fonts ------------------------------------------------------------------------
@@ -353,6 +355,10 @@ class _Drawer:
     def slots(self, count: int) -> int:
         """The category axis's slots: a date axis's base units, else its ``count`` categories."""
         return self.dates.slots if self.dates is not None else count
+
+    def rank(self, j: int) -> int:
+        """Point ``j``'s place among its series': Excel numbers a date axis's by date."""
+        return self.ranks[j] if j < len(self.ranks) else j
 
     def slot(self, j: int) -> int:
         """The slot category ``j`` stands in."""
@@ -739,12 +745,13 @@ class _Drawer:
                 self.say(piece, x, base, font, measured, "middle")
 
     def date_ticks(self, plot: rules.Box, axis: xlio.ChartAxis, places: list[int]) -> None:
-        """A date axis's major tick marks, where the file has them outside or across the axis.
+        """A date axis's major tick marks, where the file has them.
 
         One at the start of each labeled slot (at the date itself where the categories stand at
         the plot's edges), and one at the axis's end.
         """
-        if axis.major_tick_mark not in ("out", "cross") or self.dates is None:
+        mark = axis.major_tick_mark
+        if mark not in ("out", "in", "cross") or self.dates is None:
             return
         left, top, width, height = plot
         look = self.line(axis.format.line if axis.format else None,
@@ -752,10 +759,10 @@ class _Drawer:
         slots = self.dates.slots
         ends = max(slots - 1, 1) if self.chart_mid() else slots
         at = [p / ends for p in places] + ([] if self.chart_mid() else [1.0])
-        rise = TICK if axis.major_tick_mark == "cross" else 0.0
+        rise, fall = TICK if mark != "out" else 0.0, TICK if mark != "in" else 0.0
         for share in at:
             x = left + share * width
-            self.part(_segment(x, top + height - rise, x, top + height + TICK), None, look)
+            self.part(_segment(x, top + height - rise, x, top + height + fall), None, look)
 
     def under(self, measured: rules.Font, bottom: float) -> float:
         """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.
@@ -834,7 +841,7 @@ class _Drawer:
                         box = (left + min(u0, u1), top + height - at - bw, abs(u1 - u0), bw)
                     point_paint = self.point_paint(own, j, fill, s)
                     self.part(_rect(*box), point_paint, line)
-                    self.mark(f"s{s + 1}.p{j + 1}", box)
+                    self.mark(f"s{s + 1}.p{self.rank(j) + 1}", box)
                     if show and label_settings is not None:
                         self.bar_label(
                             x,
@@ -847,7 +854,7 @@ class _Drawer:
                             stacked,
                             drawn,
                             fonts,
-                            f"s{s + 1}.p{j + 1}.label",
+                            f"s{s + 1}.p{self.rank(j) + 1}.label",
                         )
                 continue
             if kind == "area":
@@ -875,7 +882,7 @@ class _Drawer:
                 else:
                     px = self.at_category(plot, j, m)
                 points.append((px, top + height - share(yv) * height))
-                self.mark(f"s{s + 1}.p{j + 1}", (px, points[-1][1], 0.0, 0.0))  # type: ignore[index]
+                self.mark(f"s{s + 1}.p{self.rank(j) + 1}", (px, points[-1][1], 0.0, 0.0))  # type: ignore[index]
             self.line_series(own, s, paint, self.in_order(points))
             if show and label_settings is not None:
                 for j, (p, x) in enumerate(zip(points, data.values, strict=True)):
@@ -888,7 +895,9 @@ class _Drawer:
                     w = rules.width(text, measured, self.platform) + 6
                     h = rules.pitch(measured, self.platform) + 3
                     left_edge = p[0] - w / 2 if position == "ctr" else p[0] + 5.5
-                    self.mark(f"s{s + 1}.p{j + 1}.label", (left_edge, p[1] - h / 2, w, h))
+                    self.mark(
+                        f"s{s + 1}.p{self.rank(j) + 1}.label", (left_edge, p[1] - h / 2, w, h)
+                    )
                     if position == "ctr":
                         self.say(
                             text, p[0], self.baseline(measured, p[1]), font, measured, "middle"
@@ -1099,7 +1108,7 @@ class _Drawer:
             y1, y0 = top + height - share(high) * height, top + height - share(base) * height
             tops.append((x, y1))
             bases.append((x, y0))
-            self.mark(f"s{s + 1}.p{j + 1}", (x, min(y0, y1), 0.0, abs(y0 - y1)))
+            self.mark(f"s{s + 1}.p{self.rank(j) + 1}", (x, min(y0, y1), 0.0, abs(y0 - y1)))
         if not tops:
             return
         tops, bases = self.in_order(tops), self.in_order(bases)
@@ -1242,7 +1251,7 @@ class _Drawer:
                 r = radius * (min(max(v, lo), hi) - lo) / (hi - lo)
                 point = at(r, j)
                 points.append(point)
-                self.mark(f"s{s + 1}.p{j + 1}", (*point, 0.0, 0.0))
+                self.mark(f"s{s + 1}.p{self.rank(j) + 1}", (*point, 0.0, 0.0))
             if filled:
                 shown = [p for p in points if p is not None]
                 if len(shown) >= 3:
@@ -1288,7 +1297,7 @@ class _Drawer:
                 corners = [(cx + r * math.sin(a), cy - r * math.cos(a))
                            for r in (r0, r1) for a in (angle, angle + sweep)]  # fmt: skip
                 xs, ys = [c[0] for c in corners], [c[1] for c in corners]
-                self.mark(f"s{s + 1}.p{j + 1}", (min(xs), min(ys), max(xs) - min(xs),
+                self.mark(f"s{s + 1}.p{self.rank(j) + 1}", (min(xs), min(ys), max(xs) - min(xs),
                                                  max(ys) - min(ys)))  # fmt: skip
                 angle += sweep
 

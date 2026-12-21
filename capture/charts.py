@@ -74,7 +74,11 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             *(f"dates_{k}" for k in range(0, 48, 4)), "dates_axis_month_ends",
             "dates_axis_month_ends_text", "dates_axis_ticks_cross", "dates_axis_ticks_in",
             "dates_axis_unsorted", "dates_axis_mid", "dates_axis_bar_daily",
-            *(f"dates_more_long_{k}" for k in range(0, 8, 2)))  # fmt: skip
+            *(f"dates_more_long_{k}" for k in range(0, 8, 2)),
+            *(f"dates_held_{k}" for k in (0, 5, 10, 15)), "dates_held_numbers_forced",
+            "dates_held_forced_text_own", "dates_held_numbers_own", "dates_held_times",
+            *(f"dates_held_{w}_column_gaps" for w in ("openpyxl", "xlsxwriter")),
+            "dates_held_openpyxl_shown_gaps")  # fmt: skip
 """Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
 ``fonts`` cases text in other faces and sizes."""
 
@@ -102,6 +106,8 @@ class Case:
     its replacement, each of which must match."""
     cell_format: str | None = None
     """A number format for the categories' cells; ``None``: xlcraft's for their values."""
+    format_after: str | None = None
+    """One given them after the chart is made."""
 
 
 def _table(series: int = 3, count: int = 4, label: Any = None, scale: float = 1.0,
@@ -719,11 +725,78 @@ def _dates_more() -> list[Case]:
     return out
 
 
+def _dates_held() -> list[Case]:
+    """Charts over dates held out from the rules the other groups corrected.
+
+    Months and years not begun on their first day, days over years, and axes whose type Excel
+    works out: a text axis on automatic, and what openpyxl and XlsxWriter write over dates.
+    """
+    rnd = random.Random(20261228)
+    out = []
+    for k in range(70):
+        kind = ("line", "column", "area", "column", "stock")[k % 5]
+        gap = rnd.choice(("monthly", "quarterly", "yearly", "daily", "irregular", "years of days"))
+        count = rnd.choice((5, 6, 8, 11, 16, 23, 33, 50, 70))
+        if gap in ("quarterly", "yearly"):
+            count = min(count, 36)
+        start = dt.date(
+            rnd.choice((2003, 2012, 2020, 2023)), rnd.randint(1, 12), rnd.randint(2, 28)
+        )
+        if gap == "years of days":
+            dates = _dates(start, "irregular", 6, rnd)
+            dates.append(dates[0] + dt.timedelta(days=rnd.randint(400, 4000)))
+        else:
+            dates = _dates(start, gap, count, rnd)
+        edits: tuple[tuple[str, str], ...] = ()
+        if rnd.random() < 0.4:
+            edits = (_own_format(rnd.choice(DATE_FORMATS)),)
+        if rnd.random() < 0.5:
+            edits = (*edits, *_TO_TEXT_AXIS)
+        fonts: dict[str, tuple[float, str | None]] = {}
+        if rnd.random() < 0.5:
+            for element in ("category", "value"):
+                fonts[element] = (float(rnd.choice((8, 9, 10, 11, 12, 14))), rnd.choice(FACES))
+        series = 3 if kind == "stock" else rnd.choice((1, 2))
+        out.append(Case(f"dates_held_{k}", "dates_held", kind,
+                        _dated(dates, series, rnd, kind == "stock"),
+                        {"width": rnd.choice((300, 360, 430, 540)),
+                         "height": rnd.choice((210, 250, 310))}, fonts, edits=edits))  # fmt: skip
+    day = dt.date(2024, 3, 11)
+    for name, dates in (("daily", _dates(day, "daily", 20, rnd)),
+                        ("monthly", _dates(day, "monthly", 14, rnd)),
+                        ("gaps", _dates(day, "irregular", 9, rnd))):  # fmt: skip
+        out += [
+            Case(f"dates_held_{writer}_{kind}_{name}", "dates_held", kind,
+                 _dated(dates, 2, rnd), writer=writer)
+            for writer in ("openpyxl", "xlsxwriter")
+            for kind in ("column", "line")
+        ]  # fmt: skip
+        out.append(Case(f"dates_held_openpyxl_shown_{name}", "dates_held", "column",
+                        _dated(dates, 2, rnd), {"shown": True}, writer="openpyxl"))  # fmt: skip
+    unstated = (r'<c:auto val="1"/>', "")
+    daily = _dates(day, "daily", 20, rnd)
+    for name, rows, edits in (
+        ("unstated_date", _dated(daily, 2, rnd), (unstated,)),
+        ("unstated_text", _dated(daily, 2, rnd), (*_TO_TEXT_AXIS, unstated)),
+        ("forced_text_own", _dated(daily, 2, rnd), (*_TO_TEXT_AXIS, _FORCED, _own_format("d-mmm"))),
+        ("numbers_auto", _dated(daily, 2, rnd), ()),
+        ("numbers_forced", _dated(daily, 2, rnd), (_FORCED,)),
+        ("numbers_own", _dated(daily, 2, rnd), (_own_format("d-mmm"),)),
+        ("times", tuple((n if k else "", *rest) for k, (n, *rest) in enumerate(
+            _dated([dt.time(9), dt.time(12), dt.time(15), dt.time(18)], 2, rnd))), ()),
+        ("some_text", _dated([*daily[:3], "later", *daily[4:7]], 2, rnd), ()),
+    ):  # fmt: skip
+        plain = "General" if name.startswith("numbers") else None
+        out.append(Case(f"dates_held_{name}", "dates_held", "column", rows, edits=edits,
+                        format_after=plain))  # fmt: skip
+    return out
+
+
 GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writers", "axis_titles",
           "writers_titled", "area", "doughnut", "radar", "stock", "skipped", "turned",
           "horizontal", "manual", "radar_text", "ellipsis", "radar_held", "dates",
-          "dates_axis", "dates_more")  # fmt: skip
-DATED = ("dates", "dates_axis", "dates_more")
+          "dates_axis", "dates_more", "dates_held")  # fmt: skip
+DATED = ("dates", "dates_axis", "dates_more", "dates_held")
 DATED_POINTS = 3
 """The points read of each series of a chart over dates."""
 NEW_KINDS = ("area", "doughnut", "radar", "stock")
@@ -735,7 +808,7 @@ def cases() -> list[Case]:
             *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
             *_label_bands(), *_horizontal(), *_manual(), *_radar_text(),
             *_ellipsis(), *_radar_held(), *_date_axes(), *_date_axis_settings(),
-            *_dates_more()]  # fmt: skip
+            *_dates_more(), *_dates_held()]  # fmt: skip
 
 
 def workbooks() -> list[tuple[str, list[Case]]]:
@@ -769,9 +842,13 @@ def workbooks() -> list[tuple[str, list[Case]]]:
     out += [(f"charts_manual_{k // CHUNK}.xlsx", placed[k : k + CHUNK])
             for k in range(0, len(placed), CHUNK)]  # fmt: skip
     for group in DATED:
-        dated = [c for c in found if c.group == group]
+        dated = [c for c in found if c.group == group and c.writer == "xlcraft"]
         out += [(f"charts_{group}_{k // CHUNK}.xlsx", dated[k : k + CHUNK])
                 for k in range(0, len(dated), CHUNK)]  # fmt: skip
+        for writer in ("openpyxl", "xlsxwriter"):
+            written = [c for c in found if c.group == group and c.writer == writer]
+            if written:
+                out.append((f"charts_{group}_{writer}.xlsx", written))
     return out
 
 
@@ -835,6 +912,8 @@ def _xlcraft(part: list[Case], path: Path) -> None:
         if case.cell_format is not None:
             ws.format(f"A2:A{len(case.rows)}", number_format=case.cell_format)
         ws.add_chart("E2", case.kind, f"A1:{_last(case.rows)}", **case.args)
+        if case.format_after is not None:
+            ws.format(f"A2:A{len(case.rows)}", number_format=case.format_after)
     wb.save(path)
 
 
@@ -972,6 +1051,8 @@ def _openpyxl(part: list[Case], path: Path) -> None:
             data = Reference(ws, min_col=2, min_row=1, max_col=columns, max_row=n)
             chart.add_data(data, titles_from_data=True)
             chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=n))
+        if case.args.get("shown"):  # its axes written shown, where it leaves c:delete out
+            chart.x_axis.delete = chart.y_axis.delete = False
         if "title" in case.args:
             chart.title = case.args["title"]  # written without c:overlay
         if "legend" in case.args and case.args["legend"] is None:
@@ -983,7 +1064,7 @@ def _openpyxl(part: list[Case], path: Path) -> None:
 def _xlsxwriter(part: list[Case], path: Path) -> None:
     import xlsxwriter
 
-    wb = xlsxwriter.Workbook(str(path))
+    wb = xlsxwriter.Workbook(str(path), {"default_date_format": "m/d/yyyy"})
     for k, case in enumerate(part):
         ws = wb.add_worksheet(f"c{k}")
         for r, row in enumerate(case.rows):

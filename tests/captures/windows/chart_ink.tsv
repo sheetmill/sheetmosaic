@@ -1,8 +1,8 @@
 # platform: windows
 # excel_build: 16.0.20527.20196
 # job: charts.job.json
-# job_id: sheetmosaic-20261221-143531-charts
-# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"charts_0.xlsx": {"bytes": 100962, "sha256": "7653f05c993b2d27dd5902fb11064ca4f63f3440b32816ef49b26ebcd4e4ce7a"}, "charts_1.xlsx": {"bytes": 100407, "sha256": "6485dda40d8bdc26e2d306a102a56c50b748a8a3111142fb2f2da31def57c764"}, "charts_2.xlsx": {"bytes": 104298, "sha256": "3891e62ed5bf9470a1b6db6cdc1526f0efdcc9ab78b17a3ad19810f43200c587"}, "charts_3.xlsx": {"bytes": 102312, "sha256": "25bdfc400043a17178f699276f88623ef693748f514c3f08498f2c986b2bc189"}, "charts_4.xlsx": {"bytes": 24386, "sha256": "d498b76f4c218004b1e28238fb87559447bb916ff423d2a581e11bea7bc4139b"}, "charts_bands_0.xlsx": {"bytes": 97597, "sha256": "e8ea29511dec05e053b5756bf5c5ee7c266c5b4797aa9079117268816901d1cc"}, "charts_ellipsis.xlsx": {"bytes": 52305, "sha256": "40022c5d05c0205837135218c92e5d5cbcbf497a7cedb024a1b0925ae8c15940"}, "charts_horizontal.xlsx": {"bytes": 42862, "sha256": "9632678a47515e48eff448847a4ee95752aa3e8f0f808910c34579f4f13e6a55"}, "charts_kinds_0.xlsx": {"bytes": 99621, "sha256": "91cfec0859b642e70fbda8e6cad003e810401953492341e1a4e9d38d86d89b8a"}, "charts_kinds_1.xlsx": {"bytes": 102261, "sha256": "606d46151800a47bd016352823289e36401be861fe28cd7322b0520f494fb0ab"}, "charts_kinds_2.xlsx": {"bytes": 13735, "sha256": "9fc86f86f8800deec93af3fbe9fd08197d51ee5ae7a849f432a8615e65a097d7"}, "charts_manual_0.xlsx": {"bytes": 101044, "sha256": "8cd1980ed4bce52a9f647b5f47b4176001342c624f8a6f8064edb9f2be731e48"}, "charts_manual_1.xlsx": {"bytes": 102330, "sha256": "55fd36c2d151e1d18100910a00caf72538f6e4db9a7258842c8827e4e53ad493"}, "charts_manual_2.xlsx": {"bytes": 102099, "sha256": "1f6d42e816b37e01ef771d7b30b9008e97fca08f1b05ba507bc800bd65fb4dbb"}, "charts_manual_3.xlsx": {"bytes": 9393, "sha256": "ad3283ade9438f7d5497e17befebf64a1ecc9a48391a4ddbf73f6a3be22e56f0"}, "charts_openpyxl.xlsx": {"bytes": 15031, "sha256": "ea476d75a29562c00f57cb6a1a17f1c937774fe612223a7afb85d527f5f97afd"}, "charts_openpyxl_titles.xlsx": {"bytes": 17546, "sha256": "fb01f7a4a53ba5a48a16bd5ae17ec49d78409028bf0b24d78ed91130a4f52089"}, "charts_radar_held.xlsx": {"bytes": 52226, "sha256": "06a50ff3efab64c294601de0332aa8c1abeb66b154d771cc51f37e83d3fc20ce"}, "charts_radar_text.xlsx": {"bytes": 51410, "sha256": "ecaf0ca3d8dd3ea6deaa2d1432372172e08c7a54255032c68a5dc85f295aeb3e"}, "charts_titles_0.xlsx": {"bytes": 101110, "sha256": "db44969cac1651bb5915455bcad96f5cb4a141d1a8956185cf35a105977c8d4c"}, "charts_titles_1.xlsx": {"bytes": 63371, "sha256": "23546caa29549be179cbf0078fb42132603f7639605cbc675e1b05ed751f5a5a"}, "charts_xlsxwriter.xlsx": {"bytes": 17703, "sha256": "da023583e818dff21faf0c0d2c19e3cd4fe4e5711f9a8fc924f9587393a23a02"}}, "job_id": "sheetmosaic-20261221-143531-charts", "manifest_sha256": "9f38cb691b2239d16fd9f02c954cf435a75821350456b8dc20a0aadcd6c79fa8", "runner_version": "0.1.126"}
+# job_id: sheetmosaic-20261221-152132-charts
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, MMMM d, yyyy", "name": "en-US", "oem_code_page": 437, "short_date": "M/d/yyyy", "sort_locale": "en-US", "sort_version": {"custom": "01000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "h:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"charts_0.xlsx": {"bytes": 100962, "sha256": "7653f05c993b2d27dd5902fb11064ca4f63f3440b32816ef49b26ebcd4e4ce7a"}, "charts_1.xlsx": {"bytes": 100407, "sha256": "6485dda40d8bdc26e2d306a102a56c50b748a8a3111142fb2f2da31def57c764"}, "charts_2.xlsx": {"bytes": 104298, "sha256": "3891e62ed5bf9470a1b6db6cdc1526f0efdcc9ab78b17a3ad19810f43200c587"}, "charts_3.xlsx": {"bytes": 102312, "sha256": "25bdfc400043a17178f699276f88623ef693748f514c3f08498f2c986b2bc189"}, "charts_4.xlsx": {"bytes": 24386, "sha256": "d498b76f4c218004b1e28238fb87559447bb916ff423d2a581e11bea7bc4139b"}, "charts_bands_0.xlsx": {"bytes": 97597, "sha256": "e8ea29511dec05e053b5756bf5c5ee7c266c5b4797aa9079117268816901d1cc"}, "charts_dates_0.xlsx": {"bytes": 121368, "sha256": "f8e75da4cbcafe2dcab837677b2075509de62afa4db1d60a883cc35207087f3e"}, "charts_dates_1.xlsx": {"bytes": 121793, "sha256": "a27a46a5203efd5779396ddc403aca1a7f87451309e71ec741f8aa3013902b29"}, "charts_dates_2.xlsx": {"bytes": 118024, "sha256": "bd46b30d085c7b7d7b29d9e7a829bdcd9c38cf71e2003f82eda276a232c85cae"}, "charts_dates_3.xlsx": {"bytes": 121730, "sha256": "8e4b38269ef21cdee67aad482ae2d5b86c4311c9006d15a56f2eaabeb581cc0d"}, "charts_dates_4.xlsx": {"bytes": 118795, "sha256": "8fa903ba2c6dca5319692228f96201891701c051ca9675aed2f9973eab8a7e20"}, "charts_dates_5.xlsx": {"bytes": 120388, "sha256": "617702260902d8e82c706c3b1b9e59ce072501dcd4b6f55748fed608f262562b"}, "charts_dates_axis_0.xlsx": {"bytes": 115092, "sha256": "217a34a84b14b4ab4359120126f91c6429206833313e4fa3e1b331ccbc9fc994"}, "charts_dates_axis_1.xlsx": {"bytes": 111343, "sha256": "ff38cf39005519158d9ecfed08f786d2b7c07f2319ae58f19cd302c6777c35dc"}, "charts_dates_axis_2.xlsx": {"bytes": 72806, "sha256": "4005bb4b1715288570f10963e252d6de4cd8d52b8f2c5ce858cd433a349a7ce5"}, "charts_dates_more_0.xlsx": {"bytes": 100591, "sha256": "eeebb815f9310b8703597f3e81d01d2b5e0a9924bed1a0f6cedce1554d0a122b"}, "charts_dates_more_1.xlsx": {"bytes": 127924, "sha256": "9079f3080afaf6ff374108c61fcd3a22d7d97ebf37b3d5ec90454a722bc0b425"}, "charts_dates_more_2.xlsx": {"bytes": 29905, "sha256": "8262ed7dfa3ff831cb5c50042c16c96af4b052d0a904713cf4b307196e7d2e71"}, "charts_ellipsis.xlsx": {"bytes": 52305, "sha256": "40022c5d05c0205837135218c92e5d5cbcbf497a7cedb024a1b0925ae8c15940"}, "charts_horizontal.xlsx": {"bytes": 42862, "sha256": "9632678a47515e48eff448847a4ee95752aa3e8f0f808910c34579f4f13e6a55"}, "charts_kinds_0.xlsx": {"bytes": 99621, "sha256": "91cfec0859b642e70fbda8e6cad003e810401953492341e1a4e9d38d86d89b8a"}, "charts_kinds_1.xlsx": {"bytes": 102261, "sha256": "606d46151800a47bd016352823289e36401be861fe28cd7322b0520f494fb0ab"}, "charts_kinds_2.xlsx": {"bytes": 13735, "sha256": "9fc86f86f8800deec93af3fbe9fd08197d51ee5ae7a849f432a8615e65a097d7"}, "charts_manual_0.xlsx": {"bytes": 101044, "sha256": "8cd1980ed4bce52a9f647b5f47b4176001342c624f8a6f8064edb9f2be731e48"}, "charts_manual_1.xlsx": {"bytes": 102330, "sha256": "55fd36c2d151e1d18100910a00caf72538f6e4db9a7258842c8827e4e53ad493"}, "charts_manual_2.xlsx": {"bytes": 102099, "sha256": "1f6d42e816b37e01ef771d7b30b9008e97fca08f1b05ba507bc800bd65fb4dbb"}, "charts_manual_3.xlsx": {"bytes": 9393, "sha256": "ad3283ade9438f7d5497e17befebf64a1ecc9a48391a4ddbf73f6a3be22e56f0"}, "charts_openpyxl.xlsx": {"bytes": 15031, "sha256": "ea476d75a29562c00f57cb6a1a17f1c937774fe612223a7afb85d527f5f97afd"}, "charts_openpyxl_titles.xlsx": {"bytes": 17546, "sha256": "fb01f7a4a53ba5a48a16bd5ae17ec49d78409028bf0b24d78ed91130a4f52089"}, "charts_radar_held.xlsx": {"bytes": 52226, "sha256": "06a50ff3efab64c294601de0332aa8c1abeb66b154d771cc51f37e83d3fc20ce"}, "charts_radar_text.xlsx": {"bytes": 51410, "sha256": "ecaf0ca3d8dd3ea6deaa2d1432372172e08c7a54255032c68a5dc85f295aeb3e"}, "charts_titles_0.xlsx": {"bytes": 101110, "sha256": "db44969cac1651bb5915455bcad96f5cb4a141d1a8956185cf35a105977c8d4c"}, "charts_titles_1.xlsx": {"bytes": 63371, "sha256": "23546caa29549be179cbf0078fb42132603f7639605cbc675e1b05ed751f5a5a"}, "charts_xlsxwriter.xlsx": {"bytes": 17703, "sha256": "da023583e818dff21faf0c0d2c19e3cd4fe4e5711f9a8fc924f9587393a23a02"}}, "job_id": "sheetmosaic-20261221-152132-charts", "manifest_sha256": "ca5efe22a4f18cb27f11e41e9e5b14dda29db89e8c035b99d74bc2c528bdc7c5", "runner_version": "0.1.126"}
 # frame not found, not measured: writers_titled_column, writers_titled_line
 # method: Excel's window pictures of the suite charts, measured by capture/chart_ink.py; points from the chart frame's top-left
 case	text	role	face	size	spoke	left	right	top	bottom	bottom_half	last_bottom
@@ -782,3 +782,288 @@ radar_held_11	40	radar_value	Calibri	9.0		131.25	151.5	83.25	90.75	90.332	90.75
 radar_held_11	60	radar_value	Calibri	9.0		142.5	150.75	67.5	73.5	73.5	73.125
 radar_held_11	80	radar_value	Calibri	9.0		141.75	150.75	51.0	57.0	57.0	56.672
 radar_held_11	100	radar_value	Calibri	9.0		138.0	150.75	33.75	39.75	39.75	39.475
+dates_0	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_0	0	value	Aptos Narrow	9.0		15.75	19.5	163.5	169.5	169.5	168.75
+dates_0	10	value	Aptos Narrow	9.0		12.0	19.5	150.0	156.0	156.0	155.96
+dates_0	20	value	Aptos Narrow	9.0		11.25	19.5	137.25	143.25	143.25	143.21
+dates_0	30	value	Aptos Narrow	9.0		11.25	19.5	124.5	130.5	130.5	130.46
+dates_0	40	value	Aptos Narrow	9.0		11.25	19.5	111.0	117.0	116.663	116.96
+dates_0	50	value	Aptos Narrow	9.0		11.25	19.5	98.25	104.25	104.165	104.21
+dates_0	60	value	Aptos Narrow	9.0		11.25	19.5	85.5	91.5	91.494	91.46
+dates_0	70	value	Aptos Narrow	9.0		11.25	19.5	72.0	78.0	77.585	77.96
+dates_0	80	value	Aptos Narrow	9.0		11.25	19.5	59.25	65.25	65.25	65.21
+dates_0	90	value	Aptos Narrow	9.0		11.25	19.5	46.5	52.5	52.434	52.46
+dates_0	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_0	3/1/21	category	Aptos Narrow	9.0		38.25	61.5	174.75	180.75	180.75	180.75
+dates_0	4/1/21	category	Aptos Narrow	9.0		80.25	103.5	174.75	180.75	180.75	180.75
+dates_0	5/1/21	category	Aptos Narrow	9.0		123.0	146.25	174.75	180.75	180.75	180.75
+dates_0	6/1/21	category	Aptos Narrow	9.0		165.0	188.25	174.75	180.75	180.75	180.75
+dates_0	7/1/21	category	Aptos Narrow	9.0		207.75	231.0	174.75	180.75	180.75	180.75
+dates_0	8/1/21	category	Aptos Narrow	9.0		249.75	273.0	174.75	180.75	180.75	180.75
+dates_0	9/1/21	category	Aptos Narrow	9.0		291.75	315.0	174.75	180.75	180.75	180.75
+dates_0	10/1/21	category	Aptos Narrow	9.0		333.0	360.0	174.75	180.75	180.75	180.75
+dates_0	11/1/21	category	Aptos Narrow	9.0		375.0	402.0	174.75	180.75	180.75	180.75
+dates_0	12/1/21	category	Aptos Narrow	9.0		417.75	444.75	174.75	180.75	180.75	180.75
+dates_0	1/1/22	category	Aptos Narrow	9.0		462.0	485.25	174.75	180.75	180.75	180.75
+dates_0	2/1/22	category	Aptos Narrow	9.0		504.0	527.25	174.75	180.75	180.75	180.75
+dates_0	3/1/22	category	Aptos Narrow	9.0		546.0	569.25	174.75	180.75	180.75	180.75
+dates_4	0	value	Courier New	12.0		29.25	34.5	97.5	105.0	105.0	102.621
+dates_4	20	value	Courier New	12.0		21.75	34.5	79.5	87.0	87.0	87.0
+dates_4	40	value	Courier New	12.0		21.75	34.5	61.5	69.0	68.902	69.0
+dates_4	60	value	Courier New	12.0		22.5	34.5	43.5	51.0	51.0	51.0
+dates_4	80	value	Courier New	12.0		21.75	34.5	24.75	32.25	32.25	32.25
+dates_4	100	value	Courier New	12.0		15.0	33.75	6.75	14.25	14.25	14.25
+dates_4	S1	legend	Aptos Narrow	9.0		244.5	252.75	171.75	177.75	177.75	177.75
+dates_4	S2	legend	Aptos Narrow	9.0		282.0	290.25	171.75	177.75	177.75	177.75
+dates_8	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_8	0	value	Aptos Narrow	9.0		16.5	21.0	187.5	193.5	193.49	191.945
+dates_8	10	value	Aptos Narrow	9.0		12.75	21.0	172.5	178.5	178.5	178.079
+dates_8	20	value	Aptos Narrow	9.0		12.0	21.0	156.75	162.75	162.75	162.329
+dates_8	30	value	Aptos Narrow	9.0		12.0	21.0	141.0	147.0	147.0	146.579
+dates_8	40	value	Aptos Narrow	9.0		12.0	21.0	126.0	132.0	131.585	131.579
+dates_8	50	value	Aptos Narrow	9.0		12.0	21.0	110.25	116.25	116.223	115.829
+dates_8	60	value	Aptos Narrow	9.0		12.0	21.0	95.25	101.25	101.083	100.829
+dates_8	70	value	Aptos Narrow	9.0		12.75	21.0	79.5	85.5	85.104	85.079
+dates_8	80	value	Aptos Narrow	9.0		12.0	21.0	64.5	70.5	70.5	70.079
+dates_8	90	value	Aptos Narrow	9.0		12.0	21.0	48.75	54.75	54.574	54.329
+dates_8	100	value	Aptos Narrow	9.0		8.25	20.25	33.0	39.0	39.0	39.0
+dates_12	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_12	0	value	Aptos Narrow	9.0		15.75	19.5	288.0	294.0	294.0	293.25
+dates_12	10	value	Aptos Narrow	9.0		12.0	19.5	262.5	268.5	268.5	268.46
+dates_12	20	value	Aptos Narrow	9.0		11.25	19.5	237.0	243.0	243.0	242.96
+dates_12	30	value	Aptos Narrow	9.0		11.25	19.5	211.5	217.5	217.5	217.46
+dates_12	40	value	Aptos Narrow	9.0		11.25	19.5	186.0	192.0	191.663	191.96
+dates_12	50	value	Aptos Narrow	9.0		11.25	19.5	160.5	166.5	166.415	166.46
+dates_12	60	value	Aptos Narrow	9.0		11.25	19.5	135.0	141.0	140.994	140.96
+dates_12	70	value	Aptos Narrow	9.0		11.25	19.5	109.5	115.5	115.085	115.46
+dates_12	80	value	Aptos Narrow	9.0		11.25	19.5	84.0	90.0	90.0	89.96
+dates_12	90	value	Aptos Narrow	9.0		11.25	19.5	58.5	64.5	64.434	64.46
+dates_12	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_16	S1	title	Aptos Narrow	14.0		188.25	201.75	12.0	21.0	21.0	21.0
+dates_16	10	value	Cambria	9.0		17.25	21.0	224.25	230.25	230.203	229.172
+dates_16	20	value	Cambria	9.0		12.75	21.0	204.75	210.75	210.75	210.416
+dates_16	30	value	Cambria	9.0		12.0	21.0	186.0	192.0	192.0	191.666
+dates_16	40	value	Cambria	9.0		12.0	21.0	167.25	173.25	173.234	172.916
+dates_16	50	value	Cambria	9.0		12.0	21.0	147.75	152.25	152.25	152.028
+dates_16	60	value	Cambria	9.0		12.0	21.0	129.0	130.5	130.103	130.5
+dates_16	70	value	Cambria	9.0		12.75	21.0	93.75	96.75	96.669	96.449
+dates_16	80	value	Cambria	9.0		12.0	21.0	72.0	78.0	77.903	77.666
+dates_16	90	value	Cambria	9.0		12.0	21.0	52.5	58.5	58.316	58.166
+dates_16	100	value	Cambria	9.0		7.5	21.0	33.75	39.75	39.75	39.684
+dates_16	2-Aug	category	Arial	12.0		25.5	51.75	256.5	266.25	266.132	266.015
+dates_16	2-Sep	category	Arial	12.0		102.75	131.25	256.5	273.0	268.823	266.541
+dates_16	2-Oct	category	Arial	12.0		180.0	207.75	256.5	273.0	272.523	262.779
+dates_16	2-Nov	category	Arial	12.0		263.25	304.5	256.5	270.0	265.809	266.095
+dates_16	2-Dec	category	Arial	12.0		353.25	381.75	256.5	273.75	271.707	266.541
+dates_20	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_20	0	value	Courier New	14.0		24.75	30.75	120.0	129.0	129.0	126.575
+dates_20	20	value	Courier New	14.0		15.75	30.75	102.75	111.75	111.75	111.75
+dates_20	40	value	Courier New	14.0		16.5	30.75	85.5	94.5	94.413	94.5
+dates_20	60	value	Courier New	14.0		16.5	30.75	68.25	77.25	77.25	77.25
+dates_20	80	value	Courier New	14.0		16.5	30.75	51.0	60.0	60.0	60.0
+dates_20	100	value	Courier New	14.0		8.25	30.0	33.75	42.75	42.75	42.75
+dates_24	S1	title	Aptos Narrow	14.0		188.25	201.75	12.0	21.0	21.0	21.0
+dates_24	0	value	Courier New	8.0		12.75	20.25	105.0	114.75	114.303	114.75
+dates_24	10	value	Courier New	8.0		12.0	20.25	97.5	111.0	109.699	110.841
+dates_24	20	value	Courier New	8.0		12.0	20.25	90.0	103.5	103.104	103.5
+dates_24	30	value	Courier New	8.0		12.0	20.25	82.5	96.0	95.701	96.0
+dates_24	40	value	Courier New	8.0		12.0	20.25	75.0	88.5	88.337	88.5
+dates_24	50	value	Courier New	8.0		12.0	20.25	66.75	81.0	80.694	81.0
+dates_24	60	value	Courier New	8.0		12.0	20.25	59.25	72.75	72.675	72.591
+dates_24	70	value	Courier New	8.0		12.0	20.25	51.75	65.25	64.876	65.25
+dates_24	80	value	Courier New	8.0		12.0	20.25	44.25	57.75	57.376	57.75
+dates_24	90	value	Courier New	8.0		7.5	20.25	36.75	50.25	49.783	49.811
+dates_24	100	value	Courier New	8.0		7.5	20.25	33.75	42.75	42.244	42.311
+dates_24	S1	legend	Aptos Narrow	9.0		371.25	379.5	104.25	110.25	110.25	110.25
+dates_28	Chart Title	title	Aptos Narrow	14.0		111.75	168.0	12.0	21.0	20.925	21.0
+dates_28	0	value	Aptos Narrow	8.0		42.75	49.5	107.25	117.0	116.478	116.25
+dates_28	10	value	Aptos Narrow	8.0		42.0	49.5	99.75	113.25	112.71	113.076
+dates_28	20	value	Aptos Narrow	8.0		42.0	49.5	92.25	105.75	105.513	105.75
+dates_28	30	value	Aptos Narrow	8.0		42.0	49.5	84.0	97.5	97.177	97.5
+dates_28	40	value	Aptos Narrow	8.0		42.0	49.5	76.5	90.0	89.665	90.0
+dates_28	50	value	Aptos Narrow	8.0		42.0	49.5	69.0	82.5	82.357	82.5
+dates_28	60	value	Aptos Narrow	8.0		42.0	49.5	60.75	74.25	73.938	74.25
+dates_28	70	value	Aptos Narrow	8.0		42.0	49.5	53.25	66.75	66.481	66.75
+dates_28	80	value	Aptos Narrow	8.0		42.0	49.5	45.0	59.25	58.841	59.25
+dates_28	90	value	Aptos Narrow	8.0		39.0	49.5	37.5	51.0	50.606	50.626
+dates_28	100	value	Aptos Narrow	8.0		38.25	50.25	33.75	43.5	43.145	43.341
+dates_28	S1	legend	Aptos Narrow	9.0		261.0	269.25	96.0	102.0	102.0	102.0
+dates_28	S2	legend	Aptos Narrow	9.0		261.0	269.25	112.5	118.5	118.5	118.5
+dates_32	S1	title	Aptos Narrow	14.0		248.25	261.75	12.0	21.0	21.0	21.0
+dates_32	0	value	Aptos Narrow	12.0		19.5	24.0	188.25	196.5	196.5	195.515
+dates_32	10	value	Aptos Narrow	12.0		13.5	24.0	173.25	181.5	181.5	181.5
+dates_32	20	value	Aptos Narrow	12.0		12.75	24.0	157.5	165.75	165.75	165.75
+dates_32	30	value	Aptos Narrow	12.0		12.75	24.0	141.75	150.0	150.0	150.0
+dates_32	40	value	Aptos Narrow	12.0		12.75	24.0	126.75	135.0	134.569	135.0
+dates_32	50	value	Aptos Narrow	12.0		12.75	24.0	111.0	119.25	119.087	119.25
+dates_32	60	value	Aptos Narrow	12.0		12.75	24.0	95.25	103.5	103.441	103.5
+dates_32	70	value	Aptos Narrow	12.0		12.75	24.0	80.25	88.5	88.068	88.5
+dates_32	80	value	Aptos Narrow	12.0		12.75	24.0	64.5	72.75	72.75	72.75
+dates_32	90	value	Aptos Narrow	12.0		12.75	24.0	48.75	57.0	56.934	57.0
+dates_32	100	value	Aptos Narrow	12.0		7.5	24.0	33.75	42.0	42.0	42.0
+dates_36	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_36	0	value	Verdana	12.0		22.5	28.5	225.75	234.75	234.75	233.015
+dates_36	10	value	Verdana	12.0		15.75	28.5	206.25	215.25	215.25	214.945
+dates_36	20	value	Verdana	12.0		15.0	28.5	187.5	196.5	196.5	196.195
+dates_36	30	value	Verdana	12.0		15.0	28.5	168.0	177.0	177.0	176.695
+dates_36	40	value	Verdana	12.0		14.25	28.5	148.5	157.5	157.113	157.5
+dates_36	50	value	Verdana	12.0		15.0	28.5	129.75	138.75	138.612	138.445
+dates_36	60	value	Verdana	12.0		15.0	28.5	110.25	119.25	119.142	118.945
+dates_36	70	value	Verdana	12.0		15.0	28.5	90.75	99.75	99.362	99.445
+dates_36	80	value	Verdana	12.0		15.0	28.5	72.0	81.0	81.0	80.695
+dates_36	90	value	Verdana	12.0		15.0	28.5	52.5	61.5	61.4	61.195
+dates_36	100	value	Verdana	12.0		8.25	28.5	33.75	42.75	42.75	42.75
+dates_36	S1	legend	Aptos Narrow	9.0		570.75	579.0	149.25	155.25	155.25	155.25
+dates_40	Chart Title	title	Aptos Narrow	14.0		167.25	223.5	12.0	21.0	20.934	20.89
+dates_40	0	value	Courier New	10.0		19.5	23.25	163.5	169.5	169.5	168.75
+dates_40	10	value	Courier New	10.0		13.5	23.25	150.75	156.75	156.75	156.75
+dates_40	20	value	Courier New	10.0		13.5	23.25	138.0	144.0	144.0	144.0
+dates_40	30	value	Courier New	10.0		13.5	23.25	124.5	130.5	130.5	130.5
+dates_40	40	value	Courier New	10.0		13.5	23.25	111.75	117.75	117.706	117.75
+dates_40	50	value	Courier New	10.0		13.5	23.25	98.25	104.25	104.127	104.25
+dates_40	60	value	Courier New	10.0		13.5	23.25	85.5	91.5	91.5	91.5
+dates_40	70	value	Courier New	10.0		13.5	23.25	72.75	78.75	78.371	78.75
+dates_40	80	value	Courier New	10.0		13.5	23.25	59.25	65.25	65.25	65.25
+dates_40	90	value	Courier New	10.0		13.5	23.25	46.5	52.5	52.5	52.5
+dates_40	100	value	Courier New	10.0		7.5	23.25	33.0	39.0	39.0	39.0
+dates_44	S1	title	Aptos Narrow	14.0		288.0	301.5	12.0	21.0	21.0	21.0
+dates_44	0	value	Aptos Narrow	12.0		24.75	29.25	152.25	160.5	160.5	159.515
+dates_44	20	value	Aptos Narrow	12.0		18.0	29.25	133.5	141.75	141.75	141.75
+dates_44	40	value	Aptos Narrow	12.0		18.0	29.25	114.0	122.25	121.82	122.25
+dates_44	60	value	Aptos Narrow	12.0		18.0	29.25	94.5	102.75	102.75	102.75
+dates_44	80	value	Aptos Narrow	12.0		18.75	29.25	75.75	84.0	84.0	84.0
+dates_44	100	value	Aptos Narrow	12.0		12.75	29.25	56.25	64.5	64.5	64.5
+dates_44	12/3/2024	category	Calibri	14.0		12.0	71.25	169.5	182.25	180.0	179.866
+dates_44	12/4/2024	category	Calibri	14.0		96.75	156.0	169.5	182.25	180.0	179.872
+dates_44	12/5/2024	category	Calibri	14.0		181.5	240.0	169.5	182.25	180.0	179.976
+dates_44	12/6/2024	category	Calibri	14.0		266.25	324.75	169.5	182.25	180.0	179.877
+dates_44	12/7/2024	category	Calibri	14.0		350.25	409.5	169.5	182.25	180.0	179.858
+dates_44	12/8/2024	category	Calibri	14.0		435.0	494.25	169.5	182.25	180.0	179.866
+dates_44	12/9/2024	category	Calibri	14.0		519.75	579.0	169.5	182.25	180.0	179.885
+dates_44	S1	legend	Aptos Narrow	9.0		296.25	304.5	36.75	42.75	42.75	42.75
+dates_axis_month_ends	S1	title	Aptos Narrow	14.0		253.5	267.0	12.0	21.0	21.0	21.0
+dates_axis_month_ends	0	value	Aptos Narrow	9.0		11.25	15.0	189.0	195.0	195.0	194.25
+dates_axis_month_ends	10	value	Aptos Narrow	9.0		7.5	15.0	171.75	177.75	177.75	177.71
+dates_axis_month_ends	20	value	Aptos Narrow	9.0		6.75	15.0	154.5	160.5	160.5	160.46
+dates_axis_month_ends	30	value	Aptos Narrow	9.0		6.75	15.0	137.25	143.25	143.25	143.21
+dates_axis_month_ends	40	value	Aptos Narrow	9.0		6.75	15.0	120.0	126.0	125.663	125.96
+dates_axis_month_ends	50	value	Aptos Narrow	9.0		6.75	15.0	102.75	108.75	108.665	108.71
+dates_axis_month_ends	60	value	Aptos Narrow	9.0		6.75	15.0	85.5	91.5	91.494	91.46
+dates_axis_month_ends	70	value	Aptos Narrow	9.0		6.75	15.0	68.25	74.25	73.835	74.21
+dates_axis_month_ends	80	value	Aptos Narrow	9.0		6.75	15.0	51.0	57.0	57.0	56.96
+dates_axis_month_ends	90	value	Aptos Narrow	9.0		6.75	15.0	33.0	39.0	38.934	38.96
+dates_axis_month_ends	1/1/2024	category	Aptos Narrow	9.0		35.25	66.75	201.0	207.0	207.0	206.751
+dates_axis_month_ends	2/1/2024	category	Aptos Narrow	9.0		88.5	120.75	201.0	207.0	207.0	206.751
+dates_axis_month_ends	3/1/2024	category	Aptos Narrow	9.0		142.5	174.75	201.0	207.0	207.0	206.707
+dates_axis_month_ends	4/1/2024	category	Aptos Narrow	9.0		196.5	228.75	201.0	207.0	207.0	206.707
+dates_axis_month_ends	5/1/2024	category	Aptos Narrow	9.0		250.5	282.75	201.0	207.0	207.0	206.707
+dates_axis_month_ends	6/1/2024	category	Aptos Narrow	9.0		304.5	336.75	201.0	207.0	207.0	206.707
+dates_axis_month_ends	7/1/2024	category	Aptos Narrow	9.0		358.5	390.75	201.0	207.0	207.0	206.713
+dates_axis_month_ends	8/1/2024	category	Aptos Narrow	9.0		411.75	444.75	201.0	207.0	207.0	206.713
+dates_axis_month_ends	9/1/2024	category	Aptos Narrow	9.0		465.75	498.0	201.0	207.0	207.0	206.751
+dates_axis_month_ends_text	S1	title	Aptos Narrow	14.0		253.5	267.0	12.0	21.0	21.0	21.0
+dates_axis_month_ends_text	0	value	Aptos Narrow	9.0		15.75	19.5	189.0	195.0	195.0	194.25
+dates_axis_month_ends_text	10	value	Aptos Narrow	9.0		12.0	19.5	173.25	179.25	179.25	179.21
+dates_axis_month_ends_text	20	value	Aptos Narrow	9.0		11.25	19.5	158.25	164.25	164.25	164.21
+dates_axis_month_ends_text	30	value	Aptos Narrow	9.0		11.25	19.5	142.5	148.5	148.5	148.46
+dates_axis_month_ends_text	40	value	Aptos Narrow	9.0		11.25	19.5	126.75	132.75	132.413	132.71
+dates_axis_month_ends_text	50	value	Aptos Narrow	9.0		11.25	19.5	111.0	117.0	116.915	116.96
+dates_axis_month_ends_text	60	value	Aptos Narrow	9.0		11.25	19.5	96.0	102.0	101.994	101.96
+dates_axis_month_ends_text	70	value	Aptos Narrow	9.0		11.25	19.5	80.25	86.25	85.835	86.21
+dates_axis_month_ends_text	80	value	Aptos Narrow	9.0		11.25	19.5	64.5	70.5	70.5	70.46
+dates_axis_month_ends_text	90	value	Aptos Narrow	9.0		11.25	19.5	48.75	54.75	54.684	54.71
+dates_axis_month_ends_text	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_axis_month_ends_text	1/31/2024	category	Aptos Narrow	9.0		11.25	48.0	201.0	207.0	207.0	206.751
+dates_axis_month_ends_text	2/29/2024	category	Aptos Narrow	9.0		68.25	105.0	201.0	207.0	207.0	206.83
+dates_axis_month_ends_text	3/31/2024	category	Aptos Narrow	9.0		129.0	165.75	201.0	207.0	207.0	206.879
+dates_axis_month_ends_text	4/30/2024	category	Aptos Narrow	9.0		188.25	225.0	201.0	207.0	207.0	206.83
+dates_axis_month_ends_text	5/31/2024	category	Aptos Narrow	9.0		249.0	286.5	201.0	207.0	207.0	206.873
+dates_axis_month_ends_text	6/30/2024	category	Aptos Narrow	9.0		308.25	345.0	201.0	207.0	207.0	206.879
+dates_axis_month_ends_text	7/31/2024	category	Aptos Narrow	9.0		369.75	406.5	201.0	207.0	207.0	206.751
+dates_axis_month_ends_text	8/31/2024	category	Aptos Narrow	9.0		430.5	467.25	201.0	207.0	207.0	206.83
+dates_axis_month_ends_text	9/30/2024	category	Aptos Narrow	9.0		489.75	519.75	201.0	207.0	207.0	207.0
+dates_axis_ticks_cross	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
+dates_axis_ticks_cross	0	value	Aptos Narrow	9.0		15.75	19.5	165.75	171.75	171.75	171.0
+dates_axis_ticks_cross	10	value	Aptos Narrow	9.0		12.0	19.5	152.25	158.25	158.25	158.21
+dates_axis_ticks_cross	20	value	Aptos Narrow	9.0		11.25	19.5	139.5	145.5	145.5	145.46
+dates_axis_ticks_cross	30	value	Aptos Narrow	9.0		11.25	19.5	126.0	132.0	132.0	131.96
+dates_axis_ticks_cross	40	value	Aptos Narrow	9.0		11.25	19.5	112.5	118.5	118.163	118.46
+dates_axis_ticks_cross	50	value	Aptos Narrow	9.0		11.25	19.5	99.75	105.75	105.665	105.71
+dates_axis_ticks_cross	60	value	Aptos Narrow	9.0		11.25	19.5	86.25	92.25	92.244	92.21
+dates_axis_ticks_cross	70	value	Aptos Narrow	9.0		11.25	19.5	72.75	78.75	78.335	78.71
+dates_axis_ticks_cross	80	value	Aptos Narrow	9.0		11.25	19.5	60.0	66.0	66.0	65.96
+dates_axis_ticks_cross	90	value	Aptos Narrow	9.0		11.25	19.5	46.5	52.5	52.434	52.46
+dates_axis_ticks_cross	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_axis_ticks_in	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
+dates_axis_ticks_in	0	value	Aptos Narrow	9.0		15.75	19.5	165.75	171.75	171.75	171.0
+dates_axis_ticks_in	10	value	Aptos Narrow	9.0		12.0	19.5	152.25	158.25	158.25	158.21
+dates_axis_ticks_in	20	value	Aptos Narrow	9.0		11.25	19.5	139.5	145.5	145.5	145.46
+dates_axis_ticks_in	30	value	Aptos Narrow	9.0		11.25	19.5	126.0	132.0	132.0	131.96
+dates_axis_ticks_in	40	value	Aptos Narrow	9.0		11.25	19.5	112.5	118.5	118.163	118.46
+dates_axis_ticks_in	50	value	Aptos Narrow	9.0		11.25	19.5	99.75	105.75	105.665	105.71
+dates_axis_ticks_in	60	value	Aptos Narrow	9.0		11.25	19.5	86.25	92.25	92.244	92.21
+dates_axis_ticks_in	70	value	Aptos Narrow	9.0		11.25	19.5	72.75	78.75	78.335	78.71
+dates_axis_ticks_in	80	value	Aptos Narrow	9.0		11.25	19.5	60.0	66.0	66.0	65.96
+dates_axis_ticks_in	90	value	Aptos Narrow	9.0		11.25	19.5	46.5	52.5	52.434	52.46
+dates_axis_ticks_in	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_axis_unsorted	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
+dates_axis_unsorted	0	value	Aptos Narrow	9.0		15.75	19.5	165.75	171.75	171.75	171.0
+dates_axis_unsorted	10	value	Aptos Narrow	9.0		12.0	19.5	152.25	158.25	158.25	158.21
+dates_axis_unsorted	20	value	Aptos Narrow	9.0		11.25	19.5	139.5	145.5	145.5	145.46
+dates_axis_unsorted	30	value	Aptos Narrow	9.0		11.25	19.5	126.0	132.0	132.0	131.96
+dates_axis_unsorted	40	value	Aptos Narrow	9.0		11.25	19.5	112.5	118.5	118.163	118.46
+dates_axis_unsorted	50	value	Aptos Narrow	9.0		11.25	19.5	99.75	105.75	105.665	105.71
+dates_axis_unsorted	60	value	Aptos Narrow	9.0		11.25	19.5	86.25	92.25	92.244	92.21
+dates_axis_unsorted	70	value	Aptos Narrow	9.0		11.25	19.5	72.75	78.75	78.335	78.71
+dates_axis_unsorted	80	value	Aptos Narrow	9.0		11.25	19.5	60.0	66.0	66.0	65.96
+dates_axis_unsorted	90	value	Aptos Narrow	9.0		11.25	19.5	46.5	52.5	52.434	52.46
+dates_axis_unsorted	100	value	Aptos Narrow	9.0		7.5	19.5	33.0	39.0	39.0	39.0
+dates_axis_mid	S1	title	Aptos Narrow	14.0		173.25	186.75	12.0	21.0	21.0	21.0
+dates_axis_mid	0	value	Aptos Narrow	9.0		21.75	25.5	165.75	171.75	171.748	170.765
+dates_axis_mid	10	value	Aptos Narrow	9.0		18.0	25.5	150.75	156.75	156.75	156.484
+dates_axis_mid	20	value	Aptos Narrow	9.0		17.25	25.5	136.5	142.5	142.5	142.234
+dates_axis_mid	30	value	Aptos Narrow	9.0		17.25	25.5	121.5	127.5	127.5	127.234
+dates_axis_mid	40	value	Aptos Narrow	9.0		17.25	25.5	107.25	113.25	112.897	112.984
+dates_axis_mid	50	value	Aptos Narrow	9.0		17.25	25.5	92.25	98.25	98.191	97.984
+dates_axis_mid	60	value	Aptos Narrow	9.0		17.25	25.5	77.25	83.25	83.192	82.984
+dates_axis_mid	70	value	Aptos Narrow	9.0		17.25	25.5	63.0	69.0	68.632	68.734
+dates_axis_mid	80	value	Aptos Narrow	9.0		17.25	25.5	48.0	54.0	54.0	53.734
+dates_axis_mid	90	value	Aptos Narrow	9.0		17.25	25.5	33.0	39.0	38.956	38.734
+dates_more_long_0	S1	title	Aptos Narrow	14.0		183.0	196.5	12.0	21.0	21.0	21.0
+dates_more_long_0	100	value	Aptos Narrow	9.0		39.0	42.75	33.0	44.25	44.07	44.25
+dates_more_long_2	S1	title	Aptos Narrow	14.0		183.0	196.5	12.0	21.0	21.0	21.0
+dates_more_long_2	0	value	Aptos Narrow	9.0		52.5	57.0	164.25	170.25	170.24	168.695
+dates_more_long_2	10	value	Aptos Narrow	9.0		48.75	56.25	151.5	157.5	157.5	157.46
+dates_more_long_2	20	value	Aptos Narrow	9.0		48.0	56.25	138.0	144.0	144.0	143.96
+dates_more_long_2	30	value	Aptos Narrow	9.0		48.0	56.25	125.25	131.25	131.25	131.21
+dates_more_long_2	40	value	Aptos Narrow	9.0		48.0	56.25	111.75	117.75	117.413	117.71
+dates_more_long_2	50	value	Aptos Narrow	9.0		48.0	56.25	99.0	105.0	104.915	104.96
+dates_more_long_2	60	value	Aptos Narrow	9.0		48.0	56.25	85.5	91.5	91.494	91.46
+dates_more_long_2	70	value	Aptos Narrow	9.0		48.0	56.25	72.75	78.75	78.335	78.71
+dates_more_long_2	80	value	Aptos Narrow	9.0		48.0	56.25	59.25	65.25	65.25	65.21
+dates_more_long_2	90	value	Aptos Narrow	9.0		48.0	56.25	46.5	52.5	52.434	52.46
+dates_more_long_2	100	value	Aptos Narrow	9.0		44.25	56.25	33.0	39.0	39.0	39.0
+dates_more_long_4	S1	title	Aptos Narrow	14.0		183.0	196.5	12.0	21.0	21.0	21.0
+dates_more_long_4	0	value	Aptos Narrow	9.0		52.5	57.0	224.25	230.25	230.24	228.695
+dates_more_long_4	10	value	Aptos Narrow	9.0		48.75	56.25	205.5	211.5	211.5	211.46
+dates_more_long_4	20	value	Aptos Narrow	9.0		48.0	56.25	186.0	192.0	192.0	191.96
+dates_more_long_4	30	value	Aptos Narrow	9.0		48.0	56.25	167.25	173.25	173.25	173.21
+dates_more_long_4	40	value	Aptos Narrow	9.0		48.0	56.25	147.75	153.75	153.413	153.71
+dates_more_long_4	50	value	Aptos Narrow	9.0		48.0	56.25	129.0	135.0	134.915	134.96
+dates_more_long_4	60	value	Aptos Narrow	9.0		48.0	56.25	109.5	115.5	115.494	115.46
+dates_more_long_4	70	value	Aptos Narrow	9.0		48.0	56.25	90.75	96.75	96.335	96.71
+dates_more_long_4	80	value	Aptos Narrow	9.0		48.0	56.25	71.25	77.25	77.25	77.21
+dates_more_long_4	90	value	Aptos Narrow	9.0		48.0	56.25	52.5	58.5	58.434	58.46
+dates_more_long_4	100	value	Aptos Narrow	9.0		44.25	56.25	33.0	39.0	39.0	39.0
+dates_more_long_6	S1	title	Aptos Narrow	14.0		183.0	196.5	12.0	21.0	21.0	21.0
+dates_more_long_6	0	value	Aptos Narrow	9.0		52.5	57.0	304.5	310.5	310.49	308.945
+dates_more_long_6	10	value	Aptos Narrow	9.0		48.75	56.25	277.5	283.5	283.5	283.46
+dates_more_long_6	20	value	Aptos Narrow	9.0		48.0	56.25	250.5	256.5	256.5	256.46
+dates_more_long_6	30	value	Aptos Narrow	9.0		48.0	56.25	223.5	229.5	229.5	229.46
+dates_more_long_6	40	value	Aptos Narrow	9.0		48.0	56.25	195.75	201.75	201.413	201.71
+dates_more_long_6	50	value	Aptos Narrow	9.0		48.0	56.25	168.75	174.75	174.665	174.71
+dates_more_long_6	60	value	Aptos Narrow	9.0		48.0	56.25	141.75	147.75	147.744	147.71
+dates_more_long_6	70	value	Aptos Narrow	9.0		48.0	56.25	114.75	120.75	120.335	120.71
+dates_more_long_6	80	value	Aptos Narrow	9.0		48.0	56.25	87.75	93.75	93.75	93.71
+dates_more_long_6	90	value	Aptos Narrow	9.0		48.0	56.25	60.75	66.75	66.684	66.71
+dates_more_long_6	100	value	Aptos Narrow	9.0		44.25	56.25	33.0	39.0	39.0	39.0

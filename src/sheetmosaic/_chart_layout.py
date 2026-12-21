@@ -48,9 +48,10 @@ the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on 
 where they turn 90 degrees)."""
 DATE_BAND = 0.3
 """The share of the chart area's height past which turned date labels were seen cut (reported)."""
-DATE_WEEKS = 1.15
-"""Labels 7 or 14 days apart were seen turned 90 degrees, not 45, up to this much more room than
-45 degrees takes (and not always: reported)."""
+DATE_CROWDED = (80, 2, 1.15)
+"""On an axis of more slots than the first, labels more slots apart than the second were seen
+turned 90 degrees, not 45, up to the third's share of the room 45 degrees takes (and not always:
+reported)."""
 DATE_ACROSS = 5.0
 """Added to the plot's right edge for the length a date axis's slot is taken from where its labels
 turn 45 degrees."""
@@ -439,6 +440,10 @@ def placed_plot(
         slots = len(cats) - (1 if spec.mid else 0)
         if spec.date_slots:
             labels = date_labels(spec, inner[2], platform)[0]
+            if labels is not None and not placed.inner:  # the box holds its turned labels too
+                inner = (inner[0], inner[1], inner[2], inner[3] - labels.band)
+                if inner[3] <= 0:
+                    return None, None, False
         else:
             labels = category_labels(cats, spec.fonts["category"], inner[2] / max(slots, 1),
                                      platform)  # fmt: skip
@@ -737,7 +742,7 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
     cats, font = list(spec.categories), spec.fonts["category"]
     h = height(font, platform)
     each = room / len(cats)
-    share = each / dates.ROOM
+    share = each / dates.ROOM * (1 + 1e-3)  # a hair's breadth still fits (dates_66)
     widest = max(width(t, font, platform) for t in cats)
     if width(cats[0], font, platform) <= share:
         return Labels(1, 0, 1, 0.0, widest / 2, each), True
@@ -751,7 +756,8 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
         return None, False
     apart = room / spec.date_slots * spec.date_step / dates.ROOM  # from one label to the next
     certain = (level <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
-    if spec.date_step in (7, 14) and level <= apart < DATE_WEEKS * level:
+    slots, steps, most = DATE_CROWDED
+    if spec.date_slots > slots and spec.date_step > steps and level <= share < most * level:
         certain = False
     return Labels(1, angle, 1, band, (widest + h) / 2**0.5 if angle == 45 else h / 2, each), certain
 
