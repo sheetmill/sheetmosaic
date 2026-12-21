@@ -140,7 +140,9 @@ class _Drawer:
             own.bold
             if own and own.bold is not None
             else (
-                base.bold if base and base.bold is not None else kind == "title" and not self.styled
+                base.bold
+                if base and base.bold is not None
+                else kind in ("title", "axis_title") and not self.styled
             )
         )
         italic = bool(
@@ -194,6 +196,8 @@ class _Drawer:
             mid=kind == "line" and category_axis is not None
             and category_axis.cross_between == "midCat",
             title_overlay=bool(source.title is not None and source.title.overlay),
+            side_title=_title_of(self.titled_axes()[0]),
+            under_title=_title_of(self.titled_axes()[1]),
         )  # fmt: skip
         if spec.title_overlay:
             out.codes.setdefault("chart.look", "a title over the plot area, placed as not measured")
@@ -210,6 +214,7 @@ class _Drawer:
             chars = self.chars(category_axis, True)
             x_text = rules.value_labels(*x_scale, x_format, self.platform, chars)
         found = rules.layout(spec, value_text, x_text, self.platform)
+        out.layout.update(side_title=found.side_title, under_title=found.under_title)
         out.layout.update(plot=found.plot, title=found.title, legend=found.legend,
                           value_scale=value_scale, x_scale=x_scale)  # fmt: skip
         if not found.claimed:
@@ -229,6 +234,25 @@ class _Drawer:
             plot_line = self.line(plot_format.line if plot_format else None, None)
             if plot_fill is not None or plot_line is not None:
                 self.part(_rect(*plot), plot_fill, plot_line)
+        o = AREA_INSET
+        if found.side_title is not None and spec.side_title:
+            box, measured = found.side_title, fonts["side_title"]
+            ascent, descent, line_pitch = rules.metrics(measured, self.platform)
+            lines = found.side_lines or (spec.side_title,)
+            cy = o + box[1] + box[3] / 2
+            for k, piece in enumerate(lines):  # turned: the first line on the left
+                cx = o + box[0] + 1.5 + line_pitch * (k + 0.5)
+                self.say(piece, cx + (ascent - descent) / 2, cy, drawn["side_title"], measured,
+                         "middle", 90.0, kern=True)  # fmt: skip
+            share = (rules.width(spec.side_title, measured, self.platform, True) + 6) / spec.height
+            if 0.75 < share < 0.84:
+                out.codes.setdefault("chart.labels", "an axis title near the length Excel wraps at")
+        if found.under_title is not None and spec.under_title:
+            box, measured = found.under_title, fonts["under_title"]
+            ascent, descent, _ = rules.metrics(measured, self.platform)
+            cx, cy = o + box[0] + box[2] / 2, o + box[1] + box[3] / 2
+            self.say(spec.under_title, cx, cy + (ascent - descent) / 2, drawn["under_title"],
+                     measured, "middle", kern=True)  # fmt: skip
         if found.title is not None and title:
             self.title(found.title, title, drawn["title"], fonts["title"])
         if kind == "pie":
@@ -259,15 +283,9 @@ class _Drawer:
 
     def fonts(self) -> tuple[dict[str, rules.Font], dict[str, Font]]:
         source, group = self.source, self.group
-        title_format = source.title.format if source.title is not None else None
-        rich = source.title.rich_text if source.title is not None else None
-        if rich is not None and rich.paragraphs and rich.paragraphs[0].runs:
-            run = rich.paragraphs[0].runs[0]
-            run_format = xlio.ChartFormat(text=rich) if run.properties is None else None
-            title_format = title_format if run_format is None else run_format
-            if run.properties is not None:
-                title_format = xlio.ChartFormat(text=_body_of(run.properties, rich))
+        title_format = _title_format(source.title)
         value_axis, category_axis = self.axes()
+        side, under = self.titled_axes()
         own_labels = [x.data_labels for x in group.series if x.data_labels is not None]
         labels = next((x for x in own_labels if x.format is not None), None) or (
             group.data_labels if group.data_labels is not None else next(iter(own_labels), None)
@@ -281,8 +299,20 @@ class _Drawer:
             "category": self.font(category_axis.format if category_axis else None, base, "axis"),
             "legend": self.font(source.legend_format, base, "legend"),
             "label": self.font(labels.format if labels else None, base, "label"),
+            "side_title": self.font(
+                _title_format(side.title if side else None), 10.0, "axis_title"
+            ),
+            "under_title": self.font(
+                _title_format(under.title if under else None), 10.0, "axis_title"
+            ),
         }
         return {k: v[1] for k, v in pairs.items()}, {k: v[0] for k, v in pairs.items()}
+
+    def titled_axes(self) -> tuple[xlio.ChartAxis | None, xlio.ChartAxis | None]:
+        """The axis at the plot's left and the one under it (a bar chart's are swapped)."""
+        value, category = self.axes()
+        shown = [a if a is not None and not a.delete else None for a in (value, category)]
+        return (shown[1], shown[0]) if self.kind == "bar" else (shown[0], shown[1])
 
     def title_text(self) -> str | None:
         source = self.source
@@ -956,6 +986,31 @@ def _has_text_properties(chart: xlio.Chart) -> bool:
     ):
         return True
     return any(a.format is not None and a.format.text is not None for a in chart.axes)
+
+
+def _title_format(title: xlio.ChartTitle | None) -> xlio.ChartFormat | None:
+    """A title's text properties: its first run's over its paragraph's, else its own ``txPr``."""
+    if title is None:
+        return None
+    rich = title.rich_text
+    if rich is not None and rich.paragraphs and rich.paragraphs[0].runs:
+        run = rich.paragraphs[0].runs[0]
+        if run.properties is not None:
+            return xlio.ChartFormat(text=_body_of(run.properties, rich))
+        return xlio.ChartFormat(text=rich)
+    return title.format
+
+
+def _title_of(axis: xlio.ChartAxis | None) -> str | None:
+    """An axis title's text (its runs, or its cell's cache), or ``None`` without a title."""
+    title = axis.title if axis is not None else None
+    if title is None:
+        return None
+    if title.rich_text is not None:
+        return " ".join("".join(r.text for r in p.runs) for p in title.rich_text.paragraphs).strip()
+    if title.tx is not None and isinstance(title.tx.cache, xlio.StrCache):
+        return " ".join(p.text for p in title.tx.cache.points)
+    return "Axis Title"
 
 
 def _defaults(element: xlio.ChartFormat | None) -> xlio.TextRunProperties | None:

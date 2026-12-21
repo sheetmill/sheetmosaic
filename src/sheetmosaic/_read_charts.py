@@ -101,8 +101,6 @@ def _kind(chart: xlio.Chart) -> tuple[ChartKind | None, str | None]:
             return kind, "a logarithmic scale"
         if axis.orientation == "maxMin":
             return kind, "an axis in reverse order"
-        if axis.title is not None:
-            return kind, "axis titles"
         if axis.crosses_at is not None or axis.crosses not in (None, "autoZero"):
             return kind, "an axis crossing elsewhere"
         if axis.tick_lbl_pos not in (None, "nextTo", "none"):

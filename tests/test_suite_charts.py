@@ -87,7 +87,13 @@ def compare(
         if not layout:
             errors[f"not drawn {kind}"].append((case, math.inf))
             continue
-        for element, part in (("plot", "plot.inside"), ("title", "title"), ("legend", "legend")):
+        side, under = (
+            ("category.title", "value.title")
+            if kind == "bar"
+            else ("value.title", "category.title")
+        )
+        for element, part in (("plot", "plot.inside"), ("title", "title"), ("legend", "legend"),
+                              ("side_title", side), ("under_title", under)):  # fmt: skip
             ours, theirs = layout.get(element), read.get(part)
             if ours is None and theirs is None:
                 continue

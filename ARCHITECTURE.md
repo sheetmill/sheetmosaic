@@ -2632,7 +2632,7 @@ Drawn: column, bar, line, pie and scatter charts of one chart group, with Excel'
 layout. Not drawn, and reported with its reason (`drawing.chart`): another kind or several chart
 groups, Excel 2016's newer kinds, a pivot chart, manual layout of the plot area, title, legend or
 a data label, a legend in a corner, secondary axes, a date axis, a
-logarithmic or reversed axis, axis titles, an axis crossing elsewhere than at zero, axis labels
+logarithmic or reversed axis, an axis crossing elsewhere than at zero, axis labels
 set low or high, a data table, drop lines, high-low lines and up-down bars, trendlines, error
 bars, multi-level categories, data labels other than values, and data labels on a pie. A chart
 in a group is not drawn either. The `excel` layout places each drawn chart in z-order with the
@@ -2641,8 +2641,8 @@ pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `Ch
 report the count (`chart`).
 
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
-model: the suite `charts` (`capture/charts.py`, 116 charts in `tests/captures/charts/`, read on
-Windows by the capture job and on the Mac by its scripting) holds every box of the 116 within
+model: the suite `charts` (`capture/charts.py`, 156 charts in `tests/captures/charts/`, read on
+Windows by the capture job and on the Mac by its scripting) holds every box of the 156 within
 half a point and every scale exactly but for two charts whose category labels are skipped
 (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
@@ -2656,6 +2656,13 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
   each, 2 points from the edge, centered in the height under the title; a legend over the plot
   area takes no room;
+- axis titles: each kerned as the chart's title, its box the text plus 6 long and the line pitch
+  plus 3 deep (a line more for each line wrapped), at the 7-point margin of the side it is on,
+  the plot 6 points past it; a turned title is centered on the plot's height and starts no higher
+  than the plot's top, and one longer than 0.8 of the chart area's height (estimated: Excel kept
+  one of 0.76 on one line and wrapped three of 0.83 to 0.95) is wrapped at spaces, a title near
+  that length reported (`chart.labels`); a title under the plot is centered on its width
+  (`axis_titles` in `charts`);
 - the plot area: 7 points from the edges, 11 under a title or beside a legend (or 5 plus half the
   value labels' `H` if more); the value labels' width plus half of `D + 5/3 A`, less 4.5; the
   category labels' band `D + 5/3 A`, less 4.5; a pie a square centered in the room left;

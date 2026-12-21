@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - HTML draws charts: column, bar, line, pie and scatter charts with Excel's automatic layout, as
   SVG in the drawing's z-order, on both platforms. The plot area, the value scales Excel works
-  out, gridlines, axes and their labels (level, wrapped or turned 45 degrees), the title, the
+  out, gridlines, axes, their labels (level, wrapped or turned 45 degrees) and titles, the title, the
   legend, bars clustered and stacked, lines, markers, slices and data labels, in the looks the
   file states or Excel's own; every line of text fitted to Excel's width. `Sheet.charts` lists a
   sheet's charts (`Chart`: the kind drawn, or why not, with each series' data from its cells),
@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `drawing.chart` now reports only the charts HTML does not draw (another kind, manual layout, a
-  date axis, axis titles and the other features listed in ARCHITECTURE §4.27), each with its
+  date axis and the other features listed in ARCHITECTURE §4.27), each with its
   reason; before, every chart.
 - In a file Excel did not save, a formula calling a function no Excel has (an add-in's
   `_xll.` name, say) shows `#NAME?` on opening, as Excel computes it, where before the cell kept

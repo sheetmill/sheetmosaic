@@ -27,6 +27,13 @@ EDGE = 2.5
 TITLE_GAP = 11.0
 """The gap under a title or beside a legend, and over the plot under a top legend."""
 MARGIN = 7.0
+AXIS_TITLE_EDGE = 7.0
+"""An axis title's distance from the chart area's edge (or the legend's room)."""
+AXIS_TITLE_GAP = 6.0
+AXIS_TITLE_WRAP = 0.8
+"""A turned axis title longer than this share of the chart area's height is wrapped at spaces
+(estimated: Excel kept one of 0.76 on one line and wrapped three of 0.83 to 0.95)."""
+"""What an axis title adds beyond its box before the axis's labels."""
 """The plot's margin from the chart area's edges."""
 ROTATED_BANDS = (89.2, 118.9)
 """Bands of turned labels between which Excel was not seen to break or keep a label (not drawn
@@ -199,6 +206,8 @@ class Spec:
         fonts: ``title``, ``category``, ``value``, ``legend`` and ``label`` (data labels).
         mid: Categories at the plot's edges (``crossBetween`` ``midCat``).
         title_overlay: The title is drawn over the plot area, taking no room.
+        side_title: The title of the axis at the plot's left (turned), or ``None``.
+        under_title: The title of the axis under the plot, or ``None``.
     """
 
     width: float
@@ -215,6 +224,8 @@ class Spec:
     fonts: dict[str, Font] = field(hash=False)
     mid: bool = False
     title_overlay: bool = False
+    side_title: str | None = None
+    under_title: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,6 +269,9 @@ class Layout:
     plot: Box | None
     labels: Labels | None = None
     claimed: bool = True
+    side_title: Box | None = None
+    under_title: Box | None = None
+    side_lines: tuple[str, ...] = ()
 
 
 def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) -> Layout:
@@ -270,7 +284,9 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
     fonts = spec.fonts
 
     def text_w(text: str, element: str) -> float:
-        return width(text, fonts[element], platform, element == "title")
+        return width(
+            text, fonts[element], platform, element in ("title", "side_title", "under_title")
+        )
 
     h_value = height(fonts["value"], platform)
     title_box = None
@@ -311,6 +327,26 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
                     right = w_area - 2 - w - TITLE_GAP
                 else:
                     left = 2 + w + TITLE_GAP
+    side_box = under_box = None
+    side_lines: list[str] = []
+    if spec.side_title and kind != "pie":
+        side_lines = [spec.side_title]
+        longest = AXIS_TITLE_WRAP * h_area - 6
+        if text_w(spec.side_title, "side_title") > longest:  # wrapped at spaces (estimated)
+            side_lines = wrap(spec.side_title, fonts["side_title"], longest, platform, kern=True)
+        w = pitch(fonts["side_title"], platform) * len(side_lines) + 3
+        tall = max(text_w(x, "side_title") for x in side_lines) + 6
+        side_box = (left - MARGIN + AXIS_TITLE_EDGE, 0.0, w, tall)
+        left = side_box[0] + w + AXIS_TITLE_GAP
+    if spec.under_title and kind != "pie":
+        h = pitch(fonts["under_title"], platform) + 3
+        under_box = (
+            0.0,
+            low + MARGIN - AXIS_TITLE_EDGE - h,
+            text_w(spec.under_title, "under_title") + 6,
+            h,
+        )
+        low = under_box[1] - AXIS_TITLE_GAP
     if kind == "pie":
         square = min(right - left, low - top)
         plot = ((left + right - square) / 2, (top + low - square) / 2, square, square)
@@ -362,7 +398,13 @@ def layout(spec: Spec, value_text: list[str], x_text: list[str], platform: str) 
             left = max(left, first / 2**0.5 - (right - left) / n / 2 + 7.0 - 12.55 / n)
     if right - left <= 0 or low - top <= 0:
         return Layout(title_box, legend_box, None, labels, False)
-    return Layout(title_box, legend_box, (left, top, right - left, low - top), labels, claimed)
+    if side_box is not None:  # centered on the plot, its top no higher than the plot's
+        at = max(top, top + (low - top) / 2 - side_box[3] / 2)
+        side_box = (side_box[0], at, side_box[2], side_box[3])
+    if under_box is not None:
+        under_box = (left + (right - left) / 2 - under_box[2] / 2, *under_box[1:])
+    return Layout(title_box, legend_box, (left, top, right - left, low - top), labels, claimed,
+                  side_box, under_box, tuple(side_lines))  # fmt: skip
 
 
 def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> Labels | None:
@@ -403,13 +445,13 @@ def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> 
     return None
 
 
-def wrap(text: str, font: Font, room: float, platform: str) -> list[str]:
+def wrap(text: str, font: Font, room: float, platform: str, kern: bool = False) -> list[str]:
     """A category label's lines, broken at spaces where the next word would pass ``room``."""
     lines: list[str] = []
     current = ""
     for word in text.split():
         joined = f"{current} {word}" if current else word
-        if current and width(joined, font, platform) > room:
+        if current and width(joined, font, platform, kern) > room:
             lines.append(current)
             current = word
         else:
