@@ -2701,7 +2701,11 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   eight of the 18 charts have their labels wrapped instead (`turned_0`, `turned_4`, `turned_6` and
   `ellipsis_1` to `ellipsis_5`), their plots within half a point of sheetmosaic's; nine are as on
   Windows; and `ellipsis_0` (200 points high) has a band of 23 points where sheetmosaic wraps the
-  labels into 89, a known deviation not reported;
+  labels into 89, 0.586 of the room for the plot and its labels. Wrapped or turned labels, dates
+  among them, that take more than 0.49 of that room are reported (`chart.labels`): of the
+  568 charts of `charts` with such labels, counted on each platform, six of the eight past it are 14
+  to 150 points off, and of the 560 others every one that is off is reported for a reason of its
+  own;
 
 Date axes (`_chart_dates`; column, line, area and stock charts; suite `charts`, `dates_*`,
 `dates_axis_*`, `dates_more_*` and `dates_held_*`). Excel works an automatic axis's type

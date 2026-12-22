@@ -257,7 +257,7 @@ class _Drawer:
                           value_scale=value_scale, x_scale=x_scale)  # fmt: skip
         if not found.claimed:
             out.codes.setdefault(
-                "chart.labels", "category labels skipped or turned as not measured"
+                "chart.labels", "category labels skipped, turned or wrapped as not measured"
             )
         if found.plot is None:
             out.codes["chart.labels"] = (

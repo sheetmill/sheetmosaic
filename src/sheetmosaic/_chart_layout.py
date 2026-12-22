@@ -58,6 +58,11 @@ reported)."""
 DATE_ACROSS = 5.0
 """Added to the plot's right edge for the length a date axis's slot is taken from where its labels
 turn 45 degrees."""
+DEEP_BAND = 0.49
+"""The share of the room for the plot and its category labels past which wrapped or turned
+labels are reported: up to 0.489 (``dates_62`` on the Mac) Excel sets them as here; past it, it
+was seen to give the plot more room and cut them (0.586, ``ellipsis_0`` on the Mac, and
+``dates_more_long_0`` and ``dates_more_long_1`` on both platforms, 14 to 150 points off)."""
 ROTATED_BANDS = (89.2, 118.9)
 """Bands of turned labels between which Excel was not seen to break or keep a label (not drawn
 as claimed: reported)."""
@@ -585,6 +590,7 @@ def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: s
     shown_x = x_text if spec.category_shown else []
     under_texts = vals if kind == "bar" else (cats if kind != "scatter" else shown_x)
     band = _band(fonts[under], platform) - (MARGIN - EDGE) if under_texts else 0.0
+    foot = low  # the category labels' bottom
     if kind != "bar" and crossing:
         low -= half
     else:
@@ -624,6 +630,8 @@ def _automatic(spec: Spec, value_text: list[str], x_text: list[str], platform: s
             left = max(left, first / 2**0.5 - (right - left) / n / 2 + 7.0 - 12.55 / n)
     if right - left <= 0 or low - top <= 0:
         return Layout(title_box, legend_box, None, labels, False)
+    if labels is not None and labels.band > 0 and foot - low > DEEP_BAND * (foot - top):
+        claimed = False
     if side_box is not None:  # centered on the plot, its top no higher than the plot's
         at = max(top, top + (low - top) / 2 - side_box[3] / 2)
         side_box = (side_box[0], at, side_box[2], side_box[3])

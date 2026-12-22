@@ -24,7 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel, a category axis over dates is a date axis unless the file says it is not, whichever kind
   it writes (openpyxl's and XlsxWriter's charts over dates).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
-  `chart.labels` (category or date labels skipped, or turned as not measured; data labels on stacks of
+  `chart.labels` (category or date labels skipped, turned as not measured, or wrapped or turned into
+  about half the plot's room, where Excel may cut them; data labels on stacks of
   both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
   radar chart's scale over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients drawn solid, Excel's own
   markers, a face not measured, a chart style's palette, up-down bars, a legend placed by hand, a

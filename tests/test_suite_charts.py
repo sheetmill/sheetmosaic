@@ -168,7 +168,7 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "turned_6": TURNED,
     "turned_9": TURNED,
     "ellipsis_0": "long category labels in a low chart: cut on Windows (as the others, reported); "
-    "on the Mac Excel's band is 23 points where sheetmosaic wraps them into 89, not reported",
+    "on the Mac Excel's band is 23 points where sheetmosaic wraps them into 89, reported too",
     **dict.fromkeys((f"ellipsis_{k}" for k in range(1, 12)), TURNED),
     "radar_text_10": "a radar chart whose value labels are Cambria 11: Excel takes nine units of "
     "10 where the count rule gives seven (one chart; the rule holds in the other 25 radar charts)",
@@ -235,6 +235,24 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
     assert (
         sum(len(v) for v in errors.values()) > 1400
     )  # every chart, its points too (1,427 on the Mac)
+
+
+@pytest.mark.parametrize("platform", ["mac", "windows"])
+def test_labels_too_deep_for_the_chart_are_reported(platform):
+    """Every chart whose long labels Excel sets otherwise says so; those set as Excel's do not."""
+    pytest.importorskip("openpyxl")
+    pytest.importorskip("xlcraft")
+    drawn, excel = layouts(platform), read_capture(CAPTURES[platform])
+    off = set()
+    for case in (c for c in drawn if c.startswith(("turned_", "ellipsis_"))):
+        layout = drawn[case][1]
+        ours, theirs = layout.get("plot"), excel[case]["plot.inside"]
+        near = ours and max(abs(a - b) for a, b in zip(ours, theirs, strict=True)) <= CLOSE
+        assert ("chart.labels" in layout["reported"]) == (not near), case
+        if not near:
+            off.add(case)
+    assert len(off) == {"mac": 10, "windows": 18}[platform]
+    assert "ellipsis_0" in off
 
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
