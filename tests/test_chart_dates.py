@@ -207,6 +207,8 @@ def test_date_labels_take_a_fifth_more_room_than_text():
         return rules.date_labels(spec, 10 * room, "windows")[0].angle
 
     assert angle(1.21 * wide) == 0
+    assert rules.date_labels(spec, 10 * 1.21 * wide, "windows")[1] is False  # near: reported
+    assert rules.date_labels(spec, 10 * 1.3 * wide, "windows")[1] is True
     assert angle(1.19 * wide) == 45
     assert angle(1.21 * high * 2**0.5) == 45
     assert angle(1.19 * high * 2**0.5) == 90

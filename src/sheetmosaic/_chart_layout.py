@@ -46,8 +46,11 @@ SKIPPED_NARROWER = 3.0
 """How much narrower Excel's plot is where it skips level or 45-degree category labels (fitted on
 the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on the Mac; not
 where they turn 90 degrees)."""
-DATE_BAND = 0.3
+DATE_BAND = 0.22
 """The share of the chart area's height past which turned date labels were seen cut (reported)."""
+DATE_LEVEL = 0.05
+"""How near, as a share of the room, a date label's width comes to the most that lies level for the
+choice to be reported: the measure of its digits there is not settled."""
 DATE_CROWDED = (75, 2, 1.15)
 """On an axis of more slots than the first, labels more slots apart than the second were seen
 turned 90 degrees, not 45, up to the third's share of the room 45 degrees takes (and not always:
@@ -746,13 +749,14 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
     share = each / dates.ROOM * (1 + 1e-3)  # a hair's breadth still fits (dates_66)
     widest = max(width(t, font, platform) for t in cats)
     level = width(cats[0], font, platform) <= share
+    near = " " not in cats[0] and abs(width(cats[0], font, platform) / share - 1) < DATE_LEVEL
     words = max(width(x, font, platform) for x in cats[0].split() or [""])
     if level or (" " in cats[0] and words <= share):
         lines = max(len(wrap(t, font, each, platform)) for t in cats)
         # a later label's word wider than its share: seen to move the edges, not how
         fits = all(width(x, font, platform) <= each for t in cats for x in t.split() if " " in t)
         reach = widest / 2 if lines == 1 else each / 2
-        return Labels(1, 0, lines, (lines - 1) * h, reach, each), lines < 3 and fits
+        return Labels(1, 0, lines, (lines - 1) * h, reach, each), lines < 3 and fits and not near
     turned = h * 2**0.5
     angle = 45 if turned <= share else 90
     band = (widest + h) / 2**0.5 - h if angle == 45 else widest - h
@@ -761,6 +765,8 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
     apart = room / spec.date_slots * spec.date_step / dates.ROOM  # from one label to the next
     certain = (turned <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
     slots, steps, most = DATE_CROWDED
+    if near:
+        certain = False
     if spec.date_slots > slots and spec.date_step > steps and turned <= share < most * turned:
         certain = False
     return Labels(1, angle, 1, band, (widest + h) / 2**0.5 if angle == 45 else h / 2, each), certain

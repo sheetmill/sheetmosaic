@@ -236,10 +236,10 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_few_charts_over_dates_are_reported(platform):
-    """What is claimed is most of what was captured at random: 9 charts in 10."""
+    """What is claimed is most of what was captured at random: 4 charts in 5."""
     pytest.importorskip("openpyxl")
     drawn = {c: v for c, (_, v) in layouts(platform).items() if c.startswith("dates_")}
     assert {c for c, v in drawn.items() if not v} == set(NOT_DRAWN)
     random = [v for c, v in drawn.items() if c.removeprefix("dates_").isdigit()]
     assert len(random) == 150
-    assert sum(not v["reported"] for v in random) >= 135
+    assert sum(not v["reported"] for v in random) >= 120

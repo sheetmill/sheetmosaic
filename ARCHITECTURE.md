@@ -2724,8 +2724,8 @@ where `1.2 H` times the square root of 2 fits, else at 90. Between the categorie
 than nothing (`s` the plot's right edge plus 5, over the slots). With the categories at the plot's
 edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
 `w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
-by `H / sqrt 2` and by nothing. Turned labels deeper than 0.3 of the chart area's height, which
-Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, and labels on more than 75 slots near the
+by `H / sqrt 2` and by nothing. Labels within 5 % of the width that turns
+them, turned labels deeper than 0.22 of the chart area's height, which Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, and labels on more than 75 slots near the
 room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
 whose date labels are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
 each labeled slot and at the axis's end.
