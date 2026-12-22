@@ -20,7 +20,7 @@ crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWri
 ``axis_titles`` (axis titles of several lengths and fonts), ``writers_titled`` (openpyxl's charts
 with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut``, ``radar`` and
 ``stock`` (each kind's groupings, holes, sizes, legends and fonts), ``skipped`` (category labels
-Excel skips), ``turned`` (long labels, turned into bands of about 89 to 119 points) and
+Excel skips), ``turned`` (long labels, chosen to turn into bands of about 89 to 119 points) and
 ``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
 or its own, each window captured: the labels Excel draws on a horizontal value axis) and
 ``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it) and

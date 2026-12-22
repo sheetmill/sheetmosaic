@@ -158,7 +158,7 @@ def compare(
 TURNED = (
     "long category labels at 45 degrees: Excel cuts them at a word with an ellipsis, at a length "
     "not found yet (windows of turned_* and ellipsis_*); sheetmosaic reports the chart "
-    "(chart.labels)"
+    "(chart.labels). On the Mac Excel wraps eight of the 18, as sheetmosaic does"
 )
 KNOWN: dict[str | tuple[str, str], str] = {
     "turned_0": TURNED,
@@ -167,7 +167,9 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "turned_5": TURNED,
     "turned_6": TURNED,
     "turned_9": TURNED,
-    **dict.fromkeys((f"ellipsis_{k}" for k in range(12)), TURNED),
+    "ellipsis_0": "long category labels in a low chart: cut on Windows (as the others, reported); "
+    "on the Mac Excel's band is 23 points where sheetmosaic wraps them into 89, not reported",
+    **dict.fromkeys((f"ellipsis_{k}" for k in range(1, 12)), TURNED),
     "radar_text_10": "a radar chart whose value labels are Cambria 11: Excel takes nine units of "
     "10 where the count rule gives seven (one chart; the rule holds in the other 25 radar charts)",
     "radar_held_3": "a radar chart whose category axis is deleted: its web 1.37 points off the "

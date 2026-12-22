@@ -2646,9 +2646,10 @@ report the count (`chart`).
 The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
 model: the suite `charts` (`capture/charts.py`, 721 charts in `tests/captures/charts/`, read on
 Windows by the capture job and on the Mac by its scripting) holds every box within half a point
-and every scale exactly but for six charts whose long category labels Excel cuts with an
-ellipsis, one radar chart's scale, one radar chart's web (its category axis deleted), the scale
-of one plot placed by hand and of one stock chart, and charts over dates that are reported
+and every scale exactly but for charts whose long category labels Excel turns or cuts (`turned_*`
+and `ellipsis_*`: 18 on Windows, ten of them on the Mac), one radar chart's scale, one radar
+chart's web (its category axis deleted), the scale of one plot placed by hand and of one stock
+chart, and charts over dates that are reported
 (`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
 multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
 metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
@@ -2696,7 +2697,11 @@ metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap
   `turned_*` and `ellipsis_*`), at a length not yet found: it grows with the chart's height, but
   a length fitted on the twelve `ellipsis_*` charts from their height and font size missed four of
   the five `turned_*` charts Excel cuts, held out; and its 45-degree left edge measures the first
-  label without the ellipsis. Such charts are drawn with the band of the widest word.
+  label without the ellipsis. Such charts are drawn with the band of the widest word. On the Mac
+  eight of the 18 charts have their labels wrapped instead (`turned_0`, `turned_4`, `turned_6` and
+  `ellipsis_1` to `ellipsis_5`), their plots within half a point of sheetmosaic's; nine are as on
+  Windows; and `ellipsis_0` (200 points high) has a band of 23 points where sheetmosaic wraps the
+  labels into 89, a known deviation not reported;
 
 Date axes (`_chart_dates`; column, line, area and stock charts; suite `charts`, `dates_*`,
 `dates_axis_*`, `dates_more_*` and `dates_held_*`). Excel works an automatic axis's type
@@ -2723,7 +2728,7 @@ and more over an axis of days, and years where 12 months do not fit, are reporte
 Date labels take 1.2 times the room a text axis's take, each its even share of the plot's width:
 level where the first label's width fits so, wrapped where its widest word does, else at 45
 degrees where `1.2 H` times the square root of 2 fits, else at 90. The level rule is held out in
-xlformat's captures (its CAPTURING.md section 2 item 164: `m/d/yyyy`, `mm/dd` and `dddd`, eight
+xlformat's captures ([its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/95237b05b2634adfbbe0e3c930ea3ed5bc0b1121/CAPTURING.md) section 2 item 164: `m/d/yyyy`, `mm/dd` and `dddd`, eight
 faces at 8 to 20 points, none of them fitted here): it decides 144 of 144 date axes as Excel for
 Mac does and 136 of 138 as Excel for Windows does; with the widest label in the first one's place
 the weekday names fall from 48 of 48 to 33, and from 45 of 45 to 30. The two Windows misses are
