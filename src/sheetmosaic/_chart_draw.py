@@ -9,7 +9,6 @@ and text properties), else Excel's own look for a chart it inserts, which its fi
 
 from __future__ import annotations
 
-import itertools
 import math
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -803,8 +802,8 @@ class _Drawer:
                 self.out.codes.setdefault("chart.look", left_out)
                 return [], []
             major = [k / ends for k in range(0, ends + 1, skip)]
-            halves = [(a + b) / 2 for a, b in itertools.pairwise(major)]
-            return major, halves if skip % 2 else []
+            halves = [(2 * k + skip) / 2 / ends for k in range(0, ends, skip)]
+            return major, [x for x in halves if x < 1] if skip % 2 else []
         found = self.chart._dates
         assert found is not None
         assert self.date_step is not None
