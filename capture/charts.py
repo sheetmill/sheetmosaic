@@ -1125,15 +1125,12 @@ def run() -> None:
 
 
 def regional_settings() -> str | None:
-    """The machine's regional settings, as JSON, where what runs the capture gives them.
+    """The machine's regional settings, as JSON (``CAPTURE_LOCALE``), where what runs this sets it.
 
-    Excel takes the short date a date axis shows from them. They come in an environment
-    variable whose name ends in ``_LOCALE``.
+    Excel takes the short date a date axis shows from them.
     """
-    for name, value in os.environ.items():
-        if name.endswith("_LOCALE") and value.startswith("{") and "short_date" in value:
-            return " ".join(value.split())
-    return None
+    value = os.environ.get("CAPTURE_LOCALE")
+    return " ".join(value.split()) if value else None
 
 
 def write(parts: Path | None = None, output: Path = OUTPUT) -> None:
