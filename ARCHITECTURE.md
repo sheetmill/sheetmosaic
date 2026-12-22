@@ -2721,16 +2721,23 @@ labels, and 2 months or more only where a year does. A unit near those limits, t
 and more over an axis of days, and years where 12 months do not fit, are reported (`chart.scale`).
 
 Date labels take 1.2 times the room a text axis's take, each its even share of the plot's width:
-level where the first label's width fits so, wrapped where its widest word does, else at 45 degrees
-where `1.2 H` times the square root of 2 fits, else at 90. Between the categories' slots
-(`crossBetween` `between`) only labels at 45 degrees move an edge: the left one is at least
+level where the first label's width fits so, wrapped where its widest word does, else at 45
+degrees where `1.2 H` times the square root of 2 fits, else at 90. The level rule is held out in
+xlformat's captures (its CAPTURING.md section 2 item 164: `m/d/yyyy`, `mm/dd` and `dddd`, eight
+faces at 8 to 20 points, none of them fitted here): it decides 144 of 144 date axes as Excel for
+Mac does and 136 of 138 as Excel for Windows does; with the widest label in the first one's place
+the weekday names fall from 48 of 48 to 33, and from 45 of 45 to 30. The two Windows misses are
+unexplained: 1.2 times the first label is 0.995 and 0.996 of its slot (`m/d/yyyy` in Arial 10,
+seven labels; `mm/dd` in Courier New 12, five), and Excel turns them. Between the categories'
+slots (`crossBetween` `between`) only labels at 45 degrees move an edge: the left one is at least
 `w1 / sqrt 2 - s / 2 + 7`, and the right one moves in by `H / sqrt 2 - s / 2` where that is more
 than nothing (`s` the plot's right edge plus 5, over the slots). With the categories at the plot's
 edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
 `w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
-by `H / sqrt 2` and by nothing. Labels within 5 % of the width that turns
-them, turned labels deeper than 0.22 of the chart area's height, which Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, and labels on more than 75 slots near the
-room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
+by `H / sqrt 2` and by nothing. Turned labels deeper than 0.22 of the chart area's height, which
+Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, labels
+whose room is within 1 % of what 45 degrees takes, and those on more than 75 slots with up to 15 %
+more than it, are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
 whose date labels are not level.
 
 Gridlines and major tick marks (suite `chart_lines`: 72 small charts, a color a role, in Excel's
