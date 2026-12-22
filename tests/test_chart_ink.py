@@ -96,6 +96,7 @@ def errors():
 
 def test_the_rules_fitted_from_the_windows_hold_on_their_measurements():
     pytest.importorskip("openpyxl")
+    pytest.importorskip("xlcraft")  # capture/charts.py names its cases with xlcraft's types
     found = errors()
     # category labels' baseline 5/3 A under the plot: six faces, 8 to 14 points
     assert statistics.median(found["baseline"]) <= 0.25

@@ -220,6 +220,7 @@ def _known(case: str, element: str) -> bool:
 @pytest.mark.parametrize("platform", ["mac", "windows"])
 def test_the_layout_is_within_half_a_point_of_excel(platform):
     pytest.importorskip("openpyxl")
+    pytest.importorskip("xlcraft")  # capture/charts.py names its cases with xlcraft's types
     path = CAPTURES[platform]
     if not path.exists():
         pytest.skip(f"no capture {path.name} for {platform} yet")
@@ -238,6 +239,7 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
 def test_few_charts_over_dates_are_reported(platform):
     """What is claimed is most of what was captured at random: 4 charts in 5."""
     pytest.importorskip("openpyxl")
+    pytest.importorskip("xlcraft")
     drawn = {c: v for c, (_, v) in layouts(platform).items() if c.startswith("dates_")}
     assert {c for c, v in drawn.items() if not v} == set(NOT_DRAWN)
     random = [v for c, v in drawn.items() if c.removeprefix("dates_").isdigit()]

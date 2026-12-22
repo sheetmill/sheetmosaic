@@ -54,6 +54,7 @@ dev = [
   "markdown-it-py[linkify]>=3",  # renders the Markdown backend's output in tests/test_markup.py
   "xlsxwriter>=3",  # a second, independent writer of test workbooks (tests/test_notices.py); dev only
   "pytest-xdist>=3.6",
+  "xlcraft>=0.4",  # the chart captures' cases (capture/charts.py), which their tests lay out
 ]
 # Capture tooling only (capture/): reading text positions from Excel's PDF export.
 capture = [
