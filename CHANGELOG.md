@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `fonts="none"` leaves the face to the viewer's fonts.
 
 ### Changed
+- Requires `xlio==0.12.*` (before, `0.11.*`), for charts' formats, layouts and date axes;
+  `xlformat>=0.18,<1` (before, `>=0.17`), for the drawing measures charts are laid out by; and
+  `xlrecalc>=0.20,<1` (before, `>=0.19`), for `duplicate_counts`.
 - `drawing.chart` now reports only the charts HTML does not draw (another kind, a plot area
   placed by offsets, a date axis of a bar chart and the other features listed in ARCHITECTURE §4.27), each with its
   reason; before, every chart.

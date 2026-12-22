@@ -12,9 +12,9 @@ license-files = ["LICENSE"]
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
-  "xlformat>=0.17,<1",
-  "xlio==0.11.*",
-  "xlrecalc>=0.19,<1",
+  "xlformat>=0.18,<1",
+  "xlio==0.12.*",
+  "xlrecalc>=0.20,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [
@@ -54,13 +54,13 @@ dev = [
   "markdown-it-py[linkify]>=3",  # renders the Markdown backend's output in tests/test_markup.py
   "xlsxwriter>=3",  # a second, independent writer of test workbooks (tests/test_notices.py); dev only
   "pytest-xdist>=3.6",
-  "xlcraft>=0.4",  # the chart captures' cases (capture/charts.py), which their tests lay out
+  "xlcraft>=0.5",  # the chart captures' cases (capture/charts.py), which their tests lay out
 ]
 # Capture tooling only (capture/): reading text positions from Excel's PDF export.
 capture = [
   "openpyxl>=3.1",
   "pdfminer-six>=20250506",
-  "xlcraft>=0.4",  # builds charts as Excel's Insert > Chart does (capture/charts.py)
+  "xlcraft>=0.5",  # builds charts as Excel's Insert > Chart does (capture/charts.py)
 ]
 # Development only (tools/bundled_font.py): writes the bundled face's WOFF2 data once.
 fonts = [
@@ -143,12 +143,3 @@ filterwarnings = [
   # render() reports what an output leaves out; tests/test_notices.py asserts it.
   "ignore::sheetmosaic.NotShownWarning",
 ]
-
-[tool.uv.sources]
-# xlio's, xlformat's, xlrecalc's and xlcraft's unreleased mains, for drawing charts (xlcraft:
-# the capture's area, doughnut, radar and stock charts) and the duplicate count; main pins PyPI.
-# xlio and xlrecalc editable, as xlcraft names them (uv refuses two forms of one path).
-xlio = { path = "../xlio", editable = true }
-xlcraft = { path = "../xlcraft" }
-xlformat = { path = "../xlformat" }
-xlrecalc = { path = "../xlrecalc", editable = true }
