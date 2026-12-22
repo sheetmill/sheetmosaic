@@ -9,27 +9,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - HTML draws charts: column, bar, line, pie, scatter, area, doughnut, radar and stock charts
-  (high-low lines and up-down bars included) with Excel's automatic layout or the plot area,
-  title and legend placed by hand (manual layout), as
-  SVG in the drawing's z-order, on both platforms. The plot area, the value scales Excel works
-  out, gridlines (major and minor), axes with their tick marks, their labels (level, wrapped or turned 45 degrees) and titles, the title, the
-  legend, bars clustered and stacked, lines, markers, slices and data labels, in the looks the
-  file states or Excel's own; every line of text fitted to Excel's width. `Sheet.charts` lists a
-  sheet's charts (`Chart`: the kind drawn as a `ChartKind`, or why not, with each series' data
-  from its cells as `ChartSeriesData`), `RenderedSheet.charts` the charts placed (`ChartDraw`,
-  each line of its text a `ChartTextDraw`).
+  (high-low lines and up-down bars included) with Excel's automatic layout or the plot area, title
+  and legend placed by hand (manual layout), as SVG in the drawing's z-order, on both platforms.
+  The plot area, the value scales Excel works out, gridlines (major and minor), axes with their
+  tick marks, their labels (level, wrapped or turned 45 degrees) and titles, the title, the legend,
+  bars clustered and stacked, lines, markers, slices and data labels, in the looks the file states
+  or Excel's own; every line of text fitted to Excel's width. `Sheet.charts` lists a sheet's charts
+  (`Chart`: the kind drawn as a `ChartKind`, or why not, with each series' data from its cells as
+  `ChartSeriesData`), `RenderedSheet.charts` the charts placed (`ChartDraw`, each line of its text
+  a `ChartTextDraw`).
 - HTML draws date axes on column, line, area and stock charts: a slot for each day, month or year,
   the major unit Excel works out or the file states, and its labels level, wrapped or turned, in
   their cells' number format (the short date the platform's en-US one) or the axis's own. As in
   Excel, a category axis over dates is a date axis unless the file says it is not, whichever kind
   it writes (openpyxl's and XlsxWriter's charts over dates).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
-  `chart.labels` (category or date labels skipped, turned as not measured, or wrapped or turned into
-  about half the plot's room, where Excel may cut them; data labels on stacks of
-  both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
-  radar chart's scale over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients drawn solid, Excel's own
-  markers, a face not measured, a chart style's palette, up-down bars, a legend placed by hand, a
-  radar chart's minor gridlines, minor tick marks, columns at the plot area's edges).
+  `chart.labels` (category or date labels skipped, turned as not measured, or wrapped or turned
+  into about half the plot's room, where Excel may cut them; data labels on stacks of both signs; a
+  radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a radar chart's scale
+  over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients
+  drawn solid, Excel's own markers, a face not measured, a chart style's palette, up-down bars, a
+  legend placed by hand, a radar chart's minor gridlines, minor tick marks, columns at the plot
+  area's edges).
 - HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
   width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure
   in a bundled face, Sheetmosaic Sans (Carlito, which is metric-compatible with Calibri, renamed as
@@ -49,13 +50,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Requires `xlio==0.12.*` (before, `0.11.*`), for charts' formats, layouts and date axes;
   `xlformat>=0.18,<1` (before, `>=0.17`), for the drawing measures charts are laid out by; and
-  `xlrecalc>=0.20,<1` (before, `>=0.19`), for `duplicate_counts`.
-- `drawing.chart` now reports only the charts HTML does not draw (another kind, a plot area
-  placed by offsets, a date axis of a bar chart and the other features listed in ARCHITECTURE §4.27), each with its
-  reason; before, every chart.
+  `xlrecalc>=0.20,<1` (before, `>=0.19`), for `duplicate_counts`. Values computed on opening take
+  xlrecalc 0.20's corrections: `SUBTOTAL(9,#REF!)` shows `#REF!`, not `#VALUE!`, for one.
+- `drawing.chart` now reports only the charts HTML does not draw (another kind, a plot area placed
+  by offsets, a date axis of a bar chart and the other features listed in ARCHITECTURE §4.27), each
+  with its reason; before, every chart.
 - In a file Excel did not save, a formula calling a function no Excel has (an add-in's
   `_xll.` name, say) shows `#NAME?` on opening, as Excel computes it, where before the cell kept
-  its cached value and was reported uncomputed (xlrecalc's `unknown_names`).
+  its cached value and was reported uncomputed (xlrecalc's `unknown_names`). So the form Google
+  Sheets exports for a function Excel lacks, `IFERROR(__xludf.DUMMYFUNCTION("..."),x)`, shows `x`.
 - Shapes' text in Courier New, Cambria, Tahoma, Verdana and Georgia, regular and bold, at their
   kerning size is laid out with xlformat's kerning for them and no longer reported as
   `shape.text` (kerning).
@@ -86,9 +89,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians
   are now within half a point of Excel's in each face measured (ARCHITECTURE §7.3).
 - Excel for Mac 2011's page layout view state, a sheet extension under the URI
-  `{64002731-A6B0-56B0-2670-7721B7C09600}` or `http://schemas.microsoft.com/office/mac/excel/2008/main`,
-  is no longer reported as an unrecognized extension: the sheet view states the same view, which
-  is reported as before.
+  `{64002731-A6B0-56B0-2670-7721B7C09600}` or
+  `http://schemas.microsoft.com/office/mac/excel/2008/main`, is no longer reported as an
+  unrecognized extension: the sheet view states the same view, which is reported as before.
 - A workbook without a styles part, as some writers make, is read in the default format instead
   of being refused.
 - A workbook in the Strict form of the file format (ISO/IEC 29500 Strict, which Excel opens and

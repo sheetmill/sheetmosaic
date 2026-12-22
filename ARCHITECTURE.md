@@ -3990,7 +3990,8 @@ are read.
    parts come from xlio. Within the groups drawn: Excel 2010 data bars with lengths other than
    0 and 100 (§4.21), pictures' outlines and text in shapes other than one font at single
    spacing (§4.22).
-2. **Charts**, possibly as a package of their own. Planned options (§9) as they are asked for.
+2. **Charts**: the features not drawn yet (§4.27), such as secondary axes, trendlines, several kinds
+   in one chart and a bar chart's date axis. Planned options (§9) as they are asked for.
 3. **Parity on both platforms.** `platform=` takes either Excel (§3.2), Excel for Windows by
    default (most Excel users have it), with Excel for Mac kept. Parity comes before a beta: every rule captured on the Mac is captured on Windows too,
    and where the two differ each platform gets its own. Still to capture on Windows: the rules labeled unverified there

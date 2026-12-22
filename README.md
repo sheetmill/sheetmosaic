@@ -81,7 +81,8 @@ the fixed-width layout in a terminal with fonts, colors and fills (the optional 
 
 Conditional formatting shows in every output that can show the cell's style: rules marking
 cells, color scales, and in HTML data bars and icon sets as Excel draws them. HTML draws a sheet's
-pictures, cropped, turned and flipped as in Excel, from `data:` URIs in the page, and its shapes
+pictures, cropped, turned and flipped as in Excel, from `data:` URIs in the page, its charts of
+nine kinds (column, bar, line, pie, scatter, area, doughnut, radar and stock), and its shapes
 (with their text), SmartArt diagrams, form controls, sparklines, slicers and timelines, each where
 Excel draws it on the sheet's platform. Notes and
 threaded comments are left out unless asked for: `Sheet.layout(notes=...)` lays both out, a note's

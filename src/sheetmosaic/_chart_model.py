@@ -19,7 +19,7 @@ ChartKind = Literal["column", "bar", "line", "pie", "scatter", "area", "doughnut
 
 @dataclass(frozen=True, slots=True)
 class ChartSeriesData:
-    """One series' data as Excel plots it (private to the layout, but plain data).
+    """One series' data as Excel plots it.
 
     Attributes:
         name: The series' name: its ``tx`` (a cell's text or one typed in), else Excel's

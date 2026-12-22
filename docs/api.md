@@ -156,7 +156,8 @@ Everything below is importable from `sheetmosaic`.
    :members:
 .. py:data:: sheetmosaic.ChartKind
 
-   The kinds of chart drawn: ``"column"``, ``"bar"``, ``"line"``, ``"pie"`` or ``"scatter"``.
+   The kinds of chart drawn: ``"column"``, ``"bar"``, ``"line"``, ``"pie"``, ``"scatter"``,
+   ``"area"``, ``"doughnut"``, ``"radar"`` or ``"stock"``.
 .. autoclass:: sheetmosaic.ChartSeriesData
    :members:
 .. autoclass:: sheetmosaic.ChartDraw
