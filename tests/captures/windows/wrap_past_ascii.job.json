@@ -1,0 +1,229 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261222-120342-wrap-past-ascii",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group wrap_past_ascii: the heights Excel fits to rows of wrapped texts ending in a character outside ASCII (an en dash, an ellipsis, a curly apostrophe) and of the same texts in ASCII, across a column's last pixels or points, with each column's width and the applied font, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "wrap_past_ascii_m_carlito.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A82",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A82",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_times.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A82",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A82",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_calibri.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A30",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A30",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_arial.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A36",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A36",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_w_carlito.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A69",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A69",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_w_times.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A44",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A44",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_w_calibri.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A40",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A40",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_w_arial.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A35",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A35",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  }
+ ]
+}

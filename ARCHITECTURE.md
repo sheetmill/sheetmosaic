@@ -833,7 +833,7 @@ a cached value (as openpyxl writes it) has no `t`. The same file confirms Excel 
 Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1 to §4.7); read from
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
-`wrap_band`, `wrap_steps`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
+`wrap_band`, `wrap_steps`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
@@ -872,7 +872,7 @@ with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
 measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
-fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
+fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
@@ -1319,7 +1319,11 @@ indents. xlformat counts the bonus from a step on; the rows count it only past o
 and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows 112 and 140 px: 168 of 168
 rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the rule holds too
 (`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetmosaic's, the
-column laid out by Courier's digit, 8 px on Windows). An italic cell and a rich-text cell, which fits the
+column laid out by Courier's digit, 8 px on Windows). A line's advances are whole points on the Mac
+for every character: autofit itself sums a text holding a character outside ASCII unrounded, and
+the rows do not (`wrap_past_ascii`, 418 rows of texts ending in an en dash, an ellipsis or a curly
+apostrophe and of the same texts in ASCII, in Carlito, Times New Roman, Calibri and Arial: 418 as
+sheetmosaic's on each platform). An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 

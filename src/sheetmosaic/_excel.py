@@ -1360,7 +1360,8 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
     (xlformat's ``autofit_width``: advances, padding and long-text bonus) is at most the
     column less the indents, the bonus taken only strictly past a step, where autofit takes it
     at the step; a word wider than that is broken. A line the drawing keeps whole may so be
-    fitted as two.
+    fitted as two. On the Mac the advances are whole points for every character: autofit sums a
+    text holding a character outside ASCII unrounded, the rows do not (``wrap_past_ascii``).
     """
     text = text.replace("\r", "").replace("\t", " ")
     platform = _platform.current()
@@ -1373,6 +1374,8 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
     extra = xlformat.autofit_width(" ", font, normal_font=normal, platform=platform)
     extra -= _platform.text_width(" ", font=font)
     plain = text.isascii() and font.size < 286  # past it, autofit sums unrounded advances
+    # below 6 points the Mac's autofit measures another face: left to xlformat
+    whole = platform.name == "mac" and not text.isascii() and 6 <= font.size < 286
 
     def width(a: int, b: int) -> float:
         # wrap only asks whether a line is wider than the budget: the advances are a lower
@@ -1384,7 +1387,11 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
             return advances
         if plain and advances + extra + (advances + lean) / (digit * step) * unit <= budget:
             return advances
-        found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
+        if whole:
+            bonus = max(0, math.floor((advances + lean) / digit / step) - 2)
+            found = advances + extra + bonus
+        else:
+            found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
         counted = round((advances + lean) / unit)
         if counted >= 3 * period and counted % period == 0:  # exactly on a step
             found -= unit

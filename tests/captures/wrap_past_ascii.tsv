@@ -1,0 +1,423 @@
+# suite: wrap_past_ascii (capture.wrap_past_ascii); Excel 16.115 (16.115.26110837, Microsoft 365, Current channel) for Mac, en_US
+# a workbook per column, no customHeight; one case a row in column A, wrapped, fitted by Excel on opening
+# captured: 2026-12-22; method: row height, column width and width (AppleScript)
+# name: the case (cases() in capture/wrap_past_ascii.py); target: the line's autofit width in unit by xlformat on the column's platform (a hyphen case's: its dash twin's); normal: the workbook's Normal font; applied: the font Excel names for column A; column_width: column A's width in characters and width in points, as Excel laid it out; height: the row's height in points
+name	workbook	row	column	variant	target	unit	normal	font	applied	column_width	width	height	text
+m_carlito dash 346	wrap_past_ascii_m_carlito.xlsx	1	m_carlito	dash	346	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkk eeee lll ccc aa ccccccc ttt ii eee kkkkkkk cc ss iiii uuu iiiii rr 1845–52
+m_carlito dash 347	wrap_past_ascii_m_carlito.xlsx	2	m_carlito	dash	347	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vv nn iii vv tttttt iii ii ddd ttt ddd llll vvvv kkkkk ccccc ooooo kkk 1845–52
+m_carlito dash 348	wrap_past_ascii_m_carlito.xlsx	3	m_carlito	dash	348	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oooo ooo ee zz ddd vvvvvvv sss cc aa uuuuu eee hhh oo lll zz iiiii 1845–52
+m_carlito dash 349	wrap_past_ascii_m_carlito.xlsx	4	m_carlito	dash	349	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nn oooooo hhhhhhh zzz zzz ttt ooo vvvvv nnn ss rrr nnn aa zz rr tt 1845–52
+m_carlito dash 350	wrap_past_ascii_m_carlito.xlsx	5	m_carlito	dash	350	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aaaa ttt vv ddd nn rrrr aa tt dddddd eee ssss vv zzz eeee eeeeeee ttt 1845–52
+m_carlito dash 351	wrap_past_ascii_m_carlito.xlsx	6	m_carlito	dash	351	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvvv iiii kk ii eeeee vvv nnn ttttt oooo llll uu vvv zzz lllll ddddd s 1845–52
+m_carlito dash 352	wrap_past_ascii_m_carlito.xlsx	7	m_carlito	dash	352	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuuu ii lllll zzzzzz ddd nn vvvv llll rrrr ll ss zzzzz hhhhh hhh kkk e 1845–52
+m_carlito dash 353	wrap_past_ascii_m_carlito.xlsx	8	m_carlito	dash	353	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	eee vvvv rr ttttt ccccc aa aaaaaa ii zz nnn rr zzzzzzz rrrrrrr uuu oo c 1845–52
+m_carlito dash 354	wrap_past_ascii_m_carlito.xlsx	9	m_carlito	dash	354	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	iiiiiii ccccc kk ss lll iiiii cccc eeee nnnnnn eee tt uuuuu iiiii vv zz ttt 1845–52
+m_carlito dash 355	wrap_past_ascii_m_carlito.xlsx	10	m_carlito	dash	355	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	eeeeee ii hhhhhh hhh iiiiii sss cccc zzz dd dddd ooo sss kkk zz zzz i 1845–52
+m_carlito dash 356	wrap_past_ascii_m_carlito.xlsx	11	m_carlito	dash	356	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vv hhhh tttttt zzzz rr ccccccc zzzz kk rrrrr rrrrrr iiii ee aa ss zzz eeee 1845–52
+m_carlito dash 357	wrap_past_ascii_m_carlito.xlsx	12	m_carlito	dash	357	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ll ttttt aa sssssss llll vv cc rrr kk zzzz ccccc vvvvvvv iiiiii eeeeee rr h 1845–52
+m_carlito dash 358	wrap_past_ascii_m_carlito.xlsx	13	m_carlito	dash	358	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr nnnn eeeee eee oo uuuuu hh kkkkk lllll ccccccc ddd oooo hhh 1845–52
+m_carlito dash 359	wrap_past_ascii_m_carlito.xlsx	14	m_carlito	dash	359	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aa dd dddddd ll hhhhhhh nnnn ii ccccc lllllll ttttttt hhhhhh cc lllllll ss 1845–52
+m_carlito dash 360	wrap_past_ascii_m_carlito.xlsx	15	m_carlito	dash	360	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aa kk eeeee nnnn ooo hhhhhh cc sssss ooooo zz iiii aaaaaa kkkkk sss 1845–52
+m_carlito dash 361	wrap_past_ascii_m_carlito.xlsx	16	m_carlito	dash	361	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv uuuuuuu iii nn uuuuu nnnnnnn oooooo nnn vvvv aaaaaa aa ddd 1845–52
+m_carlito dash 362	wrap_past_ascii_m_carlito.xlsx	17	m_carlito	dash	362	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhhhhh hhhhh vvvv ssss hhhh lllllll ee iiiiiii cccccc nnnnnn ccccccc s 1845–52
+m_carlito ellipsis 347	wrap_past_ascii_m_carlito.xlsx	18	m_carlito	ellipsis	347	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzz tt uuu nn vvv eeeee ddddd uuuuu ttt ll lllll ccc llllll dd ll dd 1845 or …)
+m_carlito ellipsis 348	wrap_past_ascii_m_carlito.xlsx	19	m_carlito	ellipsis	348	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	tt cc uu nn llllll zzzzz nnn cccc zz lllll iiiii oooo zzzz rr vvv eee 1845 or …)
+m_carlito ellipsis 350	wrap_past_ascii_m_carlito.xlsx	20	m_carlito	ellipsis	350	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzz zz vvvvv hhhhhh lllllll tt llll oooo llll ooo ll vvv hhhh ee ll t 1845 or …)
+m_carlito ellipsis 351	wrap_past_ascii_m_carlito.xlsx	21	m_carlito	ellipsis	351	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuu llll nn llllll llll lll vvvvv iiii ttttt lll ll uuuuuuu hhh cc aaa oo 1845 or …)
+m_carlito ellipsis 352	wrap_past_ascii_m_carlito.xlsx	22	m_carlito	ellipsis	352	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	lll rrrr eee ll kk tttttt zz eee kk kk uuuuuuu rr uuuu zzzz rrr vvvv 1845 or …)
+m_carlito ellipsis 353	wrap_past_ascii_m_carlito.xlsx	23	m_carlito	ellipsis	353	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ooooooo hh dd aa vv lllll tt tt oooo tttttt vv rrrr rrrr uuuuuu aa ee 1845 or …)
+m_carlito ellipsis 354	wrap_past_ascii_m_carlito.xlsx	24	m_carlito	ellipsis	354	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ss vvvvv hhhhhh sss tt hh ll dddd llll ccccccc iii iii dd rrr aaaaa c 1845 or …)
+m_carlito ellipsis 356	wrap_past_ascii_m_carlito.xlsx	25	m_carlito	ellipsis	356	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	tt ooooo iiii ddd iiiiii ccc tt llll nnnn iiiiiii ooo iiiii aaaaaa tt aaa tt 1845 or …)
+m_carlito ellipsis 357	wrap_past_ascii_m_carlito.xlsx	26	m_carlito	ellipsis	357	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnnn ooooo rrr rrrr ttt ccccccc zzzzz nnnnnnn tttttt iiiiiii rr rrrr hh 1845 or …)
+m_carlito ellipsis 358	wrap_past_ascii_m_carlito.xlsx	27	m_carlito	ellipsis	358	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	dddd ooo uuuuu aaaa lllllll ii kkk cc iiii aaaaaa vv kkkkk ddddd u 1845 or …)
+m_carlito ellipsis 359	wrap_past_ascii_m_carlito.xlsx	28	m_carlito	ellipsis	359	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzzz kk zz zzz uuuuu nn aa ddddd ooooo eeee llllll aaaaaa hhh hh 1845 or …)
+m_carlito ellipsis 360	wrap_past_ascii_m_carlito.xlsx	29	m_carlito	ellipsis	360	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	sssss ccccc lll eeeeee nnnnnnn lllllll vv ttttt llllll aaaa cccccc vvvv 1845 or …)
+m_carlito ellipsis 361	wrap_past_ascii_m_carlito.xlsx	30	m_carlito	ellipsis	361	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzzzzz aa llllll aaaaaa vvv nnnnnnn eeeeee uuuuuuu tttt ttt uuuuuu 1845 or …)
+m_carlito ellipsis 362	wrap_past_ascii_m_carlito.xlsx	31	m_carlito	ellipsis	362	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuu kkkkkkk eeeee sssss lllll zz aa cccccc hh ii sss ooooo tttt ttttttt 1845 or …)
+m_carlito quote 346	wrap_past_ascii_m_carlito.xlsx	32	m_carlito	quote	346	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	vv dd ddd iiii ttttttt llllll sssss tttttt iiii kkkk aaa sssss aa hhh tt vvvvv 1845’
+m_carlito quote 347	wrap_past_ascii_m_carlito.xlsx	33	m_carlito	quote	347	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnn zzzz rr ccccccc kkkkkk ii hhhh ccccccc iii ddd rrr lll zz llll ccc ll 1845’
+m_carlito quote 348	wrap_past_ascii_m_carlito.xlsx	34	m_carlito	quote	348	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkkk uuuuuu ssss vvv ss tt rrrr ccc vv iii llllll kk ssssss ccc ooooo rr 1845’
+m_carlito quote 349	wrap_past_ascii_m_carlito.xlsx	35	m_carlito	quote	349	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv vv rr hhhhh nnn lllllll dddd kkk ll kk sssss ll aaaa cccccc ddd lll 1845’
+m_carlito quote 350	wrap_past_ascii_m_carlito.xlsx	36	m_carlito	quote	350	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnnnnn vvv uuuu kkkkkk ddd hhhh iiiiii iii tt uuu kk rrrr eee ttttt cc ll 1845’
+m_carlito quote 351	wrap_past_ascii_m_carlito.xlsx	37	m_carlito	quote	351	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oo tt ss eee iiiiiii sssssss rrrr eeeeee ttttttt cc uuuu sss cc vvvvvv rrr aa 1845’
+m_carlito quote 352	wrap_past_ascii_m_carlito.xlsx	38	m_carlito	quote	352	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hh ll ssss kkk dddd zzzz iiii dd ddddd iiii nnnnn nnnn rr llllll nnn aaaa 1845’
+m_carlito quote 353	wrap_past_ascii_m_carlito.xlsx	39	m_carlito	quote	353	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhhh eeeeee llllll lll oooooo uu lllll ttttttt ii aaa llllll hhhh aa nn uuu iii 1845’
+m_carlito quote 354	wrap_past_ascii_m_carlito.xlsx	40	m_carlito	quote	354	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkkk kk zzzzz kkkk rrrr tttt llll aaaaa nnnn kkkk ss rrrrrrr hh nnn lll z 1845’
+m_carlito quote 355	wrap_past_ascii_m_carlito.xlsx	41	m_carlito	quote	355	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oo ttttttt nnn zzzz eeeee ddddd nnn lllllll uuuuu eee llll kkk lllll ss nn n 1845’
+m_carlito quote 356	wrap_past_ascii_m_carlito.xlsx	42	m_carlito	quote	356	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvv nn uuuuu ttt rr iiiiiii ssss uuuuuu vv aaa nnn vvvvv zzz hhh dddd a 1845’
+m_carlito quote 357	wrap_past_ascii_m_carlito.xlsx	43	m_carlito	quote	357	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkk uuuu ccc uuu vvvvvvv hhhhhhh oooo uuuu nnnnnn ccccccc oooo 1845’
+m_carlito quote 358	wrap_past_ascii_m_carlito.xlsx	44	m_carlito	quote	358	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	cc nn rrrrrrr kkkkkkk rrrrr ssssss uuuuuuu hhh ddddd rrr uu ll oooooo v 1845’
+m_carlito quote 359	wrap_past_ascii_m_carlito.xlsx	45	m_carlito	quote	359	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuuu ii uuuu sssssss kkk eeee oo vvvvv ccc zzzzz dddddd oooooo nnnn 1845’
+m_carlito quote 360	wrap_past_ascii_m_carlito.xlsx	46	m_carlito	quote	360	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvvvvv uu aa nn uuuuuuu tttttt vvv hhh iiiii rrr hhhhhh kkkkkk uuuu k 1845’
+m_carlito quote 361	wrap_past_ascii_m_carlito.xlsx	47	m_carlito	quote	361	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ooooo lll kkkk ii ddd ll vvvvv vvvv uuuuu rrrrrr vv iiii vv uuuuu sssssss 1845’
+m_carlito quote 362	wrap_past_ascii_m_carlito.xlsx	48	m_carlito	quote	362	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zz llllll eee aaaaa oooo kk ooooo tttttt ccc ddddddd tttt zzzz zzzzz ttt eee 1845’
+m_carlito hyphen 346	wrap_past_ascii_m_carlito.xlsx	49	m_carlito	hyphen	346	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	kkkk eeee lll ccc aa ccccccc ttt ii eee kkkkkkk cc ss iiii uuu iiiii rr 1845-52
+m_carlito hyphen 347	wrap_past_ascii_m_carlito.xlsx	50	m_carlito	hyphen	347	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vv nn iii vv tttttt iii ii ddd ttt ddd llll vvvv kkkkk ccccc ooooo kkk 1845-52
+m_carlito hyphen 348	wrap_past_ascii_m_carlito.xlsx	51	m_carlito	hyphen	348	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oooo ooo ee zz ddd vvvvvvv sss cc aa uuuuu eee hhh oo lll zz iiiii 1845-52
+m_carlito hyphen 349	wrap_past_ascii_m_carlito.xlsx	52	m_carlito	hyphen	349	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nn oooooo hhhhhhh zzz zzz ttt ooo vvvvv nnn ss rrr nnn aa zz rr tt 1845-52
+m_carlito hyphen 350	wrap_past_ascii_m_carlito.xlsx	53	m_carlito	hyphen	350	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aaaa ttt vv ddd nn rrrr aa tt dddddd eee ssss vv zzz eeee eeeeeee ttt 1845-52
+m_carlito hyphen 351	wrap_past_ascii_m_carlito.xlsx	54	m_carlito	hyphen	351	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvvv iiii kk ii eeeee vvv nnn ttttt oooo llll uu vvv zzz lllll ddddd s 1845-52
+m_carlito hyphen 352	wrap_past_ascii_m_carlito.xlsx	55	m_carlito	hyphen	352	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuuu ii lllll zzzzzz ddd nn vvvv llll rrrr ll ss zzzzz hhhhh hhh kkk e 1845-52
+m_carlito hyphen 353	wrap_past_ascii_m_carlito.xlsx	56	m_carlito	hyphen	353	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	eee vvvv rr ttttt ccccc aa aaaaaa ii zz nnn rr zzzzzzz rrrrrrr uuu oo c 1845-52
+m_carlito hyphen 354	wrap_past_ascii_m_carlito.xlsx	57	m_carlito	hyphen	354	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	iiiiiii ccccc kk ss lll iiiii cccc eeee nnnnnn eee tt uuuuu iiiii vv zz ttt 1845-52
+m_carlito hyphen 355	wrap_past_ascii_m_carlito.xlsx	58	m_carlito	hyphen	355	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	eeeeee ii hhhhhh hhh iiiiii sss cccc zzz dd dddd ooo sss kkk zz zzz i 1845-52
+m_carlito hyphen 356	wrap_past_ascii_m_carlito.xlsx	59	m_carlito	hyphen	356	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vv hhhh tttttt zzzz rr ccccccc zzzz kk rrrrr rrrrrr iiii ee aa ss zzz eeee 1845-52
+m_carlito hyphen 357	wrap_past_ascii_m_carlito.xlsx	60	m_carlito	hyphen	357	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ll ttttt aa sssssss llll vv cc rrr kk zzzz ccccc vvvvvvv iiiiii eeeeee rr h 1845-52
+m_carlito hyphen 358	wrap_past_ascii_m_carlito.xlsx	61	m_carlito	hyphen	358	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr nnnn eeeee eee oo uuuuu hh kkkkk lllll ccccccc ddd oooo hhh 1845-52
+m_carlito hyphen 359	wrap_past_ascii_m_carlito.xlsx	62	m_carlito	hyphen	359	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aa dd dddddd ll hhhhhhh nnnn ii ccccc lllllll ttttttt hhhhhh cc lllllll ss 1845-52
+m_carlito hyphen 360	wrap_past_ascii_m_carlito.xlsx	63	m_carlito	hyphen	360	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	aa kk eeeee nnnn ooo hhhhhh cc sssss ooooo zz iiii aaaaaa kkkkk sss 1845-52
+m_carlito hyphen 361	wrap_past_ascii_m_carlito.xlsx	64	m_carlito	hyphen	361	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv uuuuuuu iii nn uuuuu nnnnnnn oooooo nnn vvvv aaaaaa aa ddd 1845-52
+m_carlito hyphen 362	wrap_past_ascii_m_carlito.xlsx	65	m_carlito	hyphen	362	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhhhhh hhhhh vvvv ssss hhhh lllllll ee iiiiiii cccccc nnnnnn ccccccc s 1845-52
+m_carlito apostrophe 346	wrap_past_ascii_m_carlito.xlsx	66	m_carlito	apostrophe	346	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	vv dd ddd iiii ttttttt llllll sssss tttttt iiii kkkk aaa sssss aa hhh tt vvvvv 1845'
+m_carlito apostrophe 347	wrap_past_ascii_m_carlito.xlsx	67	m_carlito	apostrophe	347	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnn zzzz rr ccccccc kkkkkk ii hhhh ccccccc iii ddd rrr lll zz llll ccc ll 1845'
+m_carlito apostrophe 348	wrap_past_ascii_m_carlito.xlsx	68	m_carlito	apostrophe	348	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkkk uuuuuu ssss vvv ss tt rrrr ccc vv iii llllll kk ssssss ccc ooooo rr 1845'
+m_carlito apostrophe 349	wrap_past_ascii_m_carlito.xlsx	69	m_carlito	apostrophe	349	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv vv rr hhhhh nnn lllllll dddd kkk ll kk sssss ll aaaa cccccc ddd lll 1845'
+m_carlito apostrophe 350	wrap_past_ascii_m_carlito.xlsx	70	m_carlito	apostrophe	350	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnnnnn vvv uuuu kkkkkk ddd hhhh iiiiii iii tt uuu kk rrrr eee ttttt cc ll 1845'
+m_carlito apostrophe 351	wrap_past_ascii_m_carlito.xlsx	71	m_carlito	apostrophe	351	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oo tt ss eee iiiiiii sssssss rrrr eeeeee ttttttt cc uuuu sss cc vvvvvv rrr aa 1845'
+m_carlito apostrophe 352	wrap_past_ascii_m_carlito.xlsx	72	m_carlito	apostrophe	352	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hh ll ssss kkk dddd zzzz iiii dd ddddd iiii nnnnn nnnn rr llllll nnn aaaa 1845'
+m_carlito apostrophe 353	wrap_past_ascii_m_carlito.xlsx	73	m_carlito	apostrophe	353	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhhh eeeeee llllll lll oooooo uu lllll ttttttt ii aaa llllll hhhh aa nn uuu iii 1845'
+m_carlito apostrophe 354	wrap_past_ascii_m_carlito.xlsx	74	m_carlito	apostrophe	354	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkkk kk zzzzz kkkk rrrr tttt llll aaaaa nnnn kkkk ss rrrrrrr hh nnn lll z 1845'
+m_carlito apostrophe 355	wrap_past_ascii_m_carlito.xlsx	75	m_carlito	apostrophe	355	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	oo ttttttt nnn zzzz eeeee ddddd nnn lllllll uuuuu eee llll kkk lllll ss nn n 1845'
+m_carlito apostrophe 356	wrap_past_ascii_m_carlito.xlsx	76	m_carlito	apostrophe	356	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvv nn uuuuu ttt rr iiiiiii ssss uuuuuu vv aaa nnn vvvvv zzz hhh dddd a 1845'
+m_carlito apostrophe 357	wrap_past_ascii_m_carlito.xlsx	77	m_carlito	apostrophe	357	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	kkkk uuuu ccc uuu vvvvvvv hhhhhhh oooo uuuu nnnnnn ccccccc oooo 1845'
+m_carlito apostrophe 358	wrap_past_ascii_m_carlito.xlsx	78	m_carlito	apostrophe	358	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	cc nn rrrrrrr kkkkkkk rrrrr ssssss uuuuuuu hhh ddddd rrr uu ll oooooo v 1845'
+m_carlito apostrophe 359	wrap_past_ascii_m_carlito.xlsx	79	m_carlito	apostrophe	359	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuuu ii uuuu sssssss kkk eeee oo vvvvv ccc zzzzz dddddd oooooo nnnn 1845'
+m_carlito apostrophe 360	wrap_past_ascii_m_carlito.xlsx	80	m_carlito	apostrophe	360	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvvvvv uu aa nn uuuuuuu tttttt vvv hhh iiiii rrr hhhhhh kkkkkk uuuu k 1845'
+m_carlito apostrophe 361	wrap_past_ascii_m_carlito.xlsx	81	m_carlito	apostrophe	361	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ooooo lll kkkk ii ddd ll vvvvv vvvv uuuuu rrrrrr vv iiii vv uuuuu sssssss 1845'
+m_carlito apostrophe 362	wrap_past_ascii_m_carlito.xlsx	82	m_carlito	apostrophe	362	pt	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zz llllll eee aaaaa oooo kk ooooo tttttt ccc ddddddd tttt zzzz zzzzz ttt eee 1845'
+m_times dash 346	wrap_past_ascii_m_times.xlsx	1	m_times	dash	346	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	iiiiiii sss iii rrrrr ooo iiiii aaaaa uuuu ii cc sssss lllllll zzz cccc vv r 1845–52
+m_times dash 347	wrap_past_ascii_m_times.xlsx	2	m_times	dash	347	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrr kk hhhh uu iiii ss nnnn tttttt tttttt vvv aaaaa rrr lllllll eee rrrrr rr 1845–52
+m_times dash 348	wrap_past_ascii_m_times.xlsx	3	m_times	dash	348	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	tttt dd zz kk lllllll uuuuu ii oo vvv zzzzzz eeee iii tttttt hh cccc ooo 1845–52
+m_times dash 349	wrap_past_ascii_m_times.xlsx	4	m_times	dash	349	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaa ii ii cccc zzzz ccccc hhhhhh lllll eee rrr lllll uuuu tttttt ee ss tttt 1845–52
+m_times dash 350	wrap_past_ascii_m_times.xlsx	5	m_times	dash	350	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ddd hhhh rrrrr kkkk dd aa vvvvv kk nnn zz ee tt tttttt ss nnnnnnn k 1845–52
+m_times dash 351	wrap_past_ascii_m_times.xlsx	6	m_times	dash	351	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aa ttttt kk iiii sssss iiiiii rrrrrr zzzzzz cccccc uu aaa oo zzz sssss ll h 1845–52
+m_times dash 352	wrap_past_ascii_m_times.xlsx	7	m_times	dash	352	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ii iiiiiii rrrr zz llllll eeee ll nnnn llllll hhhhhh llllll cc ll ee rrrr ssssss 1845–52
+m_times dash 353	wrap_past_ascii_m_times.xlsx	8	m_times	dash	353	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrr aaaaa ccc ttttttt aa ddddd uuu hh ll ee ttttttt uuuu iii hh ooooo rrr 1845–52
+m_times dash 354	wrap_past_ascii_m_times.xlsx	9	m_times	dash	354	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	vvv vvvvvv zzz rr cc uu eeee sss ii ssssss cccc ssssss ddddd rr cc lll 1845–52
+m_times dash 355	wrap_past_ascii_m_times.xlsx	10	m_times	dash	355	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	nnnnnnn ii uu ssss eeeee ttt oooo aaa aa iiiii ii iiiii tt vvvvvv kkk nn 1845–52
+m_times dash 356	wrap_past_ascii_m_times.xlsx	11	m_times	dash	356	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaaa aaaa zz uuuu vvvvvv nn ttt hh oooooo eee ll vvv vvvvv dd aa s 1845–52
+m_times dash 357	wrap_past_ascii_m_times.xlsx	12	m_times	dash	357	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	dddd llllll ssssss aa ooooo iiiii rrrrrrr eeeee ddddddd zz aaaaa rrrr dd 1845–52
+m_times dash 358	wrap_past_ascii_m_times.xlsx	13	m_times	dash	358	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	zzzz ooooo rrrrrrr dddddd ss uuuuuuu zzzzzz hhh tttt dd ttttt ssssss z 1845–52
+m_times dash 359	wrap_past_ascii_m_times.xlsx	14	m_times	dash	359	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ssssss rrrrrrr hh zzz kk eeee kkkkk iiiiiii zzz uuuuu ttttttt aaaaaaa aaa 1845–52
+m_times dash 360	wrap_past_ascii_m_times.xlsx	15	m_times	dash	360	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	hhhhhhh vvvvvvv cccc dddd zz kkkkkkk uuuuu hhhh cc ooooooo nn 1845–52
+m_times dash 361	wrap_past_ascii_m_times.xlsx	16	m_times	dash	361	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kkkkkk cccccc ss cccccc iii vvvvvv rrrrr aaaa cc ll oo kkkkk vvvvv o 1845–52
+m_times dash 362	wrap_past_ascii_m_times.xlsx	17	m_times	dash	362	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	iii vvvvv tttttt rr nnnn ll nnnnn oooooo vvvvv uu vvvv lllllll oooo aaa 1845–52
+m_times ellipsis 346	wrap_past_ascii_m_times.xlsx	18	m_times	ellipsis	346	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	lllll aa oo zz zz hhh kkk iiii sss rr nn dddddd aaaaa uuu vvv tttt 1845 or …)
+m_times ellipsis 347	wrap_past_ascii_m_times.xlsx	19	m_times	ellipsis	347	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	dd eeeee uuuu lll ttt oooo dd ttt kkk rrr tttt zz iiii hhhhhhh ii rrr 1845 or …)
+m_times ellipsis 348	wrap_past_ascii_m_times.xlsx	20	m_times	ellipsis	348	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	cc uu tttt iiiiii eee kk ss aaaaaa ttt uuuu kk llll rr nnnnnn oo kkk 1845 or …)
+m_times ellipsis 349	wrap_past_ascii_m_times.xlsx	21	m_times	ellipsis	349	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	iiii ee kkk aa lll cccccc cc rrrrrr rr uuuuuu vv ddd aa hhh sss llll 1845 or …)
+m_times ellipsis 351	wrap_past_ascii_m_times.xlsx	22	m_times	ellipsis	351	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	zzzz oo hhh lll uuuuuu tt kkk ooo ttt uuu rrrrr uuuu aa rrrr iii iiii 1845 or …)
+m_times ellipsis 352	wrap_past_ascii_m_times.xlsx	23	m_times	ellipsis	352	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeeee aaaaa aaaaaa ccc tttt cc tt ll dd uuu aaaaa zz rrrrrr iii aa oo 1845 or …)
+m_times ellipsis 353	wrap_past_ascii_m_times.xlsx	24	m_times	ellipsis	353	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeeeee uuuu zz llll nn uuuuuu cccccc lll aaa dd ee aa eee oo kk r 1845 or …)
+m_times ellipsis 355	wrap_past_ascii_m_times.xlsx	25	m_times	ellipsis	355	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ii iiiii uuuuuu iii hhhh vvvvv nn kk iii llll hhh rrrr sss eeee aaa ss 1845 or …)
+m_times ellipsis 357	wrap_past_ascii_m_times.xlsx	26	m_times	ellipsis	357	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	iiii ee ss zz aaaaaaa dd hhhh cccccc rrrrr nn hhh nnnnnnn kkkkkk 1845 or …)
+m_times ellipsis 358	wrap_past_ascii_m_times.xlsx	27	m_times	ellipsis	358	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	lllllll ttt kkkkk nnnn oooooo zzzzz dddddd ttttt sssss eeeeee ccccc 1845 or …)
+m_times ellipsis 359	wrap_past_ascii_m_times.xlsx	28	m_times	ellipsis	359	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	vvvvv rrr llll ddd aa rrrrrrr ssss kkkkkkk oo iiiiii ddddddd kkkkkk 1845 or …)
+m_times ellipsis 360	wrap_past_ascii_m_times.xlsx	29	m_times	ellipsis	360	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrrrrrr dddddd ccccccc ii cc rrr oooooo zzzz rrrrrrr cc dddddd zzzz 1845 or …)
+m_times ellipsis 361	wrap_past_ascii_m_times.xlsx	30	m_times	ellipsis	361	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ttttttt vvvv vvvvv rrrr kkkk hhhhhhh tt ccccc sssss ooo lllllll zz iiii 1845 or …)
+m_times ellipsis 362	wrap_past_ascii_m_times.xlsx	31	m_times	ellipsis	362	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ooooo uuuu ddddddd ccccc hhhhhhh ssssss hh tt sss hh kkkk vvvv 1845 or …)
+m_times quote 346	wrap_past_ascii_m_times.xlsx	32	m_times	quote	346	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	lll kk rrrrrr zz rrrrr ooo ttttt vv eeeeee sssss eeeeee cccc cccc lll tt sss 1845’
+m_times quote 347	wrap_past_ascii_m_times.xlsx	33	m_times	quote	347	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	llllll tttt aaaa vv dd lllll kkk nnnn zz cccc hhhh tttt dd hhh vvvvvv nn 1845’
+m_times quote 348	wrap_past_ascii_m_times.xlsx	34	m_times	quote	348	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeee aa llll tt uuuuu kk hhhh tttttt ccccc iii rrr nnn vvvv kkkkkkk lll v 1845’
+m_times quote 349	wrap_past_ascii_m_times.xlsx	35	m_times	quote	349	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ccccc ss ccccc uuu ttt kk uuu aaa aa dd oooooo vvvv tttttt ss zz ssssss 1845’
+m_times quote 350	wrap_past_ascii_m_times.xlsx	36	m_times	quote	350	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ccc ooo ttt vv ooooooo eeee iiiii ttt sss vvvvv ttttt rrrrr ddddd llll ll kk 1845’
+m_times quote 351	wrap_past_ascii_m_times.xlsx	37	m_times	quote	351	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aa uuu tt nnn eeee vv oo lll nnnn rrrr lll zzzzzzz oo ssssss rrrrrr uuuuu 1845’
+m_times quote 352	wrap_past_ascii_m_times.xlsx	38	m_times	quote	352	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaa zz zzzzzzz ll nnn ii uuuu llllll sss nnn eeeeeee tttt llllll cccc cccc d 1845’
+m_times quote 353	wrap_past_ascii_m_times.xlsx	39	m_times	quote	353	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kkkk hhh uuuu rr hhh tttttt dd rrr ooo kkkk eeeeee ttttt iiii ee eeee llllll 1845’
+m_times quote 354	wrap_past_ascii_m_times.xlsx	40	m_times	quote	354	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kk ttt aa oo nnnnnn cccc zz hhhh aaa hhhhhh lllll lllll eeeeee vvv cc cc 1845’
+m_times quote 355	wrap_past_ascii_m_times.xlsx	41	m_times	quote	355	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	oooooo ss zzz llll vvv zz nnnnnn ssss eeee tttt eee hh tttttt uuu eeeeee i 1845’
+m_times quote 356	wrap_past_ascii_m_times.xlsx	42	m_times	quote	356	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ii rrrrrr vvv uuuu zzzz eeee llllll iiiii hhhh vv oooooo vv iiii ee lllll ddd 1845’
+m_times quote 357	wrap_past_ascii_m_times.xlsx	43	m_times	quote	357	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeeeee nnnnnn aaa zzz aaa dddddd zzzz kk ccccc ee ll nnnn zzzz tt lll a 1845’
+m_times quote 358	wrap_past_ascii_m_times.xlsx	44	m_times	quote	358	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	uuu hhh dddd vvvvv ssss eee vvvvv oooooo ooooooo sssssss zzzzzzz d 1845’
+m_times quote 359	wrap_past_ascii_m_times.xlsx	45	m_times	quote	359	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	vvvvvv llll ttttt zz aaa zzzzzz vvv llllll eee ddddd oooooo dd sssss oooo 1845’
+m_times quote 360	wrap_past_ascii_m_times.xlsx	46	m_times	quote	360	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrrrrr ccccccc kkkk dd eeeeee sssss ttttt ccccc dddd ccccc uuu ssssss eee 1845’
+m_times quote 361	wrap_past_ascii_m_times.xlsx	47	m_times	quote	361	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kk ee kkkkkkk cc uuu ooo cc ttttttt oooooo eeeee zzz vv rrrrrrr kkkkkkk 1845’
+m_times quote 362	wrap_past_ascii_m_times.xlsx	48	m_times	quote	362	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrrr llll nnnnnnn uu ttt kkkkkk nnnnnnn ii ddd nn ooooo lllll uuuuuu lllll 1845’
+m_times hyphen 346	wrap_past_ascii_m_times.xlsx	49	m_times	hyphen	346	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	iiiiiii sss iii rrrrr ooo iiiii aaaaa uuuu ii cc sssss lllllll zzz cccc vv r 1845-52
+m_times hyphen 347	wrap_past_ascii_m_times.xlsx	50	m_times	hyphen	347	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrr kk hhhh uu iiii ss nnnn tttttt tttttt vvv aaaaa rrr lllllll eee rrrrr rr 1845-52
+m_times hyphen 348	wrap_past_ascii_m_times.xlsx	51	m_times	hyphen	348	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	tttt dd zz kk lllllll uuuuu ii oo vvv zzzzzz eeee iii tttttt hh cccc ooo 1845-52
+m_times hyphen 349	wrap_past_ascii_m_times.xlsx	52	m_times	hyphen	349	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaa ii ii cccc zzzz ccccc hhhhhh lllll eee rrr lllll uuuu tttttt ee ss tttt 1845-52
+m_times hyphen 350	wrap_past_ascii_m_times.xlsx	53	m_times	hyphen	350	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ddd hhhh rrrrr kkkk dd aa vvvvv kk nnn zz ee tt tttttt ss nnnnnnn k 1845-52
+m_times hyphen 351	wrap_past_ascii_m_times.xlsx	54	m_times	hyphen	351	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aa ttttt kk iiii sssss iiiiii rrrrrr zzzzzz cccccc uu aaa oo zzz sssss ll h 1845-52
+m_times hyphen 352	wrap_past_ascii_m_times.xlsx	55	m_times	hyphen	352	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ii iiiiiii rrrr zz llllll eeee ll nnnn llllll hhhhhh llllll cc ll ee rrrr ssssss 1845-52
+m_times hyphen 353	wrap_past_ascii_m_times.xlsx	56	m_times	hyphen	353	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrr aaaaa ccc ttttttt aa ddddd uuu hh ll ee ttttttt uuuu iii hh ooooo rrr 1845-52
+m_times hyphen 354	wrap_past_ascii_m_times.xlsx	57	m_times	hyphen	354	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	vvv vvvvvv zzz rr cc uu eeee sss ii ssssss cccc ssssss ddddd rr cc lll 1845-52
+m_times hyphen 355	wrap_past_ascii_m_times.xlsx	58	m_times	hyphen	355	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	nnnnnnn ii uu ssss eeeee ttt oooo aaa aa iiiii ii iiiii tt vvvvvv kkk nn 1845-52
+m_times hyphen 356	wrap_past_ascii_m_times.xlsx	59	m_times	hyphen	356	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaaa aaaa zz uuuu vvvvvv nn ttt hh oooooo eee ll vvv vvvvv dd aa s 1845-52
+m_times hyphen 357	wrap_past_ascii_m_times.xlsx	60	m_times	hyphen	357	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	dddd llllll ssssss aa ooooo iiiii rrrrrrr eeeee ddddddd zz aaaaa rrrr dd 1845-52
+m_times hyphen 358	wrap_past_ascii_m_times.xlsx	61	m_times	hyphen	358	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	zzzz ooooo rrrrrrr dddddd ss uuuuuuu zzzzzz hhh tttt dd ttttt ssssss z 1845-52
+m_times hyphen 359	wrap_past_ascii_m_times.xlsx	62	m_times	hyphen	359	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ssssss rrrrrrr hh zzz kk eeee kkkkk iiiiiii zzz uuuuu ttttttt aaaaaaa aaa 1845-52
+m_times hyphen 360	wrap_past_ascii_m_times.xlsx	63	m_times	hyphen	360	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	hhhhhhh vvvvvvv cccc dddd zz kkkkkkk uuuuu hhhh cc ooooooo nn 1845-52
+m_times hyphen 361	wrap_past_ascii_m_times.xlsx	64	m_times	hyphen	361	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kkkkkk cccccc ss cccccc iii vvvvvv rrrrr aaaa cc ll oo kkkkk vvvvv o 1845-52
+m_times hyphen 362	wrap_past_ascii_m_times.xlsx	65	m_times	hyphen	362	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	iii vvvvv tttttt rr nnnn ll nnnnn oooooo vvvvv uu vvvv lllllll oooo aaa 1845-52
+m_times apostrophe 346	wrap_past_ascii_m_times.xlsx	66	m_times	apostrophe	346	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	lll kk rrrrrr zz rrrrr ooo ttttt vv eeeeee sssss eeeeee cccc cccc lll tt sss 1845'
+m_times apostrophe 347	wrap_past_ascii_m_times.xlsx	67	m_times	apostrophe	347	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	llllll tttt aaaa vv dd lllll kkk nnnn zz cccc hhhh tttt dd hhh vvvvvv nn 1845'
+m_times apostrophe 348	wrap_past_ascii_m_times.xlsx	68	m_times	apostrophe	348	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeee aa llll tt uuuuu kk hhhh tttttt ccccc iii rrr nnn vvvv kkkkkkk lll v 1845'
+m_times apostrophe 349	wrap_past_ascii_m_times.xlsx	69	m_times	apostrophe	349	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ccccc ss ccccc uuu ttt kk uuu aaa aa dd oooooo vvvv tttttt ss zz ssssss 1845'
+m_times apostrophe 350	wrap_past_ascii_m_times.xlsx	70	m_times	apostrophe	350	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ccc ooo ttt vv ooooooo eeee iiiii ttt sss vvvvv ttttt rrrrr ddddd llll ll kk 1845'
+m_times apostrophe 351	wrap_past_ascii_m_times.xlsx	71	m_times	apostrophe	351	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aa uuu tt nnn eeee vv oo lll nnnn rrrr lll zzzzzzz oo ssssss rrrrrr uuuuu 1845'
+m_times apostrophe 352	wrap_past_ascii_m_times.xlsx	72	m_times	apostrophe	352	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	aaa zz zzzzzzz ll nnn ii uuuu llllll sss nnn eeeeeee tttt llllll cccc cccc d 1845'
+m_times apostrophe 353	wrap_past_ascii_m_times.xlsx	73	m_times	apostrophe	353	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kkkk hhh uuuu rr hhh tttttt dd rrr ooo kkkk eeeeee ttttt iiii ee eeee llllll 1845'
+m_times apostrophe 354	wrap_past_ascii_m_times.xlsx	74	m_times	apostrophe	354	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kk ttt aa oo nnnnnn cccc zz hhhh aaa hhhhhh lllll lllll eeeeee vvv cc cc 1845'
+m_times apostrophe 355	wrap_past_ascii_m_times.xlsx	75	m_times	apostrophe	355	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	oooooo ss zzz llll vvv zz nnnnnn ssss eeee tttt eee hh tttttt uuu eeeeee i 1845'
+m_times apostrophe 356	wrap_past_ascii_m_times.xlsx	76	m_times	apostrophe	356	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	ii rrrrrr vvv uuuu zzzz eeee llllll iiiii hhhh vv oooooo vv iiii ee lllll ddd 1845'
+m_times apostrophe 357	wrap_past_ascii_m_times.xlsx	77	m_times	apostrophe	357	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	eeeeee nnnnnn aaa zzz aaa dddddd zzzz kk ccccc ee ll nnnn zzzz tt lll a 1845'
+m_times apostrophe 358	wrap_past_ascii_m_times.xlsx	78	m_times	apostrophe	358	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	uuu hhh dddd vvvvv ssss eee vvvvv oooooo ooooooo sssssss zzzzzzz d 1845'
+m_times apostrophe 359	wrap_past_ascii_m_times.xlsx	79	m_times	apostrophe	359	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	vvvvvv llll ttttt zz aaa zzzzzz vvv llllll eee ddddd oooooo dd sssss oooo 1845'
+m_times apostrophe 360	wrap_past_ascii_m_times.xlsx	80	m_times	apostrophe	360	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrrrrr ccccccc kkkk dd eeeeee sssss ttttt ccccc dddd ccccc uuu ssssss eee 1845'
+m_times apostrophe 361	wrap_past_ascii_m_times.xlsx	81	m_times	apostrophe	361	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	kk ee kkkkkkk cc uuu ooo cc ttttttt oooooo eeeee zzz vv rrrrrrr kkkkkkk 1845'
+m_times apostrophe 362	wrap_past_ascii_m_times.xlsx	82	m_times	apostrophe	362	pt	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	31	rrrr llll nnnnnnn uu ttt kkkkkk nnnnnnn ii ddd nn ooooo lllll uuuuuu lllll 1845'
+m_calibri dash 237	wrap_past_ascii_m_calibri.xlsx	1	m_calibri	dash	237	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ssss hhh vvvvv uu nnn oo iii zzzz hhh ii nn 1845–52
+m_calibri dash 238	wrap_past_ascii_m_calibri.xlsx	2	m_calibri	dash	238	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	oooo ll cccc aa iiiiiii nnnnnnn cccc aa kkkk 1845–52
+m_calibri dash 239	wrap_past_ascii_m_calibri.xlsx	3	m_calibri	dash	239	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	llllll cccccc rrrrrrr oooooo ddddd eeeeee z 1845–52
+m_calibri dash 240	wrap_past_ascii_m_calibri.xlsx	4	m_calibri	dash	240	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	eeeeeee dd vvvvvv kkkkkk dddd vvvv cccc 1845–52
+m_calibri dash 241	wrap_past_ascii_m_calibri.xlsx	5	m_calibri	dash	241	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	uuuuuuu rrrrr iiii dddddd hhhhhhh sssssss 1845–52
+m_calibri dash 242	wrap_past_ascii_m_calibri.xlsx	6	m_calibri	dash	242	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	uuuuuuu zzzzzz ccccccc uu ccccccc eeeeee 1845–52
+m_calibri ellipsis 237	wrap_past_ascii_m_calibri.xlsx	7	m_calibri	ellipsis	237	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	aa ssss kkkkkk llllll lll kkkk hhh rrr nnn o 1845 or …)
+m_calibri ellipsis 238	wrap_past_ascii_m_calibri.xlsx	8	m_calibri	ellipsis	238	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	iiiiii llll nnnnn lllllll eeeee nnnnnn eeeee 1845 or …)
+m_calibri ellipsis 239	wrap_past_ascii_m_calibri.xlsx	9	m_calibri	ellipsis	239	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	eee llllll rrrrrr rrrrrr hhhhhhh zzzz lllll nn 1845 or …)
+m_calibri ellipsis 240	wrap_past_ascii_m_calibri.xlsx	10	m_calibri	ellipsis	240	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	vvvv ssssss ddddddd aa eeeee vvv kk uu 1845 or …)
+m_calibri ellipsis 241	wrap_past_ascii_m_calibri.xlsx	11	m_calibri	ellipsis	241	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	iiiii kk zz llll rr rrr hhhhhhh zzz hhhhh ll e 1845 or …)
+m_calibri ellipsis 242	wrap_past_ascii_m_calibri.xlsx	12	m_calibri	ellipsis	242	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	uuuu iii ssss hhh zzzzzzz ii nnnnnnn rr ee 1845 or …)
+m_calibri quote 237	wrap_past_ascii_m_calibri.xlsx	13	m_calibri	quote	237	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	sssssss ttttt iii aaaa kkkkk eeeeee sssss cc uu 1845’
+m_calibri quote 238	wrap_past_ascii_m_calibri.xlsx	14	m_calibri	quote	238	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	cccc ccccc cccc eeeeee nnnnn hh kkkkkk ooo 1845’
+m_calibri quote 239	wrap_past_ascii_m_calibri.xlsx	15	m_calibri	quote	239	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ccc zzzzz hhh zz iiiiiii iiiiiii aa aaaaa ccc aaaa e 1845’
+m_calibri quote 240	wrap_past_ascii_m_calibri.xlsx	16	m_calibri	quote	240	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhhhh kkk eeeeee zzzzzzz rrrr rrr tttt nnnnnn 1845’
+m_calibri quote 241	wrap_past_ascii_m_calibri.xlsx	17	m_calibri	quote	241	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	nnnnnnn llll uuuu oooooo cccccc ooo ccccccc 1845’
+m_calibri quote 242	wrap_past_ascii_m_calibri.xlsx	18	m_calibri	quote	242	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	dddd hh dddd eeeee vvv nnnnnnn zzz oo ooo 1845’
+m_calibri hyphen 237	wrap_past_ascii_m_calibri.xlsx	19	m_calibri	hyphen	237	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ssss hhh vvvvv uu nnn oo iii zzzz hhh ii nn 1845-52
+m_calibri hyphen 238	wrap_past_ascii_m_calibri.xlsx	20	m_calibri	hyphen	238	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	oooo ll cccc aa iiiiiii nnnnnnn cccc aa kkkk 1845-52
+m_calibri hyphen 239	wrap_past_ascii_m_calibri.xlsx	21	m_calibri	hyphen	239	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	llllll cccccc rrrrrrr oooooo ddddd eeeeee z 1845-52
+m_calibri hyphen 240	wrap_past_ascii_m_calibri.xlsx	22	m_calibri	hyphen	240	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	eeeeeee dd vvvvvv kkkkkk dddd vvvv cccc 1845-52
+m_calibri hyphen 241	wrap_past_ascii_m_calibri.xlsx	23	m_calibri	hyphen	241	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	uuuuuuu rrrrr iiii dddddd hhhhhhh sssssss 1845-52
+m_calibri hyphen 242	wrap_past_ascii_m_calibri.xlsx	24	m_calibri	hyphen	242	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	uuuuuuu zzzzzz ccccccc uu ccccccc eeeeee 1845-52
+m_calibri apostrophe 237	wrap_past_ascii_m_calibri.xlsx	25	m_calibri	apostrophe	237	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	sssssss ttttt iii aaaa kkkkk eeeeee sssss cc uu 1845'
+m_calibri apostrophe 238	wrap_past_ascii_m_calibri.xlsx	26	m_calibri	apostrophe	238	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	cccc ccccc cccc eeeeee nnnnn hh kkkkkk ooo 1845'
+m_calibri apostrophe 239	wrap_past_ascii_m_calibri.xlsx	27	m_calibri	apostrophe	239	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ccc zzzzz hhh zz iiiiiii iiiiiii aa aaaaa ccc aaaa e 1845'
+m_calibri apostrophe 240	wrap_past_ascii_m_calibri.xlsx	28	m_calibri	apostrophe	240	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhhhh kkk eeeeee zzzzzzz rrrr rrr tttt nnnnnn 1845'
+m_calibri apostrophe 241	wrap_past_ascii_m_calibri.xlsx	29	m_calibri	apostrophe	241	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	32	nnnnnnn llll uuuu oooooo cccccc ooo ccccccc 1845'
+m_calibri apostrophe 242	wrap_past_ascii_m_calibri.xlsx	30	m_calibri	apostrophe	242	pt	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	dddd hh dddd eeeee vvv nnnnnnn zzz oo ooo 1845'
+m_arial dash 291	wrap_past_ascii_m_arial.xlsx	1	m_arial	dash	291	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	iiiiiii ii iiiii kkk dddd oo kk zz eee vv uuuu ee ii hh tt iiiiii 1845–52
+m_arial dash 297	wrap_past_ascii_m_arial.xlsx	2	m_arial	dash	297	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	nnnnn uuuuuuu vvv hhhhhh iiiiiii tttttt cccccc ttt oooooo 1845–52
+m_arial dash 298	wrap_past_ascii_m_arial.xlsx	3	m_arial	dash	298	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ooooooo iii nnnnnnn eee vvvvvvv lll rrrrrr aa lllllll ooooo 1845–52
+m_arial dash 299	wrap_past_ascii_m_arial.xlsx	4	m_arial	dash	299	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	nnnnnnn uuuuuu zzzzzz hhhhhh eeeeeee nnnnn dd vv 1845–52
+m_arial dash 300	wrap_past_ascii_m_arial.xlsx	5	m_arial	dash	300	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	rr uuuuuuu aaaaaaa kk kkkkk rrrrrr eeeeee nn rrr vvvvv 1845–52
+m_arial dash 301	wrap_past_ascii_m_arial.xlsx	6	m_arial	dash	301	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	zzzzzzz nnnnnnn vv hhh aaaa iiiii aaaaa hhhhhh zzz zz 1845–52
+m_arial dash 302	wrap_past_ascii_m_arial.xlsx	7	m_arial	dash	302	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	oo vvvv uu kkkk lllllll tt ttttt hhhhhhh tttt zzzzz eeeeee cc 1845–52
+m_arial ellipsis 297	wrap_past_ascii_m_arial.xlsx	8	m_arial	ellipsis	297	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	nnnnnnn tttttt ccc cc ccccccc zzz hhh zzz cccc sss o 1845 or …)
+m_arial ellipsis 298	wrap_past_ascii_m_arial.xlsx	9	m_arial	ellipsis	298	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	dd dddd eeeeeee dddddd ss cc eeeee tt sssss aaaa 1845 or …)
+m_arial ellipsis 299	wrap_past_ascii_m_arial.xlsx	10	m_arial	ellipsis	299	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	hhhh uuuu dddddd cccc oooooo vvvv ooooo ssss ee 1845 or …)
+m_arial ellipsis 300	wrap_past_ascii_m_arial.xlsx	11	m_arial	ellipsis	300	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	dddddd aaa zzzzzzz ssss kkkkkk nnn dddd zzz dddd 1845 or …)
+m_arial ellipsis 301	wrap_past_ascii_m_arial.xlsx	12	m_arial	ellipsis	301	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	tttt cccccc ccccc dddd oooooo iiii rrrrrrr zzzzzz ddddd 1845 or …)
+m_arial ellipsis 302	wrap_past_ascii_m_arial.xlsx	13	m_arial	ellipsis	302	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	rrrrrr aa ii aaa vvvvv dddd ddddd sssssss oooooo sss 1845 or …)
+m_arial quote 287	wrap_past_ascii_m_arial.xlsx	14	m_arial	quote	287	pt	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrrr cc ii aaa lllllll vv tt vvvvvv ddd ll vvv zzz ii nnn vv rrr 1845’
+m_arial quote 290	wrap_past_ascii_m_arial.xlsx	15	m_arial	quote	290	pt	Calibri 11	Arial 10	Arial 10	49.17	300	15	ll tt hhh uu ee lll rrrrrrr iii ttttttt ss ccc hh lllllll hhhh tttt eee 1845’
+m_arial quote 297	wrap_past_ascii_m_arial.xlsx	16	m_arial	quote	297	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	eeee hhhhhh eeeee kk vvvvvvv iiiiii cccccc sss eeeeeee h 1845’
+m_arial quote 298	wrap_past_ascii_m_arial.xlsx	17	m_arial	quote	298	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	rrrr vvvvvvv kkkk eee nnnn iiiiiii eee lll eee dd vvv rrrrrrr nn 1845’
+m_arial quote 299	wrap_past_ascii_m_arial.xlsx	18	m_arial	quote	299	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	uuuuu tttttt nnnnn cccccc zzz rrrr kkkkkkk uuu kkkk zzzzzz 1845’
+m_arial quote 300	wrap_past_ascii_m_arial.xlsx	19	m_arial	quote	300	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ii ddddddd zz uuu cccccc vvvvv zzzz nnn nnnn nnnn ddd k 1845’
+m_arial quote 301	wrap_past_ascii_m_arial.xlsx	20	m_arial	quote	301	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ttttttt hhhh kkkkk sssssss zzzzzz llllll ccc aaaaaa lll ii aaaa l 1845’
+m_arial quote 302	wrap_past_ascii_m_arial.xlsx	21	m_arial	quote	302	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	hh ll ttt eeeeeee vvvvvv ooo zzz zzz iiii zzzzz ttttt iiiii ee ccc 1845’
+m_arial hyphen 291	wrap_past_ascii_m_arial.xlsx	22	m_arial	hyphen	291	pt	Calibri 11	Arial 10	Arial 10	49.17	300	15	iiiiiii ii iiiii kkk dddd oo kk zz eee vv uuuu ee ii hh tt iiiiii 1845-52
+m_arial hyphen 297	wrap_past_ascii_m_arial.xlsx	23	m_arial	hyphen	297	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	nnnnn uuuuuuu vvv hhhhhh iiiiiii tttttt cccccc ttt oooooo 1845-52
+m_arial hyphen 298	wrap_past_ascii_m_arial.xlsx	24	m_arial	hyphen	298	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ooooooo iii nnnnnnn eee vvvvvvv lll rrrrrr aa lllllll ooooo 1845-52
+m_arial hyphen 299	wrap_past_ascii_m_arial.xlsx	25	m_arial	hyphen	299	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	nnnnnnn uuuuuu zzzzzz hhhhhh eeeeeee nnnnn dd vv 1845-52
+m_arial hyphen 300	wrap_past_ascii_m_arial.xlsx	26	m_arial	hyphen	300	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	rr uuuuuuu aaaaaaa kk kkkkk rrrrrr eeeeee nn rrr vvvvv 1845-52
+m_arial hyphen 301	wrap_past_ascii_m_arial.xlsx	27	m_arial	hyphen	301	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	zzzzzzz nnnnnnn vv hhh aaaa iiiii aaaaa hhhhhh zzz zz 1845-52
+m_arial hyphen 302	wrap_past_ascii_m_arial.xlsx	28	m_arial	hyphen	302	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	oo vvvv uu kkkk lllllll tt ttttt hhhhhhh tttt zzzzz eeeeee cc 1845-52
+m_arial apostrophe 287	wrap_past_ascii_m_arial.xlsx	29	m_arial	apostrophe	287	pt	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrrr cc ii aaa lllllll vv tt vvvvvv ddd ll vvv zzz ii nnn vv rrr 1845'
+m_arial apostrophe 290	wrap_past_ascii_m_arial.xlsx	30	m_arial	apostrophe	290	pt	Calibri 11	Arial 10	Arial 10	49.17	300	15	ll tt hhh uu ee lll rrrrrrr iii ttttttt ss ccc hh lllllll hhhh tttt eee 1845'
+m_arial apostrophe 297	wrap_past_ascii_m_arial.xlsx	31	m_arial	apostrophe	297	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	eeee hhhhhh eeeee kk vvvvvvv iiiiii cccccc sss eeeeeee h 1845'
+m_arial apostrophe 298	wrap_past_ascii_m_arial.xlsx	32	m_arial	apostrophe	298	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	rrrr vvvvvvv kkkk eee nnnn iiiiiii eee lll eee dd vvv rrrrrrr nn 1845'
+m_arial apostrophe 299	wrap_past_ascii_m_arial.xlsx	33	m_arial	apostrophe	299	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	uuuuu tttttt nnnnn cccccc zzz rrrr kkkkkkk uuu kkkk zzzzzz 1845'
+m_arial apostrophe 300	wrap_past_ascii_m_arial.xlsx	34	m_arial	apostrophe	300	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ii ddddddd zz uuu cccccc vvvvv zzzz nnn nnnn nnnn ddd k 1845'
+m_arial apostrophe 301	wrap_past_ascii_m_arial.xlsx	35	m_arial	apostrophe	301	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	ttttttt hhhh kkkkk sssssss zzzzzz llllll ccc aaaaaa lll ii aaaa l 1845'
+m_arial apostrophe 302	wrap_past_ascii_m_arial.xlsx	36	m_arial	apostrophe	302	pt	Calibri 11	Arial 10	Arial 10	49.17	300	29	hh ll ttt eeeeeee vvvvvv ooo zzz zzz iiii zzzzz ttttt iiiii ee ccc 1845'
+w_carlito dash 467	wrap_past_ascii_w_carlito.xlsx	1	w_carlito	dash	467	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrrrrr zzzz eee iiii ddd tttt ttttttt eee kk iii kk ll aaa ttttt ii ddddd 1845–52
+w_carlito dash 468	wrap_past_ascii_w_carlito.xlsx	2	w_carlito	dash	468	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	llll llll rr uuu ii rrrrrrr iiiiii ddd hhhh eeee aaaa ss llll tttt ccccc e 1845–52
+w_carlito dash 469	wrap_past_ascii_w_carlito.xlsx	3	w_carlito	dash	469	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	hhhhh nnn llllll rrrrrr ss lllll ttt iiiiii ssss kkkk ee rrrrr ttttt ttt tttt n 1845–52
+w_carlito dash 472	wrap_past_ascii_w_carlito.xlsx	4	w_carlito	dash	472	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr ooooooo llll uuu iiiii llll ttttt rrrrr ttttt kk iiiii iiii nn ttttttt kk lllll 1845–52
+w_carlito dash 473	wrap_past_ascii_w_carlito.xlsx	5	w_carlito	dash	473	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ssss eee kkkk tttttt iii ttt hhhhh vvvvv ll dd ss ii ttttt llllll tttttt ooo 1845–52
+w_carlito dash 475	wrap_past_ascii_w_carlito.xlsx	6	w_carlito	dash	475	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	sssss sss zz zzzzzz kk vvvvvv tttttt sss aaa zzzz sssssss u 1845–52
+w_carlito dash 476	wrap_past_ascii_w_carlito.xlsx	7	w_carlito	dash	476	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzzzzz nnnnnnn lllllll zzzz zz vvvvvv iiiiii aa zzzzz iiiiii iiiiii vvvv 1845–52
+w_carlito dash 477	wrap_past_ascii_w_carlito.xlsx	8	w_carlito	dash	477	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	uu ll hhhhh hhh oooooo ddddddd nnnnnnn ooooo llll uu cccc z 1845–52
+w_carlito dash 478	wrap_past_ascii_w_carlito.xlsx	9	w_carlito	dash	478	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ttt ddd nnnn aaaa eeee rrrrr kkkkkkk sssssss lllllll lll oooooo rrr 1845–52
+w_carlito dash 479	wrap_past_ascii_w_carlito.xlsx	10	w_carlito	dash	479	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	iiiii llllll iiiii hhhhhh eeee uuuu kkkk kkkkkkk sssss nnnnnnn rrr c 1845–52
+w_carlito dash 480	wrap_past_ascii_w_carlito.xlsx	11	w_carlito	dash	480	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	aaaaa zz lll ttttt ssss iiii zzz vvv iiiii zzzzzzz uu ccccccc eee s 1845–52
+w_carlito dash 481	wrap_past_ascii_w_carlito.xlsx	12	w_carlito	dash	481	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrrrr iiiiiii ooooo aaaaaaa ttttttt tt tt lllllll iii ttttt ssssss aaaaa rrrrr 1845–52
+w_carlito dash 482	wrap_past_ascii_w_carlito.xlsx	13	w_carlito	dash	482	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	tt vvvvv ooo oo llll rrrrrr aaaaa uuuuuuu eee nnnnnnn sss llll ii u 1845–52
+w_carlito ellipsis 469	wrap_past_ascii_w_carlito.xlsx	14	w_carlito	ellipsis	469	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	oo kkk nnn zzzz rrrrr lll ccc hh ooooo iii iii lll nnn oo rrr ooo 1845 or …)
+w_carlito ellipsis 470	wrap_past_ascii_w_carlito.xlsx	15	w_carlito	ellipsis	470	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ttt iiiii eeeeeee tt lll uuuu hhhhh uu lll ee ttttt tttt rrr ii oooo ttt 1845 or …)
+w_carlito ellipsis 474	wrap_past_ascii_w_carlito.xlsx	16	w_carlito	ellipsis	474	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	nnn ee kkkk aa tttt lll llllll oooo ooooo oo rr ooo nnn iiiii ll ddd 1845 or …)
+w_carlito ellipsis 475	wrap_past_ascii_w_carlito.xlsx	17	w_carlito	ellipsis	475	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	cccc uuuu nnnnnnn hhh iiiii vvvvv aaa eeee ssss uuu vvv e 1845 or …)
+w_carlito ellipsis 476	wrap_past_ascii_w_carlito.xlsx	18	w_carlito	ellipsis	476	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ccc kkkkkkk iii aaaaaa kkkk tt ttt aaa kk iiii aaaaaa zz nnnnn 1845 or …)
+w_carlito ellipsis 477	wrap_past_ascii_w_carlito.xlsx	19	w_carlito	ellipsis	477	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ccccc oo cccccc uuuu cccc vvvvvv oo ssssss kkkkk zzz s 1845 or …)
+w_carlito ellipsis 478	wrap_past_ascii_w_carlito.xlsx	20	w_carlito	ellipsis	478	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ll eee iii kkk llllll llllll ttttt sss oo vvvvvv kkkk llllll uuuuuuu rrrrrr 1845 or …)
+w_carlito ellipsis 479	wrap_past_ascii_w_carlito.xlsx	21	w_carlito	ellipsis	479	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	zz ttttttt rr ooooo hhhhh aaaaa hhhhh iiiiii lllllll aaaaaa ooo vv 1845 or …)
+w_carlito ellipsis 480	wrap_past_ascii_w_carlito.xlsx	22	w_carlito	ellipsis	480	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	zzzzzz kkkkk dddd oooo sssss ttt rrrrrr kkkkk sssss tttttt tttt 1845 or …)
+w_carlito ellipsis 481	wrap_past_ascii_w_carlito.xlsx	23	w_carlito	ellipsis	481	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	vvv vvvvvv ii hhhhhhh aaaaaaa tttttt ddddd ooooooo eeee oo 1845 or …)
+w_carlito ellipsis 482	wrap_past_ascii_w_carlito.xlsx	24	w_carlito	ellipsis	482	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ccccccc dddddd aaa llllll ssss aaaaaaa aaaaaaa eeeee nnn 1845 or …)
+w_carlito quote 467	wrap_past_ascii_w_carlito.xlsx	25	w_carlito	quote	467	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	nnnnnn rrrrrr ttt oo tttt iii ee ttt sss tttttt aaaaaaa iii uuuu nnn llllll l 1845’
+w_carlito quote 468	wrap_past_ascii_w_carlito.xlsx	26	w_carlito	quote	468	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	aaaaaa eee zz zzz aa uuuu kkkk uu kk uu zz oooo rrrr kkkk cc t 1845’
+w_carlito quote 469	wrap_past_ascii_w_carlito.xlsx	27	w_carlito	quote	469	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuu oooo vvvvvvv nnn ttttt kkkkk kk vvv iii ii uuuuu nnnn ii ttttt ss i 1845’
+w_carlito quote 470	wrap_past_ascii_w_carlito.xlsx	28	w_carlito	quote	470	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ee vv zz nnnnnnn kkkk vvv dddddd vvvv hh rrrrr iiiiiii tt uuu iii nn ll 1845’
+w_carlito quote 471	wrap_past_ascii_w_carlito.xlsx	29	w_carlito	quote	471	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	zzzzzzz tttt eee hhhhhh tttt nnn ii rrrrr zz nn ee ii ss kkkk ccc cc 1845’
+w_carlito quote 472	wrap_past_ascii_w_carlito.xlsx	30	w_carlito	quote	472	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv oo nnnnn llll aa ttt oooo llllll zz kkkkkkk lll iiii aaaa ll vvvvvv vv 1845’
+w_carlito quote 473	wrap_past_ascii_w_carlito.xlsx	31	w_carlito	quote	473	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr tt dddd lllllll ooooo iii lllll cccc vv eeeee tttt aaaaaa iii iiiii nn r 1845’
+w_carlito quote 474	wrap_past_ascii_w_carlito.xlsx	32	w_carlito	quote	474	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ccc kkkk dd kk ooooo tttt ttt zzzz zzzzzz ii zz hh kkkk cc llll cccc 1845’
+w_carlito quote 475	wrap_past_ascii_w_carlito.xlsx	33	w_carlito	quote	475	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhh oo zzzzzz uuuuuu iiiiii rr lllllll kkkkkk vv ooo hhhh eeeeee llll d 1845’
+w_carlito quote 476	wrap_past_ascii_w_carlito.xlsx	34	w_carlito	quote	476	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	kkkkkkk llllll sssssss kkkkkk nnnn vvv ttttttt aaaaaaa eeeee zzzzz 1845’
+w_carlito quote 477	wrap_past_ascii_w_carlito.xlsx	35	w_carlito	quote	477	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrr tttt nnnnnn ooooooo vvvvv ttt ccccccc aaaa uuuuuu zzzzzz z 1845’
+w_carlito quote 478	wrap_past_ascii_w_carlito.xlsx	36	w_carlito	quote	478	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	nnnn zzzz hhhhhh aaaaaaa ccc vvvv aaaaaaa dddd llll hh ss eee 1845’
+w_carlito quote 479	wrap_past_ascii_w_carlito.xlsx	37	w_carlito	quote	479	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	hhhh vvv eeeee hh ccc hhhhhhh ss ddd ddddddd tttttt hh tttttt aaa 1845’
+w_carlito quote 480	wrap_past_ascii_w_carlito.xlsx	38	w_carlito	quote	480	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ddddd kkkkkk zzzzzzz aaa hhhhhh iiii eeeeeee lll iiiiiii vvvvv llll kk r 1845’
+w_carlito quote 481	wrap_past_ascii_w_carlito.xlsx	39	w_carlito	quote	481	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	sss ccc nnnnnn aa tttttt hhhh zzzz vvvv oo rrrrrr zz ooo ddd kkk tt 1845’
+w_carlito quote 482	wrap_past_ascii_w_carlito.xlsx	40	w_carlito	quote	482	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhhhhh vvvv zz hhhhhhh oo eeeeee oooo oooooo lll sss vvvvv rrrr 1845’
+w_carlito hyphen 467	wrap_past_ascii_w_carlito.xlsx	41	w_carlito	hyphen	467	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrrrrr zzzz eee iiii ddd tttt ttttttt eee kk iii kk ll aaa ttttt ii ddddd 1845-52
+w_carlito hyphen 468	wrap_past_ascii_w_carlito.xlsx	42	w_carlito	hyphen	468	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	llll llll rr uuu ii rrrrrrr iiiiii ddd hhhh eeee aaaa ss llll tttt ccccc e 1845-52
+w_carlito hyphen 469	wrap_past_ascii_w_carlito.xlsx	43	w_carlito	hyphen	469	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	hhhhh nnn llllll rrrrrr ss lllll ttt iiiiii ssss kkkk ee rrrrr ttttt ttt tttt n 1845-52
+w_carlito hyphen 472	wrap_past_ascii_w_carlito.xlsx	44	w_carlito	hyphen	472	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr ooooooo llll uuu iiiii llll ttttt rrrrr ttttt kk iiiii iiii nn ttttttt kk lllll 1845-52
+w_carlito hyphen 473	wrap_past_ascii_w_carlito.xlsx	45	w_carlito	hyphen	473	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ssss eee kkkk tttttt iii ttt hhhhh vvvvv ll dd ss ii ttttt llllll tttttt ooo 1845-52
+w_carlito hyphen 475	wrap_past_ascii_w_carlito.xlsx	46	w_carlito	hyphen	475	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	sssss sss zz zzzzzz kk vvvvvv tttttt sss aaa zzzz sssssss u 1845-52
+w_carlito hyphen 476	wrap_past_ascii_w_carlito.xlsx	47	w_carlito	hyphen	476	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	zzzzzz nnnnnnn lllllll zzzz zz vvvvvv iiiiii aa zzzzz iiiiii iiiiii vvvv 1845-52
+w_carlito hyphen 477	wrap_past_ascii_w_carlito.xlsx	48	w_carlito	hyphen	477	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	uu ll hhhhh hhh oooooo ddddddd nnnnnnn ooooo llll uu cccc z 1845-52
+w_carlito hyphen 478	wrap_past_ascii_w_carlito.xlsx	49	w_carlito	hyphen	478	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ttt ddd nnnn aaaa eeee rrrrr kkkkkkk sssssss lllllll lll oooooo rrr 1845-52
+w_carlito hyphen 479	wrap_past_ascii_w_carlito.xlsx	50	w_carlito	hyphen	479	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	iiiii llllll iiiii hhhhhh eeee uuuu kkkk kkkkkkk sssss nnnnnnn rrr c 1845-52
+w_carlito hyphen 480	wrap_past_ascii_w_carlito.xlsx	51	w_carlito	hyphen	480	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	aaaaa zz lll ttttt ssss iiii zzz vvv iiiii zzzzzzz uu ccccccc eee s 1845-52
+w_carlito hyphen 481	wrap_past_ascii_w_carlito.xlsx	52	w_carlito	hyphen	481	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrrrr iiiiiii ooooo aaaaaaa ttttttt tt tt lllllll iii ttttt ssssss aaaaa rrrrr 1845-52
+w_carlito hyphen 482	wrap_past_ascii_w_carlito.xlsx	53	w_carlito	hyphen	482	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	tt vvvvv ooo oo llll rrrrrr aaaaa uuuuuuu eee nnnnnnn sss llll ii u 1845-52
+w_carlito apostrophe 467	wrap_past_ascii_w_carlito.xlsx	54	w_carlito	apostrophe	467	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	nnnnnn rrrrrr ttt oo tttt iii ee ttt sss tttttt aaaaaaa iii uuuu nnn llllll l 1845'
+w_carlito apostrophe 468	wrap_past_ascii_w_carlito.xlsx	55	w_carlito	apostrophe	468	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	aaaaaa eee zz zzz aa uuuu kkkk uu kk uu zz oooo rrrr kkkk cc t 1845'
+w_carlito apostrophe 469	wrap_past_ascii_w_carlito.xlsx	56	w_carlito	apostrophe	469	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	uuu oooo vvvvvvv nnn ttttt kkkkk kk vvv iii ii uuuuu nnnn ii ttttt ss i 1845'
+w_carlito apostrophe 470	wrap_past_ascii_w_carlito.xlsx	57	w_carlito	apostrophe	470	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ee vv zz nnnnnnn kkkk vvv dddddd vvvv hh rrrrr iiiiiii tt uuu iii nn ll 1845'
+w_carlito apostrophe 471	wrap_past_ascii_w_carlito.xlsx	58	w_carlito	apostrophe	471	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	zzzzzzz tttt eee hhhhhh tttt nnn ii rrrrr zz nn ee ii ss kkkk ccc cc 1845'
+w_carlito apostrophe 472	wrap_past_ascii_w_carlito.xlsx	59	w_carlito	apostrophe	472	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	vvvv oo nnnnn llll aa ttt oooo llllll zz kkkkkkk lll iiii aaaa ll vvvvvv vv 1845'
+w_carlito apostrophe 473	wrap_past_ascii_w_carlito.xlsx	60	w_carlito	apostrophe	473	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	rrrrrrr tt dddd lllllll ooooo iii lllll cccc vv eeeee tttt aaaaaa iii iiiii nn r 1845'
+w_carlito apostrophe 474	wrap_past_ascii_w_carlito.xlsx	61	w_carlito	apostrophe	474	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	ccc kkkk dd kk ooooo tttt ttt zzzz zzzzzz ii zz hh kkkk cc llll cccc 1845'
+w_carlito apostrophe 475	wrap_past_ascii_w_carlito.xlsx	62	w_carlito	apostrophe	475	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	hhh oo zzzzzz uuuuuu iiiiii rr lllllll kkkkkk vv ooo hhhh eeeeee llll d 1845'
+w_carlito apostrophe 476	wrap_past_ascii_w_carlito.xlsx	63	w_carlito	apostrophe	476	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	kkkkkkk llllll sssssss kkkkkk nnnn vvv ttttttt aaaaaaa eeeee zzzzz 1845'
+w_carlito apostrophe 477	wrap_past_ascii_w_carlito.xlsx	64	w_carlito	apostrophe	477	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	rrrr tttt nnnnnn ooooooo vvvvv ttt ccccccc aaaa uuuuuu zzzzzz z 1845'
+w_carlito apostrophe 478	wrap_past_ascii_w_carlito.xlsx	65	w_carlito	apostrophe	478	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	nnnn zzzz hhhhhh aaaaaaa ccc vvvv aaaaaaa dddd llll hh ss eee 1845'
+w_carlito apostrophe 479	wrap_past_ascii_w_carlito.xlsx	66	w_carlito	apostrophe	479	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	hhhh vvv eeeee hh ccc hhhhhhh ss ddd ddddddd tttttt hh tttttt aaa 1845'
+w_carlito apostrophe 480	wrap_past_ascii_w_carlito.xlsx	67	w_carlito	apostrophe	480	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	30	ddddd kkkkkk zzzzzzz aaa hhhhhh iiii eeeeeee lll iiiiiii vvvvv llll kk r 1845'
+w_carlito apostrophe 481	wrap_past_ascii_w_carlito.xlsx	68	w_carlito	apostrophe	481	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	sss ccc nnnnnn aa tttttt hhhh zzzz vvvv oo rrrrrr zz ooo ddd kkk tt 1845'
+w_carlito apostrophe 482	wrap_past_ascii_w_carlito.xlsx	69	w_carlito	apostrophe	482	px	Carlito 11	Carlito 11	Carlito 11	59.17	360	15	hhhhhh vvvv zz hhhhhhh oo eeeeee oooo oooooo lll sss vvvvv rrrr 1845'
+w_times dash 412	wrap_past_ascii_w_times.xlsx	1	w_times	dash	412	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	tt llllll llllll iiiii ccccc cc zz tt sss sss vv zzzz lllllll vvvvv dd o 1845–52
+w_times dash 414	wrap_past_ascii_w_times.xlsx	2	w_times	dash	414	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	hh tt dd rrrr vv zzz cc zzzzzzz iiiiii tttttt cc oooo ss vvv oo z 1845–52
+w_times dash 416	wrap_past_ascii_w_times.xlsx	3	w_times	dash	416	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ttt rrrr lllllll ddddd kkkkk sssssss vvvvvvv lllllll llll kkkkkk kk 1845–52
+w_times dash 417	wrap_past_ascii_w_times.xlsx	4	w_times	dash	417	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	eeeeeee rrrrrr ssss eeee cccc sssss ddddddd uu uuuu aaaa 1845–52
+w_times dash 418	wrap_past_ascii_w_times.xlsx	5	w_times	dash	418	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnnn vvvv lllllll rrr zzzz oo uuuu vvvv eeeeeee cccccc a 1845–52
+w_times dash 419	wrap_past_ascii_w_times.xlsx	6	w_times	dash	419	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnn cc dddddd aaaa sss rrrrr dddd aaaa eee vvv nnnn e 1845–52
+w_times dash 420	wrap_past_ascii_w_times.xlsx	7	w_times	dash	420	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	iiiiii dd zzzzzz oooo hhhhhh sssssss ccc eee ttttttt vvvvvvv tt 1845–52
+w_times dash 421	wrap_past_ascii_w_times.xlsx	8	w_times	dash	421	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	rrrrrrr aaaaa vvv ccccccc nnnnnn sssssss uuu iiiiiii llllll aaaa 1845–52
+w_times dash 422	wrap_past_ascii_w_times.xlsx	9	w_times	dash	422	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ll nnnnnn nnnnn vvvvv hhhhhh nn llll iiii ssssss tttttt llll uuuuu 1845–52
+w_times ellipsis 414	wrap_past_ascii_w_times.xlsx	10	w_times	ellipsis	414	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	oo uu ll oo ii llllll ll nnn aaaaa zzz aaaaaa ll iiiiii vvv rr dd 1845 or …)
+w_times ellipsis 416	wrap_past_ascii_w_times.xlsx	11	w_times	ellipsis	416	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	eee uuu eeeeee rrrr eeeee llll tttt rrr vvvvvv lllll ddddd o 1845 or …)
+w_times ellipsis 417	wrap_past_ascii_w_times.xlsx	12	w_times	ellipsis	417	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	hhh vvvvv kkkkkkk ii ssssss kkkkk vvvvvv sssssss nnnn 1845 or …)
+w_times ellipsis 418	wrap_past_ascii_w_times.xlsx	13	w_times	ellipsis	418	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ttttt oooooo tttt hhhhhh vvvvvvv cccc iiiiiii nnnnnn nnnnn 1845 or …)
+w_times ellipsis 419	wrap_past_ascii_w_times.xlsx	14	w_times	ellipsis	419	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	dddd lllllll tt tt ccccc vvvvvvv sss ddd nn aaa sssss rrr zz 1845 or …)
+w_times ellipsis 420	wrap_past_ascii_w_times.xlsx	15	w_times	ellipsis	420	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ddddddd vv oo lllll rrrrrrr tttttt oooo sssssss iiii aaaaaaa h 1845 or …)
+w_times ellipsis 421	wrap_past_ascii_w_times.xlsx	16	w_times	ellipsis	421	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ss zz cccc ii aa zzzzzz kkkkkkk oooooo ttttttt vvv ii nnn o 1845 or …)
+w_times ellipsis 422	wrap_past_ascii_w_times.xlsx	17	w_times	ellipsis	422	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	hhhhhh ii rrr cc oo aaaaaa nnnn kkkkkkk ssssss eee lllll r 1845 or …)
+w_times quote 409	wrap_past_ascii_w_times.xlsx	18	w_times	quote	409	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ddddd ccc iiiiii kk vv kk ee nn nnnnnn ii nnnn llllll nn lll ddd ss 1845’
+w_times quote 412	wrap_past_ascii_w_times.xlsx	19	w_times	quote	412	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ee eeeeeee lll iiii ii iiii rrrrrr hh kk sssss lll uuuuuu vvvv ii kk h 1845’
+w_times quote 416	wrap_past_ascii_w_times.xlsx	20	w_times	quote	416	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	lll eeeee llllll kkkkkk vv uuuuuuu iiii uuuu sssss ttttt rrr iiiii ee e 1845’
+w_times quote 417	wrap_past_ascii_w_times.xlsx	21	w_times	quote	417	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnnn aaaaa tttttt llllll ttttttt zzzzzzz ooo ttt rrrrrr ss ddd oo o 1845’
+w_times quote 418	wrap_past_ascii_w_times.xlsx	22	w_times	quote	418	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	dddd hhhh sssss aaa dddddd hh ooooo tt eeeee dddd kkkk aaa 1845’
+w_times quote 419	wrap_past_ascii_w_times.xlsx	23	w_times	quote	419	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnn iiiii hh vv zzzzzz ee iii zzzzzzz nnn uuuuu nnnn aaaaa ssss 1845’
+w_times quote 420	wrap_past_ascii_w_times.xlsx	24	w_times	quote	420	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	llllll ii rrrrr aaa ee uuuuuu kkkk oooooo uuu oooooo cccc lllll nn 1845’
+w_times quote 421	wrap_past_ascii_w_times.xlsx	25	w_times	quote	421	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	zz ccc ttttttt sss ooo nnnnnnn rrrrr hhh ddd dddd zzzzzzz ssss o 1845’
+w_times quote 422	wrap_past_ascii_w_times.xlsx	26	w_times	quote	422	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ee ssss vvvv kkkk sss cc kk kkkkkkk vvv aaaaaa hh sssss lll iii 1845’
+w_times hyphen 412	wrap_past_ascii_w_times.xlsx	27	w_times	hyphen	412	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	tt llllll llllll iiiii ccccc cc zz tt sss sss vv zzzz lllllll vvvvv dd o 1845-52
+w_times hyphen 414	wrap_past_ascii_w_times.xlsx	28	w_times	hyphen	414	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	hh tt dd rrrr vv zzz cc zzzzzzz iiiiii tttttt cc oooo ss vvv oo z 1845-52
+w_times hyphen 416	wrap_past_ascii_w_times.xlsx	29	w_times	hyphen	416	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ttt rrrr lllllll ddddd kkkkk sssssss vvvvvvv lllllll llll kkkkkk kk 1845-52
+w_times hyphen 417	wrap_past_ascii_w_times.xlsx	30	w_times	hyphen	417	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	eeeeeee rrrrrr ssss eeee cccc sssss ddddddd uu uuuu aaaa 1845-52
+w_times hyphen 418	wrap_past_ascii_w_times.xlsx	31	w_times	hyphen	418	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnnn vvvv lllllll rrr zzzz oo uuuu vvvv eeeeeee cccccc a 1845-52
+w_times hyphen 419	wrap_past_ascii_w_times.xlsx	32	w_times	hyphen	419	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnn cc dddddd aaaa sss rrrrr dddd aaaa eee vvv nnnn e 1845-52
+w_times hyphen 420	wrap_past_ascii_w_times.xlsx	33	w_times	hyphen	420	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	iiiiii dd zzzzzz oooo hhhhhh sssssss ccc eee ttttttt vvvvvvv tt 1845-52
+w_times hyphen 421	wrap_past_ascii_w_times.xlsx	34	w_times	hyphen	421	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	rrrrrrr aaaaa vvv ccccccc nnnnnn sssssss uuu iiiiiii llllll aaaa 1845-52
+w_times hyphen 422	wrap_past_ascii_w_times.xlsx	35	w_times	hyphen	422	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ll nnnnnn nnnnn vvvvv hhhhhh nn llll iiii ssssss tttttt llll uuuuu 1845-52
+w_times apostrophe 409	wrap_past_ascii_w_times.xlsx	36	w_times	apostrophe	409	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ddddd ccc iiiiii kk vv kk ee nn nnnnnn ii nnnn llllll nn lll ddd ss 1845'
+w_times apostrophe 412	wrap_past_ascii_w_times.xlsx	37	w_times	apostrophe	412	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ee eeeeeee lll iiii ii iiii rrrrrr hh kk sssss lll uuuuuu vvvv ii kk h 1845'
+w_times apostrophe 416	wrap_past_ascii_w_times.xlsx	38	w_times	apostrophe	416	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	lll eeeee llllll kkkkkk vv uuuuuuu iiii uuuu sssss ttttt rrr iiiii ee e 1845'
+w_times apostrophe 417	wrap_past_ascii_w_times.xlsx	39	w_times	apostrophe	417	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnnnnn aaaaa tttttt llllll ttttttt zzzzzzz ooo ttt rrrrrr ss ddd oo o 1845'
+w_times apostrophe 418	wrap_past_ascii_w_times.xlsx	40	w_times	apostrophe	418	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	dddd hhhh sssss aaa dddddd hh ooooo tt eeeee dddd kkkk aaa 1845'
+w_times apostrophe 419	wrap_past_ascii_w_times.xlsx	41	w_times	apostrophe	419	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	nnnn iiiii hh vv zzzzzz ee iii zzzzzzz nnn uuuuu nnnn aaaaa ssss 1845'
+w_times apostrophe 420	wrap_past_ascii_w_times.xlsx	42	w_times	apostrophe	420	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	llllll ii rrrrr aaa ee uuuuuu kkkk oooooo uuu oooooo cccc lllll nn 1845'
+w_times apostrophe 421	wrap_past_ascii_w_times.xlsx	43	w_times	apostrophe	421	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	zz ccc ttttttt sss ooo nnnnnnn rrrrr hhh ddd dddd zzzzzzz ssss o 1845'
+w_times apostrophe 422	wrap_past_ascii_w_times.xlsx	44	w_times	apostrophe	422	px	Calibri 11	Times New Roman 11	Times New Roman 11	59.17	360	16	ee ssss vvvv kkkk sss cc kk kkkkkkk vvv aaaaaa hh sssss lll iii 1845'
+w_calibri dash 275	wrap_past_ascii_w_calibri.xlsx	1	w_calibri	dash	275	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ss hhhh uuuuu kkk ccc lll oo rrr ll n 1845–52
+w_calibri dash 276	wrap_past_ascii_w_calibri.xlsx	2	w_calibri	dash	276	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ccc ddddddd iiiiiii cc kkkkkk iiiii nn 1845–52
+w_calibri dash 277	wrap_past_ascii_w_calibri.xlsx	3	w_calibri	dash	277	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	aaa ii ccccc ccccc zzzz eeeeeee cccc 1845–52
+w_calibri dash 278	wrap_past_ascii_w_calibri.xlsx	4	w_calibri	dash	278	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	sss hhhhhh kkkkkk dddddd zz sss h 1845–52
+w_calibri dash 279	wrap_past_ascii_w_calibri.xlsx	5	w_calibri	dash	279	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	llllll ooo cccc zzzzz lllllll ttt kkkkk cc 1845–52
+w_calibri dash 280	wrap_past_ascii_w_calibri.xlsx	6	w_calibri	dash	280	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhhh dddddd rr iii ddd ccccc ddddd 1845–52
+w_calibri dash 281	wrap_past_ascii_w_calibri.xlsx	7	w_calibri	dash	281	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhh hhhhhh cc dddd llll ttttt uuuuu 1845–52
+w_calibri dash 282	wrap_past_ascii_w_calibri.xlsx	8	w_calibri	dash	282	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	aa ss vvvv nnnnnnn iiiiiii ssssss ssss 1845–52
+w_calibri ellipsis 275	wrap_past_ascii_w_calibri.xlsx	9	w_calibri	ellipsis	275	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	zzz ttttttt ii eeeeeee vvvvv rr oo 1845 or …)
+w_calibri ellipsis 276	wrap_past_ascii_w_calibri.xlsx	10	w_calibri	ellipsis	276	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	iiii uuu aaaaaa aaaaaa sssssss dd 1845 or …)
+w_calibri ellipsis 277	wrap_past_ascii_w_calibri.xlsx	11	w_calibri	ellipsis	277	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ddddd kkkkkk vvvvvvv nnnnnn v 1845 or …)
+w_calibri ellipsis 278	wrap_past_ascii_w_calibri.xlsx	12	w_calibri	ellipsis	278	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	vvvvv nn vvvvvvv aaaa eee uuuu 1845 or …)
+w_calibri ellipsis 279	wrap_past_ascii_w_calibri.xlsx	13	w_calibri	ellipsis	279	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	cccc rrrr rrrr nnnnn uuu cc nnnn v 1845 or …)
+w_calibri ellipsis 280	wrap_past_ascii_w_calibri.xlsx	14	w_calibri	ellipsis	280	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	kkkkkkk ddd vvvvv dd hhhhhh aa 1845 or …)
+w_calibri ellipsis 281	wrap_past_ascii_w_calibri.xlsx	15	w_calibri	ellipsis	281	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	sssssss uu rrrr hhhhh vvv eeeeee 1845 or …)
+w_calibri ellipsis 282	wrap_past_ascii_w_calibri.xlsx	16	w_calibri	ellipsis	282	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	nnn tttt ss vvvv oooooo hhhhhhh 1845 or …)
+w_calibri quote 275	wrap_past_ascii_w_calibri.xlsx	17	w_calibri	quote	275	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ll tttt zzz ttttttt llll sss rrr uuuuu nnnn 1845’
+w_calibri quote 276	wrap_past_ascii_w_calibri.xlsx	18	w_calibri	quote	276	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	oo vvv nnn rrrr iiiiiii eeee kk eeee dd 1845’
+w_calibri quote 277	wrap_past_ascii_w_calibri.xlsx	19	w_calibri	quote	277	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	kkk rrr hhhhh cccc ssssss ooooo ttt ee 1845’
+w_calibri quote 278	wrap_past_ascii_w_calibri.xlsx	20	w_calibri	quote	278	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	nn aaaaaa rrrr eeeee hhhhhh dd rrrr s 1845’
+w_calibri quote 279	wrap_past_ascii_w_calibri.xlsx	21	w_calibri	quote	279	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	dddd hh hhhhh rrrrrr uuuuu nnn zzzzz 1845’
+w_calibri quote 280	wrap_past_ascii_w_calibri.xlsx	22	w_calibri	quote	280	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	iii lll sssss rrrrrr ttttttt lll hhhhh kkk ttt 1845’
+w_calibri quote 281	wrap_past_ascii_w_calibri.xlsx	23	w_calibri	quote	281	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ss hhhhhh cc iii cccc zzzz eeee hh iiiiiii 1845’
+w_calibri quote 282	wrap_past_ascii_w_calibri.xlsx	24	w_calibri	quote	282	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ddddd kkkk lllllll eeeee lllll cccc nn iiii 1845’
+w_calibri hyphen 275	wrap_past_ascii_w_calibri.xlsx	25	w_calibri	hyphen	275	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ss hhhh uuuuu kkk ccc lll oo rrr ll n 1845-52
+w_calibri hyphen 276	wrap_past_ascii_w_calibri.xlsx	26	w_calibri	hyphen	276	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ccc ddddddd iiiiiii cc kkkkkk iiiii nn 1845-52
+w_calibri hyphen 277	wrap_past_ascii_w_calibri.xlsx	27	w_calibri	hyphen	277	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	aaa ii ccccc ccccc zzzz eeeeeee cccc 1845-52
+w_calibri hyphen 278	wrap_past_ascii_w_calibri.xlsx	28	w_calibri	hyphen	278	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	sss hhhhhh kkkkkk dddddd zz sss h 1845-52
+w_calibri hyphen 279	wrap_past_ascii_w_calibri.xlsx	29	w_calibri	hyphen	279	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	llllll ooo cccc zzzzz lllllll ttt kkkkk cc 1845-52
+w_calibri hyphen 280	wrap_past_ascii_w_calibri.xlsx	30	w_calibri	hyphen	280	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhhh dddddd rr iii ddd ccccc ddddd 1845-52
+w_calibri hyphen 281	wrap_past_ascii_w_calibri.xlsx	31	w_calibri	hyphen	281	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	hhh hhhhhh cc dddd llll ttttt uuuuu 1845-52
+w_calibri hyphen 282	wrap_past_ascii_w_calibri.xlsx	32	w_calibri	hyphen	282	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	aa ss vvvv nnnnnnn iiiiiii ssssss ssss 1845-52
+w_calibri apostrophe 275	wrap_past_ascii_w_calibri.xlsx	33	w_calibri	apostrophe	275	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ll tttt zzz ttttttt llll sss rrr uuuuu nnnn 1845'
+w_calibri apostrophe 276	wrap_past_ascii_w_calibri.xlsx	34	w_calibri	apostrophe	276	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	oo vvv nnn rrrr iiiiiii eeee kk eeee dd 1845'
+w_calibri apostrophe 277	wrap_past_ascii_w_calibri.xlsx	35	w_calibri	apostrophe	277	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	kkk rrr hhhhh cccc ssssss ooooo ttt ee 1845'
+w_calibri apostrophe 278	wrap_past_ascii_w_calibri.xlsx	36	w_calibri	apostrophe	278	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	nn aaaaaa rrrr eeeee hhhhhh dd rrrr s 1845'
+w_calibri apostrophe 279	wrap_past_ascii_w_calibri.xlsx	37	w_calibri	apostrophe	279	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	dddd hh hhhhh rrrrrr uuuuu nnn zzzzz 1845'
+w_calibri apostrophe 280	wrap_past_ascii_w_calibri.xlsx	38	w_calibri	apostrophe	280	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	iii lll sssss rrrrrr ttttttt lll hhhhh kkk ttt 1845'
+w_calibri apostrophe 281	wrap_past_ascii_w_calibri.xlsx	39	w_calibri	apostrophe	281	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ss hhhhhh cc iii cccc zzzz eeee hh iiiiiii 1845'
+w_calibri apostrophe 282	wrap_past_ascii_w_calibri.xlsx	40	w_calibri	apostrophe	282	px	Calibri 11	Calibri 11	Calibri 11	39.17	240	16	ddddd kkkk lllllll eeeee lllll cccc nn iiii 1845'
+w_arial dash 345	wrap_past_ascii_w_arial.xlsx	1	w_arial	dash	345	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccc nnnnn hhhhhhh zzzzz nnnnn uuuu aaaaa 1845–52
+w_arial dash 346	wrap_past_ascii_w_arial.xlsx	2	w_arial	dash	346	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccc zzzz rrrrrr rrrrr cc uuuuuuu rrr uuuuuuu nn 1845–52
+w_arial dash 347	wrap_past_ascii_w_arial.xlsx	3	w_arial	dash	347	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	cc llll ddd llll llll dd ll zzzzzz rr hhh ttt oooo uuuu 1845–52
+w_arial dash 348	wrap_past_ascii_w_arial.xlsx	4	w_arial	dash	348	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrrrr rrr uu rr nnn rrrrrr iiiiii vv oo ee kkkkk eee llll 1845–52
+w_arial dash 349	wrap_past_ascii_w_arial.xlsx	5	w_arial	dash	349	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	sssssss ddddd ddd ddddddd ss sssss iiiiiii kkkk 1845–52
+w_arial dash 350	wrap_past_ascii_w_arial.xlsx	6	w_arial	dash	350	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrr kkkk rrr sssssss uuuuuu aaa nnnn dddddd a 1845–52
+w_arial dash 351	wrap_past_ascii_w_arial.xlsx	7	w_arial	dash	351	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	dddddd tt rrrrrrr ddd aaaaa zzzzz eeee kkk tttttt r 1845–52
+w_arial ellipsis 345	wrap_past_ascii_w_arial.xlsx	8	w_arial	ellipsis	345	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ddd eeeeeee llll ooooo dddddd zz nn cccc ee 1845 or …)
+w_arial ellipsis 346	wrap_past_ascii_w_arial.xlsx	9	w_arial	ellipsis	346	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ttttttt eee ddddd ss aaa uuuuu kk ttttttt rrrr zz 1845 or …)
+w_arial ellipsis 347	wrap_past_ascii_w_arial.xlsx	10	w_arial	ellipsis	347	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ssss sss ddddddd zzzzzzz rrrr vvvvv iiiii ee cc 1845 or …)
+w_arial ellipsis 348	wrap_past_ascii_w_arial.xlsx	11	w_arial	ellipsis	348	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ddddddd vvvvvv sssssss ccc hhhhh nnnnnnn n 1845 or …)
+w_arial ellipsis 349	wrap_past_ascii_w_arial.xlsx	12	w_arial	ellipsis	349	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	nnnnnnn ooooooo rrrrrrr sssss cccccc tt nnn v 1845 or …)
+w_arial ellipsis 350	wrap_past_ascii_w_arial.xlsx	13	w_arial	ellipsis	350	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	vv zzz aaaaaaa vvv iiii aaaaa rr zzzzzz uuuuuu 1845 or …)
+w_arial ellipsis 351	wrap_past_ascii_w_arial.xlsx	14	w_arial	ellipsis	351	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ooooooo uuuuu sss tttt lllllll rrrrr ttt lllll hh hhhh 1845 or …)
+w_arial quote 345	wrap_past_ascii_w_arial.xlsx	15	w_arial	quote	345	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccccc nnn zzzzz hhh rr rr nnnn hhhhh uu uuu ss 1845’
+w_arial quote 346	wrap_past_ascii_w_arial.xlsx	16	w_arial	quote	346	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	vvvv nn uuuuuuu vvvvv uu kkkkk dddd aa ooo cc nnn 1845’
+w_arial quote 347	wrap_past_ascii_w_arial.xlsx	17	w_arial	quote	347	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccccc sssssss zzzzzz ss tttttt dddddd nnn iii kk 1845’
+w_arial quote 348	wrap_past_ascii_w_arial.xlsx	18	w_arial	quote	348	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccc iiiiii aaaaa eeee ttttttt uuuuu rrrrr vvvvv sssss rrrr 1845’
+w_arial quote 349	wrap_past_ascii_w_arial.xlsx	19	w_arial	quote	349	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	aaaa ooooo eeeee nnn uuuuu hhhhhh oooo hhhh ee 1845’
+w_arial quote 350	wrap_past_ascii_w_arial.xlsx	20	w_arial	quote	350	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	nnnnnn eee iiiiii lll iiiiiii ss rrr lll hh iiiiii eee rrrrrr dddd 1845’
+w_arial quote 351	wrap_past_ascii_w_arial.xlsx	21	w_arial	quote	351	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	sss ccccc dddd cc rrrr aaa nnnnnnn eeeeee tttttt uu 1845’
+w_arial hyphen 345	wrap_past_ascii_w_arial.xlsx	22	w_arial	hyphen	345	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccc nnnnn hhhhhhh zzzzz nnnnn uuuu aaaaa 1845-52
+w_arial hyphen 346	wrap_past_ascii_w_arial.xlsx	23	w_arial	hyphen	346	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccc zzzz rrrrrr rrrrr cc uuuuuuu rrr uuuuuuu nn 1845-52
+w_arial hyphen 347	wrap_past_ascii_w_arial.xlsx	24	w_arial	hyphen	347	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	cc llll ddd llll llll dd ll zzzzzz rr hhh ttt oooo uuuu 1845-52
+w_arial hyphen 348	wrap_past_ascii_w_arial.xlsx	25	w_arial	hyphen	348	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrrrr rrr uu rr nnn rrrrrr iiiiii vv oo ee kkkkk eee llll 1845-52
+w_arial hyphen 349	wrap_past_ascii_w_arial.xlsx	26	w_arial	hyphen	349	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	sssssss ddddd ddd ddddddd ss sssss iiiiiii kkkk 1845-52
+w_arial hyphen 350	wrap_past_ascii_w_arial.xlsx	27	w_arial	hyphen	350	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	rrrrr kkkk rrr sssssss uuuuuu aaa nnnn dddddd a 1845-52
+w_arial hyphen 351	wrap_past_ascii_w_arial.xlsx	28	w_arial	hyphen	351	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	dddddd tt rrrrrrr ddd aaaaa zzzzz eeee kkk tttttt r 1845-52
+w_arial apostrophe 345	wrap_past_ascii_w_arial.xlsx	29	w_arial	apostrophe	345	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccccc nnn zzzzz hhh rr rr nnnn hhhhh uu uuu ss 1845'
+w_arial apostrophe 346	wrap_past_ascii_w_arial.xlsx	30	w_arial	apostrophe	346	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	vvvv nn uuuuuuu vvvvv uu kkkkk dddd aa ooo cc nnn 1845'
+w_arial apostrophe 347	wrap_past_ascii_w_arial.xlsx	31	w_arial	apostrophe	347	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccccccc sssssss zzzzzz ss tttttt dddddd nnn iii kk 1845'
+w_arial apostrophe 348	wrap_past_ascii_w_arial.xlsx	32	w_arial	apostrophe	348	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	ccc iiiiii aaaaa eeee ttttttt uuuuu rrrrr vvvvv sssss rrrr 1845'
+w_arial apostrophe 349	wrap_past_ascii_w_arial.xlsx	33	w_arial	apostrophe	349	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	aaaa ooooo eeeee nnn uuuuu hhhhhh oooo hhhh ee 1845'
+w_arial apostrophe 350	wrap_past_ascii_w_arial.xlsx	34	w_arial	apostrophe	350	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	nnnnnn eee iiiiii lll iiiiiii ss rrr lll hh iiiiii eee rrrrrr dddd 1845'
+w_arial apostrophe 351	wrap_past_ascii_w_arial.xlsx	35	w_arial	apostrophe	351	px	Calibri 11	Arial 10	Arial 10	49.17	300	15	sss ccccc dddd cc rrrr aaa nnnnnnn eeeeee tttttt uu 1845'

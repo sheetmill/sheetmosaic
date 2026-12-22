@@ -62,8 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its
   lines' length in measurements, each an autofit measurement for text outside ASCII. The lines
-  are unchanged, but where a line fits its cell and its own beginning measures wider than the whole
-  (by a point, from rounding): it was broken there and now stays one line (unverified in Excel).
+  are unchanged.
 
 ### Fixed
 - A `duplicateValues` or `uniqueValues` rule marks empty text as Excel does: a duplicate beside
@@ -72,6 +71,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   with every other, so a rule over a large range could take minutes to render. A range whose
   wildcard texts (`*`, `?`, `~`) would need more than a million matches against its other texts is
   left unmarked and reported (`cf.formula`), where before it was computed, slowly.
+- Excel for Mac: a row fitted to wrapped text holding a character outside ASCII (a dash, a curly
+  quote, an accent) is as high as Excel fits it. Such text was measured narrower than Excel
+  measures it for a row, so a line near its column's width could get a row a line too low
+  (capture `wrap_past_ascii`, 418 of 418 rows; Excel for Windows' rows, as many, were right).
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
   position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians
