@@ -140,10 +140,11 @@ an API change.
 | `sm-pictures` | the layer of pictures over the cells |
 | `sm-picture`, `sm-placeholder` | a picture's box: an `<img>`, or a `<div>` around a cropped, turned or flipped picture's frame (`sm-frame`) and image (`sm-image`); a box with `sm-placeholder` stands for a picture the page cannot draw |
 | `sm-shape` | a shape's box, around its inline SVG |
-| `sm-draw` | the SVG that draws a shape, a form control, a slicer or a timeline |
+| `sm-draw` | the SVG that draws a shape, a form control, a slicer, a timeline or a chart |
 | `sm-shade`, `sm-glow`, `sm-reflection` | a shape's shadow, glow and reflection, each an SVG beside its drawing |
 | `sm-control` | a form control's box |
 | `sm-slicer`, `sm-timeline` | a slicer's or a timeline's box |
+| `sm-chart` | a chart's box, around its inline SVG |
 | `sm-sparklines` | the SVG of the sheet's sparklines, under the drawn objects |
 | `sm-notes` | the layer of notes and threaded comments, over the pictures |
 | `sm-mark` | a note's or a thread's mark in its cell's corner |
@@ -179,6 +180,16 @@ pictures, each as inline SVG in its box (`sm-shape`, `sm-control`, `sm-slicer`, 
 a shape's outline, fill, line, text, shadow, glow and reflection, a control in the state Excel
 shows on opening, a slicer's buttons and a timeline's period blocks in their style. Sparklines
 are one SVG under the drawn objects (`sm-sparklines`).
+
+Charts of nine kinds (column, bar, line, pie, scatter, area, doughnut, radar and stock) are drawn,
+with Excel's automatic layout or as placed by hand, over categories or on a date axis, in the same layer and z-order, as inline SVG in their box (`sm-chart`): the chart and plot areas,
+the scales Excel works out, gridlines, axes and their labels, bars, lines, markers, slices, the
+title, the legend and data labels, in the looks the file states or Excel's own. Each line of a
+chart's text is drawn in the face the fitting rule chooses and fitted to Excel's width
+(`textLength`), whatever the face. A chart of another kind, or with a feature whose layout was not
+measured (secondary axes, trendlines, a plot area placed by offsets, among others), is not drawn and
+is reported with its reason (`drawing.chart`); other outputs draw no chart and report the count
+(`chart`).
 
 Notes and threaded comments are drawn when the sheet is laid out with them
 (`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its

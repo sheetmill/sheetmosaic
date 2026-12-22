@@ -62,6 +62,7 @@ from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
 from sheetmosaic._platform import PlatformLike, font_face, regional
 from sheetmosaic._platform import resolve as resolve_platform
+from sheetmosaic._read_charts import read_charts
 from sheetmosaic._read_comments import read_comments
 from sheetmosaic._read_conditional import read_conditional
 from sheetmosaic._read_controls import read_controls
@@ -540,6 +541,17 @@ class Book:
                 slicers, timelines = (
                     read_slicers(self._book, source, notes, self._context) if shown else ((), ())
                 )
+                charts = (
+                    read_charts(source, order, lambda other: self._data_sheet(source, other),
+                                self._shapes_theme, self._platform.name,
+                                self._number_format, self._date1904)
+                    if shown
+                    else ()
+                )  # fmt: skip
+                for chart in charts:
+                    if chart.reason is not None and not chart._hidden:
+                        notes.add("drawing.chart", "omitted", "not_implemented",
+                                  detail=chart.reason)  # fmt: skip
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
@@ -589,6 +601,7 @@ class Book:
             autofilters=autofilters,
             tables=tables,
             conditional_formats=conditional,
+            charts=charts,
             pictures=pictures,
             shapes=shapes,
             controls=controls,
@@ -1192,6 +1205,15 @@ class Book:
             if font_aspect.color_key(cell_format.font) == self._normal_key:
                 self._normal_color[id(found[0])] = found[0]
         return found
+
+    def _number_format(self, index: int) -> str:
+        """The number format of a cell style as Excel on this platform shows it."""
+        assert self._book is not None
+        formats = self._book.styles.cell_formats
+        found = formats[index] if 0 <= index < len(formats) else xlio.CellFormat()
+        if found.number_format is not None:
+            return found.number_format
+        return _builtin_format(found.number_format_id, self._platform, self._regional)
 
     def _style_font(self, index: int) -> Font | None:
         """The font of a row's or column's style; ``None`` for an index past the cell formats.

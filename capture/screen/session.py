@@ -311,6 +311,20 @@ class ExcelSession:
                 pairs.append((key, value))
         return pairs
 
+    def read_chart(self, sheet: str, series: int, points: int) -> list[tuple[str, str]]:
+        """(part, numbers) for ``sheet``'s first chart: its boxes, axes' scales and points.
+
+        Each part's numbers are joined by commas as Excel returns them; a part Excel has not
+        (a chart without a title, say) is ``ERR`` and the message.
+        """
+        text = self.ask("chart", self.name, sheet, str(series), str(points))
+        pairs = []
+        for record in text.split(RS):
+            if record:
+                key, value = [*record.split(US), ""][:2]
+                pairs.append((key, value))
+        return pairs
+
     def read_cells(self, cells: list[str]) -> list[tuple[str, str, str]]:
         """(cell, property, value) for every cell: display format, own format, borders, geometry.
 

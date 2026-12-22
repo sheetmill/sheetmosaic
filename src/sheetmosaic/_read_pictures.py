@@ -40,7 +40,8 @@ def read_drawing(
     lacks reads as no image. A shape's theme style and scheme colors are resolved through
     ``theme`` (``_shape_theme.styled``). A form control's entry in the drawing part (a hidden
     shape linked to its VML shape, ``a14:compatExt``) is not a shape: the third part gives its
-    place in the z-order by its VML shape's number.
+    place in the z-order by its VML shape's number; a chart's frame outside a group takes its
+    place under a negative key (``chart_order``).
     """
     drawing = source.drawing
     if drawing is None:
@@ -82,10 +83,22 @@ def read_drawing(
             controls.setdefault(number, order)
         elif item.kind in ("shape", "connector") and not _placeholder(item):
             shapes.append(_shape(item, order, groups, group_hidden, theme))
+        elif item.kind == "chart" and not groups:
+            controls.setdefault(_chart_key(item), order)
         else:
             continue
         order += 1
     return tuple(pictures), tuple(shapes), controls
+
+
+def _chart_key(item: xlio.DrawingObject) -> int:
+    """A chart frame's key among the orders ``read_drawing`` gives (below every control's)."""
+    return -(1 << 40) - (item.id if item.id is not None and item.id >= 0 else 0)
+
+
+def chart_order(frame: xlio.DrawingObject | None, order: dict[int, int]) -> int | None:
+    """A chart frame's place among the drawing's objects, from ``read_drawing``'s third part."""
+    return None if frame is None else order.get(_chart_key(frame))
 
 
 Box = tuple[float, float, float, float]

@@ -80,6 +80,13 @@ ELSEWHERE = {
     "shape.outside": "only with a shape past the range; tests/test_shapes.py",
     "shape.cut": "only with a shape reaching past the range; tests/test_shapes.py",
     "sparkline": "only with a sparkline whose data reads; tests/test_sparklines.py",
+    "chart": "only on a sheet with a chart; tests/test_charts.py",
+    "drawing.chart": "only on a sheet with a chart not drawn; tests/test_charts.py",
+    "chart.outside": "only on a sheet with a chart past the range; tests/test_charts.py",
+    "chart.cut": "only on a sheet with a chart past the range; tests/test_charts.py",
+    "chart.labels": "only with a chart's labels skipped; tests/test_charts.py",
+    "chart.scale": "only with a chart's bound fixed at one end; tests/test_charts.py",
+    "chart.look": "only with a chart drawn in Excel's own markers; tests/test_charts.py",
     "sparkline.data": "only with a sparkline whose data cannot be read; tests/test_sparklines.py",
 }
 

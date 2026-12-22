@@ -833,14 +833,14 @@ a cached value (as openpyxl writes it) has no `t`. The same file confirms Excel 
 Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1 to §4.7); read from
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
-`wrap_band`, `wrap_steps`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
+`wrap_band`, `wrap_steps`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
-(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `filters` and `filters_more`
+(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
 §4.14 and §4.18 that say so. What still waits for the screen: the baselines of angled text, which
@@ -872,13 +872,14 @@ with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
 measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
-fits it. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
+fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
 `windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`, `windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and `windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
 (§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
-on the Mac (§3.2).
+on the Mac (§3.2). `windows/charts`: the charts of `charts`, laid out as on the Mac
+(§4.27).
 
 ### 4.10 Hyperlinks
 
@@ -1318,7 +1319,14 @@ indents. xlformat counts the bonus from a step on; the rows count it only past o
 and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows 112 and 140 px: 168 of 168
 rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the rule holds too
 (`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetmosaic's, the
-column laid out by Courier's digit, 8 px on Windows). An italic cell and a rich-text cell, which fits the
+column laid out by Courier's digit, 8 px on Windows). A line's advances are whole points on the Mac
+for every character: autofit itself sums a text holding a character outside ASCII unrounded, and
+the rows do not, whether whole points sum to more or to less (`wrap_past_ascii`, 642 rows of
+texts ending in an en dash, an ellipsis or a curly apostrophe, of the same texts in ASCII and of
+accented letters, in Carlito, Times New Roman, Calibri and Arial: 642 as sheetmosaic's on each
+platform). xlformat's `wrap_lines` measures such a line by autofit's sum, so sheetmosaic measures
+it itself (`_fit_lines` in `_excel.py`). Letters xlformat has no advance for (Cyrillic, Greek) are
+estimated. An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 
@@ -2031,9 +2039,12 @@ their whole range, all of its areas together, in `_cf_scale.statistic_marks`: `t
 numbers at or past the Nth largest (smallest with `bottom`), ties in, N with `percent` the
 percentage of the numbers' count rounded down and at least 1; `aboveAverage` the numbers past the
 mean (at it too with `equal_average`), or `std_dev` population standard deviations past it;
-`duplicateValues` and `uniqueValues` the cells whose count of their kind over the range, by
-xlrecalc's duplicate rule (`xlrecalc.equal`, asked of the cell itself) and themselves included, is
-more than one or exactly one, blanks neither (`cf_rules`, both platforms, all 114 cells).
+`duplicateValues` and `uniqueValues` the cells whose count of their kind over the range
+(`xlrecalc.duplicate_counts`, themselves included) is more than one or at most one, blanks neither,
+and empty text counting the blanks beside it as its kind (`cf_rules`, both platforms, all 114 cells;
+xlrecalc's `cf_duplicate_ranges`, both platforms). The count takes time linear in the cells; a range
+whose wildcard texts would make more than `_cf_scale.DUPLICATE_MATCHES` matches against its other texts (a
+million) is held back with the rule's notice.
 
 Excel reads a sheet's conditional formatting extension only under its URI exactly as Excel writes it
 (another case, or no braces, and its rules are not read), as xlio reads it; and it joins a base rule
@@ -2613,6 +2624,243 @@ on a block, a fill on a label, and the period labels' fonts (the labels themselv
 drawn, `timeline.parts`); a slicer style's hovered buttons (never shown on opening), and in
 either kind underlines, strikethrough, sizes and fills other than solid (`slicer.style`,
 `timeline.style`).
+
+### 4.27 Charts
+
+xlio reads each chart the drawing shows (`Sheet.charts` of `Chart`; `_read_charts`): its kind,
+its series' data and its categories, and the reason it is not drawn, if any. Excel plots a
+series' cells, so its values and names come from the cells its references name (on any
+worksheet of the book) and from the series' cache only where the reference cannot be read; the
+category labels come from the cache, which holds them as Excel formatted them, else from the
+cells, a number written in the axis's own number format, else its cell's; so is a series' name. X values of text are plotted at 1, 2, 3 and so on. Of an `mc:AlternateContent` frame Excel
+shows the first branch, so a `Fallback`'s chart is left out.
+
+Drawn: column, bar, line, pie, scatter, area, doughnut, radar and stock charts of one chart
+group, with Excel's automatic layout. Not drawn, and reported with its reason (`drawing.chart`):
+another kind (bubble, surface, the 3-D kinds, a pie of a pie) or several chart
+groups, Excel 2016's newer kinds, a pivot chart, a plot area placed by offsets (manual layout's
+`factor` mode) or a radar chart's placed by hand, a data label placed by hand, a legend in a corner, secondary axes, a date axis of a bar
+chart, with bounds of its own or over cells that are not all dates, a
+logarithmic or reversed axis, an axis crossing elsewhere than at zero, axis labels
+set low or high, a data table, drop lines, high-low lines and up-down bars but on a stock chart,
+trendlines, error bars, multi-level categories, data labels other than values, and data labels
+on a pie, an area, doughnut, radar or stock chart. A chart
+in a group is not drawn either. The `excel` layout places each drawn chart in z-order with the
+pictures, shapes, controls, slicers and timelines (`RenderedSheet.charts` of `ChartDraw`, in
+`RenderedSheet.objects`) and resolves it (`_chart_draw.resolve`); other outputs draw none and
+report the count (`chart`).
+
+The layout (`_chart_layout`) follows Excel's own numbers for its charts, read from its object
+model: the suite `charts` (`capture/charts.py`, 721 charts in `tests/captures/charts/`, read on
+Windows by the capture job and on the Mac by its scripting) holds every box within half a point
+and every scale exactly but for charts whose long category labels Excel turns or cuts (`turned_*`
+and `ellipsis_*`: 18 on Windows, ten of them on the Mac), one radar chart's scale, one radar
+chart's web (its category axis deleted), the scale of one plot placed by hand and of one stock
+chart, and charts over dates that are reported
+(`tests/test_suite_charts.py`). The chart area is the frame less 4 points a side. Each element's heights and gaps are
+multiples of its own font through its face's ascent `A` and descent `D` (xlformat's drawing
+metrics, without the line gap; `H = A + D`) or its line pitch (with the line gap):
+
+- the title: its text kerned from 12 points, plus 6, wide; the line pitch plus 3 high; 2 points
+  from the top, centered; a title over the plot area takes no room (openpyxl writes its titles
+  without `c:overlay`, which Excel reads as over the plot: `writers_titled_*`, both platforms);
+- the legend: each entry its text, not kerned, plus `0.9 H`, or plus 24 where the key is a line
+  (a line chart, or a scatter chart whose series draw lines; one of markers alone takes `0.9 H`);
+  at the bottom or top, 1.2 times the entries' sum wide and `0.99 H + 6` high, 2 points from the
+  edge (under the title by 6); at a side, the widest entry plus 6 wide and a row `0.99 H + 6`
+  each, 2 points from the edge, centered in the height under the title (in the whole height
+  beside a title over the plot area); a legend over the plot
+  area takes no room; its entries `H` high, 3 points under their row's top, at a side 1.5 points
+  in, at the bottom or top spaced by equal gaps before, between and after them, each by its own
+  width, while every entry Excel reports is as wide as the widest (Georgia's figures differ in
+  width: `fonts_22`); every captured entry within half a point;
+- axis titles: each kerned as the chart's title, its box the text plus 6 long and the line pitch
+  plus 3 deep (a line more for each line wrapped), at the 7-point margin of the side it is on,
+  the plot 6 points past it; a turned title is centered on the plot's height and starts no higher
+  than the plot's top, and one longer than 0.8 of the chart area's height (estimated: Excel kept
+  one of 0.76 on one line and wrapped three of 0.83 to 0.95) is wrapped at spaces, a title near
+  that length reported (`chart.labels`); a title under the plot is centered on its width
+  (`axis_titles` in `charts`);
+- axis labels: a value label's right edge at the plot's left less the gap (half of `D + 5/3 A`),
+  centered on its gridline, in every face measured (Aptos Narrow 9: the ink ends 0.44 to 0.68
+  points inside it, a side bearing); a line of labels under the plot on a baseline `5/3 A` under
+  it, so that its descent ends at the band's edge (Aptos Narrow, Arial, Cambria, Georgia, Tahoma
+  and Verdana at 8 to 14 points: a median of 0.19 points, all within 0.82). Both measured in
+  Excel for Windows' window pictures of `charts` at 96 dpi, a pixel 0.75 points
+  (`tests/captures/windows/chart_ink.tsv`, by `capture/chart_ink.py`; `tests/test_chart_ink.py`);
+- the plot area: 7 points from the edges, 11 under a title or beside a legend (or 5 plus half the
+  value labels' `H` if more); the value labels' width plus half of `D + 5/3 A`, less 4.5; the
+  category labels' band `D + 5/3 A`, less 4.5; a pie a square centered in the room left;
+- category labels: at the smallest spacing at which they fit, level if the widest fits, wrapped
+  at spaces if every word fits (a line `H` each), else turned 45 degrees if the slot is at least
+  `H` times the square root of 2, else 90; at 45 degrees the plot's left edge moves to `w1 / sqrt
+  2 - slot / 2 + 7 - 12.55 / n` (`w1` the first label's width, `n` the categories). Skipped labels
+  are drawn as Excel's spacing says, the plot 3 points narrower where they are level or at 45
+  degrees (fitted: five charts of `charts`, 3.1 to 3.4 points on Windows and 2.7 to 3.4 on the
+  Mac; none at 90), and reported
+  (`chart.labels`), as are turned labels whose band would pass 89.2 points: between 89.2 and
+  118.9 Excel was not seen to choose (the chart is drawn with its plot placed approximately),
+  and past it Excel cuts each label at a word and adds an ellipsis (Excel for Windows' windows of
+  `turned_*` and `ellipsis_*`), at a length not yet found: it grows with the chart's height, but
+  a length fitted on the twelve `ellipsis_*` charts from their height and font size missed four of
+  the five `turned_*` charts Excel cuts, held out; and its 45-degree left edge measures the first
+  label without the ellipsis. Such charts are drawn with the band of the widest word. On the Mac
+  eight of the 18 charts have their labels wrapped instead (`turned_0`, `turned_4`, `turned_6` and
+  `ellipsis_1` to `ellipsis_5`), their plots within half a point of sheetmosaic's; nine are as on
+  Windows; and `ellipsis_0` (200 points high) has a band of 23 points where sheetmosaic wraps the
+  labels into 89, 0.586 of the room for the plot and its labels. Wrapped or turned labels, dates
+  among them, that take more than 0.49 of that room are reported (`chart.labels`): of the
+  568 charts of `charts` with such labels, counted on each platform, six of the eight past it are 14
+  to 150 points off, and of the 560 others every one that is off is reported for a reason of its
+  own;
+
+Date axes (`_chart_dates`; column, line, area and stock charts; suite `charts`, `dates_*`,
+`dates_axis_*`, `dates_more_*` and `dates_held_*`). Excel works an automatic axis's type
+(`c:auto`, or no such element, as openpyxl writes) out from its cells, whether the file writes a
+`dateAx` or a `catAx`: numbers in a format that shows a date make a date axis, any text among them
+or another format a text axis. The suite `charts` shows it on both platforms: nine charts as
+openpyxl writes them over dates (`dates_held_openpyxl_*`: `catAx`, no `c:auto`), whose category
+axis Excel gives a first and a last date and a base unit; the same chart with `c:auto` taken out
+(`dates_held_unstated_text`) or set to 1 (`dates_axis_text_daily`), dates again; and with it set to
+0 (`dates_axis_text_forced_daily`), no dates. The axis has a slot for
+every base unit from its first date to its last, whether or not a date falls in it; each point
+stands in its date's slot, and lines and areas join their points by date. The base unit is the
+file's `baseTimeUnit`, else what the smallest gap between two dates gives: a year from 365 days, a
+month from 28, else a day. An axis of months runs from the first day of a month, one of years from
+a 1 January. Its labels stand every major unit from its first date; months over an axis of days
+keep the first date's day or, where they are shorter, their last. The major unit is the file's
+(`majorUnit`, `majorTimeUnit`), else the first of 1, 2, 7 and 14 days, 1 to 12 months and any
+number of years whose labels, set upright, fit the plot's width before they move its edges, each
+taking `1.2 H`, a last part of a step counting as a label. Over an axis of days, 7 and 14 days are
+taken only where a month of 31 days holds two labels level, `2 x 1.2` times the widest word of the
+labels, and 2 months or more only where a year does. A unit near those limits, three months
+and more over an axis of days, and years where 12 months do not fit, are reported (`chart.scale`).
+
+Date labels take 1.2 times the room a text axis's take, each its even share of the plot's width:
+level where the first label's width fits so, wrapped where its widest word does, else at 45
+degrees where `1.2 H` times the square root of 2 fits, else at 90. The level rule is held out in
+xlformat's captures ([its CAPTURING.md](https://github.com/sheetmill/xlformat/blob/95237b05b2634adfbbe0e3c930ea3ed5bc0b1121/CAPTURING.md) section 2 item 164: `m/d/yyyy`, `mm/dd` and `dddd`, eight
+faces at 8 to 20 points, none of them fitted here): it decides 144 of 144 date axes as Excel for
+Mac does and 136 of 138 as Excel for Windows does; with the widest label in the first one's place
+the weekday names fall from 48 of 48 to 33, and from 45 of 45 to 30. The two Windows misses are
+unexplained: 1.2 times the first label is 0.995 and 0.996 of its slot (`m/d/yyyy` in Arial 10,
+seven labels; `mm/dd` in Courier New 12, five), and Excel turns them. Between the categories'
+slots (`crossBetween` `between`) only labels at 45 degrees move an edge: the left one is at least
+`w1 / sqrt 2 - s / 2 + 7`, and the right one moves in by `H / sqrt 2 - s / 2` where that is more
+than nothing (`s` the plot's right edge plus 5, over the slots). With the categories at the plot's
+edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
+`w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
+by `H / sqrt 2` and by nothing. Turned labels deeper than 0.22 of the chart area's height, which
+Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, labels
+whose room is within 1 % of what 45 degrees takes, and those on more than 75 slots with up to 15 %
+more than it, are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
+whose date labels are not level.
+
+Gridlines and major tick marks (suite `chart_lines`: 72 small charts, a color a role, in Excel's
+windows at zoom 100 on both platforms, a third of them held out; every line seen within 0.38 points,
+half a pixel on Windows, whose Excel draws a line in the pixel its place falls in: rounded down to
+a pixel, every line's place is Excel's pixel; the test names the charts left out). A
+category axis has a major line at the start of every slot, whichever labels are skipped, or of
+every `tickMarkSkip`-th; with the categories at the plot's edges, at the categories themselves. A
+date axis has them at its major units. The axis's end has one only where a step falls on it. Minor
+lines stand halfway between a category axis's major ones, none where that is a slot's edge (an
+even `tickMarkSkip`), at a date axis's minor unit (its base unit where the file states none), and at
+a value axis's minor unit (a fifth of its unit). Major tick marks, where the file has them, are
+2.25 points long, at the major lines' places. Reported (`chart.look`): a radar chart's minor
+gridlines and tick marks and every axis's minor tick marks, which are not drawn; minor lines with
+an odd `tickMarkSkip` past 1, whose place was fitted; and columns, bars and stock charts whose
+categories Excel puts at the plot's edges (`midCat`), drawn between them.
+
+A label linked to its source is written in its cell's number format; number format 14, the
+system's short date, is the platform's en-US one (`m/d/yyyy` on Windows, `m/d/yy` on the Mac).
+Excel takes the short date from the regional settings of the system it runs on; sheetmosaic reads
+no such setting.
+
+The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
+plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
+highest plus 5 % of the distance from there; data crossing zero take 5 % of the range past each
+end, negative data the mirror image; 100 % stacked data no headroom. The unit is the smallest 1,
+2 or 5 times a power of ten for which the unrounded span is at most `N` units, the ends then
+rounded outward: `N` is the plot's height before its axis labels over the value labels' `H`,
+less 2, at most 10; on a horizontal axis its width over 1.25 times the top value's digits (at
+least 6) in digit widths. Labels in General are written nine characters wide on every axis,
+its format its own or linked to its source (`xlformat.format_value(..., width=9)`, xlformat's
+captures of chart axes, both platforms; Excel for Windows' windows of `horizontal_*` show
+`5E+09` and `5E+10`). The room the plot leaves a horizontal value axis's labels, and the count
+of its units, are those of its labels written eleven characters wide, its format its own or
+linked to its source: the plot leaves half of `5000000000` past its right edge where `5E+09` is
+drawn, half of `50000000000` for `5E+10`, and half of `6E+11` for 6 times 10^11 (`horizontal_*`
+and `scales_bar_large`: eleven charts of values from 10^-9 to 10^13, every plot within half a
+point). A bound or unit the file fixes is taken; a bound fixed
+with the other automatic is reported (`chart.scale`).
+
+Bars take the group's gap width and overlap (a stacked group's series in one bar where the
+overlap is 100); stacks add each sign apart, 100 % stacks over the values' absolute sum. Lines
+and markers stand at their categories' middles (at the plot's edges with `crossBetween`
+`midCat`), scatter points at their values, a pie's slices clockwise from its first slice's angle.
+A data label is centered at its point's place: 3 points inside or past a bar's end or base, 5.5
+right of a line's or scatter's point; it is the text plus 6 wide and the line pitch plus 3 high,
+in the font of the series' own labels where they have one; a centered label stays centered on a
+segment shorter than itself (`stacked_*_labeled`).
+Labels on stacks of both signs are reported (`chart.labels`).
+
+Manual layout (`manualLayout`; suite `charts`, `manual_*`: 76 charts of seven kinds in several
+sizes and fonts, every box of those drawn within half a point on both platforms). An element
+placed at an edge sits at its fractions of the frame, `(x W - 4, y H - 4)` in the chart area (`W`
+and `H` the frame), its size `w W` by `h H` or to its right and bottom edges (`edge` widths), or
+its automatic size where the file gives none; a title or legend placed by offsets sits `x W` and
+`y H` from its automatic place. Nothing else moves: a title or legend placed by hand leaves the
+plot where it would be with that element in its automatic place, and a plot placed by hand
+leaves the title and legend in theirs. A plot's box is its inside box (`layoutTarget` `inner`)
+or the box round its axis labels (`outer`); between the two Excel keeps the labels' room: the
+side labels' widest plus their gap plus 1.5 on the left, half the top value label's line on top
+(but on a bar chart), the band under the plot plus 1.5 at the bottom, and on the right half the
+last label plus 6 on a bar chart (its last value label), a scatter chart (its last X label) or
+one whose categories sit at the plot's edges; an inside box whose labels' room would pass the
+frame's left edge moves right (`manual_42`; not seen on a bar chart, whose category labels' room
+by hand is narrower: `manual_32`). The value scales are counted from the outer box: its height,
+and its width short of the right-hand room. A pie or doughnut is a square centered in its box.
+A legend placed by hand has its entries placed as not measured (`chart.look`). A plot placed by
+offsets keeps the file's size but sits from a base that eleven charts do not settle, so it is
+not drawn; one unit differs (`manual_17`: 20 where the outer box gives 10, the 23 others alike).
+
+Area, doughnut, radar and stock charts take the five kinds' rules for the title, the legend
+(area, stock and a filled radar keyed by boxes, other radars by lines), the room they leave and
+the fonts (suite `charts`, `area_*`, `doughnut_*`, `radar_*` and `stock_*`, 52 charts: every
+box, scale and point within half a point on both platforms). An area or stock chart is laid out
+and scaled as a line chart of its data (stacked area as stacked lines; a stock chart over every
+series): an area's categories at the plot's edges (`crossBetween` `midCat`, which Excel writes
+for them), each series filled down to the axis or the stack below; a stock chart's high-low
+lines from each category's highest value to its lowest, its up-down bars from the first series
+to the last, as wide as columns of their gap (reported: their place is not in Excel's object
+model). A doughnut takes the pie's square, its hole `holeSize` of the radius (the schema's 10
+where the file has none), its rings the rest, the first series innermost. A radar chart takes
+the pie's room without the half value label over the plot; its web is that square inset by
+`m = D + 4/3 A - 5.25` of the category labels' font on every side, its spokes clockwise from
+the top, its scale from zero to the highest value with no headroom in at most
+`(R + 2H) / 1.25 H` units (at most 10, `H` of the value labels' font). Its labels are placed by
+rules fitted on Excel for Windows' windows of 15 radar charts (`radar_*`, `radar_text_*`; nine
+faces at 8 to 14 points; the ink a median of 0.43 points from the category labels' anchored
+edges and 0.63 from the value labels' right edges, side bearings included:
+`tests/captures/windows/chart_ink.tsv`) and still
+reported (`chart.labels`): held out on Windows they come as close (`radar_held_*`, twelve
+charts: medians 0.39 and 0.51), but Excel for Mac's windows are not captured, and the ink, side
+bearings included, does not show each label within half a point: each category label at a point
+4 points out along its spoke, starting there on the right, ending there on the left, centered on
+it vertically, or straight up or down centered on it with its box's edge there; the value labels
+right-aligned two digit widths left of the first spoke, centered on their rings. A scale over
+data all within its top sixth is reported (`chart.scale`).
+
+The look is what the file states for each part; where it states none, Excel's own for a chart it
+inserts: the theme's accents in order (then darker and lighter), text in text 1 at 65 %, data
+labels at 75 %, gridlines and the category axis in text 1 at 15 %, three-quarter-point lines,
+2.25-point series lines, the chart area white. A chart that states no text properties (openpyxl
+writes none) takes 10-point text, a bold title of 10 points where the file gives its text (openpyxl)
+and of 18 where Excel makes it of a series' name (XlsxWriter's pie), and text 1. Gradients and
+patterns drawn solid, Excel's own markers drawn by the series' index and text in a face xlformat
+does not measure (measured as Calibri) are reported (`chart.look`), as is a chart style other
+than the colorful ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette
+is not measured, and the accents are drawn. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
 
 ## 5. Reading
 
@@ -3294,7 +3542,11 @@ points.
   M4 Pro): 13.4 MB of HTML, 134 bytes per cell, 0.56 MB gzipped, each run carrying its
   horizontal scale and the page the bundled face's Latin slices its text uses. The same grid with
   every cell using a drawn feature (borders, pattern fills, runs, angled text, links, outlines) is
-  31.3 MB, 313 bytes per cell (`bench/README.md` gives the commands). A sheet pays only for the features it
+  31.4 MB, 314 bytes per cell (`bench/README.md` gives the commands). Best of three, each in a fresh
+  process, on a quiet machine: the plain grid read in 0.49 s, laid out in 2.05 s and rendered in
+  0.41 s, peaking at 290 MiB; the one with every feature 0.92 s, 3.58 s and 0.87 s, at 395 MiB.
+  sheetmosaic 0.12.2, measured alternating with it, wrote pages of 11.2 and 32.2 MB, took 0.32 and
+  0.70 s to render and 2.01 and 4.25 s to lay out. A sheet pays only for the features it
   uses: the passes and the HTML layers skip what is absent, and fonts, heights and line
   metrics are looked up by the identity of the style's font, which every cell of a style
   shares. A clip span on every run and a `calc()` baseline would take 19.8 MB (198 bytes per

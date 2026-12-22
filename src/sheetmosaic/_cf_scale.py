@@ -18,6 +18,8 @@ import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
+import xlrecalc
+
 from sheetmosaic._conditional_model import Cfvo, ColorScale, DataBar, DataBarDraw
 
 STOPS = ("min", "max", "num", "percent", "percentile", "formula")
@@ -212,32 +214,39 @@ def icon_index(value: float, at: list[float], gte: list[bool], reverse: bool) ->
     return len(at) - 1 - index if reverse else index
 
 
+# The most wildcard matches a duplicate rule makes: distinct patterns times distinct texts (about
+# a second's work); past it the rule's cells are held back with a notice.
+DUPLICATE_MATCHES = 1_000_000
+
+
 def statistic_marks(
     rule: Any, cells: dict[tuple[int, int], Any], platform: str
-) -> set[tuple[int, int]]:
+) -> set[tuple[int, int]] | None:
     """The cells a statistics rule marks among ``cells``, its whole range (capture ``cf_rules``).
 
     ``top10``: the numbers at or past the Nth largest (smallest with ``bottom``), ties in, N a
     percentage of the count of numbers rounded down and at least 1 with ``percent``.
     ``aboveAverage``: the numbers past the numbers' mean (at it too with ``equal_average``), or
     ``std_dev`` population standard deviations past it. ``duplicateValues`` and
-    ``uniqueValues``: the cells whose count of their kind over the range, by xlrecalc's duplicate
-    rule and themselves included, is more than one, or exactly one; blanks are neither.
+    ``uniqueValues``: the cells whose count of their kind over the range
+    (``xlrecalc.duplicate_counts``, themselves included) is more than one, or at most one; a
+    blank counts 0 and is neither, and empty text counts the blanks beside it (capture
+    ``cf_duplicate_ranges`` in xlrecalc, both platforms). ``None`` where the range holds more
+    wildcard texts against other texts than ``DUPLICATE_MATCHES`` allows.
     """
-    import xlrecalc
-
     if rule.type in ("duplicateValues", "uniqueValues"):
-        filled = {p: v for p, v in cells.items() if v is not None and v != ""}
-        values = list(filled.values())
-        marks = set()
-        for position, value in filled.items():
-            count = sum(
-                xlrecalc.equal(value, other, rule="duplicates", platform=platform)
-                for other in values
+        try:
+            counts = xlrecalc.duplicate_counts(
+                cells.values(), platform=platform, limit=DUPLICATE_MATCHES
             )
-            if (count > 1) == (rule.type == "duplicateValues"):
-                marks.add(position)
-        return marks
+        except xlrecalc.LimitError:
+            return None
+        duplicate = rule.type == "duplicateValues"
+        return {
+            position
+            for position, count in zip(cells, counts, strict=True)
+            if count and (count > 1) == duplicate
+        }
     numeric = {p: n[0] for p, v in cells.items() if (n := numbers([v]))}
     found = list(numeric.values())
     if not found:

@@ -22,6 +22,7 @@ from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS
 from sheetmosaic._view_model import SheetView
 
 if TYPE_CHECKING:
+    from sheetmosaic._chart_model import Chart
     from sheetmosaic._comment_model import Comment, NotesOption, ThreadedComment
     from sheetmosaic._conditional_model import ConditionalRule
     from sheetmosaic._control_model import Control
@@ -411,6 +412,8 @@ class Sheet:
     """The sheet's tables that touch ``ref``, in file order (§4.20)."""
     conditional_formats: tuple[ConditionalRule, ...] = ()
     """The conditional formatting rules whose ranges touch ``ref``, by priority (§4.21)."""
+    charts: tuple[Chart, ...] = ()
+    """The sheet's charts in z-order, each with the kind drawn or why it is not (§4.27)."""
     pictures: tuple[Picture, ...] = ()
     """The sheet's pictures in z-order (§4.22). :func:`~sheetmosaic.read` reads their images with
     the sheet; a sheet from an open :class:`~sheetmosaic.Book` leaves them to

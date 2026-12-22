@@ -91,7 +91,7 @@ def test_wrapped_lines_break_where_the_words_end_not_their_spaces():
 @pytest.mark.parametrize(
     ("body", "reason"),
     [
-        (_body(_p(_run('AVATAR', 1400, 'Courier New', ' kern=\"1200\"'))), "kerning"),
+        (_body(_p(_run('AVATAR', 1400, 'Courier New', ' kern=\"1200\" i=\"1\"'))), "kerning"),
         (_body(_p(_run("SPACED"),
                   properties='<a:pPr><a:lnSpc><a:spcPct val="150000"/></a:lnSpc></a:pPr>')),
          "spacing"),

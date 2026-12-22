@@ -68,6 +68,7 @@ one is reported by the outputs that leave it out or approximate it.
 | `control` | form controls | sheet |
 | `slicer` | slicers | sheet |
 | `timeline` | timelines | sheet |
+| `chart` | charts | sheet |
 | `sparkline` | sparklines | sheet |
 | `comment` | notes | cells |
 | `comment.threaded` | threaded comments | cells |
@@ -96,7 +97,7 @@ The reader reports these, whatever the output.
 | `slicer.unread` | slicers whose cache, field or frame could not be read | sheet |
 | `timeline.unread` | timelines whose cache or frame could not be read | sheet |
 | `drawing.picture` | pictures in groups without a frame of their own | sheet |
-| `drawing.chart` | charts | sheet |
+| `drawing.chart` | charts of a kind or with a feature not drawn | sheet |
 | `drawing.shape` | shapes that cannot be drawn | sheet |
 | `drawing.other` | other drawn objects | sheet |
 | `drawing.ole` | embedded objects | sheet |
@@ -133,6 +134,11 @@ The layout reports these, in every output.
 | `shape.text` | shapes' text placed by approximate measurements | sheet |
 | `control.outside` | form controls anchored outside the range laid out | sheet |
 | `control.cut` | form controls reaching past the range laid out | sheet |
+| `chart.outside` | charts anchored outside the range laid out | sheet |
+| `chart.cut` | charts reaching past the range laid out | sheet |
+| `chart.labels` | chart labels Excel sets in ways not measured | sheet |
+| `chart.scale` | chart scales Excel sets in ways not measured | sheet |
+| `chart.look` | parts of charts' looks drawn approximately | sheet |
 | `slicer.outside` | slicers anchored outside the range laid out | sheet |
 | `slicer.cut` | slicers reaching past the range laid out | sheet |
 | `slicer.style` | parts of slicers' custom styles not drawn | sheet |

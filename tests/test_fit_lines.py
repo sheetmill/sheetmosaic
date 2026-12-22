@@ -2,7 +2,9 @@
 
 ``_fit_lines`` asks xlformat's ``autofit_width`` only for lines near the budget; the bounds it
 answers the others from must never change a line. Its count is compared with a wrap that asks
-xlformat for every line, over texts, faces, sizes, widths and both platforms.
+xlformat for every line, over texts, faces, sizes, widths and both platforms. On the Mac a row
+measures a line in whole points whatever its characters (captured, ``wrap_past_ascii``), so there
+the comparison asks for the line in ASCII letters as wide.
 """
 
 import random
@@ -32,6 +34,13 @@ def _reference(text, budget, font, normal, platform):
 
     def width(a, b):
         line = text[a:b]
+        if platform.name == "mac":  # as wide, letter by letter, in whole points
+            plain = line.translate(str.maketrans("éñú", "enu"))
+            assert plain.isascii()
+            assert xlformat.text_width(plain, font, platform=platform) == xlformat.text_width(
+                line, font, platform=platform
+            )
+            line = plain
         found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
         counted = round((xlformat.text_width(line, font, platform=platform) + lean) / unit)
         if counted >= 3 * period and counted % period == 0:

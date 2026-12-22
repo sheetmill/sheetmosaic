@@ -1302,6 +1302,7 @@ rich = [
 capture = [
     { name = "openpyxl" },
     { name = "pdfminer-six" },
+    { name = "xlcraft" },
 ]
 dev = [
     { name = "markdown-it-py", extra = ["linkify"] },
@@ -1311,6 +1312,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "rich" },
     { name = "ruff" },
+    { name = "xlcraft" },
     { name = "xlsxwriter" },
 ]
 docs = [
@@ -1330,9 +1332,9 @@ fonts = [
 [package.metadata]
 requires-dist = [
     { name = "rich", marker = "extra == 'rich'", specifier = ">=13" },
-    { name = "xlformat", specifier = ">=0.17,<1" },
-    { name = "xlio", specifier = "==0.11.*" },
-    { name = "xlrecalc", specifier = ">=0.19,<1" },
+    { name = "xlformat", directory = "../xlformat" },
+    { name = "xlio", editable = "../xlio" },
+    { name = "xlrecalc", editable = "../xlrecalc" },
 ]
 provides-extras = ["rich"]
 
@@ -1340,6 +1342,7 @@ provides-extras = ["rich"]
 capture = [
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pdfminer-six", specifier = ">=20250506" },
+    { name = "xlcraft", directory = "../xlcraft" },
 ]
 dev = [
     { name = "markdown-it-py", extras = ["linkify"], specifier = ">=3" },
@@ -1349,6 +1352,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.6" },
     { name = "rich", specifier = ">=13" },
     { name = "ruff", specifier = ">=0.8" },
+    { name = "xlcraft", directory = "../xlcraft" },
     { name = "xlsxwriter", specifier = ">=3" },
 ]
 docs = [
@@ -1615,34 +1619,109 @@ wheels = [
 ]
 
 [[package]]
+name = "xlcraft"
+source = { directory = "../xlcraft" }
+dependencies = [
+    { name = "xlformat" },
+    { name = "xlio" },
+    { name = "xlrecalc" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "xlformat", specifier = ">=0.16,<1" },
+    { name = "xlio", editable = "../xlio" },
+    { name = "xlrecalc", editable = "../xlrecalc" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pandas", specifier = ">=3.1" },
+    { name = "polars", specifier = ">=1.0" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
+]
+
+[[package]]
 name = "xlformat"
-version = "0.17.1"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/48/da/6ff352deafde6f14d8bbad5541a66b49a368f2ed40eb5426391af16e4b70/xlformat-0.17.1.tar.gz", hash = "sha256:9cb26cf9be18073e3cc1a0c33e73649b42b2b6b65cac4756b906fdc980c1d629", size = 26305091, upload-time = "2026-12-17T04:18:46.163Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/ae/e0/7796e2b4180dc87ab83aef18f4cce92788bf1ad82aa2971f6888188c3895/xlformat-0.17.1-py3-none-any.whl", hash = "sha256:427c91ec1b4485251356b079a990390e4e213ec482c270b6d556efc468e8eac5", size = 353611, upload-time = "2026-12-17T04:18:43.694Z" },
+source = { directory = "../xlformat" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+capture = [{ name = "pdfminer-six", specifier = ">=20250506" }]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]
 name = "xlio"
-version = "0.11.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/a3/26/ad24d71840f3813972cc16d3307d0783b2e600f69e508b7e96182fcb1ec7/xlio-0.11.0.tar.gz", hash = "sha256:0410758b0456f50f63068e6ece35b80b01fb0508c41e05597cbae7a4cf8bd783", size = 13153762, upload-time = "2026-12-19T16:47:50.533Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4d/dc/b0d72068c51e88d429d3195d92d65874b4754cf8464b2142bbd1bf3a5375/xlio-0.11.0-py3-none-any.whl", hash = "sha256:2a675a7cdfee29ffc61e159992e41857f46118fca37b827addb81b5bf7601fc4", size = 683247, upload-time = "2026-12-19T16:47:47.922Z" },
+source = { editable = "../xlio" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.9.0" },
+    { name = "ruff", specifier = ">=0.8" },
+    { name = "xlsxwriter", specifier = ">=3.3.1" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]
 name = "xlrecalc"
-version = "0.19.0"
-source = { registry = "https://pypi.org/simple" }
+source = { editable = "../xlrecalc" }
 dependencies = [
     { name = "xlformat" },
     { name = "xlio" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/65/9654423395a75b12d4e27f77220a2dc64cea125fc2473cfd894e0e69efc9/xlrecalc-0.19.0.tar.gz", hash = "sha256:893825e9030331d7eae86cc30ffee1f436a02bcab3612a2a7f83e22c943413c1", size = 7716683, upload-time = "2026-12-19T18:36:00.849Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/16/96/1eb27ba7bb53bdd335fd2431fa7eb55c97960fe1e14ac2333e062479409b/xlrecalc-0.19.0-py3-none-any.whl", hash = "sha256:a37bdc417a2b66daafcbd8f602be28381b10a6ea48ee316a5799dfc756762a8f", size = 527452, upload-time = "2026-12-19T18:35:59.132Z" },
+
+[package.metadata]
+requires-dist = [
+    { name = "xlformat", specifier = ">=0.15,<1" },
+    { name = "xlio", specifier = "==0.11.*" },
+]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "mypy", specifier = ">=1.13" },
+    { name = "openpyxl", specifier = ">=3.1" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-xdist", specifier = ">=3.6" },
+    { name = "ruff", specifier = ">=0.8" },
+]
+docs = [
+    { name = "furo", specifier = ">=2025.12.19" },
+    { name = "myst-parser", specifier = ">=5.1.0" },
+    { name = "sphinx", specifier = ">=9.0.4" },
+    { name = "sphinx-autodoc-typehints", specifier = ">=3.6.1" },
 ]
 
 [[package]]

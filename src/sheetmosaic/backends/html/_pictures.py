@@ -25,6 +25,7 @@ from collections.abc import Callable
 from html import escape
 from typing import TYPE_CHECKING, TextIO
 
+from sheetmosaic._chart_model import ChartDraw
 from sheetmosaic._control_model import ControlDraw
 from sheetmosaic._pass_pictures import DRAWN_TYPES, frame, kind
 from sheetmosaic._picture_model import Image, PictureDraw
@@ -83,6 +84,8 @@ def write(page: Page, out: TextIO, window: tuple[float, float] | None = None) ->
             mark = _control(draw, box, scale, page)
         elif isinstance(draw, SlicerDraw | TimelineDraw):
             mark = _slicer(draw, box, scale, _ids(page))
+        elif isinstance(draw, ChartDraw):
+            mark = _chart(draw, box, scale, page)
         else:
             mark = _shape(draw, box, scale, _ids(page))
         if mark:
@@ -356,6 +359,47 @@ def _slicer(draw: SlicerDraw | TimelineDraw, box: str, scale: float, ids: Callab
     return (
         f'<div class="{kind}" style="{box}"><svg class="sm-draw" overflow="hidden" '
         f'width="100%" height="100%"><defs>{"".join(defs)}</defs>{"".join(marks)}</svg></div>'
+    )
+
+
+def _chart(draw: ChartDraw, box: str, scale: float, page: Page) -> str:
+    """A chart's markup: an SVG of its parts, back to front, then its text (§4.27).
+
+    The layout resolved every part (in points from the box's corner) and placed each line of
+    text by its anchor and baseline. Each line is drawn in the face the fitting rule chooses for
+    its font (``Page.face``) and fitted to Excel's width with ``textLength`` whatever the face.
+    """
+    marks = []
+    for part in draw.parts:
+        if isinstance(part.fill, Paint):
+            marks.append(f'<path d="{_d(part.path, scale)}" {_paint("fill", part.fill)}/>')
+        if part.line is not None:
+            marks.append(_stroke(part.path, part.line, scale, None))
+    for line in draw.text:
+        font = line.font
+        face = page.face(font.name)
+        page.uses(face, font, line.text)
+        style = [f"font-family:{face.family}",
+                 f"font-size:{_px(font.size * scale)}px"]  # fmt: skip
+        if font.bold:
+            style.append("font-weight:bold")
+        if font.italic:
+            style.append("font-style:italic")
+        x, y = _px(line.x * scale), _px(line.y * scale)
+        turn = f' transform="rotate({-line.angle:g} {x} {y})"' if line.angle else ""
+        fit = (
+            f' textLength="{_px(line.width * scale)}" lengthAdjust="spacingAndGlyphs"'
+            if line.width > 0
+            else ""
+        )
+        marks.append(
+            f'<text x="{x}" y="{y}" text-anchor="{line.anchor}"{fit}{turn} '
+            f'style="{";".join(style)}" fill="#{font.color or "000000"}" xml:space="preserve">'
+            f"{escape(line.text)}</text>"
+        )
+    return (
+        f'<div class="sm-chart" style="{box}"><svg class="sm-draw" overflow="hidden" '
+        f'width="100%" height="100%">{"".join(marks)}</svg></div>'
     )
 
 

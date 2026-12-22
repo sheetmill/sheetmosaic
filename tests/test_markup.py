@@ -97,6 +97,8 @@ HTML_ATTRIBUTES = {
     "stop-color",
     "stroke-linecap",
     "stroke-linejoin",
+    # a chart's text, anchored at its start, middle or end
+    "text-anchor",
 }
 STYLE_PROPERTIES = {
     "width", "height", "left", "right", "top", "font", "color", "background", "border-color",
@@ -922,6 +924,44 @@ def smartart_color(tmp_path):
     return _smartart(tmp_path, edit)
 
 
+def _chart_book(tmp_path, title=None, name="North", category="Q1", face=None):
+    from openpyxl.chart import BarChart, Reference
+    from openpyxl.chart.text import RichText
+    from openpyxl.drawing.text import CharacterProperties, Font, Paragraph, ParagraphProperties
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for row in (["", name], [category, 4], ["Q2", 7]):
+        ws.append(row)
+    chart = BarChart()
+    chart.add_data(Reference(ws, min_col=2, min_row=1, max_row=3), titles_from_data=True)
+    chart.set_categories(Reference(ws, min_col=1, min_row=2, max_row=3))
+    chart.x_axis.delete = False
+    if title is not None:
+        chart.title = title
+    if face is not None:
+        props = CharacterProperties(latin=Font(typeface=face), sz=900)
+        chart.x_axis.txPr = RichText(p=[Paragraph(pPr=ParagraphProperties(defRPr=props))])
+    ws.add_chart(chart, "D2")
+    return save(wb, tmp_path / "chart.xlsx")
+
+
+def chart_title(tmp_path):
+    return _chart_book(tmp_path, title=PAYLOAD)
+
+
+def chart_series_name(tmp_path):
+    return _chart_book(tmp_path, name=PAYLOAD)
+
+
+def chart_category(tmp_path):
+    return _chart_book(tmp_path, category=PAYLOAD)
+
+
+def chart_font_name(tmp_path):
+    return _chart_book(tmp_path, face=PAYLOAD)
+
+
 SOURCES = [
     inline, cached, computed, error_text, error_shaped, date_text, shared, escaped_in_file,
     line_breaks, wrapped, filled_alignment, justified, spilled_left, merged, filled_and_bordered,
@@ -942,6 +982,7 @@ SOURCES = [
     shape_text, shape_face, shape_color,
     slicer_caption, slicer_item, slicer_style_color, slicer_style_font_color,
     timeline_caption, timeline_style_color, smartart_text, smartart_color,
+    chart_title, chart_series_name, chart_category, chart_font_name,
 ]  # fmt: skip
 # Whichever of these openpyxl validates, it refuses when it loads the file: nothing is shown.
 BACKENDS = {
@@ -1001,6 +1042,7 @@ REACHES = {
         "hyperlink_formula", "theme_font_name", "run_font_name", "picture_description",
         "control_face",  # in font-family, kept to letters, digits and spaces
         "shape_face",  # the same
+        "chart_font_name",  # with fonts="none", in font-family, escaped for CSS
     },
 }  # fmt: skip
 

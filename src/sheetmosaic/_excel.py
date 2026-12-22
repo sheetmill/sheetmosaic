@@ -546,6 +546,7 @@ def _picture_edges(
         or sheet.controls
         or sheet.slicers
         or sheet.timelines
+        or any(c.kind is not None for c in sheet.charts)
         or sheet.sparkline_groups
         or (notes != "off" and (sheet.comments or sheet.threaded_comments))
     )
@@ -595,6 +596,7 @@ def _picture_edges(
             *(s.anchor for s in sheet.shapes),
             *(s.anchor for s in sheet.slicers),
             *(t.anchor for t in sheet.timelines),
+            *(c.anchor for c in sheet.charts if c.kind is not None),
         ]
         if any(anchor.kind == "absolute" for anchor in anchors):
             c0 = r0 = 1  # placed from the sheet's corner, so the range starts there
@@ -1358,7 +1360,8 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
     (xlformat's ``autofit_width``: advances, padding and long-text bonus) is at most the
     column less the indents, the bonus taken only strictly past a step, where autofit takes it
     at the step; a word wider than that is broken. A line the drawing keeps whole may so be
-    fitted as two.
+    fitted as two. On the Mac the advances are whole points for every character: autofit sums a
+    text holding a character outside ASCII unrounded, the rows do not (``wrap_past_ascii``).
     """
     text = text.replace("\r", "").replace("\t", " ")
     platform = _platform.current()
@@ -1371,6 +1374,10 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
     extra = xlformat.autofit_width(" ", font, normal_font=normal, platform=platform)
     extra -= _platform.text_width(" ", font=font)
     plain = text.isascii() and font.size < 286  # past it, autofit sums unrounded advances
+    # Measured here in whole points, as the Mac's rows are (wrap_past_ascii): xlformat's
+    # autofit_width and wrap_lines sum such a text's unrounded advances. Below 6 points the
+    # Mac's autofit measures another face: left to xlformat.
+    whole = platform.name == "mac" and not text.isascii() and 6 <= font.size < 286
 
     def width(a: int, b: int) -> float:
         # wrap only asks whether a line is wider than the budget: the advances are a lower
@@ -1382,7 +1389,11 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
             return advances
         if plain and advances + extra + (advances + lean) / (digit * step) * unit <= budget:
             return advances
-        found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
+        if whole:
+            bonus = max(0, math.floor((advances + lean) / digit / step) - 2)
+            found = advances + extra + bonus
+        else:
+            found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
         counted = round((advances + lean) / unit)
         if counted >= 3 * period and counted % period == 0:  # exactly on a step
             found -= unit

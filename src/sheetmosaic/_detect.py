@@ -577,7 +577,7 @@ def _drawn(item: ET.Element, counts: dict[str, int], placed: bool = True) -> Non
         data = item.find(f".//{{{_DRAWING}}}graphicData")
         uri = data.get("uri", "") if data is not None else ""
         if uri.endswith("/chart") or "chartex" in uri:
-            code = "drawing.chart"
+            code = None  # read (Sheet.charts); one not drawn is reported by the reader
         elif uri.endswith("/slicer") or uri.endswith("/timeslicer"):
             code = None  # read (Sheet.slicers, Sheet.timelines)
         elif uri.endswith("/diagram") and _has_ids(data):

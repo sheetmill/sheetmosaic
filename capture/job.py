@@ -34,6 +34,9 @@ Groups:
   groups, read into ``tests/captures/windows/shrink_fonts.tsv`` (``text_steps``'s columns).
 - ``fit_text``: ``capture/fit_text.py``'s window (``text_style``'s group ``fit``), as
   ``line_budget`` is captured, read into ``tests/captures/windows/fit_text.tsv``.
+- ``charts``: ``capture/charts.py``'s committed workbooks (``tests/captures/charts/``), each
+  chart read (``read_chart``) and sixteen charts' windows captured, read into
+  ``tests/captures/windows/charts.tsv`` (the Mac suite's parts).
 - ``font_cut``: the suite ``font_cut``, a workbook a group (``font_cut_<group>.xlsx``, the
   theme groups' themes rewritten before the copy), at zoom 100, with the displayed font and its
   color read for every cell; Excel's standard font is in the result's header.
@@ -64,6 +67,8 @@ Groups:
   ``height`` and ``top`` read, into ``tests/captures/windows/stored_rows.tsv``.
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
+- ``wrap_past_ascii``: the suite ``wrap_past_ascii`` as ``wrap_band``, into
+  ``tests/captures/windows/wrap_past_ascii.tsv``.
 - ``turned_blanks``: the suite ``turned_blanks``, opened, and every case row's height and column
   A's font read (as ``fitted_rows``), into ``tests/captures/windows/turned_blanks.tsv`` (the
   suite's columns).
@@ -93,6 +98,7 @@ Groups:
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
+- ``chart_lines``: the screen suite ``chart_lines``' six windows, as ``cf_bars_ext``'.
 - ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
@@ -148,6 +154,8 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    chart_lines,
+    charts,
     controls,
     drawing_layers,
     empty_styles,
@@ -185,6 +193,7 @@ from capture import (
     timelines,
     turned_blanks,
     wrap_band,
+    wrap_past_ascii,
     wrap_rows,
     wrap_steps,
 )
@@ -212,10 +221,12 @@ GROUPS = {
     "fitted_rows": ("row_height_fitted", "wrap_rows"),
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
+    "wrap_past_ascii": ("wrap_past_ascii",),
     "turned_blanks": ("turned_blanks",),
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
+    "charts": ("charts",),
     "cf_bars": ("cf_bars",),
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
@@ -238,6 +249,7 @@ GROUPS = {
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
+    "chart_lines": ("chart_lines",),
     "objects_reach": ("objects_reach",),
     "shape_effects": ("shape_effects",),
     "shape_text": ("shape_text",),
@@ -284,6 +296,10 @@ PURPOSES = {
     "wrapped two-word texts across a column's last pixels or points, at columns placing "
     "autofit's later long-text steps and under a Courier 10 Normal font, with each column's "
     "width and the applied font, read from Excel.",
+    "wrap_past_ascii": "sheetmosaic capture group wrap_past_ascii: the heights Excel fits to rows "
+    "of wrapped texts ending in a character outside ASCII (an en dash, an ellipsis, a curly "
+    "apostrophe) and of the same texts in ASCII, across a column's last pixels or points, with "
+    "each column's width and the applied font, read from Excel.",
     "refit_rows": "sheetmosaic capture group refit_rows: the heights Excel lays out for rows "
     "storing a height without customHeight, below, at and above the height their cell fits, "
     'for a sheet as Excel for Mac saves it, for heights of 0 written as ht="0" and ht="", '
@@ -333,6 +349,8 @@ PURPOSES = {
     "shape_effects": "sheetmosaic capture group shape_effects: window pictures at zoom 100 of "
     "gradient fills, glow, inner shadows, reflections, soft edges and off-center path gradients "
     "(suite shape_effects)",
+    "chart_lines": "sheetmosaic capture group chart_lines: window pictures at zoom 100 of 72 small "
+    "charts whose gridlines and tick marks have a color each (suite chart_lines)",
     "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
     "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "
     "rows of their own sizes (suite objects_reach)",
@@ -397,6 +415,9 @@ PURPOSES = {
     "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
+    "charts": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with "
+    "automatic layout (plot area, title, legend, axes and their scales, points and data labels), "
+    "read from its chart object model, and window pictures of sixteen of them (suite charts)",
     "cf_scales": "sheetmosaic capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",
@@ -549,6 +570,20 @@ WINDOWS_OF = {
             postprocess=shape_effects.postprocess(window),
         )
         for window in shape_effects.WINDOWS
+    ),
+    "chart_lines": tuple(
+        Window(
+            "chart_lines",
+            chart_lines.fill(window),
+            tuple(chart_lines.measured()),
+            chart_lines.MARKERS,
+            chart_lines.ZOOMS,
+            lambda cap, window=window: chart_lines.measure(cap, window),
+            chart_lines.COLUMNS,
+            chart_lines.CONTROL,
+            name=f"chart_lines_{window}",
+        )
+        for window in chart_lines.WINDOWS
     ),
     "objects_reach": tuple(
         Window(
@@ -1128,6 +1163,33 @@ def _cf_scales_workbook(files: Path) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def _read_charts(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+) -> list[Path]:
+    """``charts.tsv`` in the Mac suite's parts, from each ``read_chart``; a chart Excel did not read
+    is a part ``error`` with the step's message. The window pictures go to the build folder."""
+    rows: list[tuple[str, str, str]] = []
+    dated = {c.name for c in charts.cases() if c.group in charts.DATED}
+    for workbook in outcome["workbooks"]:
+        for step in workbook.get("steps", []):
+            if step.get("op") != "read_chart":
+                continue
+            if step.get("status") != "ok":
+                message = re.sub(r"[\t\r\n]", " ", str(step.get("error")))[:300]
+                rows.append((step["id"], "error", f"ERR {message}"))
+                continue
+            points = charts.DATED_POINTS if step["id"] in dated else None
+            rows.extend(charts.windows_rows(step["id"], step.get("result") or {}, points))
+    pictures = charts.BUILD_DIR / "windows"
+    pictures.mkdir(parents=True, exist_ok=True)
+    for png in result.rglob("*.png"):
+        shutil.copyfile(png, pictures / png.name)
+    _, lines = _job_lines("charts", outcome, manifest_doc, "read_chart (capture job)")
+    path = folder / "charts.tsv"
+    charts.write_parts(path, list(lines), rows)
+    return [path]
+
+
 def _read_cf_scales(
     outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
 ) -> list[Path]:
@@ -1313,6 +1375,16 @@ def _wrap_steps_workbooks(files: Path) -> list[dict[str, Any]]:
     return books
 
 
+def _wrap_past_ascii_workbooks(files: Path) -> list[dict[str, Any]]:
+    books = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for column in wrap_past_ascii.COLUMN_LIST:
+            raw = wrap_past_ascii.build_one(column, Path(tmp))
+            fixed_copy(raw, files / raw.name)
+            books.append(_rows_widths_workbook(raw.name, len(wrap_past_ascii.cases(column))))
+    return books
+
+
 def _turned_blanks_workbook(files: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         fixed_copy(turned_blanks.build(Path(tmp)), files / turned_blanks.WORKBOOK)
@@ -1471,6 +1543,22 @@ def _read_wrap_steps(
     _, lines = _job_lines("wrap_steps", outcome, manifest_doc, "read row_height (capture job)")
     path = folder / "wrap_steps.tsv"
     wrap_steps.write_records([*lines, "# suite: wrap_steps"], found, path)
+    return [path]
+
+
+def _read_wrap_past_ascii(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``wrap_past_ascii.tsv`` in the Mac suite's columns."""
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    answer = []
+    for column in wrap_past_ascii.COLUMN_LIST:
+        name = column.workbook
+        answer += _width_answer(by_file[name], name, len(wrap_past_ascii.cases(column)))
+    _, found = wrap_past_ascii.records("\n".join(answer))
+    _, lines = _job_lines("wrap_past_ascii", outcome, manifest_doc, "read row_height (capture job)")
+    path = folder / "wrap_past_ascii.tsv"
+    wrap_steps.write_records([*lines, "# suite: wrap_past_ascii"], found, path)
     return [path]
 
 
@@ -1641,6 +1729,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _wrap_band_workbooks(files)
     elif group == "wrap_steps":
         books = _wrap_steps_workbooks(files)
+    elif group == "wrap_past_ascii":
+        books = _wrap_past_ascii_workbooks(files)
     elif group == "turned_blanks":
         books = [_turned_blanks_workbook(files)]
     elif group == "stored_rows":
@@ -1655,6 +1745,11 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_stacking_workbook(files)]
     elif group == "cf_scales":
         books = [_cf_scales_workbook(files)]
+    elif group == "charts":
+        books = []
+        for name, part in charts.workbooks():
+            shutil.copyfile(charts.FILES / name, files / name)
+            books.append({"file": name, "steps": charts.windows_steps(name, part)})
     else:
         books = [_cells_workbook(files)]
     doc = manifest(group, job_id, books)
@@ -1838,6 +1933,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "fitted_rows",
         "wrap_band",
         "wrap_steps",
+        "wrap_past_ascii",
         "turned_blanks",
         "stored_rows",
         "refit_rows",
@@ -1845,6 +1941,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "cf_rules",
         "cf_stacking",
         "cf_scales",
+        "charts",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1854,6 +1951,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_wrap_band(outcome, manifest_doc, folder)
         elif group == "wrap_steps":
             written = _read_wrap_steps(outcome, manifest_doc, folder)
+        elif group == "wrap_past_ascii":
+            written = _read_wrap_past_ascii(outcome, manifest_doc, folder)
         elif group == "turned_blanks":
             written = _read_turned_blanks(outcome, manifest_doc, folder)
         elif group == "stored_rows":
@@ -1868,6 +1967,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_stacking(outcome, manifest_doc, folder)
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
+        elif group == "charts":
+            written = _read_charts(outcome, manifest_doc, result, folder)
         else:
             if group == "smartart":
                 _keep_smartart(result)

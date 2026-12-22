@@ -541,3 +541,47 @@ def test_a_percentile_stop_with_an_operator_draws_as_the_lowest_value(tmp_path):
     # read as the 50th percentile, the end would be 50 and 0 white
     fills = [sheet.layout("excel").cell(5, c).fill for c in (2, 3, 4)]
     assert fills == ["000000", "000000", "000000"]
+
+
+def _rule(kind):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(type=kind)
+
+
+def test_empty_text_counts_the_blanks_beside_it_as_duplicates():
+    from sheetmosaic import _cf_scale
+
+    # capture cf_duplicate_ranges (xlrecalc, both platforms): empty text beside a blank, and two
+    # empty texts, are duplicates; a blank is neither
+    cells = {(1, 1): "", (2, 1): None, (3, 1): "a", (4, 1): "A", (5, 1): 2.0}
+    duplicates = _cf_scale.statistic_marks(_rule("duplicateValues"), cells, "windows")
+    unique = _cf_scale.statistic_marks(_rule("uniqueValues"), cells, "windows")
+    assert duplicates == {(1, 1), (3, 1), (4, 1)}
+    assert unique == {(5, 1)}
+    two = {(1, 1): "", (2, 1): ""}
+    assert _cf_scale.statistic_marks(_rule("duplicateValues"), two, "mac") == {(1, 1), (2, 1)}
+    assert _cf_scale.statistic_marks(_rule("uniqueValues"), {(1, 1): ""}, "mac") == {(1, 1)}
+
+
+def test_a_duplicate_rule_past_its_wildcard_matches_is_held_back(monkeypatch):
+    from sheetmosaic import _cf_scale
+
+    monkeypatch.setattr(_cf_scale, "DUPLICATE_MATCHES", 3)
+    cells = {(row, 1): f"a{row}*" for row in range(1, 4)}
+    assert _cf_scale.statistic_marks(_rule("duplicateValues"), cells, "windows") is None
+    monkeypatch.setattr(_cf_scale, "DUPLICATE_MATCHES", 9)
+    assert _cf_scale.statistic_marks(_rule("duplicateValues"), cells, "windows") == set()
+
+
+def test_a_duplicate_rule_counts_a_large_range_in_linear_time():
+    import time
+
+    from sheetmosaic import _cf_scale
+
+    cells = {(row, 1): float(row % 5_000) for row in range(1, 20_001)}
+    start = time.perf_counter()
+    marks = _cf_scale.statistic_marks(_rule("duplicateValues"), cells, "windows")
+    assert marks is not None
+    assert len(marks) == 20_000
+    assert time.perf_counter() - start < 5  # pairwise, it took minutes
