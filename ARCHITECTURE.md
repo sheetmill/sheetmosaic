@@ -1324,7 +1324,9 @@ for every character: autofit itself sums a text holding a character outside ASCI
 the rows do not, whether whole points sum to more or to less (`wrap_past_ascii`, 642 rows of
 texts ending in an en dash, an ellipsis or a curly apostrophe, of the same texts in ASCII and of
 accented letters, in Carlito, Times New Roman, Calibri and Arial: 642 as sheetmosaic's on each
-platform). Letters xlformat has no advance for (Cyrillic, Greek) are estimated. An italic cell and a rich-text cell, which fits the
+platform). xlformat's `wrap_lines` measures such a line by autofit's sum, so sheetmosaic measures
+it itself (`_fit_lines` in `_excel.py`). Letters xlformat has no advance for (Cyrillic, Greek) are
+estimated. An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 
@@ -3540,7 +3542,11 @@ points.
   M4 Pro): 13.4 MB of HTML, 134 bytes per cell, 0.56 MB gzipped, each run carrying its
   horizontal scale and the page the bundled face's Latin slices its text uses. The same grid with
   every cell using a drawn feature (borders, pattern fills, runs, angled text, links, outlines) is
-  31.3 MB, 313 bytes per cell (`bench/README.md` gives the commands). A sheet pays only for the features it
+  31.4 MB, 314 bytes per cell (`bench/README.md` gives the commands). Best of three, each in a fresh
+  process, on a quiet machine: the plain grid read in 0.49 s, laid out in 2.05 s and rendered in
+  0.41 s, peaking at 290 MiB; the one with every feature 0.92 s, 3.58 s and 0.87 s, at 395 MiB.
+  sheetmosaic 0.12.2, measured alternating with it, wrote pages of 11.2 and 32.2 MB, took 0.32 and
+  0.70 s to render and 2.01 and 4.25 s to lay out. A sheet pays only for the features it
   uses: the passes and the HTML layers skip what is absent, and fonts, heights and line
   metrics are looked up by the identity of the style's font, which every cell of a style
   shares. A clip span on every run and a `calc()` baseline would take 19.8 MB (198 bytes per

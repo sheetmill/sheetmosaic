@@ -1374,7 +1374,9 @@ def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.F
     extra = xlformat.autofit_width(" ", font, normal_font=normal, platform=platform)
     extra -= _platform.text_width(" ", font=font)
     plain = text.isascii() and font.size < 286  # past it, autofit sums unrounded advances
-    # below 6 points the Mac's autofit measures another face: left to xlformat
+    # Measured here in whole points, as the Mac's rows are (wrap_past_ascii): xlformat's
+    # autofit_width and wrap_lines sum such a text's unrounded advances. Below 6 points the
+    # Mac's autofit measures another face: left to xlformat.
     whole = platform.name == "mac" and not text.isascii() and 6 <= font.size < 286
 
     def width(a: int, b: int) -> float:

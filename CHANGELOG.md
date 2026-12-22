@@ -57,7 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   kerning size is laid out with xlformat's kerning for them and no longer reported as
   `shape.text` (kerning).
 - The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for
-  one style of Latin text), and the wheel by the face's files (0.8 MB). Pages no longer name
+  one style of Latin text) and by each run's horizontal scale, and the wheel by the face's files
+  (0.8 MB); a page takes longer to write (0.41 s for a plain sheet of 100,000 cells, where it took
+  0.32 s; ARCHITECTURE §7.3). Pages no longer name
   `sheetmosaic-calibri`; the family is `sheetmosaic-sans`.
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its
