@@ -324,10 +324,12 @@ class _Drawer:
             radar = self.kind == "radar"
             if radar and axis.minor_gridlines is not None:
                 self.out.codes.setdefault("chart.look", f"a {which} axis's gridlines not drawn")
-            major = which == "category" and axis.major_gridlines is not None
-            if not radar and ((major and self.kind != "scatter") or axis.minor_gridlines):
+            skip = axis.tick_mark_skip or 1
+            if which == "category" and axis.minor_gridlines and self.dates is None and (
+                skip > 1 and skip % 2 and self.kind != "scatter"
+            ):  # fmt: skip
                 self.out.codes.setdefault(
-                    "chart.look", f"a {which} axis's gridlines placed as not measured"
+                    "chart.look", "a category axis's minor gridlines placed as not measured"
                 )
             marks = [axis.minor_tick_mark] + ([axis.major_tick_mark] if radar else [])
             if not axis.delete and any(m in ("out", "in", "cross") for m in marks):

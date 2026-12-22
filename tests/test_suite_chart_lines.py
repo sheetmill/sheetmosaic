@@ -6,6 +6,7 @@ from the chart's frame, is compared with the line of that color sheetmosaic draw
 
 from __future__ import annotations
 
+import math
 import statistics
 from pathlib import Path
 
@@ -107,3 +108,29 @@ def test_gridlines_and_tick_marks_are_where_excel_draws_them(platform):
     assert off == {}
     assert len(each) > 1000
     assert statistics.median(each) <= 0.25
+
+
+def test_each_line_is_in_the_pixel_excel_for_windows_draws_it_in():
+    """A line's place, rounded down to a pixel (0.75 points), is Excel's pixel: every one."""
+    pytest.importorskip("openpyxl")
+    chart_lines = pytest.importorskip("capture.chart_lines")
+    if not CAPTURES["windows"].exists():
+        pytest.skip("no capture for windows yet")
+    excel = read_capture(CAPTURES["windows"])
+    roles = {color: role for role, color in chart_lines.ROLES.items()}
+    lines, off = 0, []
+    for window in chart_lines.WINDOWS:
+        for case, draw in zip(
+            chart_lines.cases(window), chart_lines.layouts(window, "windows"), strict=True
+        ):
+            if case.name in KNOWN or (case.mid and case.kind == "column"):
+                continue
+            for role, places in ours(draw, case, roles).items():
+                if (case.name, role) in KNOWN:
+                    continue
+                theirs = [math.floor(v * 4 / 3) for v in excel[case.name, role]]
+                lines += len(places)
+                if [math.floor(v * 4 / 3) for v in places] != theirs:
+                    off.append((case.name, role))
+    assert off == []
+    assert lines > 3000

@@ -2731,8 +2731,22 @@ edges (`midCat`, as area charts have) the left edge is at least 7 plus half the 
 by `H / sqrt 2` and by nothing. Labels within 5 % of the width that turns
 them, turned labels deeper than 0.22 of the chart area's height, which Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, and labels on more than 75 slots near the
 room 45 degrees takes are reported (`chart.labels`), as is a plot placed by hand by its outer box, or
-whose date labels are not level. Major tick marks, where the file has them, are 2.25 points long, at the start of
-each labeled slot and at the axis's end.
+whose date labels are not level.
+
+Gridlines and major tick marks (suite `chart_lines`: 72 small charts, a color a role, in Excel's
+windows at zoom 100 on both platforms, a third of them held out; every line seen within 0.38 points,
+half a pixel on Windows, whose Excel draws a line in the pixel its place falls in: rounded down to
+a pixel, every line's place is Excel's pixel; the test names the charts left out). A
+category axis has a major line at the start of every slot, whichever labels are skipped, or of
+every `tickMarkSkip`-th; with the categories at the plot's edges, at the categories themselves. A
+date axis has them at its major units. The axis's end has one only where a step falls on it. Minor
+lines stand halfway between a category axis's major ones, none where that is a slot's edge (an
+even `tickMarkSkip`), at a date axis's minor unit (its base unit where the file states none), and at
+a value axis's minor unit (a fifth of its unit). Major tick marks, where the file has them, are
+2.25 points long, at the major lines' places. Reported (`chart.look`): a radar chart's minor
+gridlines and tick marks and every axis's minor tick marks, which are not drawn; minor lines with
+an odd `tickMarkSkip` past 1, whose place was fitted; and columns, bars and stock charts whose
+categories Excel puts at the plot's edges (`midCat`), drawn between them.
 
 A label linked to its source is written in its cell's number format; number format 14, the
 system's short date, is the platform's en-US one (`m/d/yyyy` on Windows, `m/d/yy` on the Mac).
@@ -2823,9 +2837,7 @@ and of 18 where Excel makes it of a series' name (XlsxWriter's pie), and text 1.
 patterns drawn solid, Excel's own markers drawn by the series' index and text in a face xlformat
 does not measure (measured as Calibri) are reported (`chart.look`), as is a chart style other
 than the colorful ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette
-is not measured, and the accents are drawn. Gridlines and tick marks a chart has
-and sheetmosaic does not draw are reported too (`chart.look`): major gridlines of a category or
-date axis, every minor gridline, and tick marks but a date axis's major ones. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
+is not measured, and the accents are drawn. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
 
 ## 5. Reading
 

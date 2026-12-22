@@ -13,10 +13,12 @@ marks take. ``settings`` and ``dates`` go through what a file may state (kinds, 
 ``tickMarkSkip``, units); the ``held`` windows are drawn at random, the last two after the rules
 were corrected from the others.
 
-Measured, in points from the chart frame's top-left corner (its border's center): the center of
-each gridline of each role along its axis, and of each tick mark just outside the plot (found by
-its color where sheetmosaic's layout puts the plot's edge). The Windows windows come from the
-capture job group ``chart_lines`` (``tests/captures/windows/chart_lines.tsv``); this module writes
+Measured, in points from the chart frame's top-left corner (its border's center; in Excel for
+Windows, which draws a line in the pixel its place falls in, a line's place is its pixel's
+middle): the center of each gridline of each role along its axis, and of each tick mark just
+outside the plot (found by its color where sheetmosaic's layout puts the plot's edge). The Windows
+windows come from the capture job group ``chart_lines``
+(``tests/captures/windows/chart_lines.tsv``); this module writes
 ``tests/captures/chart_lines.tsv``.
 """
 
@@ -247,11 +249,11 @@ def _centers(counts: list[int], least: float) -> list[float]:
     return out
 
 
-def _frame(cap: Any, cell: str) -> tuple[float, float]:
-    """The chart frame's left and top edges in the picture: the centers of its border's lines.
+def _frame(cap: Any, cell: str) -> tuple[float, float, float]:
+    """The chart frame's left and top edges in the picture and its pixels a point.
 
-    The border, gray and at most two pixels thick, is within a few pixels of the cell's corner;
-    its left and right lines are the frame's width apart to the pixel.
+    The edges are the centers of its border's lines, gray and at most two pixels thick, within a
+    few pixels of the cell's corner; the scale is the border's own, left to right.
     """
     left, top = round(cap.edge(cell, "left")), round(cap.edge(cell, "top"))
     scale = cap.grid.scale_x or cap.grid.scale
@@ -267,7 +269,12 @@ def _frame(cap: Any, cell: str) -> tuple[float, float]:
     x, y = _centers(across, least), _centers(down, least)
     if len(x) != 1 or len(y) != 1:
         raise RuntimeError(f"{cell}: no chart border found")
-    return left - 6 + x[0], top - 6 + y[0]
+    wide = round(SIZE[0] * scale)
+    far = _centers([sum(gray(left + wide + d, top + a) for a in along) for d in range(-6, 7)],
+                   least)  # fmt: skip
+    if len(far) != 1:
+        raise RuntimeError(f"{cell}: no chart border found at the right")
+    return left - 6 + x[0], top - 6 + y[0], (wide + far[0] - x[0]) / SIZE[0]
 
 
 def measure(cap: Any, window: str) -> list[dict[str, str]]:
@@ -276,19 +283,22 @@ def measure(cap: Any, window: str) -> list[dict[str, str]]:
 
     rgb = {role: tuple(int(c[k : k + 2], 16) for k in (0, 2, 4)) for role, c in ROLES.items()}
     role_of = roles(rgb)
-    scale = cap.grid.scale_x or cap.grid.scale
-    wide, high = round(SIZE[0] * scale), round(SIZE[1] * scale)
+    # Excel for Windows draws a line in the pixel its place falls in (every line of the suite), so
+    # a line there is taken half a pixel past its border's, which stands on a whole pixel
+    half = 0.5 if cap.platform == "windows" else 0.0
     records = []
     drawn = layouts(window, cap.platform)
     for k, case in enumerate(cases(window)):
-        left, top = _frame(cap, _cell(k))
+        left, top, scale = _frame(cap, _cell(k))
+        wide, high = round(SIZE[0] * scale), round(SIZE[1] * scale)
         x0, y0 = round(left), round(top)
         seen = [[role_of(cap.image.pixel(x0 + x, y0 + y)) for x in range(wide)]
                 for y in range(high)]  # fmt: skip
         across, down = ("value", "category") if case.kind == "bar" else ("category", "value")
 
-        def add(name: str, role: str, counts: list[int], least: float, edge: float) -> None:
-            at = [f"{round((c + edge) / scale, 3):g}" for c in _centers(counts, least)]
+        def add(name: str, role: str, counts: list[int], least: float, edge: float,
+                scale: float = scale) -> None:  # fmt: skip
+            at = [f"{round((c + edge + half) / scale, 3):g}" for c in _centers(counts, least)]
             records.append({"case": name, "role": role, "at": ",".join(at)})
 
         for part in ("major", "minor"):
