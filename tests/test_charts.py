@@ -321,12 +321,11 @@ def test_no_gridline_is_lost_without_a_notice(tmp_path, kind, axis, which):
 
 
 @pytest.mark.parametrize("axis", ["x_axis", "y_axis"])
-@pytest.mark.parametrize("which", ["majorTickMark", "minorTickMark"])
-def test_tick_marks_not_drawn_are_reported(tmp_path, axis, which):
+def test_minor_tick_marks_are_reported(tmp_path, axis):
     def make(ws):
         chart = _with_data(BarChart(), ws, ROWS)
         chart.x_axis.delete = chart.y_axis.delete = False
-        setattr(getattr(chart, axis), which, "out")
+        getattr(chart, axis).minorTickMark = "out"
         return chart
 
     _, found = _render(_book(tmp_path, make))

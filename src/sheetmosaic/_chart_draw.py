@@ -9,6 +9,7 @@ and text properties), else Excel's own look for a chart it inserts, which its fi
 
 from __future__ import annotations
 
+import itertools
 import math
 from dataclasses import dataclass, field, replace
 from typing import Any
@@ -30,6 +31,8 @@ from sheetmosaic._shape_theme import fill as _resolve_fill
 AREA_INSET = 4.0
 """The chart area's layout starts 4 points inside the frame on each side (the object less 8)."""
 
+MAX_LINES = 1000
+"""The most gridlines or tick marks of an axis drawn; more are reported."""
 MAX_DATE_LABELS = 1000
 """The most labels a date axis's stated unit may give it; past them the unit is Excel's own."""
 TICK = 1.875
@@ -308,18 +311,20 @@ class _Drawer:
     def lines_left_out(self) -> None:
         """Report the gridlines and tick marks the chart has that are not drawn.
 
-        Drawn: a value axis's major gridlines, a scatter chart's X axis's, a radar chart's
-        spokes, and a date axis's major tick marks.
+        Not drawn: a radar chart's minor gridlines and tick marks, and any axis's minor tick marks.
         """
-        value, category = self.axes()
-        for axis, which in ((value, "value"), (category, "category")):
+        for axis, which in zip(self.axes(), ("value", "category"), strict=True):
             if axis is None or self.kind in rules.ROUND:
                 continue
-            major = axis.major_gridlines is not None and which == "category"
-            if (major and self.kind not in ("scatter", "radar")) or axis.minor_gridlines:
+            radar = self.kind == "radar"
+            if radar and axis.minor_gridlines is not None:
                 self.out.codes.setdefault("chart.look", f"a {which} axis's gridlines not drawn")
-            dated = which == "category" and self.dates is not None
-            marks = [axis.minor_tick_mark] + ([] if dated else [axis.major_tick_mark])
+            major = which == "category" and axis.major_gridlines is not None
+            if not radar and ((major and self.kind != "scatter") or axis.minor_gridlines):
+                self.out.codes.setdefault(
+                    "chart.look", f"a {which} axis's gridlines placed as not measured"
+                )
+            marks = [axis.minor_tick_mark] + ([axis.major_tick_mark] if radar else [])
             if not axis.delete and any(m in ("out", "in", "cross") for m in marks):
                 self.out.codes.setdefault("chart.look", f"a {which} axis's tick marks not drawn")
 
@@ -654,31 +659,30 @@ class _Drawer:
         lo, hi, unit = value_scale
         count = max(1, round((hi - lo) / unit))
         horizontal = kind == "bar"
-        for k in range(count + 1):
-            share = k / count
-            at = left + share * width if horizontal else top + height - share * height
-            if value_axis is not None and value_axis.major_gridlines is not None:
-                look = self.line(value_axis.major_gridlines.line, grid)
-                path = (
-                    _segment(at, top, at, top + height)
-                    if horizontal
-                    else _segment(left, at, left + width, at)
-                )
-                self.part(path, None, look)
-        if (
-            x_scale is not None
-            and category_axis is not None
-            and category_axis.major_gridlines is not None
+        value_at = [k / count for k in range(count + 1)]
+        share = (min(max(0.0, lo), hi) - lo) / (hi - lo)  # the value axis's zero
+        spacing = found.labels.spacing if found.labels is not None else 1
+        x_major, x_minor = self.category_lines(category_axis, x_scale, spacing)
+        for axis, minor, major, along in (
+            (category_axis, x_minor, x_major, horizontal),
+            (value_axis, self.value_minor(value_axis, unit, hi - lo), value_at, not horizontal),
         ):
-            xlo, xhi, xunit = x_scale
-            n = max(1, round((xhi - xlo) / xunit))
-            look = self.line(category_axis.major_gridlines.line, grid)
-            for k in range(n + 1):
-                x = left + k / n * width
-                self.part(_segment(x, top, x, top + height), None, look)
+            if axis is None:
+                continue
+            for lines, shares in ((axis.minor_gridlines, minor), (axis.major_gridlines, major)):
+                if lines is None:
+                    continue
+                look = self.line(lines.line, grid)
+                for at in shares:
+                    if along:  # level lines, from the plot's bottom up
+                        y = top + height - at * height
+                        self.part(_segment(left, y, left + width, y), None, look)
+                    else:
+                        x = left + at * width
+                        self.part(_segment(x, top, x, top + height), None, look)
+            crossing = share if axis is category_axis and kind != "scatter" else 0.0
+            self.tick_marks(plot, axis, major, along, crossing)
         # the category axis's line, at the value axis's zero (or its low end)
-        zero = min(max(0.0, lo), hi)
-        share = (zero - lo) / (hi - lo)
         if category_axis is not None and not category_axis.delete:
             axis_line = LineDraw(
                 0.75, self.scheme("tx1", (("lumMod", "50000"), ("lumOff", "50000")))
@@ -726,7 +730,6 @@ class _Drawer:
         if self.dates is not None:
             m = self.dates.slots
             shown = [(self.dates.index(s), self.date_text(s)) for s in self.ticks]
-            self.date_ticks(plot, category_axis, [place for place, _ in shown])
         labels = found.labels
         spacing = labels.spacing if labels is not None else 1
         h_cat = rules.height(measured, self.platform)
@@ -765,25 +768,86 @@ class _Drawer:
                 base = self.under(measured, top + height) + n * h_cat
                 self.say(piece, x, base, font, measured, "middle")
 
-    def date_ticks(self, plot: rules.Box, axis: xlio.ChartAxis, places: list[int]) -> None:
-        """A date axis's major tick marks, where the file has them.
+    def category_lines(
+        self,
+        axis: xlio.ChartAxis | None,
+        x_scale: tuple[float, float, float] | None,
+        spacing: int,
+    ) -> tuple[list[float], list[float]]:
+        """Where a category axis's major and minor lines cross it, as shares of its length.
 
-        One at the start of each labeled slot (at the date itself where the categories stand at
-        the plot's edges), and one at the axis's end.
+        Major: at the start of each slot a tick mark stands at (every ``tickMarkSkip``-th) and at
+        the axis's end, or at the categories themselves where they stand at the plot's edges; on
+        a date axis at each major unit. Minor: halfway between; on a date axis at each minor unit,
+        its base unit where the file states none. A scatter chart's X axis is a value axis.
+        """
+        if axis is None:
+            return [], []
+        if x_scale is not None:
+            lo, hi, unit = x_scale
+            n = max(1, round((hi - lo) / unit))
+            return [k / n for k in range(n + 1)], self.value_minor(axis, unit, hi - lo)
+        mid = self.chart_mid()
+        if self.dates is not None:
+            found = self.chart._dates
+            assert found is not None
+            slots = self.dates.slots
+            step, scale = axis.minor_unit or 1, found.minor or self.dates.base
+            places = [self.dates.index(serial) for serial in self.ticks]
+            small: list[int] = []
+            if axis.minor_gridlines is not None and step >= 1:
+                if self.dates.count(scale) / step <= MAX_LINES:
+                    ticks = self.dates.ticks(int(step), scale)
+                    small = [self.dates.index(serial) for serial in ticks]
+                else:
+                    self.out.codes.setdefault("chart.look", "a category axis's gridlines not drawn")
+        else:
+            slots = max(1, len(self.chart.categories))
+            skip = max(1, axis.tick_mark_skip or spacing)
+            if slots / skip > MAX_LINES:
+                self.out.codes.setdefault("chart.look", "a category axis's gridlines not drawn")
+                return [], []
+            places = list(range(0, slots, skip))
+        ends = max(slots - 1, 1) if mid else slots
+        end = [] if mid else [1.0]
+        major = [p / ends for p in places] + end
+        if self.dates is not None:
+            return major, [p / ends for p in small]
+        return major, [(a + b) / 2 for a, b in itertools.pairwise(major)]
+
+    def value_minor(self, axis: xlio.ChartAxis | None, unit: float, span: float) -> list[float]:
+        """Where a value axis's minor lines cross it: its minor unit's, else fifths of a unit."""
+        if axis is None or axis.minor_gridlines is None or span <= 0:
+            return []
+        step = axis.minor_unit if axis.minor_unit and axis.minor_unit > 0 else unit / 5
+        if not span / step <= MAX_LINES:
+            self.out.codes.setdefault("chart.look", "a value axis's gridlines not drawn")
+            return []
+        return [k * step / span for k in range(math.floor(span / step + 1e-6) + 1)]
+
+    def tick_marks(
+        self, plot: rules.Box, axis: xlio.ChartAxis, at: list[float], along: bool, crossing: float
+    ) -> None:
+        """An axis's major tick marks, where the file has them, at its major lines' places.
+
+        ``along``: the axis stands, else it lies. ``crossing``: where it crosses the other axis, as
+        a share of that one's length.
         """
         mark = axis.major_tick_mark
-        if mark not in ("out", "in", "cross") or self.dates is None:
+        if mark not in ("out", "in", "cross") or axis.delete:
             return
         left, top, width, height = plot
         look = self.line(axis.format.line if axis.format else None,
                          LineDraw(0.75, self.scheme("tx1", _GRID)))  # fmt: skip
-        slots = self.dates.slots
-        ends = max(slots - 1, 1) if self.chart_mid() else slots
-        at = [p / ends for p in places] + ([] if self.chart_mid() else [1.0])
         rise, fall = TICK if mark != "out" else 0.0, TICK if mark != "in" else 0.0
         for share in at:
-            x = left + share * width
-            self.part(_segment(x, top + height - rise, x, top + height + fall), None, look)
+            if along:
+                y = top + height - share * height
+                x = left + crossing * width
+                self.part(_segment(x - fall, y, x + rise, y), None, look)
+            else:
+                x, y = left + share * width, top + height - crossing * height
+                self.part(_segment(x, y - rise, x, y + fall), None, look)
 
     def under(self, measured: rules.Font, bottom: float) -> float:
         """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.

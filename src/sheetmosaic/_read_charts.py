@@ -213,6 +213,7 @@ def _dates(
             date1904,
             _time_unit(chart, "baseTimeUnit"),
             _time_unit(chart, "majorTimeUnit"),
+            _time_unit(chart, "minorTimeUnit"),
         ),
         None,
     )

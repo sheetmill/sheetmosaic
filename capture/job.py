@@ -96,6 +96,7 @@ Groups:
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
+- ``chart_lines``: the screen suite ``chart_lines``' four windows, as ``cf_bars_ext``'.
 - ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
@@ -151,6 +152,7 @@ from capture import (
     cf_rules,
     cf_scales,
     cf_stacking,
+    chart_lines,
     charts,
     controls,
     drawing_layers,
@@ -243,6 +245,7 @@ GROUPS = {
     "sparklines": ("sparklines",),
     "sparkline_reach": ("sparkline_reach",),
     "shape_core": ("shape_core",),
+    "chart_lines": ("chart_lines",),
     "objects_reach": ("objects_reach",),
     "shape_effects": ("shape_effects",),
     "shape_text": ("shape_text",),
@@ -338,6 +341,8 @@ PURPOSES = {
     "shape_effects": "sheetmosaic capture group shape_effects: window pictures at zoom 100 of "
     "gradient fills, glow, inner shadows, reflections, soft edges and off-center path gradients "
     "(suite shape_effects)",
+    "chart_lines": "sheetmosaic capture group chart_lines: window pictures at zoom 100 of 48 small "
+    "charts whose gridlines and tick marks have a color each (suite chart_lines)",
     "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
     "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "
     "rows of their own sizes (suite objects_reach)",
@@ -557,6 +562,20 @@ WINDOWS_OF = {
             postprocess=shape_effects.postprocess(window),
         )
         for window in shape_effects.WINDOWS
+    ),
+    "chart_lines": tuple(
+        Window(
+            "chart_lines",
+            chart_lines.fill(window),
+            tuple(chart_lines.measured()),
+            chart_lines.MARKERS,
+            chart_lines.ZOOMS,
+            lambda cap, window=window: chart_lines.measure(cap, window),
+            chart_lines.COLUMNS,
+            chart_lines.CONTROL,
+            name=f"chart_lines_{window}",
+        )
+        for window in chart_lines.WINDOWS
     ),
     "objects_reach": tuple(
         Window(

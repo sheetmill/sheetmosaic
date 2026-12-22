@@ -46,6 +46,7 @@ class ChartDates:
         date1904: The workbook's dates count from 1904.
         base: The base unit the file states, or ``None``.
         unit: The major unit's scale the file states, or ``None``.
+        minor: The minor unit's, or ``None``.
     """
 
     serials: tuple[int, ...]
@@ -53,6 +54,7 @@ class ChartDates:
     date1904: bool = False
     base: Unit | None = None
     unit: Unit | None = None
+    minor: Unit | None = None
 
 
 @dataclass(frozen=True, slots=True)
