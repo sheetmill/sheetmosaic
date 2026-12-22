@@ -40,7 +40,7 @@ def test_each_case_is_built_as_described(built):
             if case.variant not in suite.TWINS:
                 assert suite.autofit(column, case.text) == case.target, case.name
             names.append(case.name)
-    assert len(names) == len(set(names)) == 418
+    assert len(names) == len(set(names)) == 642
 
 
 def test_one_line_is_its_columns_width_and_its_beginning_a_point_wider():

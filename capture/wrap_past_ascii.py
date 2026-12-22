@@ -23,6 +23,11 @@ found for. Each text is words, then its variant's ending (``TAILS``):
 - ``hyphen`` and ``apostrophe``: ``dash``'s and ``quote``'s texts with the ASCII character in the
   other's place, so that the line and its beginning are measured alike.
 
+The last columns ask the same where whole points sum to less than the unrounded advances (Arial 8,
+Times New Roman 12, Calibri 10 and 14), so that a row measured in them is the lower one, from the
+column less 14 to the column plus 14: ``latin``, words of accented letters among plain ones
+(``ACCENTED``), and ``dash``.
+
 The ``target`` of a ``hyphen`` or ``apostrophe`` case is its twin's. The line of ``m_carlito dash
 360`` is as wide as its column, and its first 72 characters are one point wider. By xlformat's
 measure only lines on the Mac are narrower than their beginnings; on Windows none is. The faces
@@ -65,6 +70,8 @@ TAILS = {
 """How each variant's text ends, after its words."""
 TWINS = {"hyphen": "dash", "apostrophe": "quote"}
 """The variants that take another's words."""
+ACCENTED = "aàeéiíoónñuúcçlrst"
+"""The letters of the variant ``latin``."""
 LETTERS = "aceszvtrilonudhk"
 BELOW, ABOVE = 14, 2
 """The targets: from the column less the first to the column plus the second."""
@@ -79,6 +86,8 @@ class Column:
     chars: float
     cell: tuple[str, int]
     normal: tuple[str, int] = ("Calibri", 11)
+    variants: tuple[str, ...] = tuple(TAILS)
+    above: int = ABOVE
 
     @property
     def platform(self) -> str:
@@ -110,6 +119,15 @@ COLUMN_LIST = (
     Column("w_times", 420, 60, ("Times New Roman", 11)),
     Column("w_calibri", 280, 40, ("Calibri", 11)),
     Column("w_arial", 350, 50, ("Arial", 10)),
+    *(
+        Column(key, 300, 50, cell, ("Calibri", 11), ("latin", "dash"), 14)
+        for key, cell in (
+            ("m_arial8", ("Arial", 8)),
+            ("m_times12", ("Times New Roman", 12)),
+            ("m_calibri10", ("Calibri", 10)),
+            ("m_calibri14", ("Calibri", 14)),
+        )
+    ),
 )
 """Both platforms read every workbook. Carlito cells lie under a Carlito 11 Normal font."""
 
@@ -129,7 +147,7 @@ class Case:
     @property
     def text(self) -> str:
         words = _words(self.column, TWINS.get(self.variant, self.variant))
-        return words[self.target] + TAILS[self.variant]
+        return words[self.target] + TAILS.get(self.variant, "")
 
 
 def autofit(column: Column, text: str) -> float:
@@ -158,15 +176,23 @@ def _words(column: Column, variant: str) -> dict[int, str]:
     Drawn at random from a fixed seed, so every build has the same texts. A width no text was
     found for is left out (a parity of the measure); the column's own width always is there.
     """
-    tail, found = TAILS[variant], {}
+    tail, found = TAILS.get(variant, ""), {}
     draw = random.Random(f"{column.key} {variant}")
     exact = column.key == "m_carlito" and variant == "dash"
     for _ in range(3000):
-        text = " ".join(draw.choice(LETTERS) * draw.randint(2, 7) for _ in range(16))
+        reach = column.size + column.above
+        if column.above > ABOVE:  # texts over the whole range, not only at its end
+            reach = draw.randint(column.size - BELOW, reach)
+        if variant == "latin":
+            text = " ".join(
+                "".join(draw.choices(ACCENTED, k=draw.randint(2, 7))) for _ in range(20)
+            )
+        else:
+            text = " ".join(draw.choice(LETTERS) * draw.randint(2, 7) for _ in range(16))
         fits, over = 1, len(text)  # the most of it that comes within reach of the column
         while over - fits > 1:
             middle = (fits + over) // 2
-            wide = autofit(column, text[:middle] + tail) > column.size + ABOVE
+            wide = autofit(column, text[:middle] + tail) > reach
             fits, over = (fits, middle) if wide else (middle, over)
         text = text[:fits]
         width = autofit(column, text + tail)
@@ -186,7 +212,7 @@ def cases(column: Column) -> list[Case]:
     """The column's cases in row order."""
     return [
         Case(column, variant, w)
-        for variant in TAILS
+        for variant in column.variants
         for w in _words(column, TWINS.get(variant, variant))
     ]
 
