@@ -61,13 +61,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its
   lines' length in measurements, each an autofit measurement for text outside ASCII. The lines
-  are unchanged.
+  are unchanged, but where a line fits its cell and its own beginning measures wider than the whole
+  (by a point, from rounding): it was broken there and now stays one line (unverified in Excel).
 
 ### Fixed
 - A `duplicateValues` or `uniqueValues` rule marks empty text as Excel does: a duplicate beside
   a blank or another empty text, where before such cells were left unmarked. The count takes
   time linear in the range (xlrecalc's `duplicate_counts`), where before every cell was compared
-  with every other, so a rule over a large range could take minutes to render.
+  with every other, so a rule over a large range could take minutes to render. A range whose
+  wildcard texts (`*`, `?`, `~`) would need more than a million matches against its other texts is
+  left unmarked and reported (`cf.formula`), where before it was computed, slowly.
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
   position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians
