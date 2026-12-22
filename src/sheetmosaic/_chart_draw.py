@@ -206,6 +206,7 @@ class _Drawer:
         fill = self.fill(area.fill if area else None, self.scheme("bg1"))
         line = self.line(area.line if area else None, area_line)
         self.part(_rect(0, 0, self.w, self.h, inset=(line.width / 2 if line else 0)), fill, line)
+        self.lines_left_out()
         fonts, drawn = self.fonts()
         title = self.title_text()
         names, keys = self.legend_entries()
@@ -303,6 +304,24 @@ class _Drawer:
             self.series(plot, value_scale, x_scale, drawn, fonts)
         if found.legend is not None:
             self.legend(found.legend, names, keys, drawn["legend"], fonts["legend"])
+
+    def lines_left_out(self) -> None:
+        """Report the gridlines and tick marks the chart has that are not drawn.
+
+        Drawn: a value axis's major gridlines, a scatter chart's X axis's, a radar chart's
+        spokes, and a date axis's major tick marks.
+        """
+        value, category = self.axes()
+        for axis, which in ((value, "value"), (category, "category")):
+            if axis is None or self.kind in rules.ROUND:
+                continue
+            major = axis.major_gridlines is not None and which == "category"
+            if (major and self.kind not in ("scatter", "radar")) or axis.minor_gridlines:
+                self.out.codes.setdefault("chart.look", f"a {which} axis's gridlines not drawn")
+            dated = which == "category" and self.dates is not None
+            marks = [axis.minor_tick_mark] + ([] if dated else [axis.major_tick_mark])
+            if not axis.delete and any(m in ("out", "in", "cross") for m in marks):
+                self.out.codes.setdefault("chart.look", f"a {which} axis's tick marks not drawn")
 
     def category_texts(self) -> tuple[str, ...]:
         """The category labels' texts; on a date axis its two ends', until its unit is known."""

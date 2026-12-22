@@ -283,3 +283,51 @@ def test_a_radar_chart_s_value_labels_alone_are_reported(tmp_path):
 
     _, found = _render(_book(tmp_path, make))
     assert "chart.labels" in found
+
+
+GRID_KINDS = {"column": BarChart, "bar": BarChart, "line": LineChart, "area": AreaChart,
+              "stock": StockChart, "radar": RadarChart, "scatter": ScatterChart}  # fmt: skip
+
+
+@pytest.mark.parametrize("kind", GRID_KINDS)
+@pytest.mark.parametrize("axis", ["x_axis", "y_axis"])
+@pytest.mark.parametrize("which", ["majorGridlines", "minorGridlines"])
+def test_no_gridline_is_lost_without_a_notice(tmp_path, kind, axis, which):
+    """A chart's page draws more lines with the gridlines than without, or reports them."""
+    from openpyxl.chart.axis import ChartLines
+
+    def book(folder, lines):
+        def make(ws):
+            chart = GRID_KINDS[kind]()
+            if kind == "bar":
+                chart.type = "bar"
+            chart.x_axis.majorGridlines = chart.y_axis.majorGridlines = None
+            chart.x_axis.delete = chart.y_axis.delete = False
+            setattr(getattr(chart, axis), which, ChartLines() if lines else None)
+            if kind == "scatter":
+                xs = Reference(ws, min_col=2, min_row=2, max_row=4)
+                chart.series.append(Series(Reference(ws, min_col=3, min_row=2, max_row=4), xs))
+                return chart
+            return _with_data(chart, ws, STOCK)
+
+        folder.mkdir()
+        return _book(folder, make, STOCK)
+
+    plain, _ = _render(book(tmp_path / "plain", False))
+    page, found = _render(book(tmp_path / "lined", True))
+    assert "drawing.chart" not in found
+    reported = "gridlines not drawn" in str(found.get("chart.look"))
+    assert reported or page.count("<path") > plain.count("<path")
+
+
+@pytest.mark.parametrize("axis", ["x_axis", "y_axis"])
+@pytest.mark.parametrize("which", ["majorTickMark", "minorTickMark"])
+def test_tick_marks_not_drawn_are_reported(tmp_path, axis, which):
+    def make(ws):
+        chart = _with_data(BarChart(), ws, ROWS)
+        chart.x_axis.delete = chart.y_axis.delete = False
+        setattr(getattr(chart, axis), which, "out")
+        return chart
+
+    _, found = _render(_book(tmp_path, make))
+    assert "tick marks not drawn" in str(found["chart.look"])

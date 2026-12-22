@@ -2819,7 +2819,9 @@ and of 18 where Excel makes it of a series' name (XlsxWriter's pie), and text 1.
 patterns drawn solid, Excel's own markers drawn by the series' index and text in a face xlformat
 does not measure (measured as Calibri) are reported (`chart.look`), as is a chart style other
 than the colorful ones (`c:style` 2, 10, 18 and so on) whose series state no colors: its palette
-is not measured, and the accents are drawn. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
+is not measured, and the accents are drawn. Gridlines and tick marks a chart has
+and sheetmosaic does not draw are reported too (`chart.look`): major gridlines of a category or
+date axis, every minor gridline, and tick marks but a date axis's major ones. Every line of text is drawn in the face the fitting rule chooses (§7.3) and fitted to Excel's width.
 
 ## 5. Reading
 

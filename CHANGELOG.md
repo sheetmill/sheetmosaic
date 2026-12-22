@@ -27,7 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `chart.labels` (category or date labels skipped, or turned as not measured; data labels on stacks of
   both signs; a radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a
   radar chart's scale over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients drawn solid, Excel's own
-  markers, a face not measured, a chart style's palette, up-down bars, a legend placed by hand).
+  markers, a face not measured, a chart style's palette, up-down bars, a legend placed by hand, gridlines and
+  tick marks not drawn).
 - HTML draws every run in a face whose widths are known and scales it horizontally to Excel's
   width: Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure
   in a bundled face, Sheetmosaic Sans (Carlito, which is metric-compatible with Calibri, renamed as
