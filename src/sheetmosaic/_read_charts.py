@@ -211,21 +211,17 @@ def _dates(
             tuple(math.floor(v) for v in values),
             code or "General",
             date1904,
-            _time_unit(chart, "baseTimeUnit"),
-            _time_unit(chart, "majorTimeUnit"),
-            _time_unit(chart, "minorTimeUnit"),
+            _time_unit(axis.base_time_unit),
+            _time_unit(axis.major_time_unit),
+            _time_unit(axis.minor_time_unit),
         ),
         None,
     )
 
 
-def _time_unit(chart: xlio.Chart, name: str) -> Unit | None:
-    """A date axis's unit of time as the file states it (``days`` where it gives no value)."""
-    for found in chart.unparsed:
-        if found.path.endswith(f"/dateAx/{name}"):
-            value = found.element.get("val", "days")
-            return next((u for u in UNITS if u == value), None)
-    return None
+def _time_unit(stated: str | None) -> Unit | None:
+    """A date axis's unit of time as the file states it, ``None`` for none or an unknown one."""
+    return next((unit for unit in UNITS if unit == stated), None)
 
 
 def _labels(group: xlio.ChartGroup) -> list[xlio.ChartDataLabels]:
