@@ -72,9 +72,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wildcard texts (`*`, `?`, `~`) would need more than a million matches against its other texts is
   left unmarked and reported (`cf.formula`), where before it was computed, slowly.
 - Excel for Mac: a row fitted to wrapped text holding a character outside ASCII (a dash, a curly
-  quote, an accent) is as high as Excel fits it. Such text was measured narrower than Excel
-  measures it for a row, so a line near its column's width could get a row a line too low
-  (capture `wrap_past_ascii`, 418 of 418 rows; Excel for Windows' rows, as many, were right).
+  quote, an accent) is as high as Excel fits it. Such text was not measured in whole points, as
+  Excel measures it for a row, so a line near its column's width could get a row a line too low or
+  too high, by its face and size (capture `wrap_past_ascii`, 642 of 642 rows; Excel for Windows'
+  rows, as many, were right).
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
   position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians

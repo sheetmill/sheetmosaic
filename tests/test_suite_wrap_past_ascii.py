@@ -59,7 +59,7 @@ def test_sheetmosaic_fits_the_rows_excel_fits(built, platform):
     lines = [r for r in path.read_text(encoding="utf-8").splitlines() if not r.startswith("# ")]
     header = lines[0].split("\t")
     records = [dict(zip(header, line.split("\t"), strict=True)) for line in lines[1:]]
-    assert len(records) == 418
+    assert len(records) == 642
     laid = {key: sheetmosaic.read(p, platform=platform).layout("excel") for key, p in built.items()}
     differ = {
         r["name"]

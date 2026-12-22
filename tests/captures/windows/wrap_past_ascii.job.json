@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "job_id": "sheetmosaic-20261222-120342-wrap-past-ascii",
+ "job_id": "sheetmosaic-20261222-133621-wrap-past-ascii",
  "package": "sheetmosaic",
  "purpose": "sheetmosaic capture group wrap_past_ascii: the heights Excel fits to rows of wrapped texts ending in a character outside ASCII (an en dash, an ellipsis, a curly apostrophe) and of the same texts in ASCII, across a column's last pixels or points, with each column's width and the applied font, read from Excel.",
  "limits": {
@@ -218,6 +218,114 @@
      "op": "read_format",
      "id": "fonts",
      "range": "A1:A35",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_arial8.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A56",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A56",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_times12.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A56",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A56",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_calibri10.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A56",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A56",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_past_ascii_m_calibri14.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A56",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A56",
      "props": [
       "font.name",
       "font.size"

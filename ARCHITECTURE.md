@@ -1321,9 +1321,10 @@ rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the r
 (`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetmosaic's, the
 column laid out by Courier's digit, 8 px on Windows). A line's advances are whole points on the Mac
 for every character: autofit itself sums a text holding a character outside ASCII unrounded, and
-the rows do not (`wrap_past_ascii`, 418 rows of texts ending in an en dash, an ellipsis or a curly
-apostrophe and of the same texts in ASCII, in Carlito, Times New Roman, Calibri and Arial: 418 as
-sheetmosaic's on each platform). An italic cell and a rich-text cell, which fits the
+the rows do not, whether whole points sum to more or to less (`wrap_past_ascii`, 642 rows of
+texts ending in an en dash, an ellipsis or a curly apostrophe, of the same texts in ASCII and of
+accented letters, in Carlito, Times New Roman, Calibri and Arial: 642 as sheetmosaic's on each
+platform). Letters xlformat has no advance for (Cyrillic, Greek) are estimated. An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 
