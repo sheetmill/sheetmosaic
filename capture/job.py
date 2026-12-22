@@ -67,6 +67,8 @@ Groups:
   ``height`` and ``top`` read, into ``tests/captures/windows/stored_rows.tsv``.
 - ``wrap_steps``: the suite ``wrap_steps`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_steps.tsv``.
+- ``wrap_past_ascii``: the suite ``wrap_past_ascii`` as ``wrap_band``, into
+  ``tests/captures/windows/wrap_past_ascii.tsv``.
 - ``turned_blanks``: the suite ``turned_blanks``, opened, and every case row's height and column
   A's font read (as ``fitted_rows``), into ``tests/captures/windows/turned_blanks.tsv`` (the
   suite's columns).
@@ -191,6 +193,7 @@ from capture import (
     timelines,
     turned_blanks,
     wrap_band,
+    wrap_past_ascii,
     wrap_rows,
     wrap_steps,
 )
@@ -218,6 +221,7 @@ GROUPS = {
     "fitted_rows": ("row_height_fitted", "wrap_rows"),
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
+    "wrap_past_ascii": ("wrap_past_ascii",),
     "turned_blanks": ("turned_blanks",),
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
@@ -292,6 +296,10 @@ PURPOSES = {
     "wrapped two-word texts across a column's last pixels or points, at columns placing "
     "autofit's later long-text steps and under a Courier 10 Normal font, with each column's "
     "width and the applied font, read from Excel.",
+    "wrap_past_ascii": "sheetmosaic capture group wrap_past_ascii: the heights Excel fits to rows "
+    "of wrapped texts ending in a character outside ASCII (an en dash, an ellipsis, a curly "
+    "apostrophe) and of the same texts in ASCII, across a column's last pixels or points, with "
+    "each column's width and the applied font, read from Excel.",
     "refit_rows": "sheetmosaic capture group refit_rows: the heights Excel lays out for rows "
     "storing a height without customHeight, below, at and above the height their cell fits, "
     'for a sheet as Excel for Mac saves it, for heights of 0 written as ht="0" and ht="", '
@@ -1367,6 +1375,16 @@ def _wrap_steps_workbooks(files: Path) -> list[dict[str, Any]]:
     return books
 
 
+def _wrap_past_ascii_workbooks(files: Path) -> list[dict[str, Any]]:
+    books = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for column in wrap_past_ascii.COLUMN_LIST:
+            raw = wrap_past_ascii.build_one(column, Path(tmp))
+            fixed_copy(raw, files / raw.name)
+            books.append(_rows_widths_workbook(raw.name, len(wrap_past_ascii.cases(column))))
+    return books
+
+
 def _turned_blanks_workbook(files: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         fixed_copy(turned_blanks.build(Path(tmp)), files / turned_blanks.WORKBOOK)
@@ -1525,6 +1543,22 @@ def _read_wrap_steps(
     _, lines = _job_lines("wrap_steps", outcome, manifest_doc, "read row_height (capture job)")
     path = folder / "wrap_steps.tsv"
     wrap_steps.write_records([*lines, "# suite: wrap_steps"], found, path)
+    return [path]
+
+
+def _read_wrap_past_ascii(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``wrap_past_ascii.tsv`` in the Mac suite's columns."""
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    answer = []
+    for column in wrap_past_ascii.COLUMN_LIST:
+        name = column.workbook
+        answer += _width_answer(by_file[name], name, len(wrap_past_ascii.cases(column)))
+    _, found = wrap_past_ascii.records("\n".join(answer))
+    _, lines = _job_lines("wrap_past_ascii", outcome, manifest_doc, "read row_height (capture job)")
+    path = folder / "wrap_past_ascii.tsv"
+    wrap_steps.write_records([*lines, "# suite: wrap_past_ascii"], found, path)
     return [path]
 
 
@@ -1695,6 +1729,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _wrap_band_workbooks(files)
     elif group == "wrap_steps":
         books = _wrap_steps_workbooks(files)
+    elif group == "wrap_past_ascii":
+        books = _wrap_past_ascii_workbooks(files)
     elif group == "turned_blanks":
         books = [_turned_blanks_workbook(files)]
     elif group == "stored_rows":
@@ -1897,6 +1933,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "fitted_rows",
         "wrap_band",
         "wrap_steps",
+        "wrap_past_ascii",
         "turned_blanks",
         "stored_rows",
         "refit_rows",
@@ -1914,6 +1951,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_wrap_band(outcome, manifest_doc, folder)
         elif group == "wrap_steps":
             written = _read_wrap_steps(outcome, manifest_doc, folder)
+        elif group == "wrap_past_ascii":
+            written = _read_wrap_past_ascii(outcome, manifest_doc, folder)
         elif group == "turned_blanks":
             written = _read_turned_blanks(outcome, manifest_doc, folder)
         elif group == "stored_rows":

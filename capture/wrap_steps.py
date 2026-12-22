@@ -33,6 +33,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import openpyxl
 from openpyxl.styles import Alignment, Font
@@ -182,16 +183,20 @@ def run() -> None:
     write()
 
 
-def records(answer: str) -> tuple[list[str], list[dict[str, str]]]:
+def records(
+    answer: str, columns: Any = None, cases_of: Any = None
+) -> tuple[list[str], list[dict[str, str]]]:
     """The header lines and the records of a saved answer, checked against the cases.
 
     Each answer line is ``file name, row, applied font name, applied size, row height, column
     width, width``, tab separated, in the order of ``COLUMN_LIST`` and then of the rows.
+    ``columns`` and ``cases_of`` are another suite's columns and cases (``wrap_past_ascii``).
     """
+    columns, cases_of = columns or COLUMN_LIST, cases_of or cases
     lines = answer.strip().split("\n")
     head = [line for line in lines if line.startswith("# ")]
     body = [line for line in lines if line and not line.startswith("# ")]
-    expected = [(c, row, case) for c in COLUMN_LIST for row, case in enumerate(cases(c), 1)]
+    expected = [(c, row, case) for c in columns for row, case in enumerate(cases_of(c), 1)]
     if len(body) != len(expected):
         raise ValueError(f"expected {len(expected)} lines from Excel, got {len(body)}")
     found = []
@@ -205,7 +210,7 @@ def records(answer: str) -> tuple[list[str], list[dict[str, str]]]:
                 "workbook": name,
                 "row": str(row),
                 "column": column.key,
-                "variant": "wrap",
+                "variant": getattr(case, "variant", "wrap"),
                 "target": str(case.target),
                 "unit": column.unit,
                 "normal": "{} {}".format(*column.normal),
