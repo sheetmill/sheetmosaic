@@ -2702,7 +2702,11 @@ Date axes (`_chart_dates`; column, line, area and stock charts; suite `charts`, 
 `dates_axis_*`, `dates_more_*` and `dates_held_*`). Excel works an automatic axis's type
 (`c:auto`, or no such element, as openpyxl writes) out from its cells, whether the file writes a
 `dateAx` or a `catAx`: numbers in a format that shows a date make a date axis, any text among them
-or another format a text axis. The axis has a slot for
+or another format a text axis. The suite `charts` shows it on both platforms: nine charts as
+openpyxl writes them over dates (`dates_held_openpyxl_*`: `catAx`, no `c:auto`), whose category
+axis Excel gives a first and a last date and a base unit; the same chart with `c:auto` taken out
+(`dates_held_unstated_text`) or set to 1 (`dates_axis_text_daily`), dates again; and with it set to
+0 (`dates_axis_text_forced_daily`), no dates. The axis has a slot for
 every base unit from its first date to its last, whether or not a date falls in it; each point
 stands in its date's slot, and lines and areas join their points by date. The base unit is the
 file's `baseTimeUnit`, else what the smallest gap between two dates gives: a year from 365 days, a
