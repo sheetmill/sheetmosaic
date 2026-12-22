@@ -94,6 +94,7 @@ class _Drawer:
         self.places: tuple[int, ...] = ()
         self.ranks: tuple[int, ...] = ()
         self.ticks: list[int] = []
+        self.date_step: tuple[int, dates.Unit] | None = None
         if chart._dates is not None:
             found = chart._dates
             base = found.base or dates.base_unit(list(found.serials), found.date1904)
@@ -313,6 +314,11 @@ class _Drawer:
 
         Not drawn: a radar chart's minor gridlines and tick marks, and any axis's minor tick marks.
         """
+        value = self.axes()[0]
+        if self.kind in ("column", "bar", "stock") and value and value.cross_between == "midCat":
+            self.out.codes.setdefault(
+                "chart.look", "categories Excel puts at the plot's edges drawn between them"
+            )
         for axis, which in zip(self.axes(), ("value", "category"), strict=True):
             if axis is None or self.kind in rules.ROUND:
                 continue
@@ -370,6 +376,7 @@ class _Drawer:
         if not certain:
             self.out.codes.setdefault("chart.scale", "a date axis's unit, near where Excel changes")
         self.ticks = across.ticks(step, unit)
+        self.date_step = step, unit
         self.out.layout["date_scale"] = (across.first, across.last, step, unit)
         return replace(
             spec,
@@ -661,8 +668,7 @@ class _Drawer:
         horizontal = kind == "bar"
         value_at = [k / count for k in range(count + 1)]
         share = (min(max(0.0, lo), hi) - lo) / (hi - lo)  # the value axis's zero
-        spacing = found.labels.spacing if found.labels is not None else 1
-        x_major, x_minor = self.category_lines(category_axis, x_scale, spacing)
+        x_major, x_minor = self.category_lines(category_axis, x_scale)
         for axis, minor, major, along in (
             (category_axis, x_minor, x_major, horizontal),
             (value_axis, self.value_minor(value_axis, unit, hi - lo), value_at, not horizontal),
@@ -772,14 +778,14 @@ class _Drawer:
         self,
         axis: xlio.ChartAxis | None,
         x_scale: tuple[float, float, float] | None,
-        spacing: int,
     ) -> tuple[list[float], list[float]]:
         """Where a category axis's major and minor lines cross it, as shares of its length.
 
-        Major: at the start of each slot a tick mark stands at (every ``tickMarkSkip``-th) and at
-        the axis's end, or at the categories themselves where they stand at the plot's edges; on
-        a date axis at each major unit. Minor: halfway between; on a date axis at each minor unit,
-        its base unit where the file states none. A scatter chart's X axis is a value axis.
+        Major: at every ``tickMarkSkip``-th slot's start, whatever labels are skipped, or at the
+        categories themselves where they stand at the plot's edges; on a date axis at each major
+        unit. Minor: halfway between, none where that is a slot's edge (an even ``tickMarkSkip``);
+        on a date axis at each minor unit, its base unit where the file states none. The axis's
+        end has a line only where a step falls on it. A scatter chart's X axis is a value axis.
         """
         if axis is None:
             return [], []
@@ -788,32 +794,28 @@ class _Drawer:
             n = max(1, round((hi - lo) / unit))
             return [k / n for k in range(n + 1)], self.value_minor(axis, unit, hi - lo)
         mid = self.chart_mid()
-        if self.dates is not None:
-            found = self.chart._dates
-            assert found is not None
-            slots = self.dates.slots
-            step, scale = axis.minor_unit or 1, found.minor or self.dates.base
-            places = [self.dates.index(serial) for serial in self.ticks]
-            small: list[int] = []
-            if axis.minor_gridlines is not None and step >= 1:
-                if self.dates.count(scale) / step <= MAX_LINES:
-                    ticks = self.dates.ticks(int(step), scale)
-                    small = [self.dates.index(serial) for serial in ticks]
-                else:
-                    self.out.codes.setdefault("chart.look", "a category axis's gridlines not drawn")
-        else:
-            slots = max(1, len(self.chart.categories))
-            skip = max(1, axis.tick_mark_skip or spacing)
-            if slots / skip > MAX_LINES:
-                self.out.codes.setdefault("chart.look", "a category axis's gridlines not drawn")
-                return [], []
-            places = list(range(0, slots, skip))
+        slots = self.slots(max(1, len(self.chart.categories)))
         ends = max(slots - 1, 1) if mid else slots
-        end = [] if mid else [1.0]
-        major = [p / ends for p in places] + end
-        if self.dates is not None:
-            return major, [p / ends for p in small]
-        return major, [(a + b) / 2 for a, b in itertools.pairwise(major)]
+        left_out = f"more than {MAX_LINES} gridlines of an axis not drawn"
+        if self.dates is None:
+            skip = max(1, axis.tick_mark_skip or 1)
+            if slots / skip > MAX_LINES:
+                self.out.codes.setdefault("chart.look", left_out)
+                return [], []
+            major = [k / ends for k in range(0, ends + 1, skip)]
+            halves = [(a + b) / 2 for a, b in itertools.pairwise(major)]
+            return major, halves if skip % 2 else []
+        found = self.chart._dates
+        assert found is not None
+        assert self.date_step is not None
+        small: list[float] = []
+        step, scale = axis.minor_unit or 1, found.minor or self.dates.base
+        if axis.minor_gridlines is not None and step >= 1:
+            if self.dates.count(scale) / step <= MAX_LINES:
+                small = [k / ends for k in self.dates.lines(int(step), scale, not mid)]
+            else:
+                self.out.codes.setdefault("chart.look", left_out)
+        return [k / ends for k in self.dates.lines(*self.date_step, not mid)], small
 
     def value_minor(self, axis: xlio.ChartAxis | None, unit: float, span: float) -> list[float]:
         """Where a value axis's minor lines cross it: its minor unit's, else fifths of a unit."""
@@ -821,7 +823,9 @@ class _Drawer:
             return []
         step = axis.minor_unit if axis.minor_unit and axis.minor_unit > 0 else unit / 5
         if not span / step <= MAX_LINES:
-            self.out.codes.setdefault("chart.look", "a value axis's gridlines not drawn")
+            self.out.codes.setdefault(
+                "chart.look", f"more than {MAX_LINES} gridlines of an axis not drawn"
+            )
             return []
         return [k * step / span for k in range(math.floor(span / step + 1e-6) + 1)]
 

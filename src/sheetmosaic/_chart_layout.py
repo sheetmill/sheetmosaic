@@ -51,6 +51,9 @@ DATE_BAND = 0.22
 DATE_LEVEL = 0.05
 """How near, as a share of the room, a date label's width comes to the most that lies level for the
 choice to be reported: the measure of its digits there is not settled."""
+DATE_TURN = 0.01
+"""How near, as a share, the room of date labels comes to what 45 degrees takes for the angle to be
+reported (``chart_lines``' ``months_many`` turns 90 degrees 0.02 % past it)."""
 DATE_CROWDED = (75, 2, 1.15)
 """On an axis of more slots than the first, labels more slots apart than the second were seen
 turned 90 degrees, not 45, up to the third's share of the room 45 degrees takes (and not always:
@@ -765,7 +768,7 @@ def date_labels(spec: Spec, room: float, platform: str) -> tuple[Labels | None, 
     apart = room / spec.date_slots * spec.date_step / dates.ROOM  # from one label to the next
     certain = (turned <= apart) == (angle == 45) and band <= DATE_BAND * spec.height
     slots, steps, most = DATE_CROWDED
-    if near:
+    if near or abs(turned / share - 1) < DATE_TURN:
         certain = False
     if spec.date_slots > slots and spec.date_step > steps and turned <= share < most * turned:
         certain = False

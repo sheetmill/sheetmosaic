@@ -5,17 +5,18 @@
     uv run --group capture python -m capture.chart_lines build FOLDER
 
 Excel's object model gives no gridline's place, so each is measured in Excel's window at zoom
-100. Four windows of twelve charts each (:data:`WINDOWS`), three across and four down, drawn over
+100. Six windows of twelve charts each (:data:`WINDOWS`), three across and four down, drawn over
 cells whose place Excel gives. Each chart has no title and no legend, its series unseen (no fill
 and no line), and its lines a color each (:data:`ROLES`): the category axis's major and minor
 gridlines, the value axis's, and the category and value axes themselves, whose color their tick
 marks take. ``settings`` and ``dates`` go through what a file may state (kinds, ``midCat``,
-``tickMarkSkip``, units); ``held_1`` and ``held_2`` are drawn at random.
+``tickMarkSkip``, units); the ``held`` windows are drawn at random, the last two after the rules
+were corrected from the others.
 
-Measured, in points from the chart frame's top-left corner: the center of each gridline of each
-role along its axis, and of each tick mark just outside the plot (found by its color where
-sheetmosaic's layout puts the plot's edge). The Windows windows come from the capture job group
-``chart_lines`` (``tests/captures/windows/chart_lines.tsv``); this module writes
+Measured, in points from the chart frame's top-left corner (its border's center): the center of
+each gridline of each role along its axis, and of each tick mark just outside the plot (found by
+its color where sheetmosaic's layout puts the plot's edge). The Windows windows come from the
+capture job group ``chart_lines`` (``tests/captures/windows/chart_lines.tsv``); this module writes
 ``tests/captures/chart_lines.tsv``.
 """
 
@@ -34,7 +35,7 @@ from capture import cli
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "chart_lines"
 OUTPUT = ROOT / "tests" / "captures" / "chart_lines.tsv"
-WINDOWS = ("settings", "dates", "held_1", "held_2")
+WINDOWS = ("settings", "dates", "held_1", "held_2", "held_3", "held_4")
 MARKERS = ("A1", "V52")
 ZOOMS = (100,)
 CONTROL = "U2"
@@ -110,6 +111,7 @@ def cases(window: str) -> list[Case]:
             Case("dates_hidden", "column", _days(12), shown=False),
         ]
     rnd = random.Random(20261229 + WINDOWS.index(window))
+    skips = (None, None, 2, 4) if window in ("held_1", "held_2") else (None, 2, 3, 3, 5)
     out = []
     for k in range(12):
         kind = rnd.choice(("column", "line", "area", "bar") if k % 2 == 0
@@ -124,7 +126,7 @@ def cases(window: str) -> list[Case]:
                 _months(rnd.randint(3, 30), 1, start), _months(rnd.randint(3, 12), 12, start),
             ))  # fmt: skip
         out.append(Case(f"{window}_{k}", kind, found, mid=kind != "bar" and rnd.random() < 0.4,
-                        skip=rnd.choice((None, None, 2, 4)) if k % 2 == 0 else None,
+                        skip=rnd.choice(skips) if k % 2 == 0 else None,
                         shown=rnd.random() < 0.8, minor=rnd.random() < 0.7,
                         top=rnd.choice((9, 47, 90, 260, 3800))))  # fmt: skip
     return out
@@ -245,6 +247,29 @@ def _centers(counts: list[int], least: float) -> list[float]:
     return out
 
 
+def _frame(cap: Any, cell: str) -> tuple[float, float]:
+    """The chart frame's left and top edges in the picture: the centers of its border's lines.
+
+    The border, gray and at most two pixels thick, is within a few pixels of the cell's corner;
+    its left and right lines are the frame's width apart to the pixel.
+    """
+    left, top = round(cap.edge(cell, "left")), round(cap.edge(cell, "top"))
+    scale = cap.grid.scale_x or cap.grid.scale
+    along = [round(k * scale) for k in range(20, 140, 10)]
+
+    def gray(x: int, y: int) -> bool:
+        pixel = cap.image.pixel(x, y)[:3]
+        return max(pixel) - min(pixel) < 12 and max(pixel) < 190
+
+    across = [sum(gray(left + d, top + a) for a in along) for d in range(-6, 7)]
+    down = [sum(gray(left + a, top + d) for a in along) for d in range(-6, 7)]
+    least = 0.8 * len(along)
+    x, y = _centers(across, least), _centers(down, least)
+    if len(x) != 1 or len(y) != 1:
+        raise RuntimeError(f"{cell}: no chart border found")
+    return left - 6 + x[0], top - 6 + y[0]
+
+
 def measure(cap: Any, window: str) -> list[dict[str, str]]:
     """Each chart's records: a role and the centers of its lines, in points from its frame."""
     from capture.sparklines import roles
@@ -256,7 +281,7 @@ def measure(cap: Any, window: str) -> list[dict[str, str]]:
     records = []
     drawn = layouts(window, cap.platform)
     for k, case in enumerate(cases(window)):
-        left, top = cap.edge(_cell(k), "left"), cap.edge(_cell(k), "top")
+        left, top = _frame(cap, _cell(k))
         x0, y0 = round(left), round(top)
         seen = [[role_of(cap.image.pixel(x0 + x, y0 + y)) for x in range(wide)]
                 for y in range(high)]  # fmt: skip

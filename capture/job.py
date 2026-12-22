@@ -96,7 +96,7 @@ Groups:
 - ``sparklines``: the screen suite ``sparklines``' window, as ``cf_bars_ext``'.
 - ``sparkline_reach``: the screen suite ``sparkline_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_core``: the screen suite ``shape_core``'s window, as ``cf_bars_ext``'.
-- ``chart_lines``: the screen suite ``chart_lines``' four windows, as ``cf_bars_ext``'.
+- ``chart_lines``: the screen suite ``chart_lines``' six windows, as ``cf_bars_ext``'.
 - ``objects_reach``: the screen suite ``objects_reach``' two windows, as ``cf_bars_ext``'.
 - ``shape_effects``: the screen suite ``shape_effects``' three windows, as ``cf_bars_ext``'.
 - ``shape_text``: the screen suite ``shape_text``' two windows, as ``cf_bars_ext``'.
@@ -341,7 +341,7 @@ PURPOSES = {
     "shape_effects": "sheetmosaic capture group shape_effects: window pictures at zoom 100 of "
     "gradient fills, glow, inner shadows, reflections, soft edges and off-center path gradients "
     "(suite shape_effects)",
-    "chart_lines": "sheetmosaic capture group chart_lines: window pictures at zoom 100 of 48 small "
+    "chart_lines": "sheetmosaic capture group chart_lines: window pictures at zoom 100 of 72 small "
     "charts whose gridlines and tick marks have a color each (suite chart_lines)",
     "objects_reach": "sheetmosaic capture group objects_reach: window pictures at zoom 100 of "
     "pictures and rectangles on a sheet of no value and past a sheet's values, over columns and "

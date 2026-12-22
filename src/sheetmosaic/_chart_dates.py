@@ -12,7 +12,7 @@ import datetime as dt
 import itertools
 import math
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 Unit = Literal["days", "months", "years"]
@@ -94,6 +94,31 @@ class DateAxis:
     def slots(self) -> int:
         """The slots along the axis: its base units."""
         return self.count()
+
+    def lines(self, step: int, unit: Unit, end: bool) -> list[int]:
+        """The slots whose start a line every ``step`` units stands at.
+
+        With ``end``, the axis's end too where the next step falls on it: the slot past the last.
+        """
+        places = [self.index(serial) for serial in self.ticks(step, unit)]
+        if not end:
+            return places
+        past = replace(self, last=self.last + self._length(self.last))
+        after = past.ticks(step, unit)
+        if len(after) > len(places) and past.index(after[-1]) == self.slots:
+            places.append(self.slots)
+        return places
+
+    def _length(self, serial: int) -> int:
+        """The days of the base unit a serial starts."""
+        day = date_of(serial, self.date1904)
+        assert day is not None
+        if self.base == "days":
+            return 1
+        months = 1 if self.base == "months" else 12
+        return sum(
+            calendar.monthrange(day.year, (day.month - 1 + k) % 12 + 1)[1] for k in range(months)
+        )
 
     def ticks(self, step: int, unit: Unit) -> list[int]:
         """The serials labeled, every ``step`` units from the first date.
