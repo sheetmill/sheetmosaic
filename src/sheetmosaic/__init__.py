@@ -130,7 +130,7 @@ from sheetmosaic._view_model import SheetView
 from sheetmosaic.backends import Backend, notices, register_backend, render
 from sheetmosaic.backends.html._workbook import render_workbook
 
-__version__ = "0.12.2"
+__version__ = "0.13.0"
 
 __all__ = [
     "FEATURES",

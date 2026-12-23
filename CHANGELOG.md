@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-22
+
 ### Added
 - HTML draws charts: column, bar, line, pie, scatter, area, doughnut, radar and stock charts
   (high-low lines and up-down bars included) with Excel's automatic layout or the plot area, title
@@ -1333,7 +1335,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.2...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.11.0...v0.12.0
