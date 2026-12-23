@@ -1,0 +1,77 @@
+# suite: fit_page (capture.fit_page)
+# webkit: 21624.2.5.11.4, macOS 26.5.1
+# date: 2026-12-22; the page of the tree this file is committed in
+# sheetmosaic's page of fit_text's sheet drawn by WebKit, measured as fit_text; platform: the Excel the sheet is laid out as
+platform	name	cell	lines	line_tops	ink_left	ink_right	ink_top	ink_bottom	baseline	glyph_top	line_inks
+mac	title Aptos Narrow 14 bold centered	C4			101.033	-101.033	4.271	17.275	17.275	13.004	
+mac	header Department Aptos Narrow bold	C5			3.751	-72.024	4.283	13.286	13.286	9.003	
+mac	header Q1 Aptos Narrow bold	D5			51.017	-2.501	4.283	13.036	13.036	8.753	
+mac	header Q2 Aptos Narrow bold	E5			51.017	-2.501	4.283	13.036	13.036	8.753	
+mac	header Q3 Aptos Narrow bold	F5			51.017	-2.501	4.283	13.036	13.036	8.753	
+mac	header Total Aptos Narrow bold	G5			40.763	-2.751	3.783	11.536	11.536	7.753	
+mac	label Research and development Aptos Narrow	C6			4.001	-9.003	3.793	13.296	13.296	9.503	
+mac	number 1234.5 Aptos Narrow	D6			22.757	-2.501	4.293	13.046	13.046	8.753	
+mac	number 1310.25 Aptos Narrow	E6			22.757	-2.751	4.293	13.046	13.046	8.753	
+mac	number 1408.0 Aptos Narrow	F6			22.757	-2.501	3.793	13.046	13.046	9.253	
+mac	total 3952.75 Aptos Narrow bold	G6			22.007	-2.501	4.293	13.046	13.046	8.753	
+mac	label Sales and marketing Aptos Narrow	C7			3.501	-41.013	3.803	13.556	13.556	9.753	
+mac	number 987.25 Aptos Narrow	D7			31.51	-2.751	3.803	11.555	11.555	7.753	
+mac	number 1002.5 Aptos Narrow	E7			22.757	-2.501	4.303	13.056	13.056	8.753	
+mac	number 1150.75 Aptos Narrow	F7			22.757	-2.751	4.303	13.056	13.056	8.753	
+mac	total 3140.5 Aptos Narrow bold	G7			22.007	-2.251	4.303	13.056	13.056	8.753	
+mac	label General and administrative Aptos Narrow	C8			3.501	-13.004	3.813	11.565	11.565	7.753	
+mac	number 456.0 Aptos Narrow	D8			31.01	-2.501	4.063	11.565	11.565	7.502	
+mac	number 470.5 Aptos Narrow	E8			31.01	-2.501	4.313	11.565	11.565	7.252	
+mac	number 468.25 Aptos Narrow	F8			31.01	-2.751	3.813	11.565	11.565	7.753	
+mac	total 1394.75 Aptos Narrow bold	G8			22.507	-2.501	4.313	13.066	13.066	8.753	
+mac	label Customer success Aptos Narrow	C9			3.501	-47.015	4.323	11.575	11.575	7.252	
+mac	number 312.75 Aptos Narrow	D9			31.26	-2.751	4.323	11.575	11.575	7.252	
+mac	number 330.0 Aptos Narrow	E9			31.26	-2.501	4.323	11.575	11.575	7.252	
+mac	number 351.5 Aptos Narrow	F9			31.26	-2.501	4.323	11.575	11.575	7.252	
+mac	total 994.25 Aptos Narrow bold	G9			31.26	-2.501	4.323	11.575	11.575	7.252	
+mac	note 11 Times New Roman 12 wrapped	C11	3	4.592+11.004 20.348+11.004 36.103+11.004							3.251+109.036 3.251+122.04 3.251+76.525
+mac	status Approved Times New Roman 12	D11			3.251	-15.005	39.104	50.107	50.107	11.004	
+mac	note 12 Times New Roman 12 wrapped	C12	3	4.626+11.004 20.381+11.004 36.136+10.754							3.251+92.03 3.251+106.535 3.251+82.277
+mac	status Pending Times New Roman 12	D12			3.251	-24.008	39.137	50.141	50.141	11.004	
+mac	note 13 Times New Roman 12 wrapped	C13	3	4.659+11.004 20.414+11.004 36.17+11.004							3.251+122.04 3.251+105.785 3.501+64.021
+mac	status Draft Times New Roman 12	D13			3.501	-38.012	39.171	47.923	47.923	8.753	
+mac	Calibri Café crème — résumé	C15			3.501	-33.261	3.952	11.705	11.705	7.753	
+mac	Calibri Ωmega and Δelta values	C16			3.501	-25.258	3.962	13.715	13.715	9.753	
+mac	Calibri Straße naïve façade	C17			3.501	-43.264	3.972	13.475	13.475	9.503	
+mac	Calibri 1,234,567.89	C18			4.251	-66.272	3.982	13.235	13.235	9.253	
+windows	title Aptos Narrow 14 bold centered	C4			72.25	-71.5	4.25	17.25	17.25	13	
+windows	header Department Aptos Narrow bold	C5			2.75	-56.5	4.5	13.5	13.5	9	
+windows	header Q1 Aptos Narrow bold	D5			43.5	-2	4.5	13.25	13.25	8.75	
+windows	header Q2 Aptos Narrow bold	E5			43.5	-1.75	4.5	13.25	13.25	8.75	
+windows	header Q3 Aptos Narrow bold	F5			43.5	-1.75	4.5	13.25	13.25	8.75	
+windows	header Total Aptos Narrow bold	G5			32.75	-2.25	4	11.75	11.75	7.75	
+windows	label Research and development Aptos Narrow	C6			3	0	4	13.5	13.5	9.5	
+windows	number 1234.5 Aptos Narrow	D6			19.25	-1.75	4.5	13	13	8.5	
+windows	number 1310.25 Aptos Narrow	E6			19.25	-2.25	4.5	13	13	8.5	
+windows	number 1408.0 Aptos Narrow	F6			19.25	-1.75	4	13	13	9	
+windows	total 3952.75 Aptos Narrow bold	G6			18.75	-2.25	4.5	13.25	13.25	8.75	
+windows	label Sales and marketing Aptos Narrow	C7			2.5	-19.75	4	13.75	13.75	9.75	
+windows	number 987.25 Aptos Narrow	D7			27.25	-2.25	4	11.75	11.75	7.75	
+windows	number 1002.5 Aptos Narrow	E7			19.25	-1.75	4.5	13	13	8.5	
+windows	number 1150.75 Aptos Narrow	F7			19.25	-2.25	4.5	13	13	8.5	
+windows	total 3140.5 Aptos Narrow bold	G7			18.75	-1.75	4.5	13.25	13.25	8.75	
+windows	label General and administrative Aptos Narrow	C8			2.5	0	4	11.75	11.75	7.75	
+windows	number 456.0 Aptos Narrow	D8			26.75	-2	4.25	11.75	11.75	7.5	
+windows	number 470.5 Aptos Narrow	E8			26.75	-2	4.5	11.75	11.75	7.25	
+windows	number 468.25 Aptos Narrow	F8			26.75	-2.25	4	11.75	11.75	7.75	
+windows	total 1394.75 Aptos Narrow bold	G8			19.25	-2.25	4.5	13.25	13.25	8.75	
+windows	label Customer success Aptos Narrow	C9			2.5	-29.75	4.5	11.75	11.75	7.25	
+windows	number 312.75 Aptos Narrow	D9			27.25	-2.25	4.5	11.75	11.75	7.25	
+windows	number 330.0 Aptos Narrow	E9			27.25	-2	4.5	11.75	11.75	7.25	
+windows	number 351.5 Aptos Narrow	F9			27.25	-2	4.5	11.75	11.75	7.25	
+windows	total 994.25 Aptos Narrow bold	G9			27.25	-2.25	4.5	11.75	11.75	7.25	
+windows	note 11 Times New Roman 12 wrapped	C11	3	4+11 19.75+11 35.5+11							2.25+102.5 2.25+103.75 2.5+83.75
+windows	status Approved Times New Roman 12	D11			2.25	-9	35.5	46.5	46.5	11	
+windows	note 12 Times New Roman 12 wrapped	C12	3	4+11 19.75+11 35.5+10.75							2.25+85.5 2.25+103.25 2.25+77
+windows	status Pending Times New Roman 12	D12			2.25	-19.5	35.5	46.5	46.5	11	
+windows	note 13 Times New Roman 12 wrapped	C13	3	4+11 19.75+11 35.5+11							2.25+96.75 2.5+104.25 2.25+77.75
+windows	status Draft Times New Roman 12	D13			2.25	-32.5	35.5	44.25	44.25	8.75	
+windows	Calibri Café crème — résumé	C15			2.5	-11	4	11.75	11.75	7.75	
+windows	Calibri Ωmega and Δelta values	C16			2.5	-5.75	4	13.75	13.75	9.75	
+windows	Calibri Straße naïve façade	C17			2.5	-23.75	4	13.5	13.5	9.5	
+windows	Calibri 1,234,567.89	C18			3	-57.5	4	13	13	9	

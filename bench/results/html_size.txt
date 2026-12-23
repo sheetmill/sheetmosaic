@@ -1,0 +1,78 @@
+# bench/html_size.py DIR 5000 20 plain|features, each run in a fresh process under tests/watchdog.py,
+# each version from its own clone with its own dependencies, alternating, on a quiet machine.
+# date: 2026-12-22; machine: Apple M4 Pro, 24 GB, macOS 26.5.1; Python 3.11.18
+# 0.12.2: xlio 0.11.0, xlformat 0.17.1, xlrecalc 0.19.0
+# 0.13.0 (the code released as 0.13.0): xlio 0.12.0, xlformat 0.18.0, xlrecalc 0.20.0
+# 0.13.0's plain page with gzip: 562235 bytes
+== 0.12.2 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 11,157,180 bytes, 112 bytes per cell
+read 0.49 s, layout 2.05 s, render 0.32 s
+peak RSS 299,565,056
+tests/watchdog.py: peak 0.28 GiB (sizes read by libproc)
+== 0.13.0 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 13,354,428 bytes, 134 bytes per cell
+read 0.49 s, layout 2.06 s, render 0.44 s
+peak RSS 306,282,496
+tests/watchdog.py: peak 0.29 GiB (sizes read by libproc)
+== 0.12.2 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 32,221,838 bytes, 322 bytes per cell
+read 0.97 s, layout 4.25 s, render 0.81 s
+peak RSS 431,046,656
+tests/watchdog.py: peak 0.40 GiB (sizes read by libproc)
+== 0.13.0 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 31,351,676 bytes, 314 bytes per cell
+read 0.92 s, layout 3.59 s, render 0.87 s
+peak RSS 414,695,424
+tests/watchdog.py: peak 0.39 GiB (sizes read by libproc)
+== 0.12.2 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 11,157,180 bytes, 112 bytes per cell
+read 0.49 s, layout 2.02 s, render 0.33 s
+peak RSS 298,893,312
+tests/watchdog.py: peak 0.28 GiB (sizes read by libproc)
+== 0.13.0 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 13,354,428 bytes, 134 bytes per cell
+read 0.49 s, layout 2.05 s, render 0.41 s
+peak RSS 304,349,184
+tests/watchdog.py: peak 0.28 GiB (sizes read by libproc)
+== 0.12.2 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 32,221,838 bytes, 322 bytes per cell
+read 0.93 s, layout 4.33 s, render 0.71 s
+peak RSS 424,345,600
+tests/watchdog.py: peak 0.40 GiB (sizes read by libproc)
+== 0.13.0 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 31,351,676 bytes, 314 bytes per cell
+read 0.94 s, layout 3.58 s, render 0.88 s
+peak RSS 416,120,832
+tests/watchdog.py: peak 0.39 GiB (sizes read by libproc)
+== 0.12.2 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 11,157,180 bytes, 112 bytes per cell
+read 0.49 s, layout 2.01 s, render 0.32 s
+peak RSS 298,942,464
+tests/watchdog.py: peak 0.28 GiB (sizes read by libproc)
+== 0.13.0 plain
+5000 x 20 = 100,000 cells, 97,144 text runs
+html: 13,354,428 bytes, 134 bytes per cell
+read 0.49 s, layout 2.05 s, render 0.42 s
+peak RSS 304,021,504
+tests/watchdog.py: peak 0.28 GiB (sizes read by libproc)
+== 0.12.2 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 32,221,838 bytes, 322 bytes per cell
+read 0.94 s, layout 4.31 s, render 0.70 s
+peak RSS 421,658,624
+tests/watchdog.py: peak 0.39 GiB (sizes read by libproc)
+== 0.13.0 features
+5000 x 20 = 100,000 cells, 148,032 text runs
+html: 31,351,676 bytes, 314 bytes per cell
+read 0.92 s, layout 3.64 s, render 0.89 s
+peak RSS 418,742,272
+tests/watchdog.py: peak 0.39 GiB (sizes read by libproc)

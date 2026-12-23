@@ -55,7 +55,7 @@ LABELS: dict[str, tuple[str, ...]] = {
         "way.",
     ),
     "README.md": ("Rows at font sizes above 72 points are unverified.",),
-    "docs/html.md": ("angled text comes from Excel's print layout and is unverified on screen.",),
+    "docs/html.md": ("comes from Excel's print layout and is unverified on screen.",),
     "tests/test_suite_diagonals.py": (
         "quarter of it; provisional until the capture's spread is known. "
         "The thickness is the darkness",

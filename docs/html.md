@@ -182,14 +182,14 @@ shows on opening, a slicer's buttons and a timeline's period blocks in their sty
 are one SVG under the drawn objects (`sm-sparklines`).
 
 Charts of nine kinds (column, bar, line, pie, scatter, area, doughnut, radar and stock) are drawn,
-with Excel's automatic layout or as placed by hand, over categories or on a date axis, in the same layer and z-order, as inline SVG in their box (`sm-chart`): the chart and plot areas,
-the scales Excel works out, gridlines, axes and their labels, bars, lines, markers, slices, the
-title, the legend and data labels, in the looks the file states or Excel's own. Each line of a
-chart's text is drawn in the face the fitting rule chooses and fitted to Excel's width
-(`textLength`), whatever the face. A chart of another kind, or with a feature whose layout was not
-measured (secondary axes, trendlines, a plot area placed by offsets, among others), is not drawn and
-is reported with its reason (`drawing.chart`); other outputs draw no chart and report the count
-(`chart`).
+with Excel's automatic layout or as placed by hand, over categories or on a date axis, in the same
+layer and z-order, as inline SVG in their box (`sm-chart`): the chart and plot areas, the scales
+Excel works out, gridlines, axes and their labels, bars, lines, markers, slices, the title, the
+legend and data labels, in the looks the file states or Excel's own. Each line of a chart's text is
+drawn in the face the fitting rule chooses and fitted to Excel's width (`textLength`), whatever the
+face. A chart of another kind, or with a feature whose layout was not measured (secondary axes,
+trendlines, a plot area placed by offsets, among others), is not drawn and is reported with its
+reason (`drawing.chart`); other outputs draw no chart and report the count (`chart`).
 
 Notes and threaded comments are drawn when the sheet is laid out with them
 (`Sheet.layout(notes=...)`, which covers threaded comments too; none by default): each mark in its
@@ -259,9 +259,10 @@ and a strip of tabs, as Excel's, follows them (`tabs="top"` puts it first): the 
 workbook order, each tab in its tab color (filled with white text; the active one a gradient to a
 light tint of it). A chartsheet or a dialog sheet gets a tab and a line saying it is not shown.
 Hidden sheets have no tab, as in Excel, unless `hidden_sheets=True`; hidden rows and columns are a
-separate option, `show_hidden=True`, as for {meth}`sheetmosaic.Sheet.layout`. The page has no script: a tab is a link to its sheet's section, and
-in a browser with CSS's `:has()` only the chosen sheet shows. A link to a cell of another sheet on
-the page goes there. Every option of the `html` backend applies.
+separate option, `show_hidden=True`, as for {meth}`sheetmosaic.Sheet.layout`. The page has no
+script: a tab is a link to its sheet's section, and in a browser with CSS's `:has()` only the
+chosen sheet shows. A link to a cell of another sheet on the page goes there. Every option of the
+`html` backend applies.
 
 ```python
 >>> wb = openpyxl.Workbook()
@@ -283,9 +284,9 @@ True
 ```
 
 Each section's id is `sm-` and the sheet's position in the workbook, from 1, and a cell a link goes
-to is `sm-<n>-<cell>`. `sheetmosaic view book.xlsx --all-sheets` writes the same page (`--hidden-sheets` for hidden
-sheets, `--hidden` for hidden rows and columns). The text
-outputs have no workbook page.
+to is `sm-<n>-<cell>`. `sheetmosaic view book.xlsx --all-sheets` writes the same page
+(`--hidden-sheets` for hidden sheets, `--hidden` for hidden rows and columns). The text outputs
+have no workbook page.
 
 ## Fonts
 
@@ -296,7 +297,7 @@ drawn in a face whose widths are known and scaled horizontally to Excel's width:
 
 - Calibri, Aptos Narrow, the other Office faces and any face sheetmosaic does not measure are
   drawn in the bundled face, Sheetmosaic Sans: Carlito, which is metric-compatible with Calibri,
-  renamed as its licence asks (SIL Open Font License 1.1; the package's `fonts/NOTICE` and
+  renamed as its license asks (SIL Open Font License 1.1; the package's `fonts/NOTICE` and
   `fonts/OFL.txt`).
 - Faces that ship with both Windows and macOS (Arial, Times New Roman, Verdana, Georgia and the
   like) are drawn in themselves.
@@ -307,7 +308,7 @@ drawn in a face whose widths are known and scaled horizontally to Excel's width:
 `HTMLBackend(fonts=...)` says how a page carries the bundled face: `"embed"` (the default) embeds
 only the pieces of it the page's text uses (about 29 KB for one style of Latin text); `"link"`
 links its files under `font_url`, which `sheetmosaic.backends.html.font_files()` gives, with the
-licence; `"none"` leaves it out and names the workbook's own faces, unfitted.
+license; `"none"` leaves it out and names the workbook's own faces, unfitted.
 `font_faces={"Calibri": "Inter, sans-serif"}` draws a workbook face in a family list of your own,
 or in a font file (a value ending in `.woff2`, `.woff`, `.ttf` or `.otf`), unfitted. Text the page
 cannot fit (a character the drawn face lacks), and with `fonts="none"` the text the bundled face
@@ -316,9 +317,9 @@ would draw, is reported with the notice `font.unfitted`.
 
 ## Where the measurements come from
 
-The outline gutter's colors and sizes, the headings' sizes and colors and the grid color come
-from Excel's screen, in the light appearance and the dark one. The heading bands are in points, so they
-scale with the page like the cells, and grow with the Normal font's size. A sheet's own grid
-color draws its gridlines half a CSS pixel wide, one device pixel on a high-density display, as
-Excel draws it. The text's baseline and its insets come from Excel's screen; the baseline of
-angled text comes from Excel's print layout and is unverified on screen.
+The outline gutter's colors and sizes, the headings' sizes and colors and the grid color come from
+Excel's screen, in the light appearance and the dark one. The heading bands are in points, so they
+scale with the page like the cells, and grow with the Normal font's size. A sheet's own grid color
+draws its gridlines half a CSS pixel wide, one device pixel on a high-density display, as Excel
+draws it. The text's baseline and its insets come from Excel's screen; the baseline of angled text
+comes from Excel's print layout and is unverified on screen.

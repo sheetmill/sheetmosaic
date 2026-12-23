@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Excel, a category axis over dates is a date axis unless the file says it is not, whichever kind
   it writes (openpyxl's and XlsxWriter's charts over dates).
 - Notices `chart` (other outputs: the charts not drawn), `chart.outside`, `chart.cut`,
-  `chart.labels` (category or date labels skipped, turned as not measured, or wrapped or turned
+  `chart.labels` (category or date labels skipped, turned in a way not measured, or wrapped or turned
   into about half the plot's room, where Excel may cut them; data labels on stacks of both signs; a
   radar chart's labels), `chart.scale` (one bound fixed, the other automatic; a radar chart's scale
   over narrow data; a date axis's unit near where Excel changes it) and `chart.look` (gradients
@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The HTML page is larger by the bundled face's pieces its text uses (about 29 KB of base64 for
   one style of Latin text) and by each run's horizontal scale, and the wheel by the face's files
   (0.8 MB); a page takes longer to write (0.41 s for a plain sheet of 100,000 cells, where it took
-  0.32 s; ARCHITECTURE §7.3). Pages no longer name
+  0.32 s: `bench/results/html_size.txt`). Pages no longer name
   `sheetmosaic-calibri`; the family is `sheetmosaic-sans`.
 - Faster layouts of wrapped text: a line that fits is no longer measured again character by
   character after each word, which made a long wrapped paragraph cost about its words times its
@@ -76,7 +76,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A `duplicateValues` or `uniqueValues` rule marks empty text as Excel does: a duplicate beside
   a blank or another empty text, where before such cells were left unmarked. The count takes
   time linear in the range (xlrecalc's `duplicate_counts`), where before every cell was compared
-  with every other, so a rule over a large range could take minutes to render. A range whose
+  with every other. A range whose
   wildcard texts (`*`, `?`, `~`) would need more than a million matches against its other texts is
   left unmarked and reported (`cf.formula`), where before it was computed, slowly.
 - Excel for Mac: a row fitted to wrapped text holding a character outside ASCII (a dash, a curly
@@ -87,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - HTML: a run in a font other than the sheet's Normal font (bold, another size or face) was
   drawn up to about 1 pt below its baseline: its `font` shorthand reset the line height its
   position was computed for. Measured against Excel's window (`fit_text`), the baselines' medians
-  are now within half a point of Excel's in each face measured (ARCHITECTURE §7.3).
+  are now within half a point of Excel's in each face measured (ARCHITECTURE §7.3; the page's side
+  in `tests/captures/fit_page.tsv`).
 - Excel for Mac 2011's page layout view state, a sheet extension under the URI
   `{64002731-A6B0-56B0-2670-7721B7C09600}` or
   `http://schemas.microsoft.com/office/mac/excel/2008/main`, is no longer reported as an
