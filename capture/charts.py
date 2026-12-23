@@ -20,13 +20,16 @@ crossing, large and small data, fixed bounds), ``writers`` (openpyxl and XlsxWri
 ``axis_titles`` (axis titles of several lengths and fonts), ``writers_titled`` (openpyxl's charts
 with a title, which openpyxl writes without ``c:overlay``), ``area``, ``doughnut``, ``radar`` and
 ``stock`` (each kind's groupings, holes, sizes, legends and fonts), ``skipped`` (category labels
-Excel skips), ``turned`` (long labels, chosen to turn into bands of about 89 to 119 points) and
+Excel skips), ``turned`` (long labels, chosen to turn into bands of about 89 to 119 points),
 ``horizontal`` (bar charts of values from 10^-9 to 10^13, the axis's General linked to its source
-or its own, each window captured: the labels Excel draws on a horizontal value axis) and
-``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it) and
-``radar_text`` (radar charts in several faces and sizes, each window captured) and ``ellipsis``
-(category labels far too long, at six chart heights: where Excel cuts them) and ``radar_held``
-(radar charts held out from the labels' rules, each window captured).
+or its own, each window captured: the labels Excel draws on a horizontal value axis),
+``manual`` (plots, titles and legends placed by hand, ``manualLayout`` as Excel writes it),
+``radar_text`` (radar charts in several faces and sizes, each window captured), ``ellipsis``
+(category labels far too long, at six chart heights: where Excel cuts them), ``radar_held``
+(radar charts held out from the labels' rules, each window captured), ``dates`` (charts over dates
+at random), ``dates_axis`` (what a file may state of a date axis), ``dates_more`` (date axes near
+where Excel changes its mind) and ``dates_held`` (charts over dates held out from the rules the
+other date groups corrected, openpyxl's and XlsxWriter's among them).
 
 Read for each chart: the chart object, the chart area, the plot area and its inside box, the
 title, the legend and its entries, each axis's box and scale, and each point's box and its data
@@ -79,8 +82,9 @@ PICTURES = ("kinds_column_bottom", "kinds_line_right", "kinds_pie", "kinds_scatt
             "dates_held_forced_text_own", "dates_held_numbers_own", "dates_held_times",
             *(f"dates_held_{w}_column_gaps" for w in ("openpyxl", "xlsxwriter")),
             "dates_held_openpyxl_shown_gaps")  # fmt: skip
-"""Cases whose window Excel for Windows also captures: the first six in Aptos Narrow, the
-``fonts`` cases text in other faces and sizes."""
+"""Cases whose window Excel for Windows also captures: where text sits in its box, in several
+faces and sizes, what Excel draws of labels too long, and how it sets a date axis's labels and
+tick marks."""
 
 
 @dataclass(frozen=True)
@@ -303,7 +307,7 @@ def _writers_titled() -> list[Case]:
     return out
 
 
-def _new_kinds() -> list[Case]:
+def _area_to_stock() -> list[Case]:
     """Area, doughnut, radar and stock charts: groupings, holes, sizes, legends and fonts."""
     rnd = random.Random(20261223)
     out = []
@@ -799,13 +803,13 @@ GROUPS = ("kinds", "fonts", "stacked", "labels", "categories", "scales", "writer
 DATED = ("dates", "dates_axis", "dates_more", "dates_held")
 DATED_POINTS = 3
 """The points read of each series of a chart over dates."""
-NEW_KINDS = ("area", "doughnut", "radar", "stock")
+AREA_TO_STOCK = ("area", "doughnut", "radar", "stock")
 
 
 def cases() -> list[Case]:
     """Every case, in :data:`GROUPS` order."""
     return [*_kinds(), *_fonts(), *_stacked(), *_labels(), *_categories(), *_scales(),
-            *_writers(), *_axis_titles(), *_writers_titled(), *_new_kinds(),
+            *_writers(), *_axis_titles(), *_writers_titled(), *_area_to_stock(),
             *_label_bands(), *_horizontal(), *_manual(), *_radar_text(),
             *_ellipsis(), *_radar_held(), *_date_axes(), *_date_axis_settings(),
             *_dates_more(), *_dates_held()]  # fmt: skip
@@ -814,7 +818,7 @@ def cases() -> list[Case]:
 def workbooks() -> list[tuple[str, list[Case]]]:
     """The workbooks and their cases, sheet ``c<k>`` holding a workbook's ``k``-th case."""
     found = cases()
-    later = ("axis_titles", *NEW_KINDS, "skipped", "turned", "horizontal", "manual",
+    later = ("axis_titles", *AREA_TO_STOCK, "skipped", "turned", "horizontal", "manual",
              "radar_text", "ellipsis", "radar_held", *DATED)  # fmt: skip
     made = [c for c in found if c.writer == "xlcraft" and c.group not in later]
     out = [(f"charts_{k // CHUNK}.xlsx", made[k : k + CHUNK]) for k in range(0, len(made), CHUNK)]
@@ -828,7 +832,7 @@ def workbooks() -> list[tuple[str, list[Case]]]:
         for writer in ("openpyxl", "xlsxwriter")
     ]
     out.append(("charts_openpyxl_titles.xlsx", [c for c in found if c.group == "writers_titled"]))
-    kinds = [c for c in found if c.group in NEW_KINDS]
+    kinds = [c for c in found if c.group in AREA_TO_STOCK]
     out += [(f"charts_kinds_{k // CHUNK}.xlsx", kinds[k : k + CHUNK])
             for k in range(0, len(kinds), CHUNK)]  # fmt: skip
     bands = [c for c in found if c.group in ("skipped", "turned")]

@@ -108,8 +108,8 @@ def test_the_rules_fitted_from_the_windows_hold_on_their_measurements():
     assert len(found["date"]) >= 25
     assert statistics.median(found["date"]) <= 0.35
     assert max(found["date"]) <= 0.75
-    # a radar chart's labels (15 charts, nine faces): medians with side bearings, a few labels of
-    # the smallest chart (radar_2, 240 by 160) and two large top labels far off
+    # the labels of every radar chart pictured: medians with side bearings, a few labels of the
+    # smallest chart (radar_2, 240 by 160) and two large top labels far off
     assert statistics.median(found["radar_category"]) <= 0.5
     assert statistics.median(found["radar_value"]) <= 0.7
     assert len(found["radar_category"]) >= 80

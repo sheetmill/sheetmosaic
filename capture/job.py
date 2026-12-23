@@ -35,7 +35,7 @@ Groups:
 - ``fit_text``: ``capture/fit_text.py``'s window (``text_style``'s group ``fit``), as
   ``line_budget`` is captured, read into ``tests/captures/windows/fit_text.tsv``.
 - ``charts``: ``capture/charts.py``'s committed workbooks (``tests/captures/charts/``), each
-  chart read (``read_chart``) and sixteen charts' windows captured, read into
+  chart read (``read_chart``) and the windows of its ``PICTURES`` captured, read into
   ``tests/captures/windows/charts.tsv`` (the Mac suite's parts).
 - ``font_cut``: the suite ``font_cut``, a workbook a group (``font_cut_<group>.xlsx``, the
   theme groups' themes rewritten before the copy), at zoom 100, with the displayed font and its
@@ -415,9 +415,10 @@ PURPOSES = {
     "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
-    "charts": "sheetmosaic capture group charts: where Excel lays out charts of five kinds with "
-    "automatic layout (plot area, title, legend, axes and their scales, points and data labels), "
-    "read from its chart object model, and window pictures of sixteen of them (suite charts)",
+    "charts": "sheetmosaic capture group charts: where Excel lays out charts, over texts "
+    "and dates, with automatic layout or placed by hand (plot area, title, legend, axes and "
+    "their scales, points and data labels), read from its chart object model, and window pictures "
+    "of some of them (suite charts)",
     "cf_scales": "sheetmosaic capture group cf_scales: the fill Excel displays, and the text it "
     "shows, in cells under color scales of two and three colors with every kind of stop, read "
     "from Excel.",

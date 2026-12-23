@@ -3,7 +3,7 @@ ASCII, ARCHITECTURE.md §4.7), without Excel.
 
 The workbooks are built and laid out with sheetmosaic, whose row heights are compared with Excel's
 in ``tests/captures/wrap_past_ascii.tsv`` (Excel for Mac) and
-``tests/captures/windows/wrap_past_ascii.tsv`` (Excel for Windows) once they exist.
+``tests/captures/windows/wrap_past_ascii.tsv`` (Excel for Windows).
 """
 
 import pytest

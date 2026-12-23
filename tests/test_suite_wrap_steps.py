@@ -3,7 +3,7 @@ a Courier 10 Normal font, ARCHITECTURE.md §4.7), without Excel.
 
 The workbooks are built and laid out with sheetmosaic, whose row heights are compared with Excel's
 in ``tests/captures/wrap_steps.tsv`` (Excel for Mac) and ``tests/captures/windows/wrap_steps.tsv``
-(Excel for Windows) once they exist. The reading of Excel's answer runs on a synthetic answer.
+(Excel for Windows). The reading of Excel's answer runs on a synthetic answer.
 """
 
 import pytest

@@ -171,7 +171,7 @@ KNOWN: dict[str | tuple[str, str], str] = {
     "on the Mac Excel's band is 23 points where sheetmosaic wraps them into 89, reported too",
     **dict.fromkeys((f"ellipsis_{k}" for k in range(1, 12)), TURNED),
     "radar_text_10": "a radar chart whose value labels are Cambria 11: Excel takes nine units of "
-    "10 where the count rule gives seven (one chart; the rule holds in the other 25 radar charts)",
+    "10 where the count rule gives seven (one chart; the rule holds in the suite's others)",
     "radar_held_3": "a radar chart whose category axis is deleted: its web 1.37 points off the "
     "rule, as on both platforms, where radar_held_7 and 11, also deleted, are within half a point "
     "(cause not found)",
@@ -232,9 +232,7 @@ def test_the_layout_is_within_half_a_point_of_excel(platform):
     # a chart over dates may be off only where sheetmosaic reports it
     off = {(c, e) for c, e in off if not (c.startswith("dates_") and drawn[c][1].get("reported"))}
     assert {x for x in off if not _known(*x)} == set()
-    assert (
-        sum(len(v) for v in errors.values()) > 1400
-    )  # every chart, its points too (1,427 on the Mac)
+    assert sum(len(v) for v in errors.values()) > 1400  # every chart, its points too
 
 
 @pytest.mark.parametrize("platform", ["mac", "windows"])
