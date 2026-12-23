@@ -96,7 +96,7 @@ from sheetmosaic._view_model import SheetView
 Source = str | os.PathLike[str] | IO[bytes]
 
 _NOT_SHOWN = {
-    "chartsheet": "is a chartsheet; charts are not shown",
+    "chartsheet": "is a chartsheet (a sheet that is one chart); it is not shown",
     "dialogsheet": "is a dialog sheet (a legacy form); it is not shown",
 }
 _EXACT = 2**53  # whole numbers below this are exact as floats

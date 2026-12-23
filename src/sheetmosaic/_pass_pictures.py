@@ -19,6 +19,7 @@ import xlformat
 import xlio
 
 from sheetmosaic._chart_draw import resolve as resolve_chart
+from sheetmosaic._chart_layout import width as chart_text_width
 from sheetmosaic._chart_model import Chart, ChartDraw
 from sheetmosaic._control_draw import resolve as resolve_control
 from sheetmosaic._control_model import Control, ControlDraw
@@ -255,6 +256,8 @@ def pictures_pass(draft: Draft) -> None:
                                     context={"fallback": reason})  # fmt: skip
             placed.append(ShapeDraw(item, *place, found.parts, found.shadow, found.glow,
                                     found.inner_shadow, found.reflection, shape_text))  # fmt: skip
+    if sheet.charts:  # the chart texts measured go with the layout
+        chart_text_width.cache_clear()
     if conversions.converter is not None:
         placed = _converted(placed, conversions)
     draft.extra["pictures"] = tuple(d for d in placed if isinstance(d, PictureDraw))

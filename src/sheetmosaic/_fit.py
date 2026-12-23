@@ -1,6 +1,6 @@
 """Which face draws a run of text, and how it is fitted to Excel's measured width (§7.3).
 
-One rule for every output that draws text in a face of its own (cells in HTML; charts next):
+One rule for every output that draws text in a face of its own (cells and charts in HTML):
 
 - a face viewers commonly lack (Calibri, Aptos Narrow and the other Office faces, and any face
   xlformat does not measure) is drawn in the bundled face, Sheetmosaic Sans (Carlito, which is

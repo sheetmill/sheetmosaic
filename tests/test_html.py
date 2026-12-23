@@ -225,7 +225,7 @@ def test_the_bundled_face_is_embedded_by_slice_linked_or_left_out(tmp_path):
     assert "scaleX(" not in none
 
 
-def test_font_files_hold_each_style_and_the_licence():
+def test_font_files_hold_each_style_and_the_license():
     from sheetmosaic.backends.html import font_files
 
     files = font_files()
@@ -237,6 +237,15 @@ def test_font_files_hold_each_style_and_the_licence():
     assert all(files[n][:4] == b"wOF2" for n in files if n.endswith(".woff2"))
     assert b'Reserved Font Name "Carlito"' in files["OFL.txt"]
     assert b"Sheetmosaic Sans" in files["NOTICE"]
+
+
+def test_a_font_url_is_escaped_in_the_style_sheet_as_a_mapped_file_is():
+    from sheetmosaic.backends.html._css import font_faces, mapped_font_faces
+
+    given = 'a"b\\c/'
+    (rule,) = font_faces([("regular", "latin")], "link", given).splitlines()
+    assert 'url("a\\"b\\\\c/sheetmosaic-sans-regular-latin.woff2")' in rule
+    assert 'url("a\\"b\\\\c/f.woff2")' in mapped_font_faces({"Calibri": given + "f.woff2"})
 
 
 def test_a_mapped_face_is_named_as_the_caller_says_and_drawn_unfitted(tmp_path):

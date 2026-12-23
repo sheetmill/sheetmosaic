@@ -47,7 +47,7 @@ _DARK_TEXT_FROM = 128
 (captured, tab_strip: white on luma 75 to 113, black on 170 to 188; the edge between is
 unverified)."""
 _NOT_SHOWN = {
-    "chartsheet": "is a chartsheet: charts are not shown.",
+    "chartsheet": "is a chartsheet, a sheet that is one chart: it is not shown.",
     "dialogsheet": "is a dialog sheet, a legacy form: it is not shown.",
 }
 _STATE_TITLES = {"hidden": "hidden sheet", "very_hidden": "very hidden sheet"}

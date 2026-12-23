@@ -295,7 +295,9 @@ def test_the_active_tab_is_the_first_shown(tabs):
 def test_chartsheets_and_dialog_sheets_get_a_tab_and_a_panel(kinds):
     markup = page(kinds)
     assert re.findall(r">([^<]+)</a>", nav(markup)) == ["Data", "Dialog", "Macro", "Chart"]
-    assert "&#x27;Chart&#x27; is a chartsheet: charts are not shown." in markup
+    assert (
+        "&#x27;Chart&#x27; is a chartsheet, a sheet that is one chart: it is not shown." in markup
+    )
     assert "&#x27;Dialog&#x27; is a dialog sheet, a legacy form: it is not shown." in markup
     assert markup.count('<div class="sheetmosaic') == 2
 

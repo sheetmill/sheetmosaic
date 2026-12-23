@@ -36,7 +36,8 @@ def read_drawing(
     has been closed, after which nothing can be read. A member keeps its group's anchor and the
     groups it lies in (``_groups``), from which the layout places it; a member with no frame
     (no ``a:xfrm``, or a group of no child extent) is not read, and is reported (``_detect``).
-    Charts and the drawing's other objects are reported, not read. An image part the package
+    The drawing's other objects are left to the modules that read them (charts, ``_read_charts``)
+    or to report them. An image part the package
     lacks reads as no image. A shape's theme style and scheme colors are resolved through
     ``theme`` (``_shape_theme.styled``). A form control's entry in the drawing part (a hidden
     shape linked to its VML shape, ``a14:compatExt``) is not a shape: the third part gives its

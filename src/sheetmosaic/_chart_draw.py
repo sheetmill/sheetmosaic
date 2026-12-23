@@ -35,8 +35,8 @@ MAX_LINES = 1000
 MAX_DATE_LABELS = 1000
 """The most labels a date axis's stated unit may give it; past them the unit is Excel's own."""
 TICK = 1.875
-"""How far a date axis's tick marks reach from it: 2.25 points with their round ends (Excel for
-Windows' windows of ``dates_axis_ticks_*``: 3 pixels)."""
+"""How far a major tick mark reaches from its axis: 2.25 points with its round ends (Excel for
+Windows' windows of ``dates_axis_ticks_*``: 3 pixels; ``chart_lines`` has them on other axes)."""
 
 _TEXT = (("lumMod", "65000"), ("lumOff", "35000"))
 _LABEL_TEXT = (("lumMod", "75000"), ("lumOff", "25000"))
@@ -231,8 +231,8 @@ class _Drawer:
             placed_legend=_placed(source.legend_layout),
         )  # fmt: skip
         if spec.placed_legend is not None and names:
-            self.out.codes.setdefault("chart.look", "a legend placed by hand: its entries as not "
-                                      "measured")  # fmt: skip
+            self.out.codes.setdefault("chart.look", "a legend placed by hand: its entries placed "
+                                      "approximately")  # fmt: skip
         scales = self.scales(spec, value_axis, category_axis)
         if scales is None:
             return
@@ -257,7 +257,7 @@ class _Drawer:
                           value_scale=value_scale, x_scale=x_scale)  # fmt: skip
         if not found.claimed:
             out.codes.setdefault(
-                "chart.labels", "category labels skipped, turned or wrapped as not measured"
+                "chart.labels", "category labels skipped, turned or wrapped in a way not measured"
             )
         if found.plot is None:
             out.codes["chart.labels"] = (
@@ -329,7 +329,7 @@ class _Drawer:
                 skip > 1 and skip % 2 and self.kind != "scatter"
             ):  # fmt: skip
                 self.out.codes.setdefault(
-                    "chart.look", "a category axis's minor gridlines placed as not measured"
+                    "chart.look", "a category axis's minor gridlines placed approximately"
                 )
             marks = [axis.minor_tick_mark] + ([axis.major_tick_mark] if radar else [])
             if not axis.delete and any(m in ("out", "in", "cross") for m in marks):
@@ -858,7 +858,8 @@ class _Drawer:
         """The baseline of a line of axis labels under a plot whose bottom is ``bottom``.
 
         ``5/3 A`` under it, its descent ending at the category band's edge (``D + 5/3 A``):
-        Excel for Windows' windows of six faces at 8 to 14 points, within 0.55 points.
+        Excel for Windows' windows of six faces at 8 to 14 points, a median of 0.19 points off,
+        all within 0.82 (``tests/captures/windows/chart_ink.tsv``).
         """
         return bottom + 5 / 3 * rules.metrics(measured, self.platform)[0]
 
@@ -1237,7 +1238,7 @@ class _Drawer:
             a, b = first[j], last[j]
             if a is None or b is None or a == b:
                 continue
-            self.out.codes.setdefault("chart.look", "up-down bars placed as not measured")
+            self.out.codes.setdefault("chart.look", "up-down bars placed approximately")
             gap = bars.gap_width if bars.gap_width is not None else 150
             bw = width / max(self.slots(m), 1) / (1 + gap / 100)
             up = b > a
@@ -1299,9 +1300,7 @@ class _Drawer:
             for j in range(m):
                 self.part(_segment(cx, cy, *at(radius, j)), None, look)
         if value_axis is not None and not value_axis.delete and value_text:
-            self.out.codes.setdefault(
-                "chart.labels", "a radar chart's labels placed as not measured"
-            )
+            self.out.codes.setdefault("chart.labels", "a radar chart's labels placed approximately")
             font, measured = drawn["value"], fonts["value"]
             # right-aligned two digit widths left of the first spoke (fitted: Excel for Windows'
             # windows of 15 radar charts, suite charts)
@@ -1310,9 +1309,7 @@ class _Drawer:
                 y = self.baseline(measured, cy - radius * k / count)
                 self.say(text, end, y, font, measured, "end")
         if category_axis is not None and not category_axis.delete and cats:
-            self.out.codes.setdefault(
-                "chart.labels", "a radar chart's labels placed as not measured"
-            )
+            self.out.codes.setdefault("chart.labels", "a radar chart's labels placed approximately")
             font, measured = drawn["category"], fonts["category"]
             ascent, descent, _ = rules.metrics(measured, self.platform)
             # at a point 4 points out along the spoke: from it on the right, to it on the left,

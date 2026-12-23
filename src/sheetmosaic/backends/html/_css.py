@@ -38,7 +38,7 @@ def font_faces(used: Iterable[tuple[str, str]], fonts: str, url: str) -> str:
         weight, slant = _WEIGHTS[style]
         name = f"sheetmosaic-sans-{style}-{piece}.woff2"
         if fonts == "link":
-            source = f'url("{url}{name}") format("woff2")'
+            source = f'url("{_quoted_url(url)}{name}") format("woff2")'
         else:
             source = f'url("data:font/woff2;base64,{_data(name)}") format("woff2")'
         ranges = ", ".join(f"U+{r}" for r in _fit.slice_ranges()[piece].split(","))
@@ -51,6 +51,11 @@ def font_faces(used: Iterable[tuple[str, str]], fonts: str, url: str) -> str:
     return "".join(rules)
 
 
+def _quoted_url(url: str) -> str:
+    """A caller's URL as the inside of a double-quoted CSS string."""
+    return url.replace("\\", "\\\\").replace('"', '\\"')
+
+
 def mapped_font_faces(mapping: Mapping[str, str] | None) -> str:
     """``@font-face`` rules for the font files a caller maps workbook faces to."""
     from sheetmosaic.backends.html._table import _FONT_FILE, _mapped_family
@@ -58,10 +63,8 @@ def mapped_font_faces(mapping: Mapping[str, str] | None) -> str:
     rules = []
     for url in sorted(set((mapping or {}).values())):
         if url.lower().endswith(_FONT_FILE):
-            quoted = url.replace("\\", "\\\\").replace('"', '\\"')
-            rules.append(
-                f'@font-face {{ font-family: "{_mapped_family(url)}"; src: url("{quoted}"); }}\n'
-            )
+            family, source = _mapped_family(url), _quoted_url(url)
+            rules.append(f'@font-face {{ font-family: "{family}"; src: url("{source}"); }}\n')
     return "".join(rules)
 
 

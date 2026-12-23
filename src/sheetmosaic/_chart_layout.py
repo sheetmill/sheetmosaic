@@ -34,14 +34,14 @@ EDGE = 2.5
 TITLE_GAP = 11.0
 """The gap under a title or beside a legend, and over the plot under a top legend."""
 MARGIN = 7.0
+"""The plot's margin from the chart area's edges."""
 AXIS_TITLE_EDGE = 7.0
 """An axis title's distance from the chart area's edge (or the legend's room)."""
 AXIS_TITLE_GAP = 6.0
+"""What an axis title adds beyond its box before the axis's labels."""
 AXIS_TITLE_WRAP = 0.8
 """A turned axis title longer than this share of the chart area's height is wrapped at spaces
 (estimated: Excel kept one of 0.76 on one line and wrapped three of 0.83 to 0.95)."""
-"""What an axis title adds beyond its box before the axis's labels."""
-"""The plot's margin from the chart area's edges."""
 SKIPPED_NARROWER = 3.0
 """How much narrower Excel's plot is where it skips level or 45-degree category labels (fitted on
 the suite charts' five such charts: 3.1 to 3.4 points on Windows, 2.7 to 3.4 on the Mac; not
@@ -83,7 +83,8 @@ def width(text: str, font: Font, platform: str, kern: bool = False) -> float:
     """``text``'s width as Excel's charts measure it: kerned from 12 points where ``kern`` (titles).
 
     A face or style xlformat has no kerning for is measured without it. Text of several lines is
-    as wide as its widest line, a tab as a space (approximated).
+    as wide as its widest line, a tab as a space (approximated). The layout of a sheet's drawings
+    empties the cache when it is done, so no text of a workbook stays in memory after it.
     """
     if "\n" in text or "\r" in text or "\t" in text:
         lines = text.replace("\t", " ").replace("\r\n", "\n").replace("\r", "\n").split("\n")
@@ -202,9 +203,9 @@ def format_label(
 ) -> str:
     """One value as a chart's label writes it: General in ``chars`` characters.
 
-    An axis's own General takes nine characters on either axis (xlformat's capture); one linked
-    to its source takes eleven on a horizontal axis (the bar chart ``scales_bar_large`` of the
-    suite ``charts``, and earlier measurements), nine on a vertical one.
+    Nine as the labels are drawn on every axis; eleven for the room a plot leaves a horizontal
+    axis's, whether its General is its own or linked to its source (the bar charts
+    ``horizontal_*`` and ``scales_bar_large`` of the suite ``charts``).
     """
     if number_format is None or number_format == "General":
         found = xlformat.format_value(value, "General", width=chars, platform=platform)
@@ -319,7 +320,8 @@ class Labels:
         band: The height the labels add to the band under the plot, past one level line.
         reach: How far the first label reaches left of its anchor.
         room: The width a label may take before it wraps (the slots it spans).
-        broken: A turned label broken at its spaces (Excel's, past a band of 118.9 points).
+        broken: Turned labels past a band of 118.9 points, which Excel cuts with an ellipsis:
+            ``band`` and ``reach`` are their widest word's (reported).
     """
 
     spacing: int
@@ -701,9 +703,10 @@ def category_labels(cats: list[str], font: Font, slot: float, platform: str) -> 
     At the smallest spacing ``s`` (every ``s``-th label shown) at which one of these fits ``s``
     slots: level, if the widest label fits; wrapped at spaces, if every word fits (each extra line
     adds one line ``H`` to the band); 45 degrees, if the slot is at least ``H`` times the square
-    root of 2; 90, if at least ``H``. A turned label is never wrapped; past a band of 118.9 points
-    Excel breaks it at its spaces and the band follows its widest word; between 89.2 and 118.9
-    points it was not seen which (``None``).
+    root of 2; 90, if at least ``H``. A turned label is never wrapped. Past a band of 118.9 points
+    Excel cuts it at a word and adds an ellipsis, at a length not found: the band here is its
+    widest word's (``broken``, reported). Between 89.2 and 118.9 points it was not seen which
+    (``None``).
     """
     h = height(font, platform)
     widest = max(width(t, font, platform) for t in cats)

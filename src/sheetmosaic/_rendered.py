@@ -255,8 +255,9 @@ class RenderedSheet:
     objects: tuple[
         PictureDraw | ShapeDraw | ControlDraw | SlicerDraw | TimelineDraw | ChartDraw, ...
     ] = ()
-    """In ``excel`` mode, the pictures and shapes together, in the z-order Excel draws them in
-    (§4.22): an output draws them in this order, each over the ones before."""
+    """In ``excel`` mode, the pictures, shapes, controls, slicers, timelines and charts together, in
+    the z-order Excel draws them in (§4.22): an output draws them in this order, each over the
+    ones before."""
     sparklines: tuple[SparklineDraw, ...] = ()
     """In ``excel`` mode, the sparklines in the cells laid out, their geometry resolved (§4.24)."""
     notes: tuple[NoteDraw, ...] = ()

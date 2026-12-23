@@ -126,6 +126,12 @@ def test_html_draws_a_chart_as_svg_with_its_text_fitted(tmp_path):
     assert "drawing.chart" not in found
 
 
+def test_the_texts_measured_for_a_chart_go_with_the_layout(tmp_path):
+    sheet = sheetmosaic.read(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)))
+    assert len(sheet.layout("excel").charts) == 1
+    assert rules.width.cache_info().currsize == 0
+
+
 def test_other_outputs_report_the_chart(tmp_path):
     _, found = _render(_book(tmp_path, lambda ws: _with_data(BarChart(), ws, ROWS)), "text")
     assert found["chart"].outcome == "omitted"
@@ -157,7 +163,7 @@ def test_area_doughnut_radar_and_stock_charts_are_drawn(tmp_path, kind):
         assert points["s1.p1"][0] == pytest.approx(plot[0] + plot[2] / 2)
 
 
-def test_data_labels_on_the_new_kinds_are_reported_not_drawn(tmp_path):
+def test_data_labels_on_area_to_stock_charts_are_reported_not_drawn(tmp_path):
     def make(ws):
         chart = _with_data(DoughnutChart(), ws, ROWS)
         chart.dataLabels = DataLabelList(showVal=True)
