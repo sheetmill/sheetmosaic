@@ -7,7 +7,7 @@ DIR holds Carlito's four TrueType styles as Google Fonts ships them (``google/fo
 1.104), which this checks against the SHA-256s in ``NOTICE`` before reading them. Carlito (SIL Open
 Font License 1.1, Reserved Font Name "Carlito") is metric-compatible with Calibri. The copy written
 here is a Modified Version (renamed, converted to WOFF2, and cut into slices), so it is named
-Sheetmosaic Sans; its copyright and licence fields are kept. Written once, at development time:
+Sheetmosaic Sans; its copyright and license fields are kept. Written once, at development time:
 the package ships the result as data and needs neither fontTools nor Brotli. The font files are
 read here only; the originals are never committed.
 

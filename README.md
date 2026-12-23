@@ -156,4 +156,9 @@ output captured from Excel; see [CONTRIBUTING.md](https://github.com/sheetmill/s
 
 ## License
 
-MIT.
+The code is under the MIT license
+([`LICENSE`](https://github.com/sheetmill/sheetmosaic/blob/main/LICENSE)). The font it ships and
+embeds in HTML pages, Sheetmosaic Sans, is Carlito renamed and converted, under the SIL Open Font
+License 1.1
+([`fonts/OFL.txt`](https://github.com/sheetmill/sheetmosaic/blob/main/src/sheetmosaic/fonts/OFL.txt),
+[`fonts/NOTICE`](https://github.com/sheetmill/sheetmosaic/blob/main/src/sheetmosaic/fonts/NOTICE)).

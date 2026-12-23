@@ -228,7 +228,7 @@ def font_files() -> dict[str, bytes]:
     """The bundled face's files, for ``HTMLBackend(fonts="link")``.
 
     Each style's unicode-range slices as WOFF2 (a page links only those its text uses), with the
-    licence (``OFL.txt``) and ``NOTICE``: serve them under the backend's ``font_url``.
+    license (``OFL.txt``) and ``NOTICE``: serve them under the backend's ``font_url``.
     """
     from importlib import resources
 

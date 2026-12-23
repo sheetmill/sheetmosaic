@@ -39,7 +39,7 @@ def test_a_character_whose_width_is_not_known_leaves_the_run_unfitted():
     assert _fit.slices_of("a\u03a9") == {"latin", "greek"}
 
 
-def test_the_shipped_face_is_renamed_and_keeps_its_licence():
+def test_the_shipped_face_is_renamed_and_keeps_its_license():
     # A Modified Version may not use the Reserved Font Name "Carlito" (OFL condition 3).
     ttlib = pytest.importorskip("fontTools.ttLib")
     pytest.importorskip("brotli")
