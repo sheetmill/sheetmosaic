@@ -26,7 +26,8 @@ from tests import test_suite_charts as measured
 FOLDERS = {"mac": suite.CAPTURES, "windows": suite.CAPTURES / "windows"}
 EACH = [(p, r) for p in sorted(FOLDERS) for r in sorted(suite.REGIONS)]
 
-WAITS = {
+SCALE = 'scale formula VALUE("1,5")'
+MISREAD = {
     "containsText 1,5 1.5",
     "containsText 1.5 1.5",
     "beginsWith 0, 0.5",
@@ -34,18 +35,8 @@ WAITS = {
     '{c}="1,5"*1 1.5',
     '{c}="1.5"*1 1.5',
     '{c}=DATEVALUE("1.2.2026") 46054',
-    'TEXT({c},"0,0")="1,5" \'1.5\'',
+    'TEXT({c},"0,0")="1,5" 1.5',
     '{c}&""="1,5" 1.5',
-    'scale formula VALUE("1,5") VALUE("2,5") 2',
-    'scale formula VALUE("1,5") VALUE("2,5") 2.5',
-    'scale formula VALUE("1,5") VALUE("2,5") 3',
-}
-"""Cells a rule marks otherwise in Germany's region because xlrecalc turns numbers into text, and
-text into numbers, as in en-US. They go as xlrecalc follows the settings."""
-
-SCALE = 'scale formula VALUE("1,5")'
-WAITS_READ = {w for w in WAITS if not w.startswith(SCALE)} - {'TEXT({c},"0,0")="1,5" \'1.5\''} | {
-    'TEXT({c},"0,0")="1,5" 1.5'
 }
 """Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
 
@@ -163,7 +154,7 @@ def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeyp
         ours = ",".join(str(int(fill[k : k + 2], 16)) for k in (0, 2, 4)) if fill else ""
         if (ours or "255,255,255") != (row["fill"] or "255,255,255"):
             wrong.add(row["case"])
-    assert wrong == (WAITS if (platform, region) == ("windows", "de") else set())
+    assert wrong == set()
 
 
 @pytest.mark.excel
@@ -180,7 +171,7 @@ def test_the_macs_window_draws_the_rules_as_windows_does(name):
     assert len(rows) == len(suite.DRAWN_RULES) * len(suite.TEXTS)
     assert {r["case"]: r["drawn"] for r in rows} == {r["case"]: shown[r["case"]] for r in rows}
     apart = {r["case"] for r in rows if r["drawn"] != r["read"]}
-    assert apart == (WAITS_READ if name.endswith("_opened") else set())
+    assert apart == (MISREAD if name.endswith("_opened") else set())
 
 
 @pytest.mark.excel

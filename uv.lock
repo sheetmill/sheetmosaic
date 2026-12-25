@@ -9,6 +9,9 @@ resolution-markers = [
     "python_full_version < '3.11.5'",
 ]
 
+[manifest]
+overrides = [{ name = "xlformat", editable = "../xlformat" }]
+
 [[package]]
 name = "accessible-pygments"
 version = "0.0.5"
@@ -1686,7 +1689,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "xlformat", specifier = ">=0.15,<1" },
+    { name = "xlformat", directory = "../xlformat" },
     { name = "xlio", specifier = "==0.12.*" },
 ]
 

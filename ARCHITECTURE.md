@@ -891,17 +891,20 @@ Excel in Germany's region, its display language English, shows every formatted c
 `regional_cells_de` as sheetmosaic does under those settings, on both platforms: separators, names, the region's form of a
 format named by id alone, and `#` runs in the narrow columns. What the file states wins: a code under
 an id of its own or beside a built-in one keeps its currency and layout, `d-mmm` its dashes. Rules
-that turn a number into text or a text into a number follow the region in Excel and, through
-xlrecalc, still the United States' in sheetmosaic (known deviation: 12 cells of the suite, listed in
-`tests/test_suite_regional.py`). Both platforms' windows draw those rules alike
-(`regional_rules_de`, `regional_rules_de_opened`), though Excel for Mac's scripting may read them
-as in the United States.
+that turn a number into text or a text into a number follow the region too, through xlrecalc: every
+cell of the suite is marked as Excel for Windows marks it. Both platforms' windows draw those rules
+alike (`regional_rules_de`, `regional_rules_de_opened`), though Excel for Mac's scripting may read
+them as in the United States.
 A threshold a file writes as a number is read as one, whatever the
 region, and one written as a quoted text draws no scale. The week of a period rule starts on Sunday
 (§4.21). A chart's part names a format by its code alone, and an axis's own code that is a built-in
 date's or time's takes the region's form (§4.27). A slicer shows its dates in the short date and its
 decimals with the region's separator; a timeline abbreviates the region's months, and names its
 level in the region's language, which sheetmosaic does not (§4.26).
+
+The settings are the United States' unless the caller states others; the computer's own are read only
+when asked for, `RegionalSettings.from_system()` in Python and `--region system` on the command line.
+They come with every field stated, so they need no preset, and do not choose the platform.
 
 ### 4.10 Hyperlinks
 

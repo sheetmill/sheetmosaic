@@ -187,9 +187,6 @@ def test_a_charts_axes_and_data_labels_follow_the_settings(tmp_path):
     assert not any(re.search(r"\d\.\d$|/", t) for t in german)
 
 
-WAITS = "xlrecalc turns numbers into text and text into numbers as en-US does"
-
-
 def _marked(tmp_path, value, rule, settings=DE):
     from openpyxl.styles import PatternFill
     from openpyxl.styles.differential import DifferentialStyle
@@ -212,11 +209,28 @@ def _contains(text):
     return Rule(type="containsText", operator="containsText", text=text, formula=[formula])
 
 
-def test_a_text_rule_reads_a_number_by_the_settings_once_xlrecalc_does(tmp_path):
+def test_a_text_rule_reads_a_number_by_the_settings(tmp_path):
     assert _marked(tmp_path, 1.5, _contains("1.5"), settings=None)
     assert not _marked(tmp_path, 1.5, _contains("2.5"), settings=None)
-    if not _marked(tmp_path, 1.5, _contains("1,5")):
-        pytest.xfail(WAITS)
+    assert _marked(tmp_path, 1.5, _contains("1,5"))
+    assert not _marked(tmp_path, 1.5, _contains("1.5"))
+
+
+def test_a_formula_computed_on_opening_follows_the_settings(tmp_path):
+    wb = openpyxl.Workbook()
+    wb.active["A1"] = 1.5
+    for row, formula in enumerate(('=A1&""', '=VALUE("2,5")', '=TEXT(A1,"0,00")'), 2):
+        wb.active.cell(row, 1, formula)
+    path = tmp_path / "computed.xlsx"
+    wb.save(path)
+    shown = {
+        settings: sheetmosaic.render(
+            sheetmosaic.read(path, regional_settings=settings), "tsv", on_notice="ignore"
+        ).split()
+        for settings in (DE, None)
+    }
+    assert shown[DE] == ["1,5", "1,5", "2,5", "1,50"]
+    assert shown[None] == ["1.5", "1.5", "#VALUE!", "002"]
 
 
 def _run(capsys, *arguments):
@@ -249,6 +263,92 @@ def test_a_region_without_settings_is_an_error_that_names_those_there_are(comman
         _run(capsys, command, "x", "--region", "xx-XX")
     assert stopped.value.code == 2
     assert "'xx-XX'; there are: de-DE, en-US" in capsys.readouterr().err
+
+
+def _a_system(**stated):
+    """This computer's settings, as ``from_system`` gives them: every field stated, in a region
+    without a preset."""
+    german = {f.name: getattr(RESOLVED["mac"], f.name) for f in dataclasses.fields(DE)}
+    return xlformat.RegionalSettings(**german | {"region": "de-LU", "currency": "F"} | stated)
+
+
+def test_the_command_takes_this_computers_settings(tmp_path, capsys, monkeypatch):
+    _sheet(tmp_path, [(1234.5, "#,##0.00"), (SERIAL, "mm-dd-yy")])
+    path = tmp_path / "regional.xlsx"
+    settings = _a_system(short_date="yyyy/mm/dd", thousands_separator="'")
+    monkeypatch.setattr(xlformat.RegionalSettings, "from_system", lambda: settings)
+    for options in ((), ("--platform", "mac")):
+        for to in ("tsv", "html", "text"):
+            status, shown = _run(
+                capsys, "view", path, "-t", to, "--region", "system", "--notices", "none", *options
+            )
+            assert status == 0
+            assert "2026/03/01" in shown.out
+            assert "1'234,50" in shown.out.replace("&#x27;", "'").replace("&#39;", "'")
+    given = {}
+
+    def make_server(*arguments, **options):
+        given.update(options)
+        raise OSError("not served")
+
+    monkeypatch.setattr("sheetmosaic._serve.make_server", make_server)
+    assert _run(capsys, "serve", tmp_path, "--region", "system")[0] == 1
+    assert given["regional_settings"] is settings
+
+
+@pytest.mark.parametrize("command", ["view", "serve"])
+def test_there_are_no_settings_to_take_where_there_is_no_excel(command, capsys, monkeypatch):
+    monkeypatch.setattr("sys.platform", "linux")
+    status, shown = _run(capsys, command, "x", "--region", "system")
+    assert (status, shown.out) == (2, "")
+    assert shown.err == (
+        "sheetmosaic: --region system reads the settings Excel takes on Windows or a Mac; on "
+        "'linux' there is no Excel to match; name a region instead, such as --region de-DE\n"
+    )
+
+
+@pytest.mark.parametrize(
+    ("error", "reason"),
+    [
+        (
+            LookupError(
+                "Excel for Mac shows ja-JP otherwise: name a region that has a preset, "
+                "RegionalSettings('de-DE'), or state every field, RegionalSettings('ja-JP', ...)"
+            ),
+            "Excel for Mac shows ja-JP otherwise",
+        ),
+        (
+            ValueError(
+                "the system's short_date pattern 'dd.MM.yyyy gg' has 'gg', which has no Excel "
+                "code: state it, from_system(short_date=...), or name a region that has a preset"
+            ),
+            "the system's short_date pattern 'dd.MM.yyyy gg' has 'gg', which has no Excel code",
+        ),
+        (ValueError("in other words,\na second line"), "in other words,a second line"),
+    ],
+)
+def test_settings_that_cannot_be_taken_are_one_plain_line(error, reason, capsys, monkeypatch):
+    def from_system():
+        raise error
+
+    monkeypatch.setattr(xlformat.RegionalSettings, "from_system", from_system)
+    status, shown = _run(capsys, "view", "x", "--region", "system")
+    assert (status, shown.out) == (2, "")
+    assert shown.err == (
+        f"sheetmosaic: --region system: {reason}; name a region instead, such as --region de-DE\n"
+    )
+
+
+def test_the_help_says_whose_settings_the_system_has(capsys):
+    for command, whose in (
+        ("view", "this computer's own settings"),
+        ("serve", "the settings of the computer that serves, not the visitor's"),
+    ):
+        with pytest.raises(SystemExit):
+            _run(capsys, command, "--help")
+        said = " ".join(capsys.readouterr().out.split())
+        assert f"system, {whose}, as its Excel takes them" in said
+        assert "add --platform mac for what that Mac's Excel shows" in said
 
 
 def test_a_server_shows_every_page_with_its_settings(tmp_path):

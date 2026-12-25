@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import importlib.util
+import re
 import sys
 from collections.abc import Sequence
 from typing import TextIO
@@ -32,11 +33,20 @@ from sheetmosaic.backends import (
 )
 from sheetmosaic.backends.html._workbook import render_workbook
 
+SYSTEM = "system"
+"""The ``--region`` that stands for the settings of the computer the command runs on."""
+
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line; returns the exit status."""
     parser = _parser()
     args = parser.parse_args(argv)
+    if args.region == SYSTEM:
+        try:
+            args.region = xlformat.RegionalSettings.from_system()
+        except (LookupError, ValueError) as error:
+            _say(sys.stderr, f"sheetmosaic: {_no_system_region(error)}")
+            return 2
     if args.command == "serve":
         return _serve(args, sys.stdout, sys.stderr)
     if args.command != "view":  # pragma: no cover - argparse requires a command
@@ -125,7 +135,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(view, ReadLimits())
     _add_recalc(view)
     _add_platform(view)
-    _add_region(view)
+    _add_region(view, "this computer's own settings")
     _add_notes(view)
     serve = commands.add_parser(
         "serve",
@@ -145,7 +155,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(serve, ReadLimits.UNTRUSTED)
     _add_recalc(serve)
     _add_platform(serve)
-    _add_region(serve)
+    _add_region(serve, "the settings of the computer that serves, not the visitor's")
     _add_notes(serve)
     return parser
 
@@ -216,21 +226,36 @@ def _add_platform(command: argparse.ArgumentParser) -> None:
     )
 
 
-def _add_region(command: argparse.ArgumentParser) -> None:
+def _add_region(command: argparse.ArgumentParser, system: str) -> None:
     command.add_argument(
         "--region",
         type=_region,
         metavar="TAG",
         help="the region whose settings Excel has, such as de-DE: its separators, dates, names and "
-        "currency (default: the United States', whatever this computer's locale)",
+        f"currency; or {SYSTEM}, {system}, as its Excel takes them. On a Mac, --region {SYSTEM} "
+        "alone still shows Excel for Windows' layout: add --platform mac for what that Mac's Excel "
+        "shows (default: the United States', whatever this computer's locale)",
     )
 
 
-def _region(text: str) -> xlformat.RegionalSettings:
+def _region(text: str) -> xlformat.RegionalSettings | str:
+    if text == SYSTEM:
+        return text  # read once the whole command line is known to be right
     try:
         return xlformat.RegionalSettings(text)
     except ValueError as error:
         raise argparse.ArgumentTypeError(str(error)) from None
+
+
+_PYTHON_ADVICE = re.compile(r"(: (state|name) |\. Name a region ).*", re.DOTALL)
+"""The end of ``from_system``'s errors: what to do in Python. The command says it its own way."""
+
+
+def _no_system_region(error: Exception) -> str:
+    """Why this computer's settings cannot be taken, and what to do on the command line."""
+    reason = _PYTHON_ADVICE.sub("", str(error)).replace("from_system()", f"--region {SYSTEM}")
+    named = "" if f"--region {SYSTEM}" in reason else f"--region {SYSTEM}: "
+    return f"{named}{reason}; name a region instead, such as --region de-DE"
 
 
 def _count(text: str) -> int:

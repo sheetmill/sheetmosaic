@@ -19,13 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and data labels, a timeline's months, a slicer's numbers and dates, a control's items. What a
   file states wins: a currency format written out keeps its currency and layout, and a text the
   file holds is shown as it is. A chart axis's own date or time format that is a built-in one takes
-  the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). What a formula computes
-  on opening still turns numbers into text, and text into numbers, as in en-US.
-
+  the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). A formula computed on
+  opening, or in a conditional format, turns numbers into text and text into numbers by them.
 - `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
   `regional_settings=`. Without it the command shows the United States' settings, whatever the
-  computer's locale, as its help now says.
-
+  computer's locale, as its help now says. `--region system` takes the settings of the computer the
+  command runs on, as its Excel takes them (on `serve`, the serving computer's), and says in one line
+  why where there are none to take; on a Mac, `--platform mac` goes with it for what that Mac's Excel
+  shows.
 - A chart's legend too large for the chart is reported (`chart.look`): Excel leaves out the entries
   that do not fit, and every entry is drawn here.
 
