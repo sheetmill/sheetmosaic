@@ -1,0 +1,546 @@
+"""Capture what Excel shows of the same workbooks in another region (ARCHITECTURE.md §3.2).
+
+    uv run --group capture python -m capture.regional build FOLDER   # the workbooks, no Excel
+    EXCEL_EDITION="Microsoft 365" uv run --group capture python -m capture.regional run de
+    uv run --group capture python -m capture.regional read de        # the saved capture again
+
+Excel shows a file by the regional settings of the system it runs on. Each workbook here is read
+twice, by Excel in Germany's region (``de``) and in the United States' (``en``), the display
+language English in both; ``run`` refuses an Excel in another region than the one named. Three
+workbooks:
+
+- ``regional_cells.xlsx``, one sheet. Formats (:data:`FORMATS`): a value under a built-in number
+  format named by its id alone, under a code the file states, or under a code stated beside a
+  built-in id, in column B (40 characters) and again in C (10 characters), D (9) and E (7), where a
+  long date or amount is a run of ``#``. Rules (:data:`RULES`): conditional formats that read a
+  number as text, a text as a number or a threshold given as text, and the week's periods over the
+  29 days round the day of the run; each marks a cell with a red fill or, a color scale, with its
+  color.
+- ``regional_charts.xlsx``, a chart a sheet (:data:`CHARTS`), as openpyxl writes them: its caches
+  empty, so every label comes from the cells and the axis's own format.
+- ``regional_window.xlsx``, one window at zoom 100, German only (:data:`WINDOW`): formatted cells,
+  measured as ``text_style`` measures its groups, beside a chart over dates.
+
+And the ``charts`` suite's own workbooks whose labels hold decimals or dates
+(:data:`CHART_FILES`), read again in Germany's region: the same boxes and scales, whose labels'
+widths alone differ.
+
+``regional_cells_<region>.tsv`` holds each cell's text and displayed fill,
+``regional_charts_<region>.tsv`` and ``charts_de.tsv`` the parts of ``charts.tsv``,
+``regional_window_de.tsv`` the columns of ``text_style.tsv``. Excel for Windows reads the same
+workbooks by the capture jobs ``regional_de``, ``regional_en`` and ``charts_de``
+(``capture/job.py``).
+"""
+
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import sys
+import zipfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+from capture import charts, cli, text_style
+from capture.text_style import Case
+
+ROOT = Path(__file__).resolve().parents[1]
+BUILD_DIR = ROOT / "capture" / "build" / "regional"
+CAPTURES = ROOT / "tests" / "captures"
+REGIONS = {"de": "de-DE", "en": "en-US"}
+"""Each region a run names, and its tag."""
+CELLS, CHARTS_FILE, WINDOW_FILE = (
+    "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx",
+)  # fmt: skip
+SHEET = "cells"
+RED = "FF0000"
+MOMENT = 46082.765  # 2026-03-01 18:21:36
+WIDTHS = {"B": 40.0, "C": 10.0, "D": 9.0, "E": 7.0}
+"""The columns a value is shown in, and their widths in characters."""
+
+FORMATS: tuple[tuple[str, float | str, int | str, int | None], ...] = (
+    *((f"id {i}", v, i, None)
+      for i in (0, 2, 3, 4, 6, 7, 8, 10, 11, 12, 37, 38, 39, 40, 41, 43, 44, 48)
+      for v in (1234567.891, -1234.5)),
+    *((f"id {i}", MOMENT, i, None) for i in (14, 15, 16, 18, 19, 20, 21, 22, 45, 46, 47)),
+    ("id 44 zero", 0, 44, None),
+    ("General small", 0.000012345, 0, None),
+    ("General large", 123456789012.5, 0, None),
+    ("beside id 5", -1234.5, '"$"#,##0_);\\("$"#,##0\\)', 5),
+    ("beside id 42", 1234.5, '_("$"* #,##0_);_("$"* \\(#,##0\\);_("$"* "-"_);_(@_)', 42),
+    ("beside id 17", MOMENT, "yyyy\\-mm", 17),
+    *((code, MOMENT, code, None)
+      for code in ("m/d/yyyy", "d-mmm-yyyy", "d mmmm yyyy", "dddd, mmmm d, yyyy", "ddd d mmm",
+                   "mmmm", "mmmmm", "yyyy-mm-dd", "h:mm AM/PM", "[$-409]d mmmm yyyy",
+                   "[$-407]d mmmm yyyy", "[$-F800]dddd, mmmm dd, yyyy", "[$-F400]h:mm:ss AM/PM")),
+    *((code, v, code, None)
+      for code in ("#,##0.0", "0.00E+00", '#,##0.00 "€"', "[$€-407] #,##0.00", "$#,##0.00",
+                   '"$"#,##0.00;[Red]-"$"#,##0.00', "0.0%", "#,##0.0,", "# ?/?")
+      for v in (1234567.891, -1234.5)),
+    ("text of a number", "1,234.50", 0, None),
+    ("text of a date", "3/1/2026", 0, None),
+)  # fmt: skip
+"""(name, value, a built-in id or a code, the id the code stands beside). A code beside an id is
+the whole workbook's, so those three ids are not asked alone."""
+
+DAYS = tuple(range(-14, 15))
+"""Days from the day of the run, for the week's periods."""
+TEXTS = (1.5, "1,5", "1.5", 1234.5, 0.5, 46054, "1.2.2026")
+"""What the text rules are asked over; 46054 is 1 February 2026."""
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One row's conditional format over its values, from column B on."""
+
+    name: str
+    values: tuple[Any, ...]
+    attributes: tuple[tuple[str, Any], ...]
+    formulas: tuple[str, ...] = ()
+    stops: tuple[tuple[str, str, str], ...] = ()
+    """A color scale's stops: type, value and color."""
+
+
+def _text(kind: str, text: str, formula: str) -> Rule:
+    attributes = (("type", kind), ("operator", kind), ("text", text))
+    return Rule(f"{kind} {text}", TEXTS, attributes, (formula,))
+
+
+def _contains(text: str) -> Rule:
+    return _text("containsText", text, f'NOT(ISERROR(SEARCH("{text}",{{c}})))')
+
+
+def _begins(text: str) -> Rule:
+    return _text("beginsWith", text, f'LEFT({{c}},LEN("{text}"))="{text}"')
+
+
+def _expression(formula: str) -> Rule:
+    return Rule(formula, TEXTS, (("type", "expression"),), (formula,))
+
+
+def _scale(kind: str, low: str, high: str) -> Rule:
+    stops = ((kind, low, "FFFFFF"), (kind, high, "0000FF"))
+    return Rule(f"scale {kind} {low} {high}", (1, 1.5, 2, 2.5, 3), (("type", "colorScale"),),
+                (), stops)  # fmt: skip
+
+
+RULES: tuple[Rule, ...] = (
+    _contains("1,5"),
+    _contains("1.5"),
+    _begins("0,"),
+    _begins("0."),
+    Rule('cellIs "1,5"', TEXTS, (("type", "cellIs"), ("operator", "equal")), ('"1,5"',)),
+    Rule("cellIs 1.5", TEXTS, (("type", "cellIs"), ("operator", "equal")), ("1.5",)),
+    _expression('{c}="1,5"*1'),
+    _expression('{c}="1.5"*1'),
+    _expression('{c}=DATEVALUE("1.2.2026")'),
+    _expression('TEXT({c},"0,0")="1,5"'),
+    _expression('{c}&""="1,5"'),
+    _scale("num", "1.5", "2.5"),
+    _scale("formula", "1.5", "2.5"),
+    _scale("formula", 'VALUE("1,5")', 'VALUE("2,5")'),
+    _scale("formula", '"1,5"', '"2,5"'),
+    *(Rule(period, DAYS, (("type", "timePeriod"), ("timePeriod", period)), (formula,))
+      for period, formula in (
+          ("thisWeek", "AND(TODAY()-ROUNDDOWN({c},0)<=WEEKDAY(TODAY())-1,"
+                       "ROUNDDOWN({c},0)-TODAY()<=7-WEEKDAY(TODAY()))"),
+          ("lastWeek", "AND(TODAY()-ROUNDDOWN({c},0)>=(WEEKDAY(TODAY())),"
+                       "TODAY()-ROUNDDOWN({c},0)<(WEEKDAY(TODAY())+7))"),
+          ("nextWeek", "AND(ROUNDDOWN({c},0)-TODAY()>(7-WEEKDAY(TODAY())),"
+                       "ROUNDDOWN({c},0)-TODAY()<(15-WEEKDAY(TODAY())))"),
+      )),
+)  # fmt: skip
+
+
+@dataclass(frozen=True)
+class Chart:
+    """One chart: its kind, its categories and values and the number formats of each."""
+
+    name: str
+    kind: str
+    categories: tuple[Any, ...]
+    values: tuple[float, ...]
+    category_format: str = "General"
+    value_format: str = "General"
+    axis_format: str | None = None
+    """The value axis's own format; ``None``: linked to its cells."""
+    category_axis_format: str | None = None
+    labels: bool = False
+    named: bool = True
+    """Whether the series has a name."""
+
+
+_DAY = dt.date(2026, 2, 20)
+_DAYS = tuple(_DAY + dt.timedelta(days=k) for k in range(12))
+_MONTHS = tuple(dt.date(2026, m, 1) for m in range(1, 9))
+_NAMES = ("North", "South", "East", "West")
+_AMOUNTS = (1234.5, 8250.25, 4100.0, 6999.99)
+_LINE = (3.5, 4.25, 4.0, 5.5, 6.0, 5.25, 4.75, 6.5, 7.0, 6.25, 5.0, 4.5)
+CHARTS: tuple[Chart, ...] = (
+    Chart("decimals", "column", _NAMES, (0.25, 0.75, 0.5, 0.9), labels=True),
+    Chart("thousands", "column", _NAMES, _AMOUNTS, value_format="#,##0.00", labels=True),
+    Chart("thousands_own", "column", _NAMES, _AMOUNTS, axis_format="#,##0.0"),
+    Chart("currency_id", "column", _NAMES, _AMOUNTS, value_format='"$"#,##0.00_);("$"#,##0.00)',
+          labels=True),
+    Chart("currency_stated", "column", _NAMES, _AMOUNTS, value_format='"$"#,##0.00', labels=True),
+    Chart("percent", "column", _NAMES, (0.125, 0.5, 0.375, 0.25), value_format="0.0%"),
+    Chart("bar_decimals", "bar", _NAMES, (0.0125, 0.0075, 0.005, 0.02), labels=True),
+    Chart("bar_large", "bar", _NAMES, (1.5e10, 7.5e9, 5e9, 2e10)),
+    Chart("number_categories", "column", (0.5, 1.5, 2.5, 1234.5), (3.0, 5.0, 4.0, 6.0)),
+    Chart("short_dates", "line", _DAYS, _LINE, "mm-dd-yy"),
+    Chart("short_dates_few", "line", _DAYS[:4], _LINE[:4], "mm-dd-yy"),
+    Chart("day_months", "line", _DAYS, _LINE, "d-mmm-yy"),
+    Chart("months", "line", _MONTHS, _LINE[:8], "mmmm yyyy"),
+    Chart("short_months", "line", _MONTHS, _LINE[:8], "mmm-yy"),
+    Chart("weekdays", "line", _DAYS[:7], _LINE[:7], "dddd"),
+    Chart("slashes", "line", _DAYS, _LINE, "m/d/yyyy;@"),
+    Chart("axis_own", "line", _DAYS, _LINE, "mm-dd-yy", category_axis_format="d mmmm"),
+    Chart("unnamed", "column", _NAMES, (0.25, 0.75, 0.5, 0.9), named=False),
+)  # fmt: skip
+
+CHART_FILES = re.compile(r"charts_([0-4]|horizontal|dates_\d|dates_(axis|more|held)_\d)\.xlsx")
+"""The ``charts`` suite's workbooks read again in Germany's region."""
+
+GROUP = "regional"
+WINDOW = (
+    ("C4", 1234567.891, "#,##0.00", "right"),
+    ("C5", -1234.5, '"$"#,##0.00_);("$"#,##0.00)', "right"),
+    ("C6", MOMENT, "mm-dd-yy", "right"),
+    ("C7", MOMENT, "d-mmm-yy", "right"),
+    ("C8", MOMENT, "dddd, d mmmm yyyy", "left"),
+    ("C9", 0.125, "0.0%", "center"),
+    ("C10", 1234.5, "General", "right"),
+    ("C11", MOMENT, "[$-F800]dddd, mmmm dd, yyyy", "left"),
+    ("E4", MOMENT, "mm-dd-yy", "right"),
+    ("E5", 1234567.891, "#,##0.00", "right"),
+    ("E6", MOMENT, "m/d/yy h:mm", "right"),
+    ("E7", 1.5, "General", "right"),
+)
+"""The window's cells: C is 30 characters wide, E 8."""
+
+
+# Building -------------------------------------------------------------------------------------
+
+
+def row_of(rule: Rule) -> int:
+    return len(FORMATS) + 4 + RULES.index(rule)
+
+
+def cells() -> list[tuple[str, str, str]]:
+    """(kind, case, cell) for every cell read, in the sheet's order."""
+    from openpyxl.utils import get_column_letter
+
+    out = [
+        ("format", f"{name} {value!r}", f"{column}{row}")
+        for row, (name, value, _, _) in enumerate(FORMATS, 2)
+        for column in WIDTHS
+    ]
+    out += [
+        ("rule", f"{rule.name} {value!r}", f"{get_column_letter(2 + k)}{row_of(rule)}")
+        for rule in RULES
+        for k, value in enumerate(rule.values)
+    ]
+    return out
+
+
+def _cells_workbook(path: Path) -> None:
+    import openpyxl
+    from openpyxl.formatting import rule as rules
+    from openpyxl.styles import PatternFill, numbers
+    from openpyxl.styles.differential import DifferentialStyle
+    from openpyxl.utils import get_column_letter
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = SHEET
+    for column, width in WIDTHS.items():
+        ws.column_dimensions[column].width = width
+    besides: dict[str, int] = {}
+    for row, (name, value, code, beside) in enumerate(FORMATS, 2):
+        ws.cell(row, 1, name)
+        for column in range(2, 2 + len(WIDTHS)):
+            cell = ws.cell(row, column, value)
+            if isinstance(code, str):
+                cell.number_format = code
+                if beside is not None:
+                    besides[code] = beside
+            elif code:
+                cell.number_format = numbers.BUILTIN_FORMATS.get(code) or f"__id{code}__"
+    red = DifferentialStyle(fill=PatternFill(bgColor="FF" + RED))
+    for rule in RULES:
+        row = row_of(rule)
+        ws.cell(row, 1, rule.name)
+        for k, value in enumerate(rule.values):
+            cell = ws.cell(row, 2 + k)
+            if rule.values is DAYS:
+                cell.value = f"=TODAY(){value:+d}"
+            else:
+                cell.value = value
+        area = f"B{row}:{get_column_letter(1 + len(rule.values))}{row}"
+        if rule.stops:
+            (k1, v1, c1), (k2, v2, c2) = rule.stops
+            made = rules.ColorScaleRule(
+                start_type=k1, start_value=v1, start_color="FF" + c1,
+                end_type=k2, end_value=v2, end_color="FF" + c2,
+            )  # fmt: skip
+        else:
+            formulas = [f.replace("{c}", f"B{row}") for f in rule.formulas]
+            made = rules.Rule(dxf=red, formula=formulas, **dict(rule.attributes))
+        ws.conditional_formatting.add(area, made)
+    wb.save(path)
+    _beside_ids(path, besides)
+
+
+def _beside_ids(path: Path, besides: dict[str, int]) -> None:
+    """Each code of ``besides`` written beside its built-in id, as Excel saves such a format."""
+    from xml.sax.saxutils import quoteattr
+
+    with zipfile.ZipFile(path) as z:
+        items = [(i, z.read(i.filename)) for i in z.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        for info, data in items:
+            if info.filename == "xl/styles.xml":
+                text = data.decode("utf-8")
+                for found in re.findall(r"<numFmt [^>]*>", text):
+                    number = re.search(r'numFmtId="(\d+)"', found)
+                    assert number is not None
+                    for code, beside in besides.items():
+                        if quoteattr(code)[1:-1] in found or code.replace('"', "&quot;") in found:
+                            text = text.replace(f'numFmtId="{number[1]}"', f'numFmtId="{beside}"')
+                data = text.encode("utf-8")
+            z.writestr(info, data)
+
+
+def _add_chart(ws: Any, chart: Chart, at: str, first: int = 1, column: int = 1) -> None:
+    """The chart's table with its corner at row ``first``, column ``column``, and the chart."""
+    from openpyxl.chart import BarChart, LineChart, Reference
+    from openpyxl.chart.label import DataLabelList
+
+    ws.cell(first, column, "label")
+    if chart.named:
+        ws.cell(first, column + 1, "share")
+    for k, (name, value) in enumerate(zip(chart.categories, chart.values, strict=True), first + 1):
+        ws.cell(k, column, name).number_format = chart.category_format
+        ws.cell(k, column + 1, value).number_format = chart.value_format
+    last = first + len(chart.values)
+    made: Any = LineChart() if chart.kind == "line" else BarChart()
+    if chart.kind == "bar":
+        made.type = "bar"
+    top = first if chart.named else first + 1
+    made.add_data(Reference(ws, min_col=column + 1, min_row=top, max_row=last),
+                  titles_from_data=chart.named)  # fmt: skip
+    made.set_categories(Reference(ws, min_col=column, min_row=first + 1, max_row=last))
+    made.x_axis.delete = made.y_axis.delete = False
+    for axis, own in ((made.x_axis, chart.category_axis_format), (made.y_axis, chart.axis_format)):
+        axis.number_format = own or "General"
+        axis.numFmt.sourceLinked = own is None
+    if chart.labels:
+        made.dataLabels = DataLabelList(showVal=True, showSerName=False, showCatName=False,
+                                        showLegendKey=False, showPercent=False)  # fmt: skip
+    ws.add_chart(made, at)
+
+
+def _charts_workbook(path: Path) -> None:
+    import openpyxl
+
+    wb = openpyxl.Workbook()
+    for k, chart in enumerate(CHARTS):
+        ws = wb.active if k == 0 else wb.create_sheet()
+        ws.title = f"c{k}"
+        _add_chart(ws, chart, "E2")
+    wb.save(path)
+
+
+def fill(ws: Any) -> list[Case]:
+    """The window's cells and chart; the cells as ``text_style`` cases."""
+    from openpyxl.styles import Alignment, Font
+
+    ws.column_dimensions["C"].width = 30
+    ws.column_dimensions["E"].width = 8
+    for name, value, code, side in WINDOW:
+        cell = ws[name]
+        cell.value, cell.number_format = value, code
+        cell.font = Font(name="Aptos Narrow", size=11)
+        cell.alignment = Alignment(horizontal=side)
+    chart = next(c for c in CHARTS if c.name == "short_dates_few")
+    _add_chart(ws, chart, "L3", 24, 12)
+    return [Case(GROUP, f"{code} {side}", name, ("ink",)) for name, _, code, side in WINDOW]
+
+
+text_style.FILLS[GROUP] = fill
+text_style.ZOOMS[GROUP] = (100,)
+
+
+def build(folder: Path) -> list[Path]:
+    """The three workbooks into ``folder``."""
+    import openpyxl
+    from openpyxl.styles import PatternFill
+
+    folder.mkdir(parents=True, exist_ok=True)
+    _cells_workbook(folder / CELLS)
+    _charts_workbook(folder / CHARTS_FILE)
+    wb = openpyxl.Workbook()
+    fill(wb.active)
+    for marker in ("B2", "J20"):
+        wb.active[marker].fill = PatternFill("solid", fgColor="FFFF00FF")
+    wb.save(folder / WINDOW_FILE)
+    return [folder / CELLS, folder / CHARTS_FILE, folder / WINDOW_FILE]
+
+
+def chart_workbooks() -> list[tuple[str, list[charts.Case]]]:
+    """The ``charts`` suite's workbooks read again in Germany's region, with their cases."""
+    return [(n, part) for n, part in charts.workbooks() if CHART_FILES.fullmatch(n)]
+
+
+# Running --------------------------------------------------------------------------------------
+
+
+def check_region(region: str) -> str:
+    """Stop unless Excel runs in ``region``; what ran it, from ``CAPTURE_LOCALE`` (JSON).
+
+    A run in another region than the machine's own has its tag there (``region``).
+    """
+    text = os.environ.get("CAPTURE_LOCALE") or "{}"
+    found = json.loads(text)
+    given = found.get("region") or "en-US"
+    if given != REGIONS[region] or found.get("regional_settings"):
+        sys.exit(f"this run is of {REGIONS[region]}; Excel runs in {text}")
+    return " ".join(text.split())
+
+
+def run(region: str, parts: tuple[str, ...]) -> None:
+    """Read ``parts`` in Excel for Mac, which must run in ``region`` (needs Excel)."""
+    from capture.screen.run import capture, write_tsv
+    from capture.screen.session import CONTAINER, ExcelSession, environment
+
+    edition = os.environ.get("EXCEL_EDITION")
+    if not edition:
+        raise SystemExit("state the Excel edition (Excel > About Excel) in EXCEL_EDITION")
+    locale = check_region(region)
+    out = BUILD_DIR / region
+    out.mkdir(parents=True, exist_ok=True)
+    head = {**environment(edition), "platform": "mac", "region": REGIONS[region], "locale": locale}
+    folder = CONTAINER / "sheetmosaic-capture"
+    folder.mkdir(parents=True, exist_ok=True)
+
+    def opened(source: Path) -> ExcelSession:
+        path = folder / f"{os.getpid()}_{source.name}"
+        shutil.copyfile(source, path)
+        return ExcelSession(path, evidence=out / "evidence")
+
+    build(out / "files")
+    if "cells" in parts:
+        session = opened(out / "files" / CELLS)
+        try:
+            with session:
+                rows = session.read_cells([cell for _, _, cell in cells()])
+        finally:
+            session.path.unlink(missing_ok=True)
+        write_tsv(out / "cells.tsv", head, rows)
+    for part, books in (
+        ("charts", [(out / "files" / CHARTS_FILE, [(c.name, 1, len(c.values)) for c in CHARTS])]),
+        ("again", [(charts.FILES / name, [(c.name, *charts._counts(c)) for c in listed])
+                   for name, listed in chart_workbooks()]),
+    ):  # fmt: skip
+        if part not in parts:
+            continue
+        rows = []
+        for source, listed in books:
+            session = opened(source)
+            try:
+                with session:
+                    for k, (name, series, points) in enumerate(listed):
+                        rows += [(name, key, value)
+                                 for key, value in session.read_chart(f"c{k}", series, points)
+                                 if part == "charts" or key != "category.dates"]  # fmt: skip
+            finally:
+                session.path.unlink(missing_ok=True)
+        write_tsv(out / f"{part}.tsv", head, rows)
+    if "window" in parts:
+        capture(fill, cells=text_style._cells(text_style.cases(GROUP)), out=out / "window",
+                zooms=(100,), name=GROUP)  # fmt: skip
+    write(region, parts)
+
+
+PARTS = ("cells", "charts", "again", "window")
+"""What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window."""
+
+
+def write(region: str, parts: tuple[str, ...]) -> None:
+    """Write the Mac's files from a run's saved reads (no Excel)."""
+    from capture.screen.run import header, load
+
+    out = BUILD_DIR / region
+    if "cells" in parts:
+        head, rows = _saved(out / "cells.tsv")
+        found = {(cell, key): value for cell, key, value in rows}
+        write_cells(CAPTURES / f"regional_cells_{region}.tsv", head, found)
+    for part, name in (("charts", f"regional_charts_{region}"), ("again", f"charts_{region}")):
+        if part in parts:
+            head, rows = _saved(out / f"{part}.tsv")
+            charts.write_parts(CAPTURES / f"{name}.tsv", head, rows)
+    if "window" in parts:
+        first = {**header(out / "window"), "region": REGIONS[region]}
+        records = [r for cap in load(out / "window") for r in text_style.group_records(cap, GROUP)]
+        head = [f"# {key}: {value}" for key, value in first.items()
+                if key not in ("markers", "suite", "workbooks_open_after", "zooms")]  # fmt: skip
+        write_window(CAPTURES / f"regional_window_{region}.tsv", head, records)
+
+
+def _saved(path: Path) -> tuple[list[str], list[tuple[str, str, str]]]:
+    """A run's reads (``write_tsv``): the header lines and the rows."""
+    head, rows = [], []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("# "):
+            head.append(line)
+        elif line and line != "cell\tproperty\tvalue":
+            a, b, c = [*line.split("\t"), ""][:3]
+            rows.append((a, b, c))
+    return head, rows
+
+
+def write_cells(path: Path, head: list[str], found: dict[tuple[str, str], str]) -> None:
+    """``regional_cells_<region>.tsv``: a line a cell, its text and the fill it displays."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(head) + "\n# suite: regional_cells\nkind\tcase\tcell\ttext\tfill\n")
+        for kind, case, cell in cells():
+            fill = found.get((cell, "display.fill"), "").replace(" ", "")
+            text = found.get((cell, "geometry.text"), "")
+            out.write("\t".join((kind, case, cell, text, fill if kind == "rule" else "")) + "\n")
+    print(f"{len(cells())} cells written to {path}")
+
+
+def write_window(path: Path, head: list[str], records: list[dict[str, str]]) -> None:
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(head) + "\n# suite: regional_window\n")
+        out.write("\t".join(text_style.COLUMNS) + "\n")
+        for record in records:
+            out.write("\t".join(record.get(c, "") for c in text_style.COLUMNS) + "\n")
+    print(f"{len(records)} rows written to {path}")
+
+
+def main(argv: list[str]) -> int:
+    region = ("region", {"choices": tuple(REGIONS), "help": "the region Excel runs in"})
+    parts = cli.groups(PARTS)[0]
+    args = cli.parse(
+        argv, __doc__, {"build": cli.FOLDER, "run": (region, parts), "read": (region, parts)}
+    )
+    if args.action == "build":
+        for path in build(args.folder):
+            print(path)
+        return 0
+    chosen = tuple(args.groups) or (PARTS if args.region == "de" else ("cells", "charts"))
+    if args.action == "run":
+        run(args.region, chosen)
+    else:
+        write(args.region, chosen)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

@@ -16,6 +16,10 @@ Excel build and the job, with the result's ``header`` whole as one line of JSON
 
 Groups:
 
+- ``regional_de``, ``regional_en`` and ``charts_de``: ``capture/regional.py``'s workbooks, and the
+  ``charts`` suite's whose labels hold decimals or dates, read by Excel in the region the job
+  asks for (``region``; none is the machine's own, en-US), into ``regional_cells_<region>.tsv``,
+  ``regional_charts_<region>.tsv``, ``regional_window_de.tsv`` and ``charts_de.tsv``;
 - ``cells``: ``capture/cell_text.py``'s workbook (suites ``merge_width`` and ``error_width``),
   opened, and the text each cell shows at its width read (``read`` of ``text``, one cell at a
   time), as the Mac's ``string value`` reads it.
@@ -138,7 +142,7 @@ import sys
 import tempfile
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -175,6 +179,7 @@ from capture import (
     pivot_styles,
     preset_shapes,
     refit_rows,
+    regional,
     row_bottoms,
     row_height_fitted,
     saved_rows,
@@ -227,6 +232,9 @@ GROUPS = {
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
     "charts": ("charts",),
+    "charts_de": ("charts_de",),
+    "regional_de": ("regional_cells_de", "regional_charts_de", "regional_window_de"),
+    "regional_en": ("regional_cells_en", "regional_charts_en"),
     "cf_bars": ("cf_bars",),
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
@@ -415,6 +423,14 @@ PURPOSES = {
     "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
+    "charts_de": "sheetmosaic capture group charts_de: the workbooks of the group charts whose "
+    "labels hold decimals or dates, read by Excel in Germany's region: each chart's boxes, scales "
+    "and points, and window pictures (suite charts_de)",
+    "regional_de": "sheetmosaic capture group regional_de: what Excel in Germany's region shows "
+    "of number formats, conditional formats and charts, and one window picture at zoom 100 "
+    "(suites regional_cells_de, regional_charts_de and regional_window_de)",
+    "regional_en": "sheetmosaic capture group regional_en: the same cells and charts in Excel in "
+    "the United States' region (suites regional_cells_en and regional_charts_en)",
     "charts": "sheetmosaic capture group charts: where Excel lays out charts, over texts "
     "and dates, with automatic layout or placed by hand (plot area, title, legend, axes and "
     "their scales, points and data labels), read from its chart object model, and window pictures "
@@ -429,6 +445,8 @@ PURPOSES = {
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
 }
+REGION_OF = {"charts_de": "de", "regional_de": "de", "regional_en": "en"}
+"""The groups that name the region Excel runs in (``regional.REGIONS``)."""
 PARK = "AZ300"
 """The active cell while a window is captured: off every picture."""
 SHEET = "Sheet"
@@ -1109,6 +1127,82 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
     return {"file": name, "steps": steps}
 
 
+def _regional_window(region: str) -> Window:
+    window = _text_style_window(regional.GROUP, f"regional_window_{region}")
+    return replace(window, name=Path(regional.WINDOW_FILE).stem)
+
+
+def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
+    """``capture/regional.py``'s cells and charts, and in Germany's region its window."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for raw in regional.build(Path(tmp)):
+            if raw.name != regional.WINDOW_FILE:
+                fixed_copy(raw, files / raw.name)
+    sheet = regional.SHEET
+    first, last = len(regional.FORMATS) + 4, regional.row_of(regional.RULES[-1])
+    books = [
+        {"file": regional.CELLS, "steps": [
+            {"op": "open"},
+            {"op": "read", "id": "text", "range": f"{sheet}!B2:AD{last}", "props": ["text"]},
+            {"op": "read_format", "id": "display", "range": f"{sheet}!B{first}:AD{last}",
+             "props": ["interior.color"], "display": True},
+            {"op": "close", "save": False},
+        ]},
+    ]  # fmt: skip
+    steps: list[dict[str, Any]] = [{"op": "open"}]
+    for k, chart in enumerate(regional.CHARTS):
+        steps.append({"op": "read_chart", "id": chart.name, "sheet": f"c{k}", "chart": "Chart 1"})
+    for k, chart in enumerate(regional.CHARTS):
+        steps.append({"op": "view", "sheet": f"c{k}", "select": f"c{k}!A1", "zoom": 100,
+                      "scroll_row": 1, "scroll_column": 1})  # fmt: skip
+        steps.append({"op": "capture_window", "id": f"shot_{chart.name}",
+                      "name": f"{chart.name}.png"})  # fmt: skip
+    steps.append({"op": "close", "save": False})
+    books.append({"file": regional.CHARTS_FILE, "steps": steps})
+    if region == "de":
+        books.append(_window_workbook(_regional_window(region), files))
+    return books
+
+
+def _read_regional(
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+) -> list[Path]:
+    from openpyxl.utils.cell import get_column_letter
+
+    region = REGION_OF[group]
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    found: dict[tuple[str, str], str] = {}
+    results = _results(by_file[regional.CELLS])
+    for r, row in enumerate(results["text"]["text"], 2):
+        for c, text in enumerate(row, 2):
+            shown = re.sub(r"[\t\r\n]", " ", str(text or ""))
+            found[(f"{get_column_letter(c)}{r}", "geometry.text")] = shown
+    for r, row in enumerate(results["display"]["cells"], len(regional.FORMATS) + 4):
+        for c, cell in enumerate(row, 2):
+            fill = _shown("interior.color", cell["interior.color"])
+            found[(f"{get_column_letter(c)}{r}", "display.fill")] = fill
+    _, lines = _job_lines(group, outcome, manifest_doc, "read text, read_format display")
+    head = [*lines, f"# region: {regional.REGIONS[region]}"]
+    paths = [folder / f"regional_cells_{region}.tsv", folder / f"regional_charts_{region}.tsv"]
+    regional.write_cells(paths[0], head, found)
+    rows: list[tuple[str, str, str]] = []
+    for name, read in _results(by_file[regional.CHARTS_FILE]).items():
+        if not name.startswith("shot_"):
+            rows.extend(charts.windows_rows(name, read or {}))
+    charts.write_parts(paths[1], head, rows)
+    _keep_pictures(result, regional.BUILD_DIR / f"windows_{region}")
+    if region == "de":
+        window = _regional_window(region)
+        paths += _read_windows(group, outcome, manifest_doc, result, folder, (window,))
+    return paths
+
+
+def _keep_pictures(result: Path, pictures: Path) -> None:
+    pictures.mkdir(parents=True, exist_ok=True)
+    for png in result.rglob("*.png"):
+        shutil.copyfile(png, pictures / png.name)
+
+
 def _cf_rules_workbook(files: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         raw = cf_rules.build(Path(tmp) / cf_rules.WORKBOOK)
@@ -1165,7 +1259,7 @@ def _cf_scales_workbook(files: Path) -> dict[str, Any]:
 
 
 def _read_charts(
-    outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
 ) -> list[Path]:
     """``charts.tsv`` in the Mac suite's parts, from each ``read_chart``; a chart Excel did not read
     is a part ``error`` with the step's message. The window pictures go to the build folder."""
@@ -1181,12 +1275,11 @@ def _read_charts(
                 continue
             points = charts.DATED_POINTS if step["id"] in dated else None
             rows.extend(charts.windows_rows(step["id"], step.get("result") or {}, points))
-    pictures = charts.BUILD_DIR / "windows"
-    pictures.mkdir(parents=True, exist_ok=True)
-    for png in result.rglob("*.png"):
-        shutil.copyfile(png, pictures / png.name)
-    _, lines = _job_lines("charts", outcome, manifest_doc, "read_chart (capture job)")
-    path = folder / "charts.tsv"
+    _keep_pictures(result, charts.BUILD_DIR / ("windows" if group == "charts" else "windows_de"))
+    _, lines = _job_lines(group, outcome, manifest_doc, "read_chart (capture job)")
+    if group in REGION_OF:
+        lines = (*lines, f"# region: {regional.REGIONS[REGION_OF[group]]}")
+    path = folder / f"{group}.tsv"
     charts.write_parts(path, list(lines), rows)
     return [path]
 
@@ -1702,11 +1795,13 @@ def _read_merge_rows(
 
 
 def manifest(group: str, job_id: str, workbooks: list[dict[str, Any]]) -> dict[str, Any]:
+    region = regional.REGIONS[REGION_OF[group]] if group in REGION_OF else "en-US"
     return {
         "schema": 1,
         "job_id": job_id,
         "package": "sheetmosaic",
         "purpose": PURPOSES[group],
+        **({"region": region} if region != "en-US" else {}),  # none: the machine's own, en-US
         "limits": {"job_seconds": 1800, "step_seconds": 600},
         "audit": False,
         "workbooks": workbooks,
@@ -1746,9 +1841,11 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_stacking_workbook(files)]
     elif group == "cf_scales":
         books = [_cf_scales_workbook(files)]
-    elif group == "charts":
+    elif group in ("regional_de", "regional_en"):
+        books = _regional_workbooks(files, REGION_OF[group])
+    elif group in ("charts", "charts_de"):
         books = []
-        for name, part in charts.workbooks():
+        for name, part in charts.workbooks() if group == "charts" else regional.chart_workbooks():
             shutil.copyfile(charts.FILES / name, files / name)
             books.append({"file": name, "steps": charts.windows_steps(name, part)})
     else:
@@ -1876,10 +1973,12 @@ def _read_windows(
     manifest_doc: dict[str, Any],
     result: Path,
     folder: Path,
+    listed: tuple[Window, ...] = (),
 ) -> list[Path]:
+    """Each suite's file from ``listed``'s windows, by default the group's."""
     by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
     suites: dict[str, list[Window]] = {}
-    for window in WINDOWS_OF[group]:
+    for window in listed or WINDOWS_OF[group]:
         suites.setdefault(window.suite, []).append(window)
     written = []
     for suite, windows in suites.items():
@@ -1943,6 +2042,9 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "cf_stacking",
         "cf_scales",
         "charts",
+        "charts_de",
+        "regional_de",
+        "regional_en",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1968,8 +2070,10 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_stacking(outcome, manifest_doc, folder)
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
-        elif group == "charts":
-            written = _read_charts(outcome, manifest_doc, result, folder)
+        elif group in ("charts", "charts_de"):
+            written = _read_charts(group, outcome, manifest_doc, result, folder)
+        elif group in ("regional_de", "regional_en"):
+            written = _read_regional(group, outcome, manifest_doc, result, folder)
         else:
             if group == "smartart":
                 _keep_smartart(result)
