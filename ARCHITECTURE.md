@@ -66,7 +66,7 @@ Each backend declares the width mode it needs, and the mode decides what a cell'
 | mode | width of a column | a number that does not fit | backends |
 |---|---|---|---|
 | `excel` | Excel's column width, measured in points with xlformat's glyph tables | as many `#` as Excel shows | HTML |
-| `characters` | a whole number of characters (§2.2) | `width` × `#` (xlformat character mode) | `rich`, fixed-width text |
+| `characters` | a whole number of characters, at least what its numbers need (§2.2) | hidden where Excel hides it: `#` across the column | `rich`, fixed-width text |
 | `none` | none | never overflows: `full_text` | Markdown, delimited text |
 
 `none` gives what copy and paste from Excel gives. That is the right content for formats whose
@@ -84,9 +84,9 @@ A terminal column holds whole characters. Excel's width is in units of one digit
 the number its Column Width dialog shows. xlformat's `file_column_metrics` turns the file's `<col
 width>` into that number for the sheet's platform, given the Normal font: a column without `<col>`
 takes `defaultColWidth` as a file width, and without that `baseColWidth` (8): 8 units, 53 pt, at
-Calibri 11 on the Mac, and 8.43 units, 48 pt, on Windows. A column gets `round(units × scale)`
+Calibri 11 on the Mac, and 8.43 units, 48 pt, on Windows. A column gets at least `round(units × scale)`
 characters, minimum 1 and at most 255, Excel's own limit, capped by `max_width` (`Sheet.layout`
-takes both). At Calibri 11, units and points on each platform:
+takes both). At Calibri 11, units and points on each platform, and that least width:
 
 | file width | Mac units | Mac points | Windows units | Windows points | characters |
 |---|---|---|---|---|---|
@@ -96,8 +96,42 @@ takes both). At Calibri 11, units and points on each platform:
 | 12.71 | 11.83 | 76 | 12 | 66.75 | 12 |
 | 3.71 | 2.83 | 22 | 3 | 19.5 | 3 |
 
-Digits in Calibri are tabular, so a column of width `w` holds `w` digits in both Excel and the
-terminal. Text holds more in Excel, because most letters are narrower than a digit. A Normal font
+**The text view shows what Excel shows** (decided). A column of `w` units holds `w` digits of the
+Normal font, but separators, signs and letters have other widths, and a cell may have another font
+or size: a count of characters hides `1,234,567` in the column Excel fits to it, and shows in full
+what a cell at 20 points hides. So the two questions are answered apart:
+
+1. *What a number shows* (its text, a General's digits, or `####`) is `excel` mode's own decision,
+   the same code (`_Grid.excel_shows`): glyph widths at the column's real width, in the cell's font,
+   on the sheet's platform, by its regional settings. A number here is every value Excel hides when it
+   does not fit: numbers, dates, times, `TRUE` and `FALSE`, and errors.
+2. *How wide the column is* follows (`_fit_columns.py`): the least width above, or the characters
+   the longest number shown in it needs, its indent included. Texts never widen a column: they are
+   clipped and spill by its final width. Nor does a run of `#`, which fills the final width, so its
+   length may differ from `excel` mode's.
+
+The widths look at the cells laid out, so a range (`ref`) may give a column another width than the
+whole sheet does. The parts with rules of their own:
+- **A merge, or a number centered across a selection,** is decided at its whole width. Its columns
+  first take what their own numbers need, then share evenly what it still lacks, narrower blocks first.
+- **A `*` fill** is no part of what a number needs, and fills the final width. The blanks of an
+  accounting format (`_(* #,##0.00_)`) are: they keep a column's digits aligned.
+- **An angled number** is shown in full, as in Excel, and drawn level here. A number **shrink to fit**
+  draws small (§4.13) is shown in full, at full size. **A wrapped number** is not wrapped, as in Excel.
+- **A text whose format has a `*` fill** is the one text Excel hides (`@*.`): it is a run of `#`
+  where Excel's is, and otherwise clipped like any text.
+- **A hidden column** laid out by `show_hidden` is decided at the width the file keeps for it; with
+  none (0), its numbers are `#`.
+- **`max_width` wins:** a number of more characters than its column may have shows `####`.
+- **With a `scale` other than 1**, the widths are the caller's, not Excel's, and a count of characters
+  decides (xlformat's character mode, `_Formatter.show` with `width`): no column is widened. The two
+  decisions are separate, so that an option for column widths (§9) can use either.
+
+The notice `column.width` counts the columns whose width the file states and those widened: their
+widths are in whole characters, and, where any was widened, wider where a number Excel shows needs it. The fonts of the numbers are measured
+here too, so a face xlformat does not measure is reported as in `excel` mode (§6.2), its widths only.
+
+Text holds more in Excel, because most letters are narrower than a digit. A Normal font
 xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (§6.2), or, where it names none, as Calibri at the same size, with a
 `font.no_metrics` notice (§6.2).
 
@@ -612,6 +646,9 @@ Layout computes spill in the mode's units: points with xlformat's glyph measure 
 - A General number reduces before it overflows (`1.23E+12` at the default width), and
   `#,##0.00` of 123456789 shows nine `#`.
 
+**How the `characters` layout follows this:** what overflows is decided as in `excel` mode, and the
+run of `#` fills the column's characters (§2.2).
+
 Unverified: cells whose font differs from the Normal font (bold, other size). xlformat
 measures them in their own font against the Normal font's column (§6.4); the layout capture has
 none.
@@ -641,8 +678,8 @@ empty cells that share that alignment (`layout` row 179; row 155 for a centered 
   (row 155).
 - A value the file gives a covered cell is read but not drawn: the layout draws the anchor only.
 
-The merged width for xlformat is the sum of the merge's visible columns, and the gaps between
-them in `characters` mode. **Captured** (suite `merge_width`, 150 cells: five numbers alone and
+The merged width for xlformat is the sum of the merge's visible columns; with a `scale`, their
+characters and the gaps between them (§2.2). **Captured** (suite `merge_width`, 150 cells: five numbers alone and
 merged over two to four columns, or over three with the middle one hidden, at six column
 widths, read with `string value`): `excel` mode shows what Excel shows in every cell.
 
@@ -1380,7 +1417,7 @@ has `direction: rtl`.
 |---|---|---|---|---|
 | superscript, subscript | approximated: full size on the baseline | omitted, as other font styles | approximated: plain text | omitted |
 | accounting underlines | approximated: the terminal's underline | omitted | omitted | omitted |
-| shrink to fit | approximated: text clipped at full size, a number too wide shows `#` | the same | shown: the full text, nothing to shrink | shown |
+| shrink to fit | approximated: at full size, a text too long clipped, a number shown whole | the same | shown: the full text, nothing to shrink | shown |
 | vertical justify, distributed | spread in whole lines (as `align.vertical`) | the same | omitted (as `align.vertical`) | omitted |
 | reading order | approximated: the terminal's own text direction | the same | omitted | omitted |
 
@@ -3295,9 +3332,11 @@ For every cell holding a number, text, boolean or error:
 
 ```python
 xlformat.format_cell(value, number_format, column_width=w, font=cell_font,
-                     normal_font=normal_font, date1904=sheet.date1904)  # excel mode
+                     normal_font=normal_font, date1904=sheet.date1904)  # excel mode; and
+                                                                        # characters mode's numbers
 xlformat.format_cell(value, number_format, width=n, font=cell_font,
-                     normal_font=normal_font, date1904=...)             # characters mode
+                     normal_font=normal_font, date1904=...)             # characters mode's texts,
+                                                                        # and all under a scale
 xlformat.format_cell(value, number_format, font=cell_font,
                      normal_font=normal_font, date1904=...)             # none mode
 ```
@@ -3310,9 +3349,9 @@ above.
   (§6.4).
 - For a merge anchor, `w` is the merged width (§4.4).
 - `cell_font` and `normal_font` are `xlformat.Font(name, size, bold, italic)`, from the cell's
-  font and the Normal style's, built once per distinct font. `characters` and `none` modes count
-  characters, so there the fonts change nothing yet; they are passed so every mode makes the
-  same call. `file_column_metrics` takes the Normal font as `normal_font=`.
+  font and the Normal style's, built once per distinct font. A call with `width=` counts
+  characters and one without a width measures nothing, so there the fonts change nothing; they are
+  passed so every mode makes the same call. `file_column_metrics` takes the Normal font as `normal_font=`.
 - `NumberFormat.parse` is cached by xlformat, so a repeated format costs nothing extra.
 
 ### 6.2 Failures
@@ -3338,7 +3377,8 @@ above.
   (`measured_fonts` lists a family's styles: on Windows MS Sans Serif in its regular style only),
   and with no fallback face: **decided**, the layout measures it as Calibri at the same size and
   style, and records one `font.no_metrics` notice per family, only where the font's
-  widths decide the layout (the Normal font for column widths; cell fonts in `excel` mode).
+  widths decide the layout (the Normal font for column widths; cell fonts in `excel` mode, and
+  those of numbers in `characters` mode, §2.2).
   Character mode was rejected because it counts a comma like a digit, which makes HTML disagree
   with Excel on more cells than a proportional approximation does. What it costs, captured
   before xlformat measured Arial (`spill_neighbors`): Excel's Arial 11 numbers in a 22 pt column
@@ -3673,6 +3713,7 @@ src/sheetmosaic/
   _notices.py        Notice, the registry of codes, aggregation (§3.7)
   _census.py         what laid-out cells use, and each output's notices from it (§3.7)
   _colors.py         theme parsing, tint, indexed palette
+  _fit_columns.py    characters mode's columns, widened to the numbers they show (§2.2)
   _layout.py         width modes, the xlformat seam, alignment, spill, merges, wrapping;
                      the ordered layout passes
   _pass_outline.py   the outline pass: groups, buttons and dots (§4.11)
@@ -3875,8 +3916,8 @@ shows numbers, dates, booleans and errors (captured).
   never hidden.
 - *Related:* a `#` run without the section color (`"plain"`).
 
-**Column widths in characters** (§2.2). Default: Excel's width rounded, with `scale` and
-`max_width`.
+**Column widths in characters** (§2.2). Default: Excel's width rounded, wider where a number Excel
+shows needs it, with `scale` and `max_width`.
 - *Alternatives:* floor or ceiling instead of rounding; a `min_width`; widths from the content
   (autofit) instead of the file; explicit widths per column.
 - *Scope leaning:* document for the rule, column for explicit widths.

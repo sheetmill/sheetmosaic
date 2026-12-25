@@ -21,6 +21,7 @@ import xlformat
 
 from sheetmosaic._comment_model import NOTES_OPTIONS, NotesOption
 from sheetmosaic._conditional_model import DataBarDraw, IconDraw
+from sheetmosaic._fit_columns import fit_columns
 from sheetmosaic._model import Cell, CellRange, CellStyle, Column, Font, Row, Sheet
 from sheetmosaic._notices import Collector, Notice, visible
 from sheetmosaic._package import LimitError
@@ -155,6 +156,7 @@ def _laid_out(
         sparklines=draft.extra.get("sparklines", ()),
         notes=draft.extra.get("notes", ()),
         extra={k: v for k, v in draft.extra.items() if k not in _TYPED},
+        _widened=draft.widened,
     )
 
 
@@ -189,6 +191,8 @@ class Draft:
     rule_colors: set[tuple[int, int]] = field(default_factory=set)
     """The cells whose font color a conditional format sets: drawn over the color a number
     format's section gives (§4.21)."""
+    widened: frozenset[int] = frozenset()
+    """The columns ``characters`` mode widened to the numbers they show, by index (§2.2)."""
 
 
 Pass = Callable[[Draft], None]
@@ -209,7 +213,8 @@ def _cells(draft: Draft) -> None:
     def width_of(column: Column) -> int | None:
         if normal_font is None:
             return None
-        return _characters(column, sheet, normal_font, draft.scale, draft.max_width)
+        metrics = column_metrics(column, sheet, normal_font)
+        return _characters(metrics, draft.scale, draft.max_width)
 
     if sheet.ref is None or not columns or not rows:
         draft.columns = tuple(
@@ -234,11 +239,30 @@ def _cells(draft: Draft) -> None:
         _Formatter(sheet, draft.notes, draft.fonts, draft.rule_colors, draft.hidden_values),
         draft.display_styles,
     )
+    if normal_font is not None and _as_excel(draft):
+        # Excel's own decision of what each number shows, and columns wide enough for it (§2.2).
+        # A hidden column laid out (show_hidden) counts at the width the file keeps for it.
+        points = [float(column_metrics(c, sheet, normal_font).points) for c in every]
+        grid.units = block_units(points, sheet, normal_font)
+        grid.formatter.placed = False
+        grid.widest = min(draft.max_width or _WIDEST_CHARACTERS, _WIDEST_CHARACTERS)
     draft.rows, kept = grid.render()
+    draft.widened = frozenset(every[p].index for p in grid.widened)
+    if characters:
+        widths = [*grid.widths]
     draft.columns = tuple(
         RenderedColumn(every[p].index, widths[p], _column_hidden(every[p]), p in added)
         for p in kept
     )
+
+
+def _as_excel(draft: Draft) -> bool:
+    """Whether Excel's own measure decides what a number shows in ``characters`` mode.
+
+    Under a ``scale`` the widths are the caller's, and a count of characters decides (§2.2).
+    ``tools/reader_snapshot.py`` answers no here to compare with releases that always counted.
+    """
+    return draft.scale == 1.0
 
 
 _TYPED = frozenset(
@@ -367,21 +391,50 @@ def _row_hidden(row: Row, sheet: Sheet) -> bool:
     return row.hidden or row_height(row, sheet) == 0
 
 
-def _characters(
-    column: Column, sheet: Sheet, normal_font: xlformat.Font, scale: float, max_width: int | None
-) -> int:
-    """A column's width in characters: Excel's Column Width dialog number, rounded.
-
-    The dialog number is in digits of the Normal font, and Calibri's digits are tabular, so a
-    column of width ``w`` holds ``w`` digits in Excel and in a terminal (ARCHITECTURE.md §2.2).
-    """
-    metrics = xlformat.file_column_metrics(
+def column_metrics(
+    column: Column, sheet: Sheet, normal_font: xlformat.Font
+) -> xlformat.ColumnMetrics:
+    """A column's width as the sheet's platform has it, from the width the file gives it."""
+    return xlformat.file_column_metrics(
         column.width,
         base_col_width=sheet.base_column_width,
         default_col_width=sheet.default_column_width,
         normal_font=normal_font,
         platform=sheet.platform,
     )
+
+
+def block_units(
+    points: list[float], sheet: Sheet, normal_font: xlformat.Font
+) -> Callable[[list[int]], float | None]:
+    """The width in dialog units of adjacent column positions together, whose ``points`` add up.
+
+    The function returned gives ``None`` for a block without width.
+    """
+    blocks: dict[tuple[int, int], float | None] = {}
+
+    def units(cols: list[int]) -> float | None:
+        key = (cols[0], cols[-1])
+        if key not in blocks:
+            total = sum(points[p] for p in cols)
+            blocks[key] = (
+                xlformat.column_metrics_from_points(
+                    total, normal_font=normal_font, platform=sheet.platform
+                ).width
+                if total > 0
+                else None
+            )
+        return blocks[key]
+
+    return units
+
+
+def _characters(metrics: xlformat.ColumnMetrics, scale: float, max_width: int | None) -> int:
+    """A column's width in characters: Excel's Column Width dialog number, rounded.
+
+    The dialog number is in digits of the Normal font. It is the least a column takes: one that
+    shows a number of more characters is widened to it (``_fit_columns``, ARCHITECTURE.md §2.2).
+    """
     chars = min(max(1, round(metrics.width * scale)), _WIDEST_CHARACTERS)
     return min(chars, max_width) if max_width else chars
 
@@ -395,6 +448,11 @@ class _Shown:
     overflow: bool = False
     align: Alignment = "left"
     format_color: str | None = None
+
+    def take(self, other: _Shown) -> None:
+        """Become ``other``: every holder of this one sees it."""
+        self.text, self.full_text, self.overflow = other.text, other.full_text, other.overflow
+        self.align, self.format_color = other.align, other.format_color
 
 
 _BLANK = _Shown()
@@ -436,15 +494,19 @@ class _Fonts:
         self._bottoms: dict[int, tuple[Font, tuple[float, float, float]]] = {}
         self._insets: dict[tuple[str, float, bool, bool], tuple[float, float]] = {}
 
-    def get(self, font: Font, *, measured: bool = True) -> xlformat.Font:
-        """The font to pass to xlformat; ``measured`` when its glyph widths decide the layout."""
+    def get(self, font: Font, *, measured: bool = True, placed: bool = True) -> xlformat.Font:
+        """The font to pass to xlformat.
+
+        ``measured`` when its glyph widths decide the layout, ``placed`` when its rows, insets
+        and lines do too: what a notice reports.
+        """
         hit = self._by_id.get(id(font))
         if hit is not None and hit[0] is font and (hit[2] or not measured):
             return hit[1]
         face = font_face(font, self._platform)
         known = face is not None
         if measured:
-            self._check(font, face)
+            self._check(font, face, placed)
         found = self._fonts.get(font)
         if found is None:
             name = face or "Calibri"
@@ -455,7 +517,7 @@ class _Fonts:
         self._by_id[id(font)] = (font, found, measured or known)
         return found
 
-    def _check(self, font: Font, face: str | None) -> None:
+    def _check(self, font: Font, face: str | None, placed: bool) -> None:
         """Report, once per family, style and function, what ``font`` is measured by.
 
         ``face`` is the face its text is measured in (``_platform.drawn_face``): ``None`` for
@@ -473,6 +535,8 @@ class _Fonts:
             return
         if face.casefold() != font.name.casefold():
             self._fallback(font.name, drawn_style, face)
+        if not placed:
+            return
         rows = "vertical_metrics" if self._platform.name == "windows" else "row_metrics"
         bold, italic = font.bold, font.italic
         if not covers(rows, face, self._platform, bold, italic):
@@ -589,6 +653,8 @@ class _Formatter:
         self._fonts = fonts
         self._sheet = sheet
         self._memo: dict[tuple[object, ...], xlformat.FormattedCell] = {}
+        self.placed = True
+        """Whether the cells are drawn in points: their fonts' rows and insets matter too."""
 
     def show(
         self, cell: Cell, width: int | None = None, column_width: float | None = None
@@ -603,7 +669,7 @@ class _Formatter:
             return _Shown(align=explicit or "left")
         fmt = cell.number_format or "General"
         measured = column_width is not None
-        font = self._fonts.get(cell.font, measured=measured)
+        font = self._fonts.get(cell.font, measured=measured, placed=self.placed)
         normal = self._fonts.get(self._sheet.normal_font, measured=measured)
         value = _UNDRAWN.sub("", str(cell.value)) if cell.kind == "text" else cell.value
         try:
@@ -642,6 +708,33 @@ class _Formatter:
         if (cell.row, cell.column) in self._rule_colors:
             color = None  # a conditional format's font color wins (capture cf_stacking)
         return _Shown(formatted.text, formatted.full_text, formatted.overflow, align, color)
+
+    def parts(self, cell: Cell, shown: _Shown) -> tuple[str, tuple[int, str] | None]:
+        """A number's text without the copies its ``*`` fill draws, and the fill.
+
+        The fill is its place in that text and its character, or ``None`` without one.
+        """
+        fmt = cell.number_format or "General"
+        if "*" not in fmt:
+            return shown.text, None
+        font = self._fonts.get(cell.font, measured=False)
+        normal = self._fonts.get(self._sheet.normal_font, measured=False)
+        try:
+            whole = self._format(cell.value, fmt, None, None, font, normal)
+        except (xlformat.FormatError, ValueError, TypeError):  # shown as General or as its text
+            return shown.text, None
+        if whole.fill is None:
+            return shown.text, None
+        (at, char), text = whole.fill, shown.text
+        head, tail = whole.text[:at], whole.text[at:]
+        copies = len(text) - len(whole.text)
+        if copies >= 0 and text == head + char * copies + tail:
+            return whole.text, whole.fill
+        # a General the column shortened: what stands on its other side of the fill is whole
+        if text.startswith(head):
+            return head + text[at:].lstrip(char), whole.fill
+        head = text.removesuffix(tail).rstrip(char)
+        return head + tail, (len(head), char)
 
     def _format(
         self,
@@ -709,6 +802,24 @@ class _Origin:
     spills: bool  # may extend into free neighbors
     lines: list[str] = field(default_factory=list)
     spill: tuple[int, int] = (0, 0)
+    indent: int = 0  # characters, in characters mode
+
+    @property
+    def shrinks(self) -> bool:
+        """Whether shrink to fit draws the value smaller, so that it is never ``#`` (§4.13)."""
+        style, align = self.cell.style, self.shown.align
+        return (
+            style.shrink
+            and len(self.rows) == len(self.cols) == 1  # a merge is not shrunk (§4.13)
+            and not (style.stacked or style.rotation)
+            and align in ("left", "right", "center")
+            and not (self.cell.kind == "text" and (style.wrap or style.v_align in _SPREAD))
+        )
+
+    def show_whole(self) -> None:
+        """Show the value in place of its run of ``#``."""
+        self.shown.text = self.shown.full_text
+        self.shown.overflow = False
 
 
 class _Grid:
@@ -740,18 +851,17 @@ class _Grid:
         self.characters = characters
         self.gap = gap
         self.formatter = formatter
-        self.widths = [w or 0 for w in widths]
-        self.starts: list[int] = []
-        x = 0
-        for width in self.widths:
-            self.starts.append(x)
-            x += width + gap
-        self.total = max(x - gap, 0)
+        self.set_widths([w or 0 for w in widths])
         self.col_pos = {c.index: p for p, c in enumerate(columns)}
         self.row_pos = {r.index: i for i, r in enumerate(rows)}
-        # excel mode: the merged or single width in dialog units of visible column positions,
-        # or None for a block without width (a width-0 column shown with show_hidden)
+        # excel mode, and characters mode at its own scale: the merged or single width in dialog
+        # units of visible column positions, or None for a block without width (a width-0 column
+        # shown with show_hidden)
         self.units: Callable[[list[int]], float | None] | None = None
+        self.widest = _WIDEST_CHARACTERS
+        """The characters a column may grow to, in characters mode."""
+        self.widened: set[int] = set()
+        """The positions of the columns widened to the numbers they show."""
         self.merge_of: dict[tuple[int, int], CellRange] = {}
         ref = sheet.ref
         if ref is not None:
@@ -764,6 +874,16 @@ class _Grid:
                         max(merge.min_col, ref.min_col), min(merge.max_col, ref.max_col) + 1
                     ):
                         self.merge_of[(row, col)] = merge
+
+    def set_widths(self, widths: list[int]) -> None:
+        """Take the columns' widths in characters, and where each starts."""
+        self.widths = widths
+        self.starts: list[int] = []
+        x = 0
+        for width in widths:
+            self.starts.append(x)
+            x += width + self.gap
+        self.total = max(x - self.gap, 0)
 
     def cell(self, i: int, p: int) -> Cell:
         """The cell at grid position (i, p), in its displayed style."""
@@ -795,18 +915,49 @@ class _Grid:
 
     def show(self, cell: Cell, cols: list[int]) -> _Shown:
         """What a cell shows across visible column positions ``cols``, in the grid's mode."""
-        if self.units is not None and cell.style.rotation:
+        if self.characters:
+            if self.units is None or cell.kind == "empty":
+                return self.formatter.show(cell, width=self.block_width(cols))
+            return self.fitted(cell, cols)
+        if self.units is not None:
+            return self.excel_shows(cell, cols) or _Shown(align="left")  # no width, no text
+        return self.formatter.show(cell)
+
+    def excel_shows(self, cell: Cell, cols: list[int]) -> _Shown | None:
+        """What Excel shows of a value: its text, or the run of ``#`` for one that does not fit.
+
+        ``None`` in columns without width.
+        """
+        if cell.style.rotation:
             # Excel shows angled values in full: no # and no General shortened to the column
             # (captured, rotation suite, numbers at 45 and 90 degrees).
             return self.formatter.show(cell)
-        if self.characters:
-            return self.formatter.show(cell, width=self.block_width(cols))
-        if self.units is not None:
-            units = self.units(cols)
-            if units is None:
-                return _Shown(align="left")  # no width, no text
-            return self.formatter.show(cell, column_width=units)
-        return self.formatter.show(cell)
+        units = self.units(cols) if self.units is not None else None
+        return None if units is None else self.formatter.show(cell, column_width=units)
+
+    def fitted(self, cell: Cell, cols: list[int]) -> _Shown:
+        """What a value shows in ``characters`` mode, before its columns are widened to it.
+
+        A number shows what Excel shows. A text is placed by the characters of its columns;
+        Excel hides one only under a format whose ``*`` fill it leaves no room for.
+        """
+        if cell.kind == "text":
+            shown = self.formatter.show(cell, width=self.block_width(cols))
+            if "*" in cell.number_format:
+                excel = self.excel_shows(cell, cols)
+                hidden = excel is not None and excel.overflow
+                if hidden and not shown.overflow:
+                    shown.text, shown.overflow = "#" * self.block_width(cols), True
+                elif shown.overflow and not hidden:  # clipped, as any text
+                    shown = self.formatter.show(cell)
+            return shown
+        found = self.excel_shows(cell, cols)
+        if found is None:  # a column of no width, laid out by show_hidden
+            found = self.formatter.show(cell)
+            found.overflow = bool(found.text)
+        if found.overflow:
+            found.text = "#"  # Excel draws none where not one fits; a column here holds one
+        return found
 
     # Origins ------------------------------------------------------------------------------
 
@@ -866,6 +1017,8 @@ class _Grid:
                     # Shrunk text never spills (§4.13).
                     spills = cell.kind == "text" and not cell.style.shrink
                     origins.append(_Origin(cell, result, [i], cols, spills))
+        for origin in origins:
+            origin.indent = origin.cell.style.indent * _INDENT
         return origins, shown
 
     def merge_origin(self, merge: CellRange) -> _Origin | None:
@@ -892,6 +1045,8 @@ class _Grid:
         # one placed takes it (a choice for characters mode, ARCHITECTURE.md §4.1: Excel draws
         # both texts over each other).
         origins.sort(key=lambda o: (o.rows[0], o.cols[0]))
+        if self.units is not None:
+            self.widened = fit_columns(self, origins, self.widest)
         for origin in origins:
             origin.lines = self.content_lines(origin)
         canvas = _Canvas(self, self.heights(origins))
@@ -1005,7 +1160,7 @@ class _Grid:
         x1 = self.starts[last] + self.widths[last]
         width = x1 - x0
         align = origin.shown.align
-        indent = origin.cell.style.indent * _INDENT
+        indent = origin.indent
         lines = origin.lines
         total = sum(canvas.heights[i] for i in origin.rows)
         v_align = origin.cell.style.v_align

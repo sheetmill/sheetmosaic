@@ -267,6 +267,8 @@ class RenderedSheet:
     extra: dict[str, Any] = field(default_factory=dict, compare=False)
     """What features' own layout passes add, by feature (``Draft.extra``), for features that
     keep their result here rather than in a field of their own."""
+    _widened: frozenset[int] = field(default=frozenset(), repr=False, compare=False)
+    """In ``characters`` mode, the columns widened to the numbers they show (§2.2), by index."""
 
     @property
     def warnings(self) -> tuple[str, ...]:

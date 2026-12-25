@@ -39,6 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `[$-407]mmmm` shows `März`, where it showed `March`.
 
 ### Fixed
+- The text view (`text`, `rich` and `sheetmosaic view` in a terminal) shows a number, date, time, logical
+  or error value where Excel shows it, and a run of `#` where Excel hides it. It went by a count of
+  characters, so a column Excel had fitted to its values often showed `########` for `1,234,567` or
+  for a full date, and a value in a large font was shown where Excel hides it. A column is now
+  wider than its width in Excel where a number Excel shows needs the characters; texts are cut and
+  spill by the final widths, and a number that shrinks to fit is shown whole. `max_width` still caps
+  a column, and with a `scale` other than 1 nothing changes. A font measured by another's widths is
+  reported for this output too. Markdown, CSV and HTML are as they were.
 - A value axis or a data label linked to its cells takes the number format of the first cell. It
   took the one the chart's cache named, and General in a file without caches (openpyxl's):
   amounts formatted `#,##0.00` had an axis of `10000`, where Excel writes `10,000.00`.

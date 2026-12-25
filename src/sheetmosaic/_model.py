@@ -537,13 +537,16 @@ class Sheet:
                 output): column and row positions, and each text as a
                 :class:`~sheetmosaic.TextRun` with its baseline and clip window;
                 ``"characters"`` for fixed-width output
-                (terminals, plain text), where every column is a whole number of characters
-                and values that do not fit show ``#``; ``"none"`` for output without column
+                (terminals, plain text), where every column is a whole number of characters: a
+                number Excel shows is shown, its column as wide as that takes, and one Excel
+                hides is a run of ``#``; ``"none"`` for output without column
                 widths (Markdown, CSV), where every cell shows its full text.
             show_hidden: Keep hidden rows and columns.
-            scale: Multiplies every column's width in characters (``characters`` mode only).
+            scale: Multiplies every column's width in characters (``characters`` mode only). With
+                another scale than 1, a number shows ``#`` where its characters do not fit.
                 A column is never wider than 255 characters, Excel's own limit.
-            max_width: Caps every column's width in characters (``characters`` mode only).
+            max_width: Caps every column's width in characters (``characters`` mode only). A
+                number of more characters shows ``#``.
             range_edge: What text spilling past the edge of the range, and a picture reaching
                 past it, do. ``"extend"`` (the default, as Excel shows it) adds empty columns at
                 the default width past the range, marked ``added``, as far as the spill reaches,

@@ -87,8 +87,11 @@ Excel takes them: pass them with the `platform=` of the same computer.
 ## Showing it
 
 {func}`sheetmosaic.render` shows a sheet with a backend: `text`, `rich`, `html`, `markdown`,
-`csv` or `tsv`. Fixed-width output gives every column its width in characters, as Excel lays it out: a
-number that does not fit shows `#`, and text spills into empty neighbors.
+`csv` or `tsv`. The text view (`text` and `rich`) shows what Excel shows: a number, date or logical
+value Excel hides because it does not fit its column is a run of `#` here too, and one Excel shows
+is shown. Every column takes its width in Excel, in whole characters, or more where a number needs
+it; text never widens a column, and spills into empty neighbors or is cut, as in Excel. To see every value
+whatever its column's width, use Markdown, CSV or TSV, or `sheet.layout("none")`.
 
 ```python
 >>> print(sheetmosaic.render(sheet, "text"))
@@ -103,6 +106,10 @@ A note long enough to spill
 | A note long enough to spill |  |
 <BLANKLINE>
 ```
+
+A column is widened by the cells laid out, so a range (`ref`) may show it narrower than the whole
+sheet does. `sheet.layout("characters", max_width=20)` caps every column, and a number of more
+characters than that shows `#`.
 
 Markdown and CSV have no column widths, so every cell shows its full text. Text that spills past
 the last used column runs on into empty columns added for it, as it does in Excel; the layout

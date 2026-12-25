@@ -136,8 +136,11 @@ def census(
     widths = {c.index: c.width for c in sheet.columns}
     sheet_level = {
         "merge": len(sheet.merges),
+        # the widths the file states, and those characters mode widened (§2.2)
         "column.width": sum(
-            1 for c in rendered.columns if not c.added and widths.get(c.index) is not None
+            1
+            for c in rendered.columns
+            if not c.added and (widths.get(c.index) is not None or c.index in rendered._widened)
         ),
         "row.height": sum(1 for r in rendered.rows if r.source.height is not None),
         "gridlines.hidden": 0 if sheet.show_gridlines else 1,
@@ -250,6 +253,8 @@ def output_notices(
                 declared.reason or "not_implemented",
                 declared.how,
             )
+            if code == "column.width" and rendered._widened:
+                how += ", wider where a number Excel shows needs it"
         if presence.truncated:
             context["truncated"] = 1
         message = describe(code, outcome, reason, presence.count, how, output)

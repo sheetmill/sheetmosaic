@@ -32,7 +32,9 @@ from sheetmosaic._layout import (
     _Origin,
     _row_hidden,
     _Shown,
+    block_units,
     check_area,
+    column_metrics,
     outer_column,
     outer_row,
 )
@@ -103,13 +105,7 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
     normal = fonts.get(sheet.normal_font)
 
     def metrics(column: Column) -> xlformat.ColumnMetrics:
-        return xlformat.file_column_metrics(
-            column.width,
-            base_col_width=sheet.base_column_width,
-            default_col_width=sheet.default_column_width,
-            normal_font=normal,
-            platform=sheet.platform,
-        )
+        return column_metrics(column, sheet, normal)
 
     base = metrics(Column(1))
     option = draft.extra.get("notes_option", "off")
@@ -149,23 +145,7 @@ def lay_out(draft: Draft) -> tuple[tuple[RenderedColumn, ...], tuple[RenderedRow
         draft.display_styles,
         draft.icons,
     )
-
-    blocks: dict[tuple[int, int], float | None] = {}
-
-    def units(cols: list[int]) -> float | None:
-        key = (cols[0], cols[-1])
-        if key not in blocks:
-            total = sum(widths[p] for p in cols)
-            blocks[key] = (
-                xlformat.column_metrics_from_points(
-                    total, normal_font=normal, platform=sheet.platform
-                ).width
-                if total > 0
-                else None
-            )
-        return blocks[key]
-
-    grid.units = units
+    grid.units = block_units(widths, sheet, normal)
     grid.added_rows = set(range(len(grown[2]))) | set(range(len(rows) - len(grown[3]), len(rows)))
     grid.keep = {p for p, c in enumerate(every) if c.index in keep}
     read = [p for p in range(len(every)) if p not in added]
@@ -832,13 +812,12 @@ class _Points:
         )
         indent = style.indent * self.indent
         spans = drawn_spans(cell, shown.text)  # rich-text runs (§4.16)
-        single = len(origin.rows) == len(origin.cols) == 1  # a merge is not shrunk (§4.13)
+        single = len(origin.rows) == len(origin.cols) == 1
         shrink = 1.0
-        if style.shrink and not wraps and single and align in ("left", "right", "center"):
+        if origin.shrinks:
             # Shrink to fit replaces #### with the value, drawn small enough to fit (§4.13).
             if shown.overflow:
-                shown.text = shown.full_text
-                shown.overflow = False
+                origin.show_whole()
             if spans:
                 whole = Text.of_spans(spans, self.fonts.get, breaks=False)
                 unshrunk = whole.width(0, len(whole.text))
