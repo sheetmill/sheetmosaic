@@ -47,7 +47,7 @@ SCALE = 'scale formula VALUE("1,5")'
 WAITS_READ = {w for w in WAITS if not w.startswith(SCALE)} - {'TEXT({c},"0,0")="1,5" \'1.5\''} | {
     'TEXT({c},"0,0")="1,5" 1.5'
 }
-"""Cells the Mac's scripting says are marked otherwise than its window draws them."""
+"""Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
 
 LEGEND = (
     "a legend at the side with more entries than its chart is high: Excel shows those that fit "
@@ -56,8 +56,8 @@ LEGEND = (
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
 SCRIPTED = (
     "a stock chart whose series are named by date cells: the boxes the Mac's scripting gives hold "
-    "the names in the United States' form, as it reads conditional formats; what the window draws "
-    "is not captured (Excel for Windows gives them in the region's)"
+    "the names in the United States' form, as it may read conditional formats; what the window "
+    "draws is not captured (Excel for Windows gives them in the region's)"
 )
 KNOWN_AGAIN = {
     **{
@@ -154,7 +154,7 @@ def test_every_format_shows_the_text_excel_shows(files, platform, region, monkey
 @pytest.mark.parametrize(("platform", "region"), EACH)
 def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeypatch):
     rows, drawn = _read(files, platform, region, monkeypatch)
-    if (platform, region) == ("mac", "de"):  # its scripting reads these as en-US's: below
+    if (platform, region) == ("mac", "de"):  # its scripting's read of these is not steady: below
         read_by_text = [r.name for r in suite.DRAWN_RULES] + [SCALE]
         rows = [r for r in rows if not r["case"].startswith(tuple(read_by_text))]
     wrong = set()
@@ -167,16 +167,18 @@ def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeyp
 
 
 @pytest.mark.excel
-def test_the_macs_window_draws_the_rules_as_windows_does():
-    """What the window draws in Germany's region, not what Excel's scripting reads of it: the read
-    evaluates the rule in the United States' way (``regional_rules_de_opened``, both of one run)."""
-    _, rows = _capture("mac", "regional_rules_de_opened")
+@pytest.mark.parametrize("name", ["regional_rules_de", "regional_rules_de_opened"])
+def test_the_macs_window_draws_the_rules_as_windows_does(name):
+    """What the window draws in Germany's region, however the workbook was opened. What Excel's
+    scripting reads of it is not steady: the United States' marks in one run, the window's in the
+    other."""
+    _, rows = _capture("mac", name)
     _, windows = _capture("windows", "regional_cells_de")
     shown = {r["case"]: r["fill"] for r in windows}
     assert len(rows) == len(suite.DRAWN_RULES) * len(suite.TEXTS)
     assert {r["case"]: r["drawn"] for r in rows} == {r["case"]: shown[r["case"]] for r in rows}
     apart = {r["case"] for r in rows if r["drawn"] != r["read"]}
-    assert apart == WAITS_READ
+    assert apart == (WAITS_READ if name.endswith("_opened") else set())
 
 
 @pytest.mark.excel
