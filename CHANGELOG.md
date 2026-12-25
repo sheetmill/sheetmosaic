@@ -44,7 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   characters, so a column Excel had fitted to its values often showed `########` for `1,234,567` or
   for a full date, and a value in a large font was shown where Excel hides it. A column is now
   wider than its width in Excel where a number Excel shows needs the characters; texts are cut and
-  spill by the final widths, and a number that shrinks to fit is shown whole. `max_width` still caps
+  spill by the final widths, and a number that shrinks to fit is shown whole. An indented number that
+  filled its column lost a digit (`2345678` for `12345678`); it is whole. `max_width` still caps
   a column, and with a `scale` other than 1 nothing changes. A font measured by another's widths is
   reported for this output too. Markdown, CSV and HTML are as they were.
 - A value axis or a data label linked to its cells takes the number format of the first cell. It
