@@ -214,14 +214,18 @@ def pictures_pass(draft: Draft) -> None:
             placed.append(SlicerDraw(item, *box, parts, text))
             continue
         if isinstance(item, Chart):
-            found_chart = resolve_chart(item, box[2], box[3], platform, item._theme or NO_THEME)
+            found_chart = resolve_chart(
+                item, box[2], box[3], platform, item._theme or NO_THEME, sheet.regional_settings
+            )
             for code, detail in found_chart.codes.items():
                 draft.notes.add(code, "approximated", "not_implemented", detail=detail)
             placed.append(ChartDraw(item, *box, tuple(found_chart.parts), tuple(found_chart.text),
                                     _layout=found_chart.layout))  # fmt: skip
             continue
         if isinstance(item, Timeline):
-            parts, text, fallback = resolve_timeline(item, *box, platform, sheet.theme_colors)
+            parts, text, fallback = resolve_timeline(
+                item, *box, platform, sheet.theme_colors, sheet.regional_settings
+            )
             if fallback:
                 draft.notes.add("timeline.style", "approximated", "not_implemented",
                                 detail=item.style)  # fmt: skip

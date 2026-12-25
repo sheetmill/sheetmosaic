@@ -44,8 +44,10 @@ def test_regional_settings_follow_the_platform_unless_given():
     windows = xlformat.Platform.WINDOWS
     assert _platform.regional(None, windows) is xlformat.RegionalSettings.EN_US_WINDOWS
     assert _platform.regional(None, xlformat.Platform.MAC) is xlformat.RegionalSettings.EN_US_MAC
-    given = xlformat.RegionalSettings.EN_US_MAC
+    given = xlformat.RegionalSettings.EN_US_MAC  # every field stated: as it is
     assert _platform.regional(given, windows) is given
+    bare = xlformat.RegionalSettings()
+    assert _platform.regional(bare, windows) is xlformat.RegionalSettings.EN_US_WINDOWS
     with pytest.raises(TypeError, match="RegionalSettings"):
         _platform.regional("en-US", windows)  # type: ignore[arg-type]
 
@@ -87,12 +89,13 @@ def test_render_and_notices_read_with_the_platform(workbook):
 
 def test_a_sheet_keeps_the_platform_it_was_read_with(workbook):
     sheet = sheetmosaic.read(workbook, platform="windows")
+    german = xlformat.RegionalSettings("de-DE")
     assert sheetmosaic.render(sheet, "text", platform="windows", on_notice="ignore")
     for source in (sheet, sheet.layout("characters")):
         with pytest.raises(ValueError, match="read with"):
             sheetmosaic.render(source, "text", platform="mac")
         with pytest.raises(ValueError, match="read with"):
-            sheetmosaic.notices(source, "text", regional_settings=xlformat.RegionalSettings())
+            sheetmosaic.notices(source, "text", regional_settings=german)
 
 
 def test_an_open_book_keeps_the_platform_it_was_opened_with(workbook):

@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `regional_settings=` takes any region xlformat has settings for and any field stated otherwise
+  (`xlformat.RegionalSettings("de-DE", currency="CHF")`), and every output follows them: numbers,
+  dates and names in cells, the `#` runs of dates too long for their column, chart axes, date axes
+  and data labels, a timeline's months, a slicer's numbers and dates, a control's items. What a
+  file states wins: a currency format written out keeps its currency and layout, and a text the
+  file holds is shown as it is. What a formula computes on opening still turns numbers into text,
+  and text into numbers, as in en-US.
+
+### Changed
+- Settings are resolved for the sheet's platform where they are given, so `Sheet.regional_settings`
+  has every field filled in. `render`, `notices` and `render_workbook` accept settings that mean the
+  same as those a sheet or a book was read with: `RegionalSettings()` for a sheet read with none is
+  no longer refused.
+
+### Fixed
+- A value axis or a data label linked to its cells takes the number format of the first cell, where
+  the chart's cache named another: on the Mac a date shows as `m/d/yy`, not the cache's `m/d/yyyy`.
+- A timeline's months were named in the language of the process's C locale.
+- `HTMLBackend(font_url=...)`, and a font file in `font_faces`, could end the page's style sheet with
+  a `</style>` in the URL.
+
 ## [0.13.0] - 2026-12-22
 
 ### Added

@@ -65,14 +65,18 @@ class Resolved:
 
 
 def resolve(
-    chart: Chart, width: float, height: float, platform: str, theme: ShapeTheme
-) -> Resolved:
-    """Resolve a chart drawn in a frame ``width`` by ``height`` points."""
+    chart: Chart, width: float, height: float, platform: str, theme: ShapeTheme,
+    settings: xlformat.RegionalSettings | None = None,
+) -> Resolved:  # fmt: skip
+    """Resolve a chart drawn in a frame ``width`` by ``height`` points.
+
+    Its labels are written by ``settings``, by default the platform's en-US ones.
+    """
     out = Resolved()
     source = chart._source
     assert source is not None
     assert chart.kind is not None
-    drawer = _Drawer(chart, source, width, height, platform, theme, out)
+    drawer = _Drawer(chart, source, width, height, platform, theme, out, settings)
     drawer.draw()
     return out
 
@@ -80,8 +84,9 @@ def resolve(
 class _Drawer:
     def __init__(
         self, chart: Chart, source: xlio.Chart, width: float, height: float, platform: str,
-        theme: ShapeTheme, out: Resolved,
+        theme: ShapeTheme, out: Resolved, settings: xlformat.RegionalSettings | None = None,
     ) -> None:  # fmt: skip
+        self.settings = settings
         self.chart, self.source, self.platform, self.theme, self.out = (
             chart, source, platform, theme, out)  # fmt: skip
         self.w, self.h = width, height
@@ -242,13 +247,13 @@ class _Drawer:
         value_text, x_text, value_room, x_room = [], [], [], []
         if value_scale:
             chars = self.chars(value_axis, self.kind == "bar")
-            value_text = rules.value_labels(*value_scale, value_format, self.platform)
-            value_room = rules.value_labels(*value_scale, value_format, self.platform, chars)
+            value_text = self.value_labels(value_scale, value_format)
+            value_room = self.value_labels(value_scale, value_format, chars)
         if x_scale:
             x_format = self.axis_format(category_axis)
             chars = self.chars(category_axis, True)
-            x_text = rules.value_labels(*x_scale, x_format, self.platform)
-            x_room = rules.value_labels(*x_scale, x_format, self.platform, chars)
+            x_text = self.value_labels(x_scale, x_format)
+            x_room = self.value_labels(x_scale, x_format, chars)
         if self.dates is not None:
             spec = self.date_spec(spec, value_room, category_axis)
         found = rules.layout(spec, value_room, x_room, self.platform)
@@ -335,6 +340,12 @@ class _Drawer:
             if not axis.delete and any(m in ("out", "in", "cross") for m in marks):
                 self.out.codes.setdefault("chart.look", f"a {which} axis's tick marks not drawn")
 
+    def value_labels(
+        self, scale: tuple[float, float, float], number_format: str | None, chars: int = 9
+    ) -> list[str]:
+        """An axis's labels from its scale, General in ``chars`` characters."""
+        return rules.value_labels(*scale, number_format, self.platform, chars, self.settings)
+
     def category_texts(self) -> tuple[str, ...]:
         """The category labels' texts; on a date axis its two ends', until its unit is known."""
         if self.dates is None:
@@ -345,8 +356,9 @@ class _Drawer:
         found = self.chart._dates
         assert found is not None
         text = xlformat.format_value(
-            serial, found.code, platform=self.platform, date1904=found.date1904
-        )
+            serial, found.code, platform=self.platform, date1904=found.date1904,
+            regional_settings=self.settings,
+        )  # fmt: skip
         return text if isinstance(text, str) else str(getattr(text, "text", text))
 
     def date_spec(
@@ -580,9 +592,9 @@ class _Drawer:
             # a plot placed by hand: the counts from the box round its labels, which the
             # automatic scales' labels size
             chars = self.chars(value_axis, self.kind == "bar")
-            labels = rules.value_labels(*value_scale, value_format, self.platform, chars)
-            x_labels = (rules.value_labels(*x_scale, self.axis_format(category_axis),
-                                           self.platform, 11) if x_scale else [])  # fmt: skip
+            labels = self.value_labels(value_scale, value_format, chars)
+            x_format = self.axis_format(category_axis)
+            x_labels = self.value_labels(x_scale, x_format, 11) if x_scale else []
             outer = rules.outer_box(spec, labels, self.platform, x_labels)
             if outer is not None:
                 # a horizontal axis's room stops short of its last label's overhang
@@ -630,8 +642,9 @@ class _Drawer:
             ends = (a, b)
         if horizontal:
             found = rules.horizontal_scale(
-                low, high, room, font, self.platform, below, ends, self.chars(axis, True)
-            )
+                low, high, room, font, self.platform, below, ends, self.chars(axis, True),
+                self.settings,
+            )  # fmt: skip
         else:
             found = rules.scale(low, high, vertical, below, ends)
         lo, hi, u = found
@@ -980,7 +993,7 @@ class _Drawer:
                     if p is None or x is None:
                         continue
                     shown = self.label_format(label_settings, data)
-                    text = rules.format_label(x, shown, self.platform)
+                    text = rules.format_label(x, shown, self.platform, settings=self.settings)
                     position = label_settings.position or "r"
                     font, measured = drawn["label"], fonts["label"]
                     w = rules.width(text, measured, self.platform) + 6
@@ -1039,7 +1052,8 @@ class _Drawer:
         key: str = "",
     ) -> None:  # fmt: skip
         font, measured = drawn["label"], fonts["label"]
-        text = rules.format_label(value, self.label_format(settings, data), self.platform)
+        shown = self.label_format(settings, data)
+        text = rules.format_label(value, shown, self.platform, settings=self.settings)
         h = rules.pitch(measured, self.platform) + 3
         w = rules.width(text, measured, self.platform) + 6
         position = settings.position or ("ctr" if stacked else "outEnd")

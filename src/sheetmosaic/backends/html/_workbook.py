@@ -122,7 +122,7 @@ def render_workbook(
         LimitError: The file, a sheet, or the page's cells exceed ``limits``.
         PackageError: The file is not a readable xlsx workbook, or it is refused.
     """
-    from sheetmosaic._platform import resolve
+    from sheetmosaic._platform import regional, resolve
     from sheetmosaic._read import Book, book_limits
 
     if tabs not in ("bottom", "top"):
@@ -130,7 +130,8 @@ def render_workbook(
     backend = HTMLBackend(**html_options)
     if isinstance(source, Book):
         if (platform is not None and resolve(platform) != source._platform) or (
-            regional_settings not in (None, source._regional)
+            regional_settings is not None
+            and regional(regional_settings, source._platform) != source._regional
         ):
             raise ValueError(
                 "an open book is shown as the platform it was opened with: pass platform= and "

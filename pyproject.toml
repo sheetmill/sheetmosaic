@@ -79,6 +79,11 @@ docs = [
     "sphinx-autodoc-typehints>=3.6.1",
 ]
 
+[tool.uv.sources]
+xlformat = { path = "../xlformat", editable = true }
+xlio = { path = "../xlio", editable = true }
+xlrecalc = { path = "../xlrecalc", editable = true }
+
 [tool.hatch.version]
 path = "src/sheetmosaic/__init__.py"
 

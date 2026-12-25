@@ -172,7 +172,7 @@ text styles into `Font` and `CellStyle` (§4.13). Rich-text runs inside one cell
 | `palette` | xlio: `<indexedColors>` as the indexed colors take it (64 entries, the default's for an entry missing or not a color), `None` without it (§4.14) |
 | `normal_font` | the font of xlio's `Normal` cell style, else the workbook's first font |
 | `date1904` | xlio: `<workbookPr date1904>` |
-| `platform`, `regional_settings` | the reader's `platform=` and `regional_settings=`, resolved to xlformat's `Platform` and `RegionalSettings` (`_platform.py`), Excel for Windows and its en-US settings unless given (`_platform.DEFAULT_PLATFORM`, the one default every entry point takes); the reader's built-in formats and the Normal font's digit, the layout's column widths, formats, text measurement and insets, rows, vertical placement and rules follow them |
+| `platform`, `regional_settings` | the reader's `platform=` and `regional_settings=`, resolved to xlformat's `Platform` and `RegionalSettings` (`_platform.py`), every field of the settings filled in where they enter (so two that mean the same compare equal), Excel for Windows and its en-US settings unless given (`_platform.DEFAULT_PLATFORM`, the one default every entry point takes); the reader's built-in formats and the Normal font's digit, the layout's column widths, formats, text measurement and insets, rows, vertical placement and rules follow them |
 | `notices` | what the file uses that sheetmosaic does not read yet, as `Notice`s (§3.7) |
 | `cells` | a dense row-major grid over `ref` |
 
@@ -2775,10 +2775,11 @@ gridlines and tick marks and every axis's minor tick marks, which are not drawn;
 an odd `tickMarkSkip` past 1, whose place was fitted; and columns, bars and stock charts whose
 categories Excel puts at the plot's edges (`midCat`), drawn between them.
 
-A label linked to its source is written in its cell's number format; number format 14, the
-system's short date, is the platform's en-US one (`m/d/yyyy` on Windows, `m/d/yy` on the Mac).
-Excel takes the short date from the regional settings of the system it runs on; sheetmosaic reads
-no such setting.
+A label linked to its source is written in the number format of its first cell, as the viewer's
+region has it (the cache names the format as the Excel that saved it showed it), and every label by
+the sheet's regional settings (§3.2): separators, month and day names, the short date. sheetmosaic
+reads none of the computer's own settings. A series without a name is `Series1`, in Excel's display
+language, English here whatever the region.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the

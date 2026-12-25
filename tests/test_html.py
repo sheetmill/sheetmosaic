@@ -248,6 +248,19 @@ def test_a_font_url_is_escaped_in_the_style_sheet_as_a_mapped_file_is():
     assert 'url("a\\"b\\\\c/f.woff2")' in mapped_font_faces({"Calibri": given + "f.woff2"})
 
 
+def test_a_font_url_cannot_end_the_style_sheet():
+    from sheetmosaic.backends.html._css import font_faces, mapped_font_faces
+
+    given = "a</style><script>x</script>\n/"
+    for css in (
+        font_faces([("regular", "latin")], "link", given),
+        mapped_font_faces({"Calibri": given + "f.woff2"}),
+    ):
+        assert "<" not in css
+        assert "\\3c /style>\\3c script>x\\3c /script>\\a /" in css
+        assert css.count("\n") == 1  # the rule's own end
+
+
 def test_a_mapped_face_is_named_as_the_caller_says_and_drawn_unfitted(tmp_path):
     def build(ws):
         ws["A1"] = "mapped"

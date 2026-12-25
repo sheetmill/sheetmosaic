@@ -15,7 +15,10 @@ import colorsys
 import datetime as dt
 from dataclasses import dataclass
 
+import xlformat
+
 from sheetmosaic._model import Font
+from sheetmosaic._platform import DEFAULT_REGIONAL_SETTINGS
 from sheetmosaic._rendered import TextRun
 from sheetmosaic._shape_draw import curve_stops
 from sheetmosaic._shape_model import GradientDraw, Paint, PathCommand, PathDraw
@@ -113,13 +116,18 @@ def resolve(
     height: float,
     platform: str,
     theme: tuple[str, ...],
+    settings: xlformat.RegionalSettings = DEFAULT_REGIONAL_SETTINGS,
 ) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
     """A timeline's parts, its text, and whether a part of its style is not drawn.
 
+    Its months are named as ``settings`` abbreviate them (outside en-US unverified: no capture in
+    this repository yet); the level's name is the display language's (English).
     A style the workbook defines is drawn as :func:`_custom` says.
     """
     if timeline._custom is not None:
-        return _custom(timeline, timeline._custom, left, top, width, height, platform, theme)
+        return _custom(
+            timeline, timeline._custom, left, top, width, height, platform, theme, settings
+        )
     found = STYLES.get(timeline.style)
     fallback = False
     dark, accent_index = found or STYLES[DEFAULT]
@@ -164,7 +172,7 @@ def resolve(
         text.append(_run(timeline.caption, left + 4.0, top + 15.0, Font(FONT[0], FONT[1], True),
                          color("dk1", theme), band))  # fmt: skip
     if timeline.show_selection_label and selection is not None:
-        text.append(_run(_label(selection, level), left + 4.0, top + 40.0, font, label,
+        text.append(_run(_label(selection, settings), left + 4.0, top + 40.0, font, label,
                          (left, top, width / 2, height)))  # fmt: skip
     if timeline.show_time_level:
         text.append(_run(LEVEL_NAMES[level], left + width - 75.0, top + 40.0, Font(FONT[0], 9.0),
@@ -240,6 +248,7 @@ def _custom(
     height: float,
     platform: str,
     theme: tuple[str, ...],
+    settings: xlformat.RegionalSettings,
 ) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
     """A timeline in a style the workbook defines, and whether a part of it is not drawn.
 
@@ -300,7 +309,7 @@ def _custom(
         text.append(_run(timeline.caption, left + 4.0, top + 15.0, caption, tint, band))
     if timeline.show_selection_label and timeline.selection is not None:
         label = elements.get("selectionLabel")
-        text.append(_run(_label(timeline.selection, timeline.level), left + 4.0, top + 40.0,
+        text.append(_run(_label(timeline.selection, settings), left + 4.0, top + 40.0,
                          _styled(Font(FONT[0], FONT[1]), label),
                          _ink(label, ink), (left, top, width / 2, height)))  # fmt: skip
     if timeline.show_time_level:
@@ -334,10 +343,12 @@ def _ink(found: DifferentialFormat | None, ink: str) -> str:
     return found.color if found is not None and found.color else ink
 
 
-def _label(selection: tuple[dt.date, dt.date], level: TimelineLevel) -> str:
+def _label(selection: tuple[dt.date, dt.date], settings: xlformat.RegionalSettings) -> str:
     """The selection's label (approximated: the months' form at every level)."""
     first, last = selection
-    a, b = first.strftime("%b"), last.strftime("%b")
+    months = settings.short_month_names
+    assert months is not None
+    a, b = months[first.month - 1], months[last.month - 1]
     if first.year == last.year:
         return f"{a} - {b} {last.year}" if a != b else f"{a} {last.year}"
     return f"{a} {first.year} - {b} {last.year}"

@@ -10,6 +10,7 @@ the line gap; ``H = A + D``) or through its line pitch (with the line gap). Leng
 
 from __future__ import annotations
 
+import contextlib
 import math
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -186,6 +187,7 @@ def value_labels(
     number_format: str | None = None,
     platform: str = "windows",
     chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> list[str]:
     """The value axis's labels from its scale.
 
@@ -195,25 +197,34 @@ def value_labels(
     count = math.floor((maximum - minimum) / unit + 1e-6)
     digits = 15 if unit < 1e-3 else 12
     values = [round(minimum + k * unit, digits) for k in range(count + 1)]
-    return [format_label(v, number_format, platform, chars) for v in values]
+    return [format_label(v, number_format, platform, chars, settings) for v in values]
 
 
 def format_label(
-    value: float, number_format: str | None, platform: str = "windows", chars: int = 9
+    value: float,
+    number_format: str | None,
+    platform: str = "windows",
+    chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> str:
     """One value as a chart's label writes it: General in ``chars`` characters.
+
+    ``settings`` are the sheet's regional settings, by default the platform's en-US ones.
 
     Nine as the labels are drawn on every axis; eleven for the room a plot leaves a horizontal
     axis's, whether its General is its own or linked to its source (the bar charts
     ``horizontal_*`` and ``scales_bar_large`` of the suite ``charts``).
     """
-    if number_format is None or number_format == "General":
-        found = xlformat.format_value(value, "General", width=chars, platform=platform)
-    else:
-        try:
-            found = xlformat.format_value(value, number_format, platform=platform)
-        except (ValueError, LookupError):
-            found = xlformat.format_value(value, "General", width=chars, platform=platform)
+    found = None
+    if number_format is not None and number_format != "General":
+        with contextlib.suppress(ValueError, LookupError):
+            found = xlformat.format_value(
+                value, number_format, platform=platform, regional_settings=settings
+            )
+    if found is None:
+        found = xlformat.format_value(
+            value, "General", width=chars, platform=platform, regional_settings=settings
+        )
     return found if isinstance(found, str) else str(getattr(found, "text", found))
 
 
@@ -817,7 +828,13 @@ def count_limits(spec: Spec, platform: str) -> tuple[int, int, float]:
 
 
 def horizontal_limit(
-    room: float, high: float, low: float, font: Font, platform: str, chars: int = 9
+    room: float,
+    high: float,
+    low: float,
+    font: Font,
+    platform: str,
+    chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> int:
     """A horizontal value axis's most units.
 
@@ -828,21 +845,21 @@ def horizontal_limit(
     digits = len(str(int(high))) if high > 0 else 1
     need = 1.25 * max(6, digits) * zero
     if low < 0:
-        need = max(need, width(format_label(low, None, platform, chars), font, platform))
+        need = max(need, width(format_label(low, None, platform, chars, settings), font, platform))
     return max(1, min(10, math.floor(room / need + 1e-3)))
 
 
 def horizontal_scale(
     low: float, high: float, room: float, font: Font, platform: str, below: float = 0.5,
     ends: tuple[float, float] | None = None, chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> tuple[float, float, float]:  # fmt: skip
     """A horizontal axis's scale: the first count from 10 down whose own lowest label allows it."""
     a, b = ends or raw_ends(low, high, below)
     found = scale(low, high, 10, below, ends)
     for count in range(10, 0, -1):
         found = scale(low, high, count, below, ends)
-        if (b - a) / found[2] <= horizontal_limit(room, b, found[0], font, platform, chars) * (
-            1 + 1e-9
-        ):
+        most = horizontal_limit(room, b, found[0], font, platform, chars, settings)
+        if (b - a) / found[2] <= most * (1 + 1e-9):
             return found
     return found

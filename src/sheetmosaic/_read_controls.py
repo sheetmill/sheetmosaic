@@ -6,10 +6,12 @@ import re
 from collections.abc import Callable, Mapping
 from typing import Any
 
+import xlformat
 import xlio
 
 from sheetmosaic._control_model import CheckState, Control, ControlKind
 from sheetmosaic._model import CellRange
+from sheetmosaic._platform import DEFAULT_REGIONAL_SETTINGS, plain_text
 
 KINDS: dict[str, ControlKind] = {
     "Button": "button",
@@ -41,6 +43,7 @@ def read_controls(
     order: Mapping[int, int],
     values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
     platform: str = "windows",
+    settings: xlformat.RegionalSettings = DEFAULT_REGIONAL_SETTINGS,
 ) -> tuple[Control, ...]:
     """The sheet's form controls, in the VML part's order.
 
@@ -67,7 +70,13 @@ def read_controls(
         entry = entries.get(number) if number is not None else None
         found.append(
             _control(
-                kind, shape, entry, order.get(number or -1), values, PIXEL_EMU.get(platform, 9525)
+                kind,
+                shape,
+                entry,
+                order.get(number or -1),
+                values,
+                PIXEL_EMU.get(platform, 9525),
+                settings,
             )
         )
     return tuple(found)
@@ -86,6 +95,7 @@ def _control(
     order: int | None,
     values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
     pixel: int,
+    settings: xlformat.RegionalSettings,
 ) -> Control:
     fields: dict[str, str] = {}
     multi = ""
@@ -128,7 +138,7 @@ def _control(
         anchor=anchor,
         checked=checked if kind in ("check_box", "option_button") else None,
         selected=selected if kind in ("drop_down", "list_box") else (),
-        items=_items(item_range, values) if kind in ("drop_down", "list_box") else (),
+        items=_items(item_range, values, settings) if kind in ("drop_down", "list_box") else (),
         value=value if kind in ("spinner", "scroll_bar") else None,
         minimum=low if kind in ("spinner", "scroll_bar") else None,
         maximum=high if kind in ("spinner", "scroll_bar") else None,
@@ -210,12 +220,15 @@ def _cell(reference: str | None) -> tuple[int, int] | None:
 
 
 def _items(
-    reference: str | None, values: Callable[[CellRange], Mapping[tuple[int, int], Any]]
+    reference: str | None,
+    values: Callable[[CellRange], Mapping[tuple[int, int], Any]],
+    settings: xlformat.RegionalSettings,
 ) -> tuple[str, ...]:
     """The text of an item range's cells on this sheet, its first column top to bottom.
 
     A wider range's other columns are not items (unverified: no capture in this repository
-    yet); ``()`` for none.
+    yet); ``()`` for none. A string is shown as it is, a logical value as ``TRUE`` or ``FALSE``.
+    A number as General shows a whole one (unverified: no capture in this repository yet).
     """
     text = (reference or "").strip().replace("$", "")
     if not text or "!" in text:
@@ -228,18 +241,5 @@ def _items(
         return ()
     column = CellRange(area.min_row, area.min_col, area.max_row, area.min_col)
     found = values(column)
-    return tuple(_text(found.get((r, area.min_col))) for r in range(area.min_row, area.max_row + 1))
-
-
-def _text(value: Any) -> str:
-    """An item's text: a string as it is, a logical value as ``TRUE`` or ``FALSE``.
-
-    A number as General shows a whole one (unverified: no capture in this repository yet).
-    """
-    if value is None:
-        return ""
-    if isinstance(value, bool):
-        return "TRUE" if value else "FALSE"
-    if isinstance(value, float) and value.is_integer() and abs(value) < 1e15:
-        return str(int(value))
-    return str(value)
+    rows = range(area.min_row, area.max_row + 1)
+    return tuple(plain_text(found.get((r, area.min_col)), settings) for r in rows)

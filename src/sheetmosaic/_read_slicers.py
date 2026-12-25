@@ -12,7 +12,11 @@ from __future__ import annotations
 import datetime as dt
 from typing import Any
 
+import xlformat
+
+from sheetmosaic._dates import iso_serial
 from sheetmosaic._notices import Collector
+from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS, plain_text
 from sheetmosaic._slicer_model import CustomStyle, Slicer, SlicerItem, Timeline, TimelineLevel
 
 LEVELS: tuple[TimelineLevel, ...] = ("years", "quarters", "months", "days")
@@ -23,7 +27,12 @@ TIMELINE_STYLE = "TimeSlicerStyleLight1"
 
 
 def read_slicers(
-    book: Any, source: Any, notes: Collector, context: Any = None
+    book: Any,
+    source: Any,
+    notes: Collector,
+    context: Any = None,
+    platform: xlformat.Platform = DEFAULT_PLATFORM,
+    settings: xlformat.RegionalSettings = DEFAULT_REGIONAL_SETTINGS,
 ) -> tuple[tuple[Slicer, ...], tuple[Timeline, ...]]:
     """The sheet's slicers and timelines that can be drawn, in file order.
 
@@ -55,8 +64,10 @@ def read_slicers(
             continue
         order, item = frame
         items = tuple(
-            SlicerItem(_text(texts[i.index]) if 0 <= i.index < len(texts) else "", i.selected,
-                       not i.no_data)
+            SlicerItem(
+                _text(texts[i.index], platform, settings) if 0 <= i.index < len(texts) else "",
+                i.selected, not i.no_data,
+            )
             for i in cache.items
         )  # fmt: skip
         slicers.append(Slicer(
@@ -138,17 +149,20 @@ def _texts(book: Any, cache: Any) -> tuple[Any, ...] | None:
     return None
 
 
-def _text(value: Any) -> str:
-    """An item as its button shows it (approximated: a number or a date in its plain form)."""
+def _text(value: Any, platform: xlformat.Platform, settings: xlformat.RegionalSettings) -> str:
+    """An item as its button shows it (approximated: a number or a date in its plain form).
+
+    A text is shown as the pivot cache stores it, a group's label among them.
+    """
     if value is None:
         return "(blank)"
-    if isinstance(value, bool):
-        return "TRUE" if value else "FALSE"
-    if isinstance(value, float) and value.is_integer():
-        return str(int(value))
     if isinstance(value, dt.datetime):
-        return f"{value.month}/{value.day}/{value.year}"
-    return str(value)
+        serial = iso_serial(value.date().isoformat())
+        assert settings.short_date is not None
+        return xlformat.format_value(
+            serial, settings.short_date, platform=platform, regional_settings=settings
+        )
+    return plain_text(value, settings)
 
 
 def _dates(pair: Any) -> tuple[dt.date, dt.date] | None:

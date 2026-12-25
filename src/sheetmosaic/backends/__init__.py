@@ -244,7 +244,10 @@ def _reading(
     shown = source.sheet if isinstance(source, RenderedSheet) else source
     if isinstance(shown, Sheet):
         given = resolve(platform) if platform is not None else shown.platform
-        if given != shown.platform or regional_settings not in (None, shown.regional_settings):
+        if given != shown.platform or (
+            regional_settings is not None
+            and regional(regional_settings, given) != shown.regional_settings
+        ):
             raise ValueError(
                 "a sheet is shown as the platform it was read with: pass platform= and "
                 "regional_settings= to read()"

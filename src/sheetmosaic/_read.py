@@ -534,17 +534,23 @@ class Book:
                     else ((), (), {})
                 )
                 controls = (
-                    read_controls(source, order, _range_values(source), self._platform.name)
+                    read_controls(
+                        source, order, _range_values(source), self._platform.name, self._regional
+                    )
                     if shown
                     else ()
                 )
                 slicers, timelines = (
-                    read_slicers(self._book, source, notes, self._context) if shown else ((), ())
+                    read_slicers(
+                        self._book, source, notes, self._context, self._platform, self._regional
+                    )
+                    if shown
+                    else ((), ())
                 )
                 charts = (
                     read_charts(source, order, lambda other: self._data_sheet(source, other),
                                 self._shapes_theme, self._platform.name,
-                                self._number_format, self._date1904)
+                                self._number_format, self._date1904, self._regional)
                     if shown
                     else ()
                 )  # fmt: skip

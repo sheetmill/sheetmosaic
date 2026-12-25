@@ -18,7 +18,7 @@ from xlformat import ExcelError
 from sheetmosaic._fill_border_model import Borders, Fill
 from sheetmosaic._hyperlink import Hyperlink
 from sheetmosaic._outline_model import Outline
-from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS
+from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS, regional
 from sheetmosaic._view_model import SheetView
 
 if TYPE_CHECKING:
@@ -445,7 +445,7 @@ class Sheet:
     an :class:`xlformat.Platform`, imported from xlformat. Its layout and every output follow it."""
     regional_settings: xlformat.RegionalSettings = DEFAULT_REGIONAL_SETTINGS
     """The viewer's regional settings, as an :class:`xlformat.RegionalSettings` (imported from
-    xlformat): the platform's en-US settings unless given."""
+    xlformat) with every field filled in: the platform's en-US settings unless given."""
     max_cells: int | None = field(default=None, repr=False, compare=False)
     """The largest grid its layout may build (:class:`~sheetmosaic.ReadLimits`), or ``None``."""
     _normal_color: Mapping[int, CellStyle] = field(default_factory=dict, repr=False, compare=False)
@@ -481,6 +481,12 @@ class Sheet:
     _pivots: tuple[PivotPaint, ...] = field(default=(), repr=False, compare=False)
     """The sheet's pivot tables that touch ``ref``, as their styles paint their cells
     (``_pivot_model.PivotPaint``, §4.20)."""
+
+    def __post_init__(self) -> None:
+        # a sheet built or changed by hand: its settings hold every field, as a read one's do
+        settings = regional(self.regional_settings, self.platform)
+        if settings is not self.regional_settings:
+            object.__setattr__(self, "regional_settings", settings)
 
     @property
     def warnings(self) -> tuple[str, ...]:
