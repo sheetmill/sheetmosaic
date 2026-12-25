@@ -841,7 +841,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
-(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_objects` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
+(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de_opened`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
 `fit_page` is not Excel but sheetmosaic's own page of `fit_text`'s sheet, drawn by WebKit (§7.3). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
@@ -887,13 +887,15 @@ on the Mac (§3.2). `windows/charts`: the charts of `charts`, laid out as on the
 
 #### 4.9.1 Another region
 
-Excel for Windows in Germany's region, its display language English, shows every cell of
-`windows/regional_cells_de` as sheetmosaic does under those settings: separators, names, the region's form of a
+Excel in Germany's region, its display language English, shows every formatted cell of
+`regional_cells_de` as sheetmosaic does under those settings, on both platforms: separators, names, the region's form of a
 format named by id alone, and `#` runs in the narrow columns. What the file states wins: a code under
 an id of its own or beside a built-in one keeps its currency and layout, `d-mmm` its dashes. Rules
 that turn a number into text or a text into a number follow the region in Excel and, through
 xlrecalc, still the United States' in sheetmosaic (known deviation: 12 cells of the suite, listed in
-`tests/test_suite_regional.py`). A threshold a file writes as a number is read as one, whatever the
+`tests/test_suite_regional.py`). Both platforms' windows draw those rules alike
+(`regional_rules_de_opened`), though Excel for Mac's scripting reads them as in the United States.
+A threshold a file writes as a number is read as one, whatever the
 region, and one written as a quoted text draws no scale. The week of a period rule starts on Sunday
 (§4.21). A chart's part names a format by its code alone, and an axis's own code that is a built-in
 date's or time's takes the region's form (§4.27). A slicer shows its dates in the short date and its
@@ -2803,7 +2805,7 @@ form of it (`01. Jan`); an amount's code stays as stated (`charts_de`, `regional
 axis's own format is its labels' alone: a legend of points names them in their cells' format. A
 data label leaves out the blank a format's `_)` ends with, an axis's label keeps it. With labels in
 Germany's region the rules fitted on the United States' hold: 463 of the 464 charts of `charts_de`
-on Windows are within half a point or reported. Known deviation: a legend at the side with
+on Windows, and 459 on the Mac, are within half a point or reported (the others: `tests/test_suite_regional.py`). Known deviation: a legend at the side with
 more entries than fit its height (12 in a chart 212 points high) shows those that fit in Excel, ten,
 in either region; sheetmosaic draws them all and does not report it.
 

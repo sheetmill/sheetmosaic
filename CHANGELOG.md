@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   centered on its place.
 - A date axis with wrapped labels and its categories at the plot's edges (an area chart's) leaves
   half the widest line at its right, not half the whole label.
+- A slicer's dates are in the platform's short date on Excel for Mac too: `3/2/25`, not `3/2/2025`.
 - A timeline's months were named in the language of the process's C locale.
 - `HTMLBackend(font_url=...)`, and a font file in `font_faces`, could end the page's style sheet with
   a `</style>` in the URL.

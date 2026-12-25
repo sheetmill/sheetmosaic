@@ -43,12 +43,38 @@ WAITS = {
 """Cells a rule marks otherwise in Germany's region because xlrecalc turns numbers into text, and
 text into numbers, as in en-US. They go as xlrecalc follows the settings."""
 
+SCALE = 'scale formula VALUE("1,5")'
+WAITS_READ = {w for w in WAITS if not w.startswith(SCALE)} - {'TEXT({c},"0,0")="1,5" \'1.5\''} | {
+    'TEXT({c},"0,0")="1,5" 1.5'
+}
+"""Cells the Mac's scripting says are marked otherwise than its window draws them."""
+
 LEGEND = (
     "a legend at the side with more entries than its chart is high: Excel shows those that fit "
     "(10 of 12), in both regions; the chart is not reported"
 )
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
+SCRIPTED = (
+    "a stock chart whose series are named by date cells: the boxes the Mac's scripting gives hold "
+    "the names in the United States' form, as it reads conditional formats; what the window draws "
+    "is not captured (Excel for Windows gives them in the region's)"
+)
 KNOWN_AGAIN = {
+    **{
+        ("mac", case, element): SCRIPTED
+        for case, elements in (
+            ("dates_21", ("plot stock", "legend stock", "legend entries stock", "bars stock")),
+            ("dates_105", ("plot stock", "legend stock", "legend entries stock", "bars stock")),
+            ("dates_117", ("legend stock", "legend entries stock")),
+            ("dates_123", ("legend stock", "legend entries stock")),
+        )
+        for element in elements
+    },
+    **dict.fromkeys(
+        (("mac", "dates_63", e) for e in ("plot stock", "date_scale stock", "bars stock")),
+        "a date axis over 64 months: Excel takes 3 months where the count gives 4, as Excel for "
+        "Windows takes and as the Mac does in en-US (one chart; cause not found)",
+    ),
     ("windows", "dates_57", "plot stock"): "wrapped labels in Times New Roman 13, the plot 0.53 "
     "points higher than Excel's (cause not found)",
 }
@@ -128,13 +154,29 @@ def test_every_format_shows_the_text_excel_shows(files, platform, region, monkey
 @pytest.mark.parametrize(("platform", "region"), EACH)
 def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeypatch):
     rows, drawn = _read(files, platform, region, monkeypatch)
+    if (platform, region) == ("mac", "de"):  # its scripting reads these as en-US's: below
+        read_by_text = [r.name for r in suite.DRAWN_RULES] + [SCALE]
+        rows = [r for r in rows if not r["case"].startswith(tuple(read_by_text))]
     wrong = set()
     for row in (r for r in rows if r["kind"] == "rule"):
         fill = drawn[row["cell"]].display_style.fill
         ours = ",".join(str(int(fill[k : k + 2], 16)) for k in (0, 2, 4)) if fill else ""
         if (ours or "255,255,255") != (row["fill"] or "255,255,255"):
             wrong.add(row["case"])
-    assert wrong == (WAITS if region == "de" else set())
+    assert wrong == (WAITS if (platform, region) == ("windows", "de") else set())
+
+
+@pytest.mark.excel
+def test_the_macs_window_draws_the_rules_as_windows_does():
+    """What the window draws in Germany's region, not what Excel's scripting reads of it: the read
+    evaluates the rule in the United States' way (``regional_rules_de_opened``, both of one run)."""
+    _, rows = _capture("mac", "regional_rules_de_opened")
+    _, windows = _capture("windows", "regional_cells_de")
+    shown = {r["case"]: r["fill"] for r in windows}
+    assert len(rows) == len(suite.DRAWN_RULES) * len(suite.TEXTS)
+    assert {r["case"]: r["drawn"] for r in rows} == {r["case"]: shown[r["case"]] for r in rows}
+    apart = {r["case"] for r in rows if r["drawn"] != r["read"]}
+    assert apart == WAITS_READ
 
 
 @pytest.mark.excel

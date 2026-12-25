@@ -23,6 +23,8 @@ workbooks:
 - ``regional_objects.xlsx``, one window: a timeline with four months chosen and slicers over dates
   and over amounts with decimals. Its texts are read from the picture by eye, into
   ``regional_objects.tsv``.
+- the rules that read numbers and texts in a window of their own (Mac), for what the window draws
+  beside what Excel's scripting reads: ``regional_rules_<region>.tsv``.
 
 And the ``charts`` suite's own workbooks whose labels hold decimals or dates
 (:data:`CHART_FILES`), read again in Germany's region: the same boxes and scales, whose labels'
@@ -408,6 +410,32 @@ text_style.FILLS[GROUP] = fill
 text_style.ZOOMS[GROUP] = (100,)
 
 
+DRAWN_RULES = tuple(rule for rule in RULES if rule.values is TEXTS)
+"""The rules that read numbers and texts, drawn in a window of their own."""
+
+
+def rule_cell(row: int, column: int) -> str:
+    """The cell of ``DRAWN_RULES[row]`` over ``TEXTS[column]`` in the window of rules."""
+    return f"{'CDEFGHI'[column]}{4 + row}"
+
+
+def fill_rules(ws: Any) -> None:
+    """The rules' window: a rule a row over ``TEXTS``, columns C to I."""
+    from openpyxl.formatting.rule import Rule as Made
+    from openpyxl.styles import PatternFill
+    from openpyxl.styles.differential import DifferentialStyle
+
+    red = DifferentialStyle(fill=PatternFill(bgColor="FF" + RED))
+    for r, rule in enumerate(DRAWN_RULES):
+        for c, value in enumerate(TEXTS):
+            ws[rule_cell(r, c)] = value
+        first = rule_cell(r, 0)
+        formulas = [f.replace("{c}", first) for f in rule.formulas]
+        area = f"{first}:{rule_cell(r, len(TEXTS) - 1)}"
+        made = Made(dxf=red, formula=formulas, **dict(rule.attributes))
+        ws.conditional_formatting.add(area, made)
+
+
 OBJECT_BOXES = {"timeline": (20.0, 20.0, 262.5, 108.0), "amounts": (300.0, 20.0, 144.0, 180.0),
                 "dates": (460.0, 20.0, 144.0, 180.0)}  # fmt: skip
 """The timeline and the two slicers, by name: left, top, width and height in points."""
@@ -599,12 +627,16 @@ def run(region: str, parts: tuple[str, ...]) -> None:
         capture(lambda ws: None, cells=["A1"], out=out / "objects", markers=OBJECT_MARKERS,
                 name="regional_objects",
                 postprocess=lambda path: shutil.copyfile(made, path))  # fmt: skip
+    if "rules" in parts:
+        listed = [rule_cell(r, c) for r in range(len(DRAWN_RULES)) for c in range(len(TEXTS))]
+        capture(fill_rules, cells=listed, out=out / "rules", name="regional_rules")
     write(region, parts)
 
 
-PARTS = ("cells", "charts", "again", "window", "objects")
+PARTS = ("cells", "charts", "again", "window", "objects", "rules")
 """What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
-cells and a chart, the window of a timeline and slicers (a picture, read by eye)."""
+cells and a chart, the window of a timeline and slicers (a picture, read by eye), the window of
+the rules that read numbers and texts."""
 
 
 def write(region: str, parts: tuple[str, ...]) -> None:
@@ -620,12 +652,37 @@ def write(region: str, parts: tuple[str, ...]) -> None:
         if part in parts:
             head, rows = _saved(out / f"{part}.tsv")
             charts.write_parts(CAPTURES / f"{name}.tsv", head, rows)
+    if "rules" in parts:
+        _write_rules(region, out / "rules", os.environ.get("SHEETMOSAIC_CAPTURE_OPEN", "script"))
     if "window" in parts:
         first = {**header(out / "window"), "region": REGIONS[region]}
         records = [r for cap in load(out / "window") for r in text_style.group_records(cap, GROUP)]
         head = [f"# {key}: {value}" for key, value in first.items()
                 if key not in ("markers", "suite", "workbooks_open_after", "zooms")]  # fmt: skip
         write_window(CAPTURES / f"regional_window_{region}.tsv", head, records)
+
+
+def _write_rules(region: str, source: Path, opened: str) -> None:
+    """``regional_rules_<region>.tsv``: a line a cell, the fill Excel's scripting says it displays
+    and the one the window shows (a pixel near the cell's top right corner)."""
+    from capture.screen.run import header, load
+
+    (cap,) = load(source)
+    path = CAPTURES / f"regional_rules_{region}{'_opened' if opened == 'system' else ''}.tsv"
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        for key, value in {**header(source), "region": REGIONS[region]}.items():
+            if key not in ("markers", "suite", "workbooks_open_after", "zooms"):
+                out.write(f"# {key}: {value}\n")
+        out.write("# suite: regional_rules\ncase\tcell\ttext\tread\tdrawn\n")
+        for r, rule in enumerate(DRAWN_RULES):
+            for c, value in enumerate(TEXTS):
+                cell = rule_cell(r, c)
+                pixel = cap.pixel(cap.edge(cell, "right") - 3, cap.edge(cell, "top") + 3)
+                shown = (cap.value(cell, "geometry.text") or "",
+                         (cap.value(cell, "display.fill") or "").replace(" ", ""),
+                         ",".join(map(str, pixel)))  # fmt: skip
+                out.write("\t".join((f"{rule.name} {value!r}", cell, *shown)) + "\n")
+    print(f"{len(DRAWN_RULES) * len(TEXTS)} cells written to {path}")
 
 
 def _saved(path: Path) -> tuple[list[str], list[tuple[str, str, str]]]:
