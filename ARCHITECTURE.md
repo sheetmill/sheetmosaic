@@ -841,7 +841,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
-(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de`, `regional_rules_de_opened`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
+(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de`, `regional_rules_de_opened`, `regional_rules_en`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
 `fit_page` is not Excel but sheetmosaic's own page of `fit_text`'s sheet, drawn by WebKit (§7.3). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
@@ -2806,9 +2806,11 @@ form of it (`01. Jan`); an amount's code stays as stated (`charts_de`, `regional
 axis's own format is its labels' alone: a legend of points names them in their cells' format. A
 data label leaves out the blank a format's `_)` ends with, an axis's label keeps it. With labels in
 Germany's region the rules fitted on the United States' hold: 463 of the 464 charts of `charts_de`
-on Windows, and 459 on the Mac, are within half a point or reported (the others: `tests/test_suite_regional.py`). Known deviation: a legend at the side with
-more entries than fit its height (12 in a chart 212 points high) shows those that fit in Excel, ten,
-in either region; sheetmosaic draws them all and does not report it.
+on Windows, and 459 on the Mac, are within half a point or reported (the others: `tests/test_suite_regional.py`). Known deviation:
+Excel shows only the entries that fit of a legend at the side too tall for its chart (10 of 12 in a
+chart 212 points high, in either region); sheetmosaic draws them all and reports the chart
+(`chart.look`), as it does every automatic legend that leaves less free height than Excel was seen to
+leave, and one at the bottom or top wider than its chart.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the

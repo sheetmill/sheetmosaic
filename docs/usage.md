@@ -67,7 +67,8 @@ otherwise (`RegionalSettings("de-DE", currency="CHF")`); every output follows it
 What the file states wins, as in Excel: a currency format written out keeps its currency, and a text
 stays as it was saved. Only the formats a file names by number alone (the short date, the plain
 currency format) take the region's form. Excel's own words (`TRUE`, `#N/A`, `Series1`) follow its
-display language, not the region, and are English here. A formula computed on opening, or in a
+display language, not the region, and are English here. So is the name of a timeline's level
+(`MONTHS`), which Excel does write in the region's language: a known difference. A formula computed on opening, or in a
 conditional format, still turns numbers into text and text into numbers as in the United States,
 whatever the settings.
 
@@ -413,6 +414,7 @@ sheetmosaic view sales.xlsx --all-sheets > sales.html   # every sheet on one HTM
 sheetmosaic view sales.xlsx --print-area   # the print area, a block for each of its ranges
 sheetmosaic view sales.xlsx -t html --zoom 150 > sales.html   # at 150 % (default: the saved zoom)
 sheetmosaic view sales.xlsx -t html --page-breaks > sales.html  # manual page breaks marked
+sheetmosaic view sales.xlsx --region de-DE  # as Excel shows it in Germany
 sheetmosaic view sales.xlsx --notes shown   # notes and threaded comments listed after the table
 sheetmosaic view sales.xlsx -t html --notes hover > sales.html  # the other notes on hover
 sheetmosaic view sales.xlsx -t csv --notices full     # what is not shown, with its cells
@@ -423,7 +425,10 @@ sheetmosaic serve reports/                  # every workbook under reports/ as H
 Unlike most command-line tools, `sheetmosaic` does not follow the user's locale: it writes numbers
 and dates as Excel for Windows does in the United States, or with `--platform mac` as Excel for Mac
 does there, whatever computer it runs on. It imitates Excel for Windows even on a Mac, and the Mac's
-own settings alone would give a mixture no Excel shows.
+own settings alone would give a mixture no Excel shows. `--region de-DE` shows a workbook with
+another region's settings, on `view` and on `serve`, whose visitors all see the same:
+`make_server(regional_settings=...)` in Python. A region without settings of its own is an error that
+names those there are.
 
 `sheetmosaic view` writes what the output does not show to standard error, one line per kind, the
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress

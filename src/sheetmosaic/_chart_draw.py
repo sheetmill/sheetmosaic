@@ -310,6 +310,14 @@ class _Drawer:
             self.grid_and_axes(plot, value_scale, x_scale, value_axis, category_axis,
                                value_text, x_text, found, drawn, fonts)  # fmt: skip
             self.series(plot, value_scale, x_scale, drawn, fonts)
+        if (
+            found.legend is not None
+            and spec.placed_legend is None
+            and not rules.legend_fits(spec, found.title, found.legend)
+        ):
+            said = self.out.codes.get("chart.look")
+            cut = "a legend too large for its chart, every entry drawn where Excel may cut some"
+            self.out.codes["chart.look"] = f"{said}; {cut}" if said else cut
         if found.legend is not None:
             self.legend(found.legend, names, keys, drawn["legend"], fonts["legend"])
 

@@ -9,6 +9,8 @@ import sys
 from collections.abc import Sequence
 from typing import TextIO
 
+import xlformat
+
 from sheetmosaic._comment_model import NOTES_OPTIONS
 from sheetmosaic._model import one_line
 from sheetmosaic._notices import Notice, counts
@@ -54,7 +56,8 @@ def _parser() -> argparse.ArgumentParser:
         description="Show one sheet of a workbook, or with --all-sheets every sheet as one HTML "
         "page. On a terminal the output is styled with rich when it is installed; otherwise, and "
         "when piped, it is plain text. Unlike most command-line tools, this one does not follow "
-        "the user's locale: it imitates Excel for Windows in the United States, on any computer.",
+        "the user's locale: it imitates Excel for Windows in the United States, on any computer, "
+        "unless --region and --platform say otherwise.",
     )
     view.add_argument("file", help="the .xlsx workbook")
     view.add_argument("-s", "--sheet", help="sheet name (default: the sheet Excel opens on)")
@@ -122,6 +125,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(view, ReadLimits())
     _add_recalc(view)
     _add_platform(view)
+    _add_region(view)
     _add_notes(view)
     serve = commands.add_parser(
         "serve",
@@ -140,6 +144,7 @@ def _parser() -> argparse.ArgumentParser:
     _add_limits(serve, ReadLimits.UNTRUSTED)
     _add_recalc(serve)
     _add_platform(serve)
+    _add_region(serve)
     _add_notes(serve)
     return parser
 
@@ -206,9 +211,25 @@ def _add_platform(command: argparse.ArgumentParser) -> None:
         choices=("mac", "windows"),
         default=DEFAULT_PLATFORM_NAME,
         help="which Excel to show the workbook as: Excel for Windows at 96 dpi (windows, the "
-        "default) or Excel for Mac (mac), either with the United States' regional settings: "
-        "numbers and dates do not follow this computer's locale",
+        "default) or Excel for Mac (mac)",
     )
+
+
+def _add_region(command: argparse.ArgumentParser) -> None:
+    command.add_argument(
+        "--region",
+        type=_region,
+        metavar="TAG",
+        help="the region whose settings Excel has, such as de-DE: its separators, dates, names and "
+        "currency (default: the United States', whatever this computer's locale)",
+    )
+
+
+def _region(text: str) -> xlformat.RegionalSettings:
+    try:
+        return xlformat.RegionalSettings(text)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from None
 
 
 def _count(text: str) -> int:
@@ -235,6 +256,7 @@ def _serve(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
             limits=_limits(args),
             recalc_on_load=args.recalc_on_load,
             platform=args.platform,
+            regional_settings=args.region,
             notes=args.notes,
         )
     except (NotADirectoryError, OSError) as error:
@@ -283,6 +305,7 @@ def _view(args: argparse.Namespace, out: TextIO, err: TextIO) -> int:
             limits=_limits(args),
             recalc_on_load=args.recalc_on_load,
             platform=args.platform,
+            regional_settings=args.region,
         ) as book:
             if args.list:
                 for info in book.sheets:

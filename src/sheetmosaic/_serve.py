@@ -27,10 +27,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+import xlformat
+
 from sheetmosaic._comment_model import NOTES_OPTIONS, NotesOption
 from sheetmosaic._model import CellRange, one_line
 from sheetmosaic._package import PackageError, ReadLimits
-from sheetmosaic._platform import DEFAULT_PLATFORM_NAME
+from sheetmosaic._platform import DEFAULT_PLATFORM_NAME, regional
 from sheetmosaic._platform import resolve as resolve_platform
 from sheetmosaic._read import open as open_book
 from sheetmosaic._recalc import RecalcOnLoad, RecalcOnLoadArg, recalc_mode
@@ -111,6 +113,7 @@ class _Handler(BaseHTTPRequestHandler):
     limits: ReadLimits
     recalc_on_load: RecalcOnLoad
     platform: str
+    regional_settings: xlformat.RegionalSettings
     notes: NotesOption
     slots: threading.BoundedSemaphore
     hosts: frozenset[str] | None  # the names answered to, or None to answer to any
@@ -201,6 +204,7 @@ class _Handler(BaseHTTPRequestHandler):
                 limits=self.limits,
                 recalc_on_load=self.recalc_on_load,
                 platform=self.platform,
+                regional_settings=self.regional_settings,
             ) as book:
                 infos = book.sheets
                 if query.get("print_area", ["0"])[0] == "1":
@@ -258,6 +262,7 @@ def make_server(
     limits: ReadLimits = ReadLimits.UNTRUSTED,
     recalc_on_load: RecalcOnLoadArg = "excel",
     platform: str = DEFAULT_PLATFORM_NAME,
+    regional_settings: xlformat.RegionalSettings | None = None,
     notes: NotesOption = "off",
 ) -> ThreadingHTTPServer:
     """A server for the workbooks under ``root``; call ``serve_forever()`` on it.
@@ -266,8 +271,12 @@ def make_server(
     the address itself. Bound to anything else, it answers to any name. It has no authentication:
     anyone who can reach the address can read every workbook under ``root``.
 
+    ``regional_settings`` are those every page is shown with, as :func:`sheetmosaic.open` takes
+    them; a visitor's own are never asked for.
+
     Raises:
         NotADirectoryError: ``root`` is not a folder.
+        TypeError: ``regional_settings`` is not an ``xlformat.RegionalSettings``.
     """
     folder = Path(root).resolve()
     if not folder.is_dir():
@@ -279,7 +288,9 @@ def make_server(
     Handler.root = folder
     Handler.limits = limits
     Handler.recalc_on_load = recalc_mode(recalc_on_load)
-    Handler.platform = resolve_platform(platform).name
+    shown_as = resolve_platform(platform)
+    Handler.platform = shown_as.name
+    Handler.regional_settings = regional(regional_settings, shown_as)
     if notes not in NOTES_OPTIONS:
         raise ValueError(f"unknown notes option {notes!r}")
     Handler.notes = notes

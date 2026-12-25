@@ -17,6 +17,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). What a formula computes
   on opening still turns numbers into text, and text into numbers, as in en-US.
 
+- `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
+  `regional_settings=`. Without it the command shows the United States' settings, whatever the
+  computer's locale, as its help now says.
+
+- A chart's legend too large for the chart is reported (`chart.look`): Excel leaves out the entries
+  that do not fit, and every entry is drawn here.
+
 ### Changed
 - Settings are resolved for the sheet's platform where they are given, so `Sheet.regional_settings`
   has every field filled in. `render`, `notices` and `render_workbook` accept settings that mean the

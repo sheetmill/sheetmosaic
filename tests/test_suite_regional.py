@@ -51,7 +51,7 @@ WAITS_READ = {w for w in WAITS if not w.startswith(SCALE)} - {'TEXT({c},"0,0")="
 
 LEGEND = (
     "a legend at the side with more entries than its chart is high: Excel shows those that fit "
-    "(10 of 12), in both regions; the chart is not reported"
+    "(10 of 12), in both regions; the chart is reported (chart.look)"
 )
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
 SCRIPTED = (
@@ -167,13 +167,15 @@ def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeyp
 
 
 @pytest.mark.excel
-@pytest.mark.parametrize("name", ["regional_rules_de", "regional_rules_de_opened"])
+@pytest.mark.parametrize(
+    "name", ["regional_rules_de", "regional_rules_de_opened", "regional_rules_en"]
+)
 def test_the_macs_window_draws_the_rules_as_windows_does(name):
     """What the window draws in Germany's region, however the workbook was opened. What Excel's
     scripting reads of it is not steady: the United States' marks in one run, the window's in the
     other."""
     _, rows = _capture("mac", name)
-    _, windows = _capture("windows", "regional_cells_de")
+    _, windows = _capture("windows", f"regional_cells_{'en' if name.endswith('en') else 'de'}")
     shown = {r["case"]: r["fill"] for r in windows}
     assert len(rows) == len(suite.DRAWN_RULES) * len(suite.TEXTS)
     assert {r["case"]: r["drawn"] for r in rows} == {r["case"]: shown[r["case"]] for r in rows}
@@ -206,6 +208,11 @@ def _laid_out(path, names, platform, region):
             placed = book.sheet(f"c{k}").layout("excel")
             layout = dict(placed.charts[0]._layout) if placed.charts else {}
             if layout:
+                layout["legend_reported"] = any(
+                    "legend too large" in n.message
+                    for n in placed.notices
+                    if n.code == "chart.look"
+                )
                 layout["reported"] = {n.code for n in placed.notices} & measured.REPORTS
             kind = placed.sheet.charts[0].kind or "none"
             out[name] = (kind, layout)
@@ -232,6 +239,8 @@ def test_charts_are_laid_out_as_excels(files, platform, region):
     drawn = _laid_out(files / suite.CHARTS_FILE, names, platform, region)
     off = {c for c, _ in _off(platform, f"regional_charts_{region}", drawn)}
     assert {c for c in off if not drawn[c][1].get("reported")} - set(KNOWN_CHARTS) == set()
+    cut = {c for c, (_, layout) in drawn.items() if layout["legend_reported"]}
+    assert cut == set(KNOWN_CHARTS)  # those Excel cuts, and no other
 
 
 @pytest.mark.excel

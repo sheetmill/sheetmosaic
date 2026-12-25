@@ -262,6 +262,7 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `charts_de` | 7,703 | 464 charts of `charts`, those whose labels hold decimals or dates, read again in Germany's region |
 | `regional_rules_de` | 77 | route C, the screen: the rules of `regional_cells` that read numbers and texts, in a window of their own in Germany's region: the fill the window draws beside the one Excel's scripting reads |
 | `regional_rules_de_opened` | 77 | the same, the workbook opened by the system as a double click does. Both windows draw the same; the scripting's read differs from its window on 9 cells here and on none in `regional_rules_de`, and `regional_cells_de`'s reads are the United States' marks: under another region the window is the evidence, not the read |
+| `regional_rules_en` | 77 | the same as `regional_rules_de`, in the United States' region: the control, read and window alike |
 | `regional_objects` | 16 | the texts of a timeline and two slicers in both regions on both platforms, read by eye from window pictures |
 | `text_style` | 234 | route C, the screen: vertical and horizontal alignment, distributed included, indent, reading order; shrink to fit; underlines, strike, super- and subscript; the width a wrapped line may take; lone distributed words |
 | `tables` | 2,726 | route C, the screen: table styles, all 60 presets and the rules around them: each table cell's display format, read exactly, and the device pixels across each of its edges, at zoom 100; Excel's refusal of a merge inside a table |

@@ -711,6 +711,23 @@ def _date_edges(
     return left, right
 
 
+LEGEND_SPARE = 23.7
+"""The least height a legend at a side was seen to leave free, in points: Excel shows 10 of 12
+entries where 11 would leave 5.7 (suite ``regional_charts``, ``short_dates``)."""
+
+
+def legend_fits(spec: Spec, title: Box | None, legend: Box) -> bool:
+    """Whether Excel is known to show every entry of an automatic ``legend``.
+
+    One too tall for its chart loses the entries that do not fit; how many is not known, nor what
+    becomes of one at the bottom or top wider than its chart.
+    """
+    if spec.legend in ("b", "t"):
+        return legend[2] <= spec.width
+    beneath = title[1] + title[3] + 4 if title is not None and not spec.title_overlay else 0.0
+    return spec.height - beneath - legend[3] >= LEGEND_SPARE
+
+
 def _radar(
     spec: Spec, room: Box, room_width: float, title: Box | None, legend: Box | None, platform: str
 ) -> Layout:

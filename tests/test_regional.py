@@ -217,3 +217,56 @@ def test_a_text_rule_reads_a_number_by_the_settings_once_xlrecalc_does(tmp_path)
     assert not _marked(tmp_path, 1.5, _contains("2.5"), settings=None)
     if not _marked(tmp_path, 1.5, _contains("1,5")):
         pytest.xfail(WAITS)
+
+
+def _run(capsys, *arguments):
+    from sheetmosaic.cli import main
+
+    status = main([str(a) for a in arguments])
+    return status, capsys.readouterr()
+
+
+def test_the_command_takes_a_region(tmp_path, capsys, monkeypatch):
+    _sheet(tmp_path, [(1234.5, "#,##0.00"), (SERIAL, "mm-dd-yy")])
+    path = tmp_path / "regional.xlsx"
+    monkeypatch.setenv("LC_ALL", "de_DE.UTF-8")  # the locale is not looked at
+    monkeypatch.setenv("LANG", "de_DE.UTF-8")
+    for options, date, number in (
+        ((), "3/1/2026", "1,234.50"),
+        (("--region", "de-DE"), "01.03.2026", "1.234,50"),
+        (("--region", "de_DE", "--platform", "mac"), "01.03.26", "1.234,50"),
+    ):
+        status, shown = _run(capsys, "view", path, "-t", "tsv", "--notices", "none", *options)
+        assert (status, shown.out.split()) == (0, [number, date])
+    status, shown = _run(capsys, "view", path, "--all-sheets", "--region", "de-DE")
+    assert status == 0
+    assert "1.234,50" in shown.out
+
+
+@pytest.mark.parametrize("command", ["view", "serve"])
+def test_a_region_without_settings_is_an_error_that_names_those_there_are(command, capsys):
+    with pytest.raises(SystemExit) as stopped:
+        _run(capsys, command, "x", "--region", "xx-XX")
+    assert stopped.value.code == 2
+    assert "'xx-XX'; there are: de-DE, en-US" in capsys.readouterr().err
+
+
+def test_a_server_shows_every_page_with_its_settings(tmp_path):
+    import threading
+    import urllib.request
+
+    from sheetmosaic._serve import make_server
+
+    _sheet(tmp_path, [(1234.5, "#,##0.00")])
+    with pytest.raises(TypeError, match="RegionalSettings"):
+        make_server(tmp_path, port=0, regional_settings="de-DE")
+    for settings, number in ((None, "1,234.50"), (DE, "1.234,50")):
+        server = make_server(tmp_path, port=0, regional_settings=settings)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        try:
+            url = f"http://127.0.0.1:{server.server_address[1]}/view/regional.xlsx"
+            request = urllib.request.Request(url, headers={"Accept-Language": "fr"})
+            assert number in urllib.request.urlopen(request, timeout=10).read().decode()
+        finally:
+            server.shutdown()
+            server.server_close()
