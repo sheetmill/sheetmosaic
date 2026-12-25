@@ -180,6 +180,35 @@ def scale(
         k += 1
 
 
+_BUILT_IN = {
+    platform: {
+        xlformat.builtin_format(
+            i, platform=platform, regional_settings=xlformat.RegionalSettings()
+        ): i
+        for i in (14, 15, 16, 17, 20, 21, 22)
+    }
+    for platform in ("mac", "windows")
+}
+"""The built-in dates and times by the codes each platform's Excel has for them in the United
+States: a chart part names a format by its code alone, and Excel shows such a code as that built-in,
+in the viewer's region's form. An amount's code is not among them: an axis keeps it as stated
+(``regional_charts``, ``amount_own_*``)."""
+
+
+def axis_code(code: str, platform: str, settings: xlformat.RegionalSettings | None) -> str:
+    """A code an axis states: a built-in date's or time's is the region's form of it.
+
+    Captured in Germany's region (suites ``charts_de``, ``regional_charts``): an axis's own
+    ``d-mmm`` shows ``01. Jan``, as number format 16 does in a cell, and ``h:mm`` ``06:00``. A cell
+    that states such a code itself keeps it (``regional_cells``, ``own id``), and so does the Mac
+    an axis's ``m/d/yyyy``, which is Windows' code (``dates_axis_format_own_short``).
+    """
+    number = _BUILT_IN[platform].get(code)
+    if number is None:
+        return code
+    return xlformat.builtin_format(number, platform=platform, regional_settings=settings)
+
+
 def value_labels(
     minimum: float,
     maximum: float,
@@ -663,7 +692,12 @@ def _date_edges(
     """
     font, cats, slots = spec.fonts["category"], spec.categories, spec.date_slots
     h, root = height(font, platform), 2**0.5
-    first, last = width(cats[0], font, platform), width(cats[-1], font, platform)
+
+    def across(text: str) -> float:  # a wrapped label's widest line (charts_de: dates_8, dates_38)
+        lines = wrap(text, font, labels.room, platform) if labels.lines > 1 else [text]
+        return max(width(line, font, platform) for line in lines)
+
+    first, last = across(cats[0]), across(cats[-1])
     if spec.mid:
         if labels.angle == 0:
             return max(left, edge + first / 2), right - last / 2

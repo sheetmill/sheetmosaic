@@ -13,18 +13,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   dates and names in cells, the `#` runs of dates too long for their column, chart axes, date axes
   and data labels, a timeline's months, a slicer's numbers and dates, a control's items. What a
   file states wins: a currency format written out keeps its currency and layout, and a text the
-  file holds is shown as it is. What a formula computes on opening still turns numbers into text,
-  and text into numbers, as in en-US.
+  file holds is shown as it is. A chart axis's own date or time format that is a built-in one takes
+  the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). What a formula computes
+  on opening still turns numbers into text, and text into numbers, as in en-US.
 
 ### Changed
 - Settings are resolved for the sheet's platform where they are given, so `Sheet.regional_settings`
   has every field filled in. `render`, `notices` and `render_workbook` accept settings that mean the
   same as those a sheet or a book was read with: `RegionalSettings()` for a sheet read with none is
   no longer refused.
+- A number format's language tag names its months and days in that language, in every region:
+  `[$-407]mmmm` shows `März`, where it showed `March`.
 
 ### Fixed
-- A value axis or a data label linked to its cells takes the number format of the first cell, where
-  the chart's cache named another: on the Mac a date shows as `m/d/yy`, not the cache's `m/d/yyyy`.
+- A value axis or a data label linked to its cells takes the number format of the first cell. It
+  took the one the chart's cache named, and General in a file without caches (openpyxl's):
+  amounts formatted `#,##0.00` had an axis of `10000`, where Excel writes `10,000.00`.
+- Category labels in an axis's own number format show it in a file without caches too, and a legend
+  that lists the points names them in their cells' format, as Excel does.
+- A data label leaves out the blank that a format ending in `_)` adds, as Excel does, so it stands
+  centered on its place.
+- A date axis with wrapped labels and its categories at the plot's edges (an area chart's) leaves
+  half the widest line at its right, not half the whole label.
 - A timeline's months were named in the language of the process's C locale.
 - `HTMLBackend(font_url=...)`, and a font file in `font_faces`, could end the page's style sheet with
   a `</style>` in the URL.

@@ -346,6 +346,15 @@ class _Drawer:
         """An axis's labels from its scale, General in ``chars`` characters."""
         return rules.value_labels(*scale, number_format, self.platform, chars, self.settings)
 
+    def data_label(self, value: float, number_format: str | None) -> str:
+        """A data label's text, without the blank a format's ``_)`` leaves at its end.
+
+        An axis's labels keep it (suite ``regional_charts``, ``currency_id``: the label's box is as
+        wide as ``$1,234.50``, the axis's room as ``$9,000.00`` and the blank).
+        """
+        text = rules.format_label(value, number_format, self.platform, settings=self.settings)
+        return text.rstrip(" ")
+
     def category_texts(self) -> tuple[str, ...]:
         """The category labels' texts; on a date axis its two ends', until its unit is known."""
         if self.dates is None:
@@ -492,7 +501,9 @@ class _Drawer:
         by_point = self.kind in rules.ROUND or (bool(group.vary_colors) and len(chart.series) == 1
                                           and self.kind in ("column", "bar", "line", "scatter")
                                           and self.kind != "scatter")  # fmt: skip
-        names = list(chart.categories) if by_point else [s.name for s in chart.series]
+        names = (
+            list(chart._points or chart.categories) if by_point else [s.name for s in chart.series]
+        )
         hidden = {e.idx for e in self.source.legend_entries if e.delete}
         entries = [(n, k) for k, n in enumerate(names) if k not in hidden]
         if self.kind == "bar" and self.source.legend_pos in ("r", "l") and not by_point:
@@ -515,7 +526,7 @@ class _Drawer:
     ) -> str | None:
         if axis is None or axis.num_fmt is None or axis.source_linked:
             return data_format if data_format and data_format != "General" else None
-        return axis.num_fmt
+        return rules.axis_code(axis.num_fmt, self.platform, self.settings)
 
     # Scales ----------------------------------------------------------------------------------
 
@@ -993,7 +1004,7 @@ class _Drawer:
                     if p is None or x is None:
                         continue
                     shown = self.label_format(label_settings, data)
-                    text = rules.format_label(x, shown, self.platform, settings=self.settings)
+                    text = self.data_label(x, shown)
                     position = label_settings.position or "r"
                     font, measured = drawn["label"], fonts["label"]
                     w = rules.width(text, measured, self.platform) + 6
@@ -1053,7 +1064,7 @@ class _Drawer:
     ) -> None:  # fmt: skip
         font, measured = drawn["label"], fonts["label"]
         shown = self.label_format(settings, data)
-        text = rules.format_label(value, shown, self.platform, settings=self.settings)
+        text = self.data_label(value, shown)
         h = rules.pitch(measured, self.platform) + 3
         w = rules.width(text, measured, self.platform) + 6
         position = settings.position or ("ctr" if stacked else "outEnd")

@@ -1,0 +1,251 @@
+"""What Excel shows in Germany's region (suites ``regional_*`` and ``charts_de``), without Excel.
+
+``capture/regional.py`` builds the workbooks; Excel for Mac and Excel for Windows read them in
+Germany's region and, as a control, in the United States'. sheetmosaic reads the same workbooks
+under each region's settings: every formatted cell's text, the cells a conditional format marks,
+each chart's boxes and scales, and where the window's text sits.
+"""
+
+import datetime as dt
+import functools
+
+import pytest
+import xlformat
+
+import sheetmosaic
+from sheetmosaic import CellRange, _cf_period
+
+pytest.importorskip("openpyxl")
+pytest.importorskip("xlcraft")  # capture/charts.py names its cases with xlcraft's types
+
+from capture import charts
+from capture import regional as suite
+
+from tests import test_suite_charts as measured
+
+FOLDERS = {"mac": suite.CAPTURES, "windows": suite.CAPTURES / "windows"}
+EACH = [(p, r) for p in sorted(FOLDERS) for r in sorted(suite.REGIONS)]
+
+WAITS = {
+    "containsText 1,5 1.5",
+    "containsText 1.5 1.5",
+    "beginsWith 0, 0.5",
+    "beginsWith 0. 0.5",
+    '{c}="1,5"*1 1.5',
+    '{c}="1.5"*1 1.5',
+    '{c}=DATEVALUE("1.2.2026") 46054',
+    'TEXT({c},"0,0")="1,5" \'1.5\'',
+    '{c}&""="1,5" 1.5',
+    'scale formula VALUE("1,5") VALUE("2,5") 2',
+    'scale formula VALUE("1,5") VALUE("2,5") 2.5',
+    'scale formula VALUE("1,5") VALUE("2,5") 3',
+}
+"""Cells a rule marks otherwise in Germany's region because xlrecalc turns numbers into text, and
+text into numbers, as in en-US. They go as xlrecalc follows the settings."""
+
+LEGEND = (
+    "a legend at the side with more entries than its chart is high: Excel shows those that fit "
+    "(10 of 12), in both regions; the chart is not reported"
+)
+KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
+KNOWN_AGAIN = {
+    ("windows", "dates_57", "plot stock"): "wrapped labels in Times New Roman 13, the plot 0.53 "
+    "points higher than Excel's (cause not found)",
+}
+"""Charts of ``charts_de`` off where the same chart in en-US is not, and why."""
+"""Charts of ``regional_charts`` whose layout is off, and why."""
+
+
+def _settings(region):
+    return xlformat.RegionalSettings(suite.REGIONS[region])
+
+
+def _path(platform, name):
+    path = FOLDERS[platform] / f"{name}.tsv"
+    if not path.exists():
+        pytest.skip(f"no capture {path.name} for {platform} yet")
+    return path
+
+
+def _capture(platform, name):
+    path = _path(platform, name)
+    lines = path.read_text(encoding="utf-8").splitlines()
+    head = dict(x[2:].partition(": ")[::2] for x in lines if x.startswith("# "))
+    rows = [x.split("\t") for x in lines if x and not x.startswith("# ")]
+    return head, [dict(zip(rows[0], r, strict=True)) for r in rows[1:]]
+
+
+@pytest.fixture(scope="module")
+def files(tmp_path_factory):
+    folder = tmp_path_factory.mktemp("regional")
+    suite.build(folder)
+    return folder
+
+
+@functools.cache
+def _cells(folder, platform, region, day):
+    del day  # what the clock is held at: part of the key
+    sheet = sheetmosaic.read(
+        folder / suite.CELLS, platform=platform, regional_settings=_settings(region)
+    )
+    laid = sheet.layout("excel")
+
+    def at(cell):
+        area = CellRange.parse(cell)
+        return laid.cell(area.min_row, area.min_col)
+
+    return {cell: at(cell) for _, _, cell in suite.cells()}
+
+
+def _day(rows):
+    """The day Excel measured its periods from: what ``=TODAY()+0`` shows, a serial (a job's header
+    dates its run in UTC)."""
+    (text,) = {r["text"] for r in rows if r["case"] == "thisWeek 0"}
+    return dt.date(1899, 12, 30) + dt.timedelta(days=int(text))
+
+
+def _read(folder, platform, region, monkeypatch):
+    _, rows = _capture(platform, f"regional_cells_{region}")
+    day = _day(rows)
+    monkeypatch.setattr(_cf_period, "now", lambda: dt.datetime(day.year, day.month, day.day, 12))
+    assert [(r["kind"], r["case"], r["cell"]) for r in rows] == suite.cells()
+    return rows, _cells(folder, platform, region, day)
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize(("platform", "region"), EACH)
+def test_every_format_shows_the_text_excel_shows(files, platform, region, monkeypatch):
+    rows, drawn = _read(files, platform, region, monkeypatch)
+    wrong = {
+        (r["case"], r["cell"]): (r["text"], drawn[r["cell"]].text)
+        for r in rows
+        if r["kind"] == "format" and r["text"] != (drawn[r["cell"]].text or "")
+    }
+    assert wrong == {}
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize(("platform", "region"), EACH)
+def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeypatch):
+    rows, drawn = _read(files, platform, region, monkeypatch)
+    wrong = set()
+    for row in (r for r in rows if r["kind"] == "rule"):
+        fill = drawn[row["cell"]].display_style.fill
+        ours = ",".join(str(int(fill[k : k + 2], 16)) for k in (0, 2, 4)) if fill else ""
+        if (ours or "255,255,255") != (row["fill"] or "255,255,255"):
+            wrong.add(row["case"])
+    assert wrong == (WAITS if region == "de" else set())
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(FOLDERS))
+def test_a_week_starts_on_sunday_whatever_the_region(platform):
+    """Excel's ``thisWeek`` in Germany's region, whose settings start the week on Monday."""
+    assert _settings("de").resolve(platform).first_day_of_week == "monday"
+    _, rows = _capture(platform, "regional_cells_de")
+    day = _day(rows)
+    sunday = day - dt.timedelta(days=(day.weekday() + 1) % 7)
+    for period, first in (("lastWeek", -7), ("thisWeek", 0), ("nextWeek", 7)):
+        marked = [
+            int(r["case"].removeprefix(period + " "))
+            for r in rows
+            if r["case"].startswith(period + " ") and r["fill"] == "255,0,0"
+        ]
+        start = (sunday - day).days + first
+        assert marked == [d for d in range(start, start + 7) if d in suite.DAYS]
+
+
+def _laid_out(path, names, platform, region):
+    out = {}
+    with sheetmosaic.open(path, platform=platform, regional_settings=_settings(region)) as book:
+        for k, name in enumerate(names):
+            placed = book.sheet(f"c{k}").layout("excel")
+            layout = dict(placed.charts[0]._layout) if placed.charts else {}
+            if layout:
+                layout["reported"] = {n.code for n in placed.notices} & measured.REPORTS
+            kind = placed.sheet.charts[0].kind or "none"
+            out[name] = (kind, layout)
+    return out
+
+
+def _off(platform, name, drawn):
+    excel = measured.read_capture(_path(platform, name))
+    assert set(excel) == set(drawn)
+    errors = measured.compare(platform, excel, drawn)
+    assert errors
+    return {
+        (case, element)
+        for element, found in errors.items()
+        for case, error in found
+        if error > measured.CLOSE
+    }
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize(("platform", "region"), EACH)
+def test_charts_are_laid_out_as_excels(files, platform, region):
+    names = [c.name for c in suite.CHARTS]
+    drawn = _laid_out(files / suite.CHARTS_FILE, names, platform, region)
+    off = {c for c, _ in _off(platform, f"regional_charts_{region}", drawn)}
+    assert {c for c in off if not drawn[c][1].get("reported")} - set(KNOWN_CHARTS) == set()
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(FOLDERS))
+def test_the_charts_suite_holds_with_german_labels(platform):
+    """The rules fitted on en-US labels, on the same charts with Germany's: held within half a
+    point, but where the same chart is off in en-US or sheetmosaic reports it."""
+    drawn = {}
+    for name, part in suite.chart_workbooks():
+        drawn |= _laid_out(charts.FILES / name, [c.name for c in part], platform, "de")
+    off = _off(platform, "charts_de", drawn)
+    dated = {(c, e) for c, e in off if c.startswith("dates_") and drawn[c][1].get("reported")}
+    new = {(platform, c, e) for c, e in off - dated if not measured._known(c, e)}
+    assert new == {k for k in KNOWN_AGAIN if k[0] == platform}
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(FOLDERS))
+def test_the_windows_text_sits_where_excel_draws_it(files, platform):
+    _, rows = _capture(platform, "regional_window_de")
+    sheet = sheetmosaic.read(
+        files / suite.WINDOW_FILE, platform=platform, regional_settings=_settings("de")
+    )
+    laid = sheet.layout("excel")
+    lefts = {c.index: c.x_pt for c in laid.columns}
+    runs = {r.source: r for row in laid.rows for r in row.runs}
+    errors = []
+    for row in rows:
+        area = CellRange.parse(row["cell"])
+        run = runs[area.min_row, area.min_col]
+        start = run.x - lefts[area.min_col]
+        end = start + run.width - float(row["cell_width"])
+        errors += [abs(start - float(row["ink_left"])), abs(end - float(row["ink_right"]))]
+    assert len(errors) == 2 * len(suite.WINDOW)
+    assert sorted(errors)[len(errors) // 2] <= 0.75  # side bearings, read at whole pixels
+    assert max(errors) <= 1.5
+
+
+@pytest.mark.excel
+def test_a_timeline_and_slicers_name_what_excel_names(files):
+    """The texts read by eye from the window pictures (``regional_objects``)."""
+    _, rows = _capture("mac", "regional_objects")
+    for row in rows:
+        region = "de" if row["region"] == "de-DE" else "en"
+        sheet = sheetmosaic.read(
+            files / suite.OBJECTS_FILE, "Sheet", ref="A1:P24", platform=row["platform"],
+            regional_settings=_settings(region),
+        )  # fmt: skip
+        (timeline,) = sheet.layout("excel").timelines
+        texts = {s.name: "|".join(i.text for i in s.items) for s in sheet.slicers}
+        shown = {
+            "timeline selection": timeline.text[1].text,
+            "timeline level": timeline.text[2].text,
+            "slicer dates": texts["dates"],
+            "slicer amounts": texts["amounts"],
+        }
+        if row["object"] == "timeline level" and region == "de":
+            assert row["text"] == "MONATE"  # a known deviation: English here
+            assert shown[row["object"]] == "MONTHS"
+        else:
+            assert shown[row["object"]] == row["text"], row

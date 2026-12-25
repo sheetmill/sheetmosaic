@@ -6,7 +6,7 @@
 
 Excel shows a file by the regional settings of the system it runs on. Each workbook here is read
 twice, by Excel in Germany's region (``de``) and in the United States' (``en``), the display
-language English in both; ``run`` refuses an Excel in another region than the one named. Three
+language English in both; ``run`` refuses an Excel in another region than the one named. Four
 workbooks:
 
 - ``regional_cells.xlsx``, one sheet. Formats (:data:`FORMATS`): a value under a built-in number
@@ -20,6 +20,9 @@ workbooks:
   empty, so every label comes from the cells and the axis's own format.
 - ``regional_window.xlsx``, one window at zoom 100, German only (:data:`WINDOW`): formatted cells,
   measured as ``text_style`` measures its groups, beside a chart over dates.
+- ``regional_objects.xlsx``, one window: a timeline with four months chosen and slicers over dates
+  and over amounts with decimals. Its texts are read from the picture by eye, into
+  ``regional_objects.tsv``.
 
 And the ``charts`` suite's own workbooks whose labels hold decimals or dates
 (:data:`CHART_FILES`), read again in Germany's region: the same boxes and scales, whose labels'
@@ -53,8 +56,8 @@ BUILD_DIR = ROOT / "capture" / "build" / "regional"
 CAPTURES = ROOT / "tests" / "captures"
 REGIONS = {"de": "de-DE", "en": "en-US"}
 """Each region a run names, and its tag."""
-CELLS, CHARTS_FILE, WINDOW_FILE = (
-    "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx",
+CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE = (
+    "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx", "regional_objects.xlsx",
 )  # fmt: skip
 SHEET = "cells"
 RED = "FF0000"
@@ -86,6 +89,26 @@ FORMATS: tuple[tuple[str, float | str, int | str, int | None], ...] = (
 )  # fmt: skip
 """(name, value, a built-in id or a code, the id the code stands beside). A code beside an id is
 the whole workbook's, so those three ids are not asked alone."""
+
+NAMED = (
+    "m/d/yyyy", "m/d/yy", "d-mmm-yy", "d-mmm", "mmm-yy", "h:mm", "h:mm:ss", "m/d/yyyy h:mm",
+    "m/d/yy h:mm",
+)  # fmt: skip
+"""Codes that are a built-in date's or time's in the United States, stated by a file under an id of
+its own."""
+AMOUNT_CODES = (
+    "#,##0_);(#,##0)", "#,##0.00_);(#,##0.00)", "$#,##0.00_);($#,##0.00)",
+    '"$"#,##0.00_);\\("$"#,##0.00\\)', '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)',
+    '_("$"* #,##0.00_);_("$"* \\(#,##0.00\\);_("$"* "-"??_);_(@_)',
+)  # fmt: skip
+"""The same of a built-in number's or amount's."""
+FORMATS += (
+    *((f"own id {code}", MOMENT, f'0"own{k}"', None) for k, code in enumerate(NAMED)),
+    *((f"own id {code}", -1234.5, f'0"own{k}"', None)
+      for k, code in enumerate(AMOUNT_CODES, len(NAMED))),
+)  # fmt: skip
+OWN = NAMED + AMOUNT_CODES
+"""The codes written in place of the ``own<k>`` ones: openpyxl gives them their built-in id."""
 
 DAYS = tuple(range(-14, 15))
 """Days from the day of the run, for the week's periods."""
@@ -200,6 +223,12 @@ CHARTS: tuple[Chart, ...] = (
     Chart("slashes", "line", _DAYS, _LINE, "m/d/yyyy;@"),
     Chart("axis_own", "line", _DAYS, _LINE, "mm-dd-yy", category_axis_format="d mmmm"),
     Chart("unnamed", "column", _NAMES, (0.25, 0.75, 0.5, 0.9), named=False),
+    *(Chart(f"amount_own_{k}", "column", _NAMES, _AMOUNTS, axis_format=code)
+      for k, code in enumerate(AMOUNT_CODES)),
+    *(Chart(f"time_own_{k}", "column", _NAMES, (0.25, 0.375, 0.125, 0.3), axis_format=code)
+      for k, code in enumerate(("h:mm", "h:mm:ss", "h:mm AM/PM"))),
+    *(Chart(f"date_own_{k}", "line", _DAYS[:6], _LINE[:6], category_axis_format=code)
+      for k, code in enumerate(("m/d/yyyy", "m/d/yy", "m/d/yyyy h:mm", "m/d/yy h:mm"))),
 )  # fmt: skip
 
 CHART_FILES = re.compile(r"charts_([0-4]|horizontal|dates_\d|dates_(axis|more|held)_\d)\.xlsx")
@@ -305,6 +334,10 @@ def _beside_ids(path: Path, besides: dict[str, int]) -> None:
         for info, data in items:
             if info.filename == "xl/styles.xml":
                 text = data.decode("utf-8")
+                for k, code in enumerate(OWN):
+                    placeholder = f"0&quot;own{k}&quot;"
+                    assert text.count(placeholder) == 1, placeholder
+                    text = text.replace(placeholder, quoteattr(code, {'"': "&quot;"})[1:-1])
                 for found in re.findall(r"<numFmt [^>]*>", text):
                     number = re.search(r'numFmtId="(\d+)"', found)
                     assert number is not None
@@ -375,8 +408,105 @@ text_style.FILLS[GROUP] = fill
 text_style.ZOOMS[GROUP] = (100,)
 
 
+OBJECT_BOXES = {"timeline": (20.0, 20.0, 262.5, 108.0), "amounts": (300.0, 20.0, 144.0, 180.0),
+                "dates": (460.0, 20.0, 144.0, 180.0)}  # fmt: skip
+"""The timeline and the two slicers, by name: left, top, width and height in points."""
+OBJECT_MARKERS = ("B20", "P24")
+SOLD = tuple((dt.datetime(2025, 3, 2) + dt.timedelta(days=61 * k), 1234.5 + 0.25 * k)
+             for k in range(4))  # fmt: skip
+"""The objects' data: a date and an amount with decimals, both without a number format."""
+
+
+def _objects_workbook(path: Path) -> None:
+    """A timeline over ``SOLD``'s dates, March to June chosen, a slicer over its amounts and one
+    over its dates, on the first sheet; their pivot tables on another."""
+    import io
+
+    import openpyxl
+    import xlio
+    import xlio.edit
+    from openpyxl.styles import PatternFill
+
+    from capture import timelines
+
+    wb = openpyxl.Workbook()
+    wb.active.title = "Sheet"
+    for marker in OBJECT_MARKERS:
+        wb.active[marker].fill = PatternFill("solid", fgColor="FFFF00FF")
+    data = wb.create_sheet("Data")
+    data.append(["Date", "Amount"])
+    for record in SOLD:
+        data.append(list(record))
+    wb.create_sheet("Pivots")
+    first = io.BytesIO()
+    wb.save(first)
+    amounts, dates, over_dates = _pivots()
+    second, third = io.BytesIO(), io.BytesIO()
+    with xlio.edit.open(io.BytesIO(first.getvalue()), platform="windows") as package:
+        sheet = package.sheet("Pivots")
+        for k, (field, refresh) in enumerate(
+            (("Amount", amounts), ("Date", dates), ("Amount", amounts))
+        ):
+            sheet.add_pivot_table("Data!A1:B5", refresh, row=2, column=1 + 3 * k, rows=[field],
+                                  values=[("Amount", "sum")], name=f"P{k + 1}",
+                                  autofit_columns=False)  # fmt: skip
+        package.save_to(second)
+    with xlio.edit.open(io.BytesIO(second.getvalue()), platform="windows") as package:
+        sheet = package.sheet("Sheet")
+
+        def box(name: str) -> Any:
+            left, top, width, height = (round(v * 12700) for v in OBJECT_BOXES[name])
+            anchor = xlio.Anchor("absolute", pos=(left, top), ext=(width, height))
+            return xlio.edit.DrawingBox(anchor, left, top, width, height)
+
+        sheet.add_timeline("Date", [("Pivots", "P1")], {("Pivots", "P1"): over_dates},
+                           box=box("timeline"), name="T1", caption="Date", level=2)  # fmt: skip
+        slicers = (("dates", "Date", "P2", dates), ("amounts", "Amount", "P3", amounts))
+        for name, field, table, refresh in slicers:
+            sheet.add_slicer(field, [("Pivots", table)], {("Pivots", table): refresh},
+                             box=box(name), name=name, caption=field)  # fmt: skip
+        package.save_to(third)
+    path.write_bytes(timelines._selected(third.getvalue()))
+
+
+def _pivots() -> tuple[Any, Any, Any]:
+    """The refreshes of a table by amount, one by date, and the first with its dates listed."""
+    import xlio
+    import xlio.edit
+    from xlrecalc import pivot
+
+    source = {"Date": [r[0] for r in SOLD], "Amount": [r[1] for r in SOLD]}
+
+    def compute(field: str, **more: Any) -> Any:
+        return pivot.compute(source, rows=[field], values=[("Amount", "sum")],
+                             platform="windows", **more)  # fmt: skip
+
+    def lines(found: Any) -> list[Any]:
+        return [
+            xlio.PivotLine(
+                {"item": "data", "grand": "grand"}.get(line.kind) or "default", 0,
+                tuple(xlio.ALL_ITEMS if m == pivot.ALL_ITEMS else m for m in line.members),
+            )
+            for line in found
+        ]  # fmt: skip
+
+    def refresh(result: Any) -> Any:
+        return xlio.edit.PivotRefresh(
+            source=source,
+            items={n: [xlio.PivotItem("data", i.shared, i.value, missing=i.missing) for i in items]
+                   for n, items in result.items.items()},
+            shared_items=dict(result.shared_items), row_lines=lines(result.row_lines),
+            column_lines=lines(result.column_lines), values=dict(result.values), refreshed_by=None,
+        )  # fmt: skip
+
+    amounts = compute("Amount", order="build")
+    listed = compute("Amount", items={**amounts.items, "Date": []},
+                     shared_items=amounts.shared_items)  # fmt: skip
+    return refresh(amounts), refresh(compute("Date", order="build")), refresh(listed)
+
+
 def build(folder: Path) -> list[Path]:
-    """The three workbooks into ``folder``."""
+    """The four workbooks into ``folder``."""
     import openpyxl
     from openpyxl.styles import PatternFill
 
@@ -388,7 +518,8 @@ def build(folder: Path) -> list[Path]:
     for marker in ("B2", "J20"):
         wb.active[marker].fill = PatternFill("solid", fgColor="FFFF00FF")
     wb.save(folder / WINDOW_FILE)
-    return [folder / CELLS, folder / CHARTS_FILE, folder / WINDOW_FILE]
+    _objects_workbook(folder / OBJECTS_FILE)
+    return [folder / n for n in (CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE)]
 
 
 def chart_workbooks() -> list[tuple[str, list[charts.Case]]]:
@@ -463,11 +594,17 @@ def run(region: str, parts: tuple[str, ...]) -> None:
     if "window" in parts:
         capture(fill, cells=text_style._cells(text_style.cases(GROUP)), out=out / "window",
                 zooms=(100,), name=GROUP)  # fmt: skip
+    if "objects" in parts:
+        made = out / "files" / OBJECTS_FILE
+        capture(lambda ws: None, cells=["A1"], out=out / "objects", markers=OBJECT_MARKERS,
+                name="regional_objects",
+                postprocess=lambda path: shutil.copyfile(made, path))  # fmt: skip
     write(region, parts)
 
 
-PARTS = ("cells", "charts", "again", "window")
-"""What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window."""
+PARTS = ("cells", "charts", "again", "window", "objects")
+"""What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
+cells and a chart, the window of a timeline and slicers (a picture, read by eye)."""
 
 
 def write(region: str, parts: tuple[str, ...]) -> None:
@@ -534,7 +671,9 @@ def main(argv: list[str]) -> int:
         for path in build(args.folder):
             print(path)
         return 0
-    chosen = tuple(args.groups) or (PARTS if args.region == "de" else ("cells", "charts"))
+    chosen = tuple(args.groups) or (
+        PARTS if args.region == "de" else ("cells", "charts", "objects")
+    )
     if args.action == "run":
         run(args.region, chosen)
     else:

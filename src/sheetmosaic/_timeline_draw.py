@@ -120,8 +120,9 @@ def resolve(
 ) -> tuple[tuple[PathDraw, ...], tuple[TextRun, ...], bool]:
     """A timeline's parts, its text, and whether a part of its style is not drawn.
 
-    Its months are named as ``settings`` abbreviate them (outside en-US unverified: no capture in
-    this repository yet); the level's name is the display language's (English).
+    Its months are named as ``settings`` abbreviate them (``regional_objects``). Known deviation:
+    the level's name is English, where Excel in Germany's region writes ``MONATE``, whatever its
+    display language: the settings hold no such name (``timeline.parts`` reports the timeline).
     A style the workbook defines is drawn as :func:`_custom` says.
     """
     if timeline._custom is not None:

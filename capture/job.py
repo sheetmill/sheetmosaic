@@ -1161,6 +1161,13 @@ def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
     books.append({"file": regional.CHARTS_FILE, "steps": steps})
     if region == "de":
         books.append(_window_workbook(_regional_window(region), files))
+    books.append({"file": regional.OBJECTS_FILE, "steps": [
+        {"op": "open"},
+        {"op": "view", "sheet": "Sheet", "select": "Sheet!A1", "zoom": 100, "scroll_row": 1,
+         "scroll_column": 1},
+        {"op": "capture_window", "id": "shot", "name": "regional_objects.png"},
+        {"op": "close", "save": False},
+    ]})  # fmt: skip
     return books
 
 

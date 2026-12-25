@@ -841,7 +841,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
 `diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
-(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `filters` and `filters_more`
+(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_objects` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
 `fit_page` is not Excel but sheetmosaic's own page of `fit_text`'s sheet, drawn by WebKit (§7.3). Every section here rests on one
 of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
@@ -879,9 +879,26 @@ fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outsi
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
 `windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`, `windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and `windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
-(§4.21). `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
+(§4.21). In Germany's region, and in the United States' as the control (§4.9.1): `windows/regional_cells_de`,
+`windows/regional_cells_en`, `windows/regional_charts_de`, `windows/regional_charts_en`,
+`windows/regional_window_de` and `windows/charts_de`. `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
 on the Mac (§3.2). `windows/charts`: the charts of `charts`, laid out as on the Mac
 (§4.27).
+
+#### 4.9.1 Another region
+
+Excel for Windows in Germany's region, its display language English, shows every cell of
+`windows/regional_cells_de` as sheetmosaic does under those settings: separators, names, the region's form of a
+format named by id alone, and `#` runs in the narrow columns. What the file states wins: a code under
+an id of its own or beside a built-in one keeps its currency and layout, `d-mmm` its dashes. Rules
+that turn a number into text or a text into a number follow the region in Excel and, through
+xlrecalc, still the United States' in sheetmosaic (known deviation: 12 cells of the suite, listed in
+`tests/test_suite_regional.py`). A threshold a file writes as a number is read as one, whatever the
+region, and one written as a quoted text draws no scale. The week of a period rule starts on Sunday
+(§4.21). A chart's part names a format by its code alone, and an axis's own code that is a built-in
+date's or time's takes the region's form (§4.27). A slicer shows its dates in the short date and its
+decimals with the region's separator; a timeline abbreviates the region's months, and names its
+level in the region's language, which sheetmosaic does not (§4.26).
 
 ### 4.10 Hyperlinks
 
@@ -1964,7 +1981,8 @@ then `applies` on each cell, with the platform and regional settings the sheet i
 A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`), not its formula
 (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole days against
 today, the system's date as `_cf_period.now` reads it, the clock recalculation on opening is given
-too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday, `last7Days` today and the six days before;
+too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday whatever the region (captured in Germany's,
+whose settings start the week on Monday: `regional_cells`), `last7Days` today and the six days before;
 text, logicals, blanks and errors never in a period.
 
 A `colorScale` rule (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors)
@@ -2749,7 +2767,7 @@ fitted here): it decides 144 of 144 date axes as Excel for Mac does and 136 of 1
 Windows does; with the widest label in the first one's place the weekday names fall from 48 of 48
 to 33, and from 45 of 45 to 30. The two Windows misses are unexplained: 1.2 times the first label
 is 0.995 and 0.996 of its slot (`m/d/yyyy` in Arial 10, seven labels; `mm/dd` in Courier New 12,
-five), and Excel turns them. Between the categories' slots (`crossBetween` `between`) only labels
+five), and Excel turns them. A wrapped label counts by its widest line. Between the categories' slots (`crossBetween` `between`) only labels
 at 45 degrees move an edge: the left one is at least `w1 / sqrt 2 - s / 2 + 7`, and the right one
 moves in by `H / sqrt 2 - s / 2` where that is more than nothing (`s` the plot's right edge plus 5,
 over the slots). With the categories at the plot's edges (`midCat`, as area charts have) the left
@@ -2779,7 +2797,15 @@ A label linked to its source is written in the number format of its first cell, 
 region has it (the cache names the format as the Excel that saved it showed it), and every label by
 the sheet's regional settings (§3.2): separators, month and day names, the short date. sheetmosaic
 reads none of the computer's own settings. A series without a name is `Series1`, in Excel's display
-language, English here whatever the region.
+language, English here whatever the region. An axis's own format that is a built-in date's or
+time's code (`d-mmm`, `h:mm`, the platform's own short date) is that built-in, so the region's
+form of it (`01. Jan`); an amount's code stays as stated (`charts_de`, `regional_charts_de`). An
+axis's own format is its labels' alone: a legend of points names them in their cells' format. A
+data label leaves out the blank a format's `_)` ends with, an axis's label keeps it. With labels in
+Germany's region the rules fitted on the United States' hold: 463 of the 464 charts of `charts_de`
+on Windows are within half a point or reported. Known deviation: a legend at the side with
+more entries than fit its height (12 in a chart 212 points high) shows those that fit in Excel, ten,
+in either region; sheetmosaic draws them all and does not report it.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the

@@ -42,9 +42,8 @@ reported (`value.not_computed`).
 `platform` says which Excel to show the workbook as: `"windows"`, Excel for Windows at 96 dpi,
 by default, or `"mac"`, Excel for Mac, or an `xlformat.Platform` (imported from xlformat).
 Column widths, built-in number formats and text measure as that Excel's, and the sheet keeps the
-platform it was read with for its layout and every output. `regional_settings` takes an
-`xlformat.RegionalSettings`, by default the platform's en-US settings. On Windows, row heights,
-where text sits and its underlines are in whole pixels, as Excel for Windows draws them.
+platform it was read with for its layout and every output. On Windows, row heights, where text sits
+and its underlines are in whole pixels, as Excel for Windows draws them.
 
 ```python
 >>> mac = sheetmosaic.read(path, platform="mac")
@@ -53,6 +52,27 @@ where text sits and its underlines are in whole pixels, as Excel for Windows dra
 >>> mac.layout("excel").columns[0].width_pt
 53.0
 ```
+
+`regional_settings` says whose regional settings Excel runs under: an `xlformat.RegionalSettings`,
+by default the platform's for the United States. It takes a region, and any setting stated
+otherwise (`RegionalSettings("de-DE", currency="CHF")`); every output follows it, charts included.
+
+```python
+>>> from xlformat import RegionalSettings
+>>> german = sheetmosaic.read(path, regional_settings=RegionalSettings("de-DE"))
+>>> sheetmosaic.render(german, "markdown").splitlines()[2]
+'| North | 1.234.567,89 | 2469135,782 |'
+```
+
+What the file states wins, as in Excel: a currency format written out keeps its currency, and a text
+stays as it was saved. Only the formats a file names by number alone (the short date, the plain
+currency format) take the region's form. Excel's own words (`TRUE`, `#N/A`, `Series1`) follow its
+display language, not the region, and are English here. A formula computed on opening, or in a
+conditional format, still turns numbers into text and text into numbers as in the United States,
+whatever the settings.
+
+sheetmosaic never reads the settings of the computer it runs on, so a file gives the same output
+everywhere.
 
 ## Showing it
 
@@ -399,6 +419,11 @@ sheetmosaic view sales.xlsx -t csv --notices full     # what is not shown, with 
 sheetmosaic view sales.xlsx --strict --suppress font  # exit status 3 if anything else is not shown
 sheetmosaic serve reports/                  # every workbook under reports/ as HTML pages
 ```
+
+Unlike most command-line tools, `sheetmosaic` does not follow the user's locale: it writes numbers
+and dates as Excel for Windows does in the United States, or with `--platform mac` as Excel for Mac
+does there, whatever computer it runs on. It imitates Excel for Windows even on a Mac, and the Mac's
+own settings alone would give a mixture no Excel shows.
 
 `sheetmosaic view` writes what the output does not show to standard error, one line per kind, the
 code first: `--notices summary` (the default), `full` (with the cells) or `none`. `--suppress

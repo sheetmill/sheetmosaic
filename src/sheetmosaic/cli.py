@@ -53,7 +53,8 @@ def _parser() -> argparse.ArgumentParser:
         help="show one sheet",
         description="Show one sheet of a workbook, or with --all-sheets every sheet as one HTML "
         "page. On a terminal the output is styled with rich when it is installed; otherwise, and "
-        "when piped, it is plain text.",
+        "when piped, it is plain text. Unlike most command-line tools, this one does not follow "
+        "the user's locale: it imitates Excel for Windows in the United States, on any computer.",
     )
     view.add_argument("file", help="the .xlsx workbook")
     view.add_argument("-s", "--sheet", help="sheet name (default: the sheet Excel opens on)")
@@ -205,7 +206,8 @@ def _add_platform(command: argparse.ArgumentParser) -> None:
         choices=("mac", "windows"),
         default=DEFAULT_PLATFORM_NAME,
         help="which Excel to show the workbook as: Excel for Windows at 96 dpi (windows, the "
-        "default) or Excel for Mac (mac)",
+        "default) or Excel for Mac (mac), either with the United States' regional settings: "
+        "numbers and dates do not follow this computer's locale",
     )
 
 

@@ -69,10 +69,6 @@ LABELS: dict[str, tuple[str, ...]] = {
         "note look (unverified, no capture in this repository yet); a line Excel is told not to "
         "draw",
     ),
-    "src/sheetmosaic/_timeline_draw.py": (
-        "Its months are named as ``settings`` abbreviate them (outside en-US unverified: no "
-        "capture in",
-    ),
     "src/sheetmosaic/_read_controls.py": (
         "(unverified: no capture in this repository yet).",
         "A wider range's other columns are not items (unverified: no capture in this repository",
