@@ -444,7 +444,7 @@ class Collector:
             count = entry.count
             if entry.cells is not None:
                 ranges, truncated = entry.cells.ranges()
-                count = entry.cells.count
+                count += entry.cells.count  # and those whose place is not known
                 if truncated:
                     context["truncated"] = 1
             message = entry.message or describe(

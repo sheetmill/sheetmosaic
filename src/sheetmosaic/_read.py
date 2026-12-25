@@ -32,6 +32,7 @@ from sheetmosaic._detect import (
     report_cells,
     report_style,
     sheet_notices,
+    unread_formulas,
     visible_style,
     workbook_info,
 )
@@ -56,7 +57,6 @@ from sheetmosaic._package import (
     ReadLimits,
     open_package,
     open_workbook,
-    worksheet_parts,
 )
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
@@ -208,7 +208,6 @@ class Book:
         try:
             self._archive = open_package(handle, self._limits, name)
             self._book = open_workbook(handle, self._limits)
-            self._parts = worksheet_parts(self._archive)
             self._date1904 = bool(self._book.properties.date1904)
             self._theme = xlio_theme_colors(self._book.theme)
             custom = self._book.styles.indexed_colors or None
@@ -218,7 +217,7 @@ class Book:
             self._shapes_theme = shape_theme(self._book.theme)
             self._normal_font = self._read_normal_font()
             self._normal_digit = _normal_digit(self._normal_font, self._platform)
-            self._info = workbook_info(self._book.parts)
+            self._info = workbook_info(self._book)
             self._context = styles.Context(
                 self._cell_color, self._normal_font, self._theme_fonts, self._palette
             )
@@ -457,7 +456,7 @@ class Book:
         kind = self._info.kinds.get(name, "worksheet")
         if kind in ("chartsheet", "dialogsheet"):
             raise NotAWorksheetError(f"{name!r} {_NOT_SHOWN[kind]}")
-        if listed.kind not in ("worksheet", "macrosheet") or name not in self._parts:
+        if listed.kind not in ("worksheet", "macrosheet"):
             raise NotAWorksheetError(f"{name!r} is not a worksheet")
         if isinstance(ref, str):
             ref = CellRange.parse(ref)
@@ -561,6 +560,11 @@ class Book:
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
+                unread = unread_formulas(source)
+                if unread and self._recalc.answer() != "none":  # Excel computes them
+                    notes.add("value.not_computed", "approximated", "not_implemented",
+                              count=unread,
+                              detail="a formula of a binary workbook not read")  # fmt: skip
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
         except PackageError:
             raise
@@ -1389,7 +1393,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
         ValueError: ``recalc_on_load`` is not one of the three, or ``platform`` names another.
         TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file exceeds ``limits``.
-        PackageError: The file is not a readable xlsx workbook, or it is refused.
+        PackageError: The file is not a readable workbook, or it is refused.
 
     Example:
         ``with sheetmosaic.open("book.xlsx") as book: sheet = book.sheet("Data")``
@@ -1441,7 +1445,7 @@ def read(
             ``platform`` names another.
         TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file, or the range, exceeds ``limits``.
-        PackageError: The file is not a readable xlsx workbook, or it is refused.
+        PackageError: The file is not a readable workbook, or it is refused.
     """
     with Book(
         source,

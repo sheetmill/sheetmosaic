@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Binary workbooks (`.xlsb`) are read, and show as the same workbook saved as `.xlsx` does in every
+  output: `read`, `open`, `render`, `render_workbook`, `sheetmosaic view`, and `sheetmosaic serve`,
+  which lists them. They were refused. What such a file holds that is not read is reported as the
+  same content of an `.xlsx` is, and what its parts become as they are read counts against
+  `ReadLimits`. `.xls` is still refused.
 - `regional_settings=` takes any region xlformat has settings for and any field stated otherwise
   (`xlformat.RegionalSettings("de-DE", currency="CHF")`), and every output follows them: numbers,
   dates and names in cells, the `#` runs of dates too long for their column, chart axes, date axes

@@ -5,7 +5,6 @@ import openpyxl
 import pytest
 
 import sheetmosaic
-from sheetmosaic._package import relationships, worksheet_parts
 from tests.workbooks import replace_once, rewrite, save
 
 
@@ -13,16 +12,9 @@ from tests.workbooks import replace_once, rewrite, save
 def two_sheets(tmp_path):
     wb = openpyxl.Workbook()
     wb.active.title = "First"
-    wb.create_sheet("Second sheet")
+    wb.active["A1"] = 1
+    wb.create_sheet("Second sheet")["A1"] = 2
     return save(wb, tmp_path / "two.xlsx")
-
-
-def test_worksheet_parts(two_sheets):
-    with zipfile.ZipFile(two_sheets) as archive:
-        assert worksheet_parts(archive) == {
-            "First": "xl/worksheets/sheet1.xml",
-            "Second sheet": "xl/worksheets/sheet2.xml",
-        }
 
 
 def test_relative_targets(two_sheets):
@@ -32,16 +24,8 @@ def test_relative_targets(two_sheets):
     rewrite(
         two_sheets, rels, replace_once("/xl/worksheets/sheet2.xml", "x/../worksheets/sheet2.xml")
     )
-    with zipfile.ZipFile(two_sheets) as archive:
-        assert worksheet_parts(archive) == {
-            "First": "xl/worksheets/sheet1.xml",
-            "Second sheet": "xl/worksheets/sheet2.xml",
-        }
-
-
-def test_part_without_relationships(two_sheets):
-    with zipfile.ZipFile(two_sheets) as archive:
-        assert relationships(archive, "xl/worksheets/sheet1.xml") == {}
+    with sheetmosaic.open(two_sheets) as book:
+        assert [book.sheet(name).cell(1, 1).value for name in book.sheet_names] == [1, 2]
 
 
 def _repacked(path, edit):

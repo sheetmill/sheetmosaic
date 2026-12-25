@@ -3170,8 +3170,29 @@ remains a link in cmark-gfm whatever is escaped: the same text, as `mailto:`.
 
 **One open file.** `Book` opens a path once, for the check and for every read after it, so a path
 swapped after the check is not what gets read. A file overwritten in place during a read still
-could be, and `Book` is for one thread at a time. `_package.open_package` gives advice for `.xls`
-and `.xlsb`, looking at the content first and the name second.
+could be, and `Book` is for one thread at a time. `_package.open_package` gives advice for `.xls`,
+looking at the content first and the name second.
+
+**Binary workbooks (`.xlsb`).** xlio reads one as the `.xlsx` of the same workbook, each binary part
+converted as it is read, and sheetmosaic asks it for everything: the sheets and their kinds, and
+`showObjects`, come from its workbook for both formats, and no part of the package is parsed here but
+the drawings, which are XML in both. `tests/test_binary.py` shows 18 workbooks Excel for Mac saved
+in both formats alike in every output, notices included. One output differs: Excel leaves a form
+control's properties out of the binary file, so a drop-down and a list box take the arrow of a
+control kept in VML alone (§4.25; that Excel draws it so in a binary workbook is unverified, no
+capture in this repository yet). A note's identifier, which Excel leaves out too, draws nothing.
+What xlio lists as not read (`Sheet.unparsed`, elements of its own that give a path and a count) is
+reported where the same element of an `.xlsx` is: embedded objects, an extension of a later version,
+a record of no known kind, and formulas it could not read where recalculation on opening would
+compute them. Scenarios, custom views, smart tags and the like stay silent, as there. Known
+deviation: several embedded objects count as one, since xlio counts their list.
+
+A binary part grows as it is converted: a formula of 250 names of 200 characters is 1.5 KB stored
+and 50 KB as text. xlio counts what a part becomes against `max_part_bytes` and, with the part as
+stored, against `max_total_bytes`. Crafted files read with `ReadLimits.UNTRUSTED`, each in a fresh
+process: 250 MB of formulas from 6.1 MB stored (0.1 MB on disk) peak at 202 MiB; the same on
+fifteen sheets is refused at 1 GiB in all, on the fifth sheet, at 247 MiB; a million one-cell rows
+peak at 593 MiB, two million cell formats at 1.2 GiB, five million shared strings at 2.1 GiB.
 
 **Errors.** `PackageError` is a `ValueError`, and `LimitError` a `PackageError`, as in xlrecalc; the
 classes are separate, and xlrecalc's refusals while computing are reported, not raised (§5.7). xlio's refusals become

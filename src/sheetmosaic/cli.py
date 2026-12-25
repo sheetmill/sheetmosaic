@@ -59,7 +59,7 @@ def _parser() -> argparse.ArgumentParser:
         "the user's locale: it imitates Excel for Windows in the United States, on any computer, "
         "unless --region and --platform say otherwise.",
     )
-    view.add_argument("file", help="the .xlsx workbook")
+    view.add_argument("file", help="the workbook, .xlsx or .xlsb")
     view.add_argument("-s", "--sheet", help="sheet name (default: the sheet Excel opens on)")
     view.add_argument("-r", "--ref", help="range to show, such as A1:H40 (default: used range)")
     view.add_argument(
@@ -130,8 +130,9 @@ def _parser() -> argparse.ArgumentParser:
     serve = commands.add_parser(
         "serve",
         help="serve a folder of workbooks as HTML",
-        description="Serve the .xlsx files under a folder as HTML pages, read-only. Binds to "
-        "127.0.0.1 unless --host says otherwise, and reads only .xlsx files inside the folder. "
+        description="Serve the .xlsx and .xlsb files under a folder as HTML pages, read-only. "
+        "Binds to 127.0.0.1 unless --host says otherwise, and reads only such files inside the "
+        "folder. "
         "There is no authentication: with --host, anyone who can reach the address can read "
         "every workbook in the folder. Not for production: it is built on Python's http.server, "
         "which Python's documentation does not recommend for production. For a production "

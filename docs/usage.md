@@ -22,6 +22,14 @@ worksheet, before any layout. The examples on this page use a small workbook wri
 
 ## Formulas
 
+A binary workbook (`.xlsb`) is read as the same workbook saved as `.xlsx` is, and shows the same in
+every output. Excel leaves a little out of the file when it saves one: a form control's properties,
+so that a drop-down's or a list box's arrow is drawn a few pixels wider. What the file holds and
+[xlio](https://github.com/sheetmill/xlio), which reads it, does not is reported as the same content
+of an `.xlsx` is: embedded objects (`drawing.ole`), what a later version of Excel added
+(`sheet.unknown_extension`), and a formula that cannot be read, where Excel would compute it
+(`value.not_computed`). The old `.xls` format is not read.
+
 A formula cell shows what Excel shows when it opens the file. Excel keeps the values a file it
 saved holds, and recalculates a file another program wrote, such as openpyxl, which stores no
 values at all; sheetmosaic computes those through
@@ -440,8 +448,8 @@ and threaded comments" above): `off` by default, so notes and threaded comments 
 reported. With `--all-sheets` it applies to every sheet.
 
 `sheetmosaic serve` is a small read-only web server, from the standard library: an index of the
-`.xlsx` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless `--host`
-says otherwise, and it reads only `.xlsx` files inside the folder.
+`.xlsx` and `.xlsb` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless `--host`
+says otherwise, and it reads only such files inside the folder.
 
 **`serve` has no authentication.** Bound to 127.0.0.1, it answers only to `localhost`, `127.0.0.1`
 and `[::1]`, which keeps web pages in your browser from reading the folder's sheets. With `--host`,
@@ -457,7 +465,7 @@ server. For a production service, call sheetmosaic's Python API from a web frame
 
 A workbook is a zip of XML, and a small one can ask for a great deal. Before anything parses a
 file, sheetmosaic refuses a part that declares a DTD, sizes in the archive that are not the parts'
-sizes, compression methods and encryption an xlsx package does not use, and a part named twice, all
+sizes, compression methods and encryption a workbook's package does not use, and a part named twice, all
 with {class}`sheetmosaic.PackageError`. {class}`sheetmosaic.ReadLimits` sets
 what a read may cost, and going over it raises {class}`sheetmosaic.LimitError`, a kind of
 `PackageError`, which is a `ValueError`.

@@ -1,10 +1,10 @@
 """``sheetmosaic serve``: a small read-only web server for a folder of workbooks.
 
-Standard library only. ``/`` lists the ``.xlsx`` files under the folder, ``/view/<path>`` shows a
-workbook's default sheet; ``?sheet=`` and ``?ref=`` choose another sheet and a range, and
-``?zoom=`` a zoom; ``?print_area=1`` shows the print area. Each sheet is drawn by the HTML
-backend. Only regular ``.xlsx`` files inside the folder are read: every requested path is resolved,
-symbolic links included, and must stay inside it.
+Standard library only. ``/`` lists the ``.xlsx`` and ``.xlsb`` files under the folder,
+``/view/<path>`` shows a workbook's default sheet; ``?sheet=`` and ``?ref=`` choose another sheet
+and a range, and ``?zoom=`` a zoom; ``?print_area=1`` shows the print area. Each sheet is drawn by
+the HTML backend. Only regular files of those two kinds inside the folder are read: every requested
+path is resolved, symbolic links included, and must stay inside it.
 
 A page can be asked for by anyone who can connect, and through a web page in a browser on this
 machine, so what one request may cost is bounded (``ReadLimits.UNTRUSTED``, two reads at a
@@ -39,6 +39,8 @@ from sheetmosaic._recalc import RecalcOnLoad, RecalcOnLoadArg, recalc_mode
 from sheetmosaic.backends import _write_blocks
 from sheetmosaic.backends.html import CSS, HTMLBackend
 
+SUFFIXES = (".xlsx", ".xlsb")
+"""The files served, by their names' endings, in any letter case."""
 _READS_AT_ONCE = 2
 _SLOT_WAIT = 2.0  # seconds; a request that gets no slot in time is turned away, not queued
 _RETRY_AFTER = "5"
@@ -59,14 +61,14 @@ body { margin: 0; font: 13px -apple-system, "Segoe UI", sans-serif; background: 
 
 
 def workbooks(root: Path) -> list[Path]:
-    """The ``.xlsx`` files under ``root``, relative to it, sorted; hidden ones left out."""
+    """The workbooks (``SUFFIXES``) under ``root``, relative to it, sorted; hidden ones left out."""
     found: list[Path] = []
     for directory, folders, files in os.walk(root):
         folders[:] = sorted(f for f in folders if not f.startswith("."))
         found.extend(
             (Path(directory) / name).relative_to(root)
             for name in files
-            if name.lower().endswith(".xlsx") and not name.startswith((".", "~$"))
+            if name.lower().endswith(SUFFIXES) and not name.startswith((".", "~$"))
         )
     return sorted(found, key=lambda p: p.as_posix().lower())
 
@@ -74,8 +76,8 @@ def workbooks(root: Path) -> list[Path]:
 def resolve(root: Path, relative: str) -> Path | None:
     """The workbook a request names, or ``None``.
 
-    Only a regular ``.xlsx`` file inside ``root`` qualifies, after resolving ``..`` and symbolic
-    links; a part starting with a dot is refused.
+    Only a regular workbook file (``SUFFIXES``) inside ``root`` qualifies, after resolving ``..``
+    and symbolic links; a part starting with a dot is refused.
     """
     if not relative or "\0" in relative:
         return None
@@ -83,7 +85,7 @@ def resolve(root: Path, relative: str) -> Path | None:
     if Path(relative).is_absolute() or any(part.startswith(".") for part in parts):
         return None
     candidate = (root / relative).resolve()
-    if not candidate.is_relative_to(root) or candidate.suffix.lower() != ".xlsx":
+    if not candidate.is_relative_to(root) or candidate.suffix.lower() not in SUFFIXES:
         return None
     return candidate if candidate.is_file() else None
 
@@ -168,7 +170,7 @@ class _Handler(BaseHTTPRequestHandler):
         )
         title = html.escape(self.root.name or "/")
         body = f'<div class="sm-bar"><span class="sm-current">{title}</span></div>\n'
-        body += f'<div class="sm-list">{items or "No .xlsx files here."}</div>\n'
+        body += f'<div class="sm-list">{items or "No .xlsx or .xlsb files here."}</div>\n'
         return _page(f"sheetmosaic: {self.root.name}", body)
 
     def view(self, relative: str, query: dict[str, list[str]]) -> tuple[HTTPStatus, bytes]:

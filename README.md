@@ -102,7 +102,7 @@ sheetmosaic serve reports/                   # every workbook under reports/ as 
 column's position and width and each text's position in points, in `characters` mode the
 characters each column draws. The documentation's usage page has examples.
 
-Workbooks are read with [xlio](https://github.com/sheetmill/xlio), in one pass over each sheet's
+Workbooks, `.xlsx` and binary `.xlsb`, are read with [xlio](https://github.com/sheetmill/xlio), in one pass over each sheet's
 cells, with values as Excel reads them. A formula shows what Excel shows when it opens the file:
 the cached value, or where Excel recalculates (a file another program wrote, for one), the value
 [xlrecalc](https://github.com/sheetmill/xlrecalc) computes; `recalc_on_load="off"` keeps the
