@@ -947,12 +947,9 @@ and window text of the suites on Excel for Windows, and what the Mac's window dr
 charts on Windows (`windows/regional_charts_es`, `windows/regional_charts_mx`) and the pivot tables'
 cells on both (`regional_pivots_en`, `regional_pivots_es`, `regional_pivots_mx`,
 `windows/regional_pivots_en`, `windows/regional_pivots_es`, `windows/regional_pivots_mx`). An axis's
-own `h:mm AM/PM` is the region's form of number format 18 (`06:00 a. m.` in Mexico). Known deviations:
-- **On the Mac,** Mexico's system time and an axis's `h:mm AM/PM` write `p. m.`, with a space, where
-  its other times write `p.m.` (1 of 588 cells, and the chart `time_own_2`).
-- **On the Mac,** the narrow no-break space in Spain's `a. m.` is as wide as a digit in the widths
-  xlformat gives for drawings, and 2 points in Excel at 10 points: an axis of such times starts 3
-  points further right here (`time_own_2`).
+own `h:mm AM/PM` is the region's form of number format 18 (`06:00 a. m.` in Mexico). A known
+deviation: on the Mac an axis's `h:mm AM/PM` in Mexico writes `a. m.`, with a space, where a cell
+writes `a.m.` and so does an axis here (`time_own_2`).
 
 Rules that compare texts order them by the region's language, through xlrecalc: in Spanish `ñ` is a
 letter after `n`, and `ch` and `ll` are two letters (`regional_texts_en`, `regional_texts_es`,

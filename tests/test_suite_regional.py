@@ -41,13 +41,6 @@ MISREAD = {
 DATED = '{c}=DATEVALUE("1.2.2026") 46054'
 """Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
 
-KNOWN_FORMATS = {
-    ("mac", "mx"): {
-        ("[$-F400]h:mm:ss AM/PM 46082.765", "B67"): "Excel writes ``p. m.`` in the system's time, "
-        "with a space, and ``p.m.`` in any other",
-    },
-}
-"""Formats shown otherwise than Excel for Mac shows them in Spanish."""
 UNSTEADY = {"de", "es"}
 """Regions with a decimal comma: what the Mac's scripting reads of a rule is not steady there. Its
 window is (``regional_rules_*``)."""
@@ -58,16 +51,14 @@ LEGEND = (
 )
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
 SPANISH_AXES = {
-    ("mac", "es"): {"currency_stated", "months", "percent", "time_own_2"},
+    ("mac", "es"): {"currency_stated", "months", "percent"},
     ("mac", "mx"): {"months", "time_own_2"},
 }
 """Charts whose boxes, as the Mac's scripting gives them, are 2 to 8 points off in Spanish. All but
-``time_own_2`` are its reading, not what the window draws (``regional_axes_*``): it reads a stated
-code in the region's own notation, ``0.0%`` as ``60%`` for ``60,0%`` and the year of ``mmmm yyyy``
-as the letters ``yyyy``, since Spanish writes it ``a``."""
+Mexico's ``time_own_2`` are its reading, not what the window draws (``regional_axes_*``): it reads a
+stated code in the region's own notation, ``0.0%`` as ``60%`` for ``60,0%`` and the year of
+``mmmm yyyy`` as the letters ``yyyy``, since Spanish writes it ``a``."""
 AXES_OFF = {
-    ("es", "time_own_2"): "the narrow no-break space of ``a. m.`` is 2.0 points wide in Excel at "
-    "10 points, a fifth of an em, and as wide as a digit in xlformat's widths for drawings",
     ("mx", "time_own_2"): "an axis writes ``a. m.``, with a space, where a cell writes ``a.m.``",
 }
 """Charts whose plot starts elsewhere in the Mac's window, and why."""
@@ -164,7 +155,7 @@ def test_every_format_shows_the_text_excel_shows(files, platform, region, monkey
         for r in rows
         if r["kind"] == "format" and r["text"] != (drawn[r["cell"]].text or "")
     }
-    assert wrong.keys() == KNOWN_FORMATS.get((platform, region), {}).keys()
+    assert wrong == {}
 
 
 @pytest.mark.excel
