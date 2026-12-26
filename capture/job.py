@@ -53,6 +53,8 @@ Groups:
   and ``font.size``), into ``tests/captures/windows/merge_rows.tsv`` (the suite's columns).
 - ``line_budget``: ``text_style``'s group of that name alone, as ``text_style`` captures its
   groups, read into ``tests/captures/windows/line_budget.tsv`` (``text_style``'s columns).
+- ``line_spaces``: the suite of that name, a window at zoom 100, read into
+  ``tests/captures/windows/line_spaces.tsv`` (``text_style``'s columns).
 - ``fitted_rows``: ``row_height_fitted``'s groups ``styled`` and ``scripts`` and the suite
   ``wrap_rows``, a workbook each, opened, and every case row's height and column A's font read
   (as ``merge_rows``), into ``tests/captures/windows/row_height_fitted.tsv`` (those groups'
@@ -169,6 +171,7 @@ from capture import (
     fit_text,
     font_cut,
     group_nesting,
+    line_spaces,
     merge_rows,
     note_boxes,
     note_marks,
@@ -217,6 +220,7 @@ GROUPS = {
     "text_style": ("text_style",),
     "shrink_fonts": ("shrink_fonts",),
     "line_budget": ("line_budget",),
+    "line_spaces": ("line_spaces",),
     "fit_text": ("fit_text",),
     "row_labels": ("row_labels",),
     "stored_rows": ("stored_rows",),
@@ -349,6 +353,9 @@ PURPOSES = {
     "line_budget": "sheetmosaic capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
+    "line_spaces": "sheetmosaic capture group line_spaces: window pictures at zoom 100 of wrapped "
+    "words in rows of 62 points, for whether the space at a line's break counts in the lines "
+    "Excel draws (suite line_spaces)",
     "fit_text": "sheetmosaic capture group fit_text: a window picture at zoom 100 of a budget "
     "table in Aptos Narrow, notes in Times New Roman wrapped, and Calibri text with accents and "
     "Greek letters (suite fit_text, text_style's group fit)",
@@ -531,6 +538,21 @@ def _text_style_window(group: str, suite: str = "text_style") -> Window:
         text_style.COLUMNS,
         "D1",
         f"text_style_{group}",
+        ("font.name", "font.size", "font.underline", "align.horizontal", "align.vertical"),
+    )
+
+
+def _line_spaces_window() -> Window:
+    return Window(
+        "line_spaces",
+        line_spaces.fill,
+        tuple(text_style._cells(line_spaces.cases())),
+        line_spaces.MARKERS,
+        (100,),
+        line_spaces.records,
+        text_style.COLUMNS,
+        "D1",
+        "line_spaces",
         ("font.name", "font.size", "font.underline", "align.horizontal", "align.vertical"),
     )
 
@@ -1035,6 +1057,7 @@ WINDOWS_OF = {
         _text_style_window(group) for group in text_style.GROUPS if group != "line_budget"
     ),
     "line_budget": (_text_style_window("line_budget", "line_budget"),),
+    "line_spaces": (_line_spaces_window(),),
     "fit_text": (_text_style_window(fit_text.GROUP, "fit_text"),),
     "row_labels": (
         Window(

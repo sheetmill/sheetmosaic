@@ -408,9 +408,9 @@ of its baseline, with its rules; its `clip` stays upright (§4.17).
   columns' points (`xlformat.column_metrics_from_points`), and its runs clip to the merged
   interior.
 - **Wrapped, `justify` and `distributed` text** is broken at spaces by `text_width`, one run per
-  line: a word joins a line if the line fits with the space after the word (§4.7). `justify` spreads
-  every line but the last, `distributed` every line, each sharing the room among its gaps, a line
-  broken at a space counting its last one (§4.13). `fill` repeats whole copies of the text that fit
+  line: a word joins a line if the line up to the word fits (§4.7). `justify` spreads every line
+  but the last, `distributed` every line, each sharing the room among the gaps between its words
+  (§4.13). `fill` repeats whole copies of the text that fit
   between the insets (row 159).
 - **Text styles** (§4.13): a run's `scale` is its drawn size over `font.size` (superscript,
   subscript, shrink to fit), its `rules` its underlines and strikethrough, its `direction` `rtl`
@@ -829,14 +829,21 @@ which rows have a `<row>` element, whether the sheet has `<sheetFormatPr>`, and 
 `customHeight`, `zeroHeight`, `thickTop` and `thickBottom` attributes.
 
 In `characters` mode the break uses Python's `textwrap` (long words broken), by characters; `excel`
-mode breaks by `text_width` (§3.6). **A word joins a line only if the line fits with the space
-after the word**, when one follows: a line may take the column less the insets (48 pt in a
-default column, 115 in one of 20 characters), and the space that ends it counts (captured,
-`text_style` groups `wrap` and `lone`, Excel 16.115: "aaaa aaaaii", 48 pt with nothing after it,
-fits; "shrink and ", 49, breaks before "and"). Excel wraps narrower at zoom 200 (47 pt breaks
-there); the layout is zoom 100. An indent narrows the lines of wrapped left or right text by
-its width, at the one end (`text_style_more`: "aaaa iii", 31 pt, wraps at indent 3, 18 pt, and not
-at 2).
+mode breaks by `text_width` (§3.6). A line may take the column less the insets (48 pt in a default
+column, 115 in one of 20 characters; `text_style` group `wrap`: "aaaa aaaaii", 48 pt, fits), and
+**the space at a break takes no room**: a word joins a line if the line up to the word fits, and
+spaces at a text's end start no line (captured, `line_spaces` and `windows/line_spaces`: 80 of 80
+cells on each platform, wrapped, shrunk to fit, indented, justified and distributed, in rows high
+enough for every line). Excel wraps narrower at zoom 200 (47 pt breaks there); the layout is zoom
+100. An indent narrows the lines of wrapped left or right text by its width, at the one end
+(`text_style_more`: "aaaa iii", 31 pt, wraps at indent 3, 18 pt, and not at 2).
+
+**In a session that has opened right-to-left text Excel counts that space**, in the lines it draws
+and in the rows it fits, for every workbook it opens after: `text_style` and `windows/text_style`
+open such a group first (`align`), and their groups `shrink` and `lone` break and fit as if the
+space counted, where the same texts in a session of their own do not (`text_style_lone`;
+`windows/wrap_spaces`, column `w_again`). sheetmosaic shows a workbook as a session without any
+does. That the right-to-left text is what does it is unverified (no capture in this repository yet).
 
 Superscript, subscript and accounting underlines grow a fitted row, and shrunk text fits it at its
 unshrunk size (§4.13).
@@ -876,7 +883,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
-`diagonals` (§4.12), `text_style`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
+`diagonals` (§4.12), `text_style`, `text_style_lone`, `line_spaces`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de`, `regional_rules_de_opened`, `regional_rules_en`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
@@ -1368,23 +1375,21 @@ not fit start at the top (captured, `text_style_more` group `overflow`), where o
 text places its first lines as a block (§3.6). Characters mode spreads them in whole lines, and does what Excel does
 with one line.
 
-**Horizontal distributed** spreads the words between the insets, a single word centered
-(§3.6), and wraps. **A line broken at a space keeps that space as a last gap**, and the room
-left is shared by all the gaps, so a line of one word that is not its paragraph's last sits at
-the left inset, and a last line of one word, or a cell of one word, is centered (captured,
-`text_style` groups `lone` and align, Excel 16.115: "aa bb " ends 26 pt short of the right
-inset's 51, "text that " 5.5 pt short; `layout` row 162). Justify shares the room the same way
-and leaves its last line at the left. With an indent, distributed lines break between the
-indents at both ends (captured: 8 lines for indent 1; Excel fits that row to 144 pt, nine lines'
-height, by the wrap described below). **Indent moves both ends in** (captured: 12 pt for indent 2). `justifyLastLine`
-is read (`CellStyle.justify_last_line`) and changes nothing: distributed already spreads the last
-line (captured). A row Excel fits grows to the lines distributed text draws, with the wrap flag
-or without it: two lines of Calibri 11 take 32 pt (Excel 16.115, screen suite `text_style`).
-Justify and the vertical spreads wrap and fit the row the same way, with the wrap flag or
-without it (`text_style_more`: six lines take 96 pt). On Excel for Mac the alignment never changes
-the row: one to six lines, wrapped, justified and distributed with the wrap flag or without it,
-fit the rows wrapped text of as many lines fits, in Calibri 11, Calibri 16 and Arial 11 (captured,
-`wrap_rows`).
+**Horizontal distributed** spreads the words between the insets, a single word centered (§3.6), and
+wraps. The room left is shared by the gaps between a line's words, so that its last word ends at the
+right inset, and a line of one word is centered, wherever it stands (captured, `line_spaces`,
+`windows/line_spaces`, `text_style_lone` and `layout` row 162). Justify shares the room the same
+way, and leaves its last line and a line of one word at the left. With an indent, distributed lines
+break between the indents at both ends (captured: 8 lines for indent 1; Excel fits that row to 144
+pt, nine lines' height, by the wrap described below). **Indent moves both ends in** (captured: 12 pt
+for indent 2). `justifyLastLine` is read (`CellStyle.justify_last_line`) and changes nothing:
+distributed already spreads the last line (captured). A row Excel fits grows to the lines
+distributed text draws, with the wrap flag or without it: two lines of Calibri 11 take 32 pt (Excel
+16.115, screen suite `text_style`). Justify and the vertical spreads wrap and fit the row the same
+way, with the wrap flag or without it (`text_style_more`: six lines take 96 pt). On Excel for Mac
+the alignment never changes the row: one to six lines, wrapped, justified and distributed with the
+wrap flag or without it, fit the rows wrapped text of as many lines fits, in Calibri 11, Calibri 16
+and Arial 11 (captured, `wrap_rows`).
 
 **Row fitting wraps by autofit's measure, not by the drawn lines** (captured, `wrap_band` on the
 Mac and `windows/wrap_band`, Calibri 11 Normal, the same on both platforms in each one's unit:
@@ -1407,20 +1412,23 @@ cells the rule holds too (220 of 220 rows on each platform, the column laid out 
 sums a text holding one outside ASCII unrounded (`wrap_past_ascii`: 642 of 642 rows on each
 platform, in Carlito, Times New Roman, Calibri and Arial).
 
-**The space at a break takes no room in this wrap**, though it does in the drawn lines (above): a
+**The space at a break takes no room in this wrap** either: a
 word joins a line when the line up to the word fits (`wrap_spaces` and `windows/wrap_spaces`: 413 of
 413 rows on each platform as sheetmosaic's, wrapped, shrunk to fit, indented, justified and
-distributed, in stated and in default columns). Two rows of `windows/text_style` are a line higher,
-a known deviation: `shrink` 4 at 75 pt and `lone` 4 at 150. The same texts in a workbook of their
-own, opened by the same build of Excel, fit 60 and 135 (`windows/wrap_spaces`, column `w_again`), as
-sheetmosaic has them.
+distributed, in stated and in default columns). Two rows of `windows/text_style` are a line higher
+and one of its texts is drawn on a line more, a known deviation, for its session opened right-to-left
+text first (above): `shrink` 4 at 75 pt and `lone` 4 at 150, where the same texts in a session
+without any fit 60 and 135 (`windows/wrap_spaces`, column `w_again`), as sheetmosaic has them.
 
 **Where `wrap_lines` has no answer** (on Windows a font over 72 points, and Courier and MS Sans
 Serif between the sizes xlformat holds over 24), the row holds the lines drawn, reported by a
 `font.no_metrics` notice naming the function `wrap_lines` and the size (§6.2). Letters xlformat has
-no advance for (Cyrillic, Greek) are estimated. An italic cell and a rich-text cell, which fits the
-lines it draws, are unverified. xlformat's Mac autofit departs from
-Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
+no advance for (Cyrillic, Greek) are estimated. A line in an italic, or in another face with an
+overhang, counts it once (xlformat's captures `wrap_held`, both platforms: [its
+CAPTURING.md](https://github.com/sheetmill/xlformat/blob/95237b05b2634adfbbe0e3c930ea3ed5bc0b1121/CAPTURING.md)
+section 2 item 110). A rich-text cell, which fits the lines it draws, is unverified. xlformat's Mac
+autofit departs from Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of
+their own).
 
 **Indent** is three spaces of the Normal font a level (§4.6), 6 pt under Calibri 11, on the side
 the alignment resolves to, `general` included: under Calibri 11 right-aligned text and numbers end

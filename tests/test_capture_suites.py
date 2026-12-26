@@ -177,9 +177,8 @@ def test_every_text_case_is_measured_on_a_blank_capture():
             assert set(text_style.COLUMNS) >= set(measured)
 
 
-def _text_style_cases(group):
+def _text_style_cases(group, path=text_style.OUTPUT):
     """The captured rows of a text_style group at zoom 100, by cell."""
-    path = text_style.OUTPUT
     lines = [line.split("\t") for line in path.read_text(encoding="utf-8").splitlines()]
     rows = [line for line in lines if line[0] and not line[0].startswith("#")]
     header, body = rows[0], rows[1:]
@@ -216,8 +215,10 @@ def test_wrapped_lines_break_where_excel_breaks_them(tmp_path):
 
 def test_distributed_lines_sit_where_excel_draws_them(tmp_path):
     # Captured (text_style group lone, zoom 100): each line's ink against sheetmosaic's advance
-    # box, within the glyphs' side bearings; a 15 pt row shows its first line only.
-    captured = _text_style_cases("lone")
+    # box, within the glyphs' side bearings; a 15 pt row shows its first line only. The group is
+    # read from a session of its own: after right-to-left text Excel counts the space at a break
+    # (ARCHITECTURE.md §4.7), as text_style.tsv has it.
+    captured = _text_style_cases("lone", text_style.OUTPUT.with_name("text_style_lone.tsv"))
     ours = _drawn_lines(tmp_path, "lone")
     assert len(captured) == 12
     for cell, row in captured.items():

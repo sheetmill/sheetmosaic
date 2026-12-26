@@ -76,16 +76,14 @@ def test_a_shape_with_text_is_drawn_and_its_lines_placed(tmp_path):
 
 
 def test_wrapped_lines_break_where_the_words_end_not_their_spaces():
-    """One routine for cells and shapes: in a cell a word joins a line only with the space after
-    it, in a shape without (every character 1 point wide here)."""
+    """One routine for cells and shapes: the space at a break takes no room (every character 1
+    point wide here)."""
 
     def width(a, b):
         return float(b - a)
 
-    # "AAAA AAAA A" in 9.5 points: a cell's first line needs "AAAA AAAA " (10), a shape's
-    # "AAAA AAAA" (9)
-    assert wrap("AAAA AAAA A", 9.5, width) == [(0, 4), (5, 11)]
-    assert wrap("AAAA AAAA A", 9.5, width, space_at_break=False) == [(0, 9), (10, 11)]
+    # "AAAA AAAA A" in 9.5 points: "AAAA AAAA" is 9, and 10 with the space after it
+    assert wrap("AAAA AAAA A", 9.5, width) == [(0, 9), (10, 11)]
 
 
 @pytest.mark.parametrize(

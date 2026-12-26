@@ -890,8 +890,6 @@ class _Points:
                 pieces = [(a, b, copies, x0 + left_inset, "left")]
             elif align == "distributed" or (align == "justify" and k < n - 1 and len(words) > 1):
                 distributed = align == "distributed"
-                # A line broken at a space keeps it as a last gap (captured, text_style lone).
-                trailing = b < len(text.text) and text.text[b] == " "
                 pieces = self.spread(
                     words,
                     text,
@@ -899,7 +897,6 @@ class _Points:
                     x1 - right_inset,
                     distributed,
                     indent if distributed else 0.0,
-                    trailing,
                 )
             elif align == "right" and not shown.overflow:
                 pieces = [(a, b, 1, x1 - right_inset - indent - width, "right")]
@@ -1237,19 +1234,17 @@ class _Points:
         x1: float,
         distributed: bool,
         indent: float = 0.0,
-        trailing: bool = False,
     ) -> list[tuple[int, int, int, float, str]]:
         """Words spread between ``x0`` and ``x1`` (the cell less its insets), less ``indent``.
 
         Each word is its start and end in ``text``; each piece returned is a word's start, end,
-        copies, x and anchor. The room left is shared by the gaps between words and, when
-        ``trailing`` (the line was broken at a space), one more after the last word, as Excel
-        shares it (captured, ``text_style`` group ``lone``). A line without a gap, a single word
-        ending its paragraph, is centered when ``distributed`` and left-aligned otherwise.
+        copies, x and anchor. The room left is shared by the gaps between words; the space a line
+        was broken at is none (captured, ``line_spaces``). A line of a single word is centered
+        when ``distributed`` and left-aligned otherwise.
         """
         lo, hi = x0 + indent, x1 - indent
         widths = [text.width(a, b) for a, b in words]
-        gaps = len(words) - 1 + trailing
+        gaps = len(words) - 1
         if not gaps:
             (a, b), width = words[0], widths[0]
             if distributed:

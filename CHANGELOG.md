@@ -43,7 +43,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
   opening where a line ends just short of its column: it was a line too high when the space after
-  the line's last word did not fit, which Excel does not count.
+  the line's last word did not fit, which Excel does not count, or when a line in an italic (or in
+  another face whose letters lean past their widths) fitted with that overhang counted once, as Excel
+  counts it, but not with it counted twice.
+- Wrapped text breaks into lines where Excel breaks it when a line ends just short of its column: the
+  space after a line's last word takes no room, and a text's closing spaces start no line. A word went
+  to the next line for want of room for that space. Justified and distributed lines end at the right
+  inset, where they left a gap for that space, and a line of one word in distributed text is centered.
+- A text holding a narrow no-break space (U+202F) is as wide as in Excel, which draws it about as wide as
+  a space: it was counted as wide as a digit.
 - On Windows a text over 24 points is as wide as in Excel at the sizes of Excel's font size list (26,
   28, 36, 48 and 72), where it was a pixel or more off in most faces.
 - HTML says where such a row, or a width, is not Excel's own on Windows: a font over 72 points (and
@@ -79,7 +87,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   compare in Excel's order beyond ASCII too, a dash before the letters and `łódź` before `z`, where
   both came after every letter.
 - A sheet with form controls and a cell in one of its last rows is read. It was refused (`row 1048577 is
-  off the sheet`).
+  off the sheet`). And the first empty rows below a sheet with form controls have the height of any other
+  empty row: two for each control were taken for rows the file holds.
 - In a workbook of the 1904 date system, a rule for duplicate or unique values reads a text such as
   `2/1/2026` as that system's date, as Excel's other rules do: it matched a date 1,462 days off.
 - A slicer's dates are in the platform's short date on Excel for Mac too: `3/2/25`, not `3/2/2025`.

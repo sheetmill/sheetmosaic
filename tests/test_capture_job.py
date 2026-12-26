@@ -622,6 +622,12 @@ def test_the_wrap_spaces_job_is_the_one_captured(tmp_path):
     assert json.loads((again / "job.json").read_text(encoding="utf-8")) == kept
 
 
+def test_the_line_spaces_job_is_the_one_captured(tmp_path):
+    kept = json.loads((job.WINDOWS / "line_spaces.job.json").read_text(encoding="utf-8"))
+    again = job.write("line_spaces", kept["job_id"], tmp_path)
+    assert json.loads((again / "job.json").read_text(encoding="utf-8")) == kept
+
+
 def test_the_stored_rows_job_reads_one_record_a_row(tmp_path):
     from capture import stored_rows
 

@@ -285,6 +285,8 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `regional_axes_mx` | 8 | the same as `regional_axes_en`, in Mexico's region |
 | `regional_objects` | 32 | the texts of a timeline and two slicers in the four regions on both platforms, read by eye from window pictures |
 | `text_style` | 234 | route C, the screen: vertical and horizontal alignment, distributed included, indent, reading order; shrink to fit; underlines, strike, super- and subscript; the width a wrapped line may take; lone distributed words |
+| `text_style_lone` | 12 | the group `lone` of `text_style` again, its workbook the only one the session opened: without right-to-left text opened before it, the space at a break takes no room and is no gap (`ARCHITECTURE.md` §4.7) |
+| `line_spaces` | 80 | route C, the screen, zoom 100: the lines Excel draws of three words, the first two a few units narrower than the column, and of two words with a space after them, wrapped, shrunk to fit, indented, justified and distributed, in rows of 62 points (`capture/line_spaces.py`): the lines and the ink box |
 | `tables` | 2,726 | route C, the screen: table styles, all 60 presets and the rules around them: each table cell's display format, read exactly, and the device pixels across each of its edges, at zoom 100; Excel's refusal of a merge inside a table |
 | `theme_colors_more` | 76 | read from Excel: stored 16-bit tints on themes 0 to 9 against their round values, and tints of a third on black and on theme 3, as fill and font color |
 | `auto_colors` | 37 | route C, the screen: automatic, system and missing colors (indexed 64, 65 and 81, `auto`, no element, an element without attributes) in solid and `lightGrid` fills, fonts and medium borders: interior colors and shares, gridlines, ink, edge runs and Excel's display format, at zoom 100; Excel's refusal of a border in indexed 81 |
@@ -408,6 +410,7 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/charts_de` | 7,257 | the suite `charts_de` by the job of the same name |
 | `windows/chart_ink` | 1,174 | the text in Excel for Windows' windows of the job `charts` (`capture/build/charts/windows/`, not committed), measured by `capture/chart_ink.py`: each line's ink box in points from the chart frame, its bottom at half coverage and its last character's bottom |
 | `windows/line_budget` | 136 | `text_style`'s group `line_budget` alone, captured at zoom 100 by the job of the same name: two words the cell less 6, 5 and 4 px; an "i"'s dots on Windows are a line band of their own (1 or 2 px), left out when lines are counted |
+| `windows/line_spaces` | 80 | as the Mac's `line_spaces`, by the job of the same name |
 | `windows/merge_width` | 150 | as the Mac's `merge_width`: numbers alone and merged across two to four columns, one hidden, at six widths |
 | `windows/error_width` | 56 | as the Mac's `error_width`: the seven error values at eight widths |
 | `windows/borders_fills` | | the job of the group `borders_fills`: the windows of `borders` and `fills`, each opened, its cells' geometry and displayed fill read, and Excel's window captured at zoom 100 and 200 (`capture_window`) |
