@@ -29,6 +29,7 @@ from sheetmosaic._colors import SYSTEM_BACKGROUND, grid_color, resolve, workbook
 from sheetmosaic._dates import iso_serial
 from sheetmosaic._detect import (
     book_notices,
+    file_kind,
     report_cells,
     report_style,
     sheet_notices,
@@ -506,6 +507,7 @@ class Book:
                     self._limits.max_vml_bytes,
                     objects=shown,
                     theme=self._shapes_theme,
+                    file=file_kind(self._book),
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
@@ -560,11 +562,15 @@ class Book:
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
-                unread = unread_formulas(source)
-                if unread and self._recalc.answer() != "none":  # Excel computes them
-                    notes.add("value.not_computed", "approximated", "not_implemented",
-                              count=unread,
-                              detail="a formula of a binary workbook not read")  # fmt: skip
+                placed, more = unread_formulas(source, ref) if ref else ([], 0)
+                if (placed or more) and self._recalc.answer() != "none":  # Excel computes them
+                    why = f"a formula of {file_kind(self._book)} not read"
+                    for area in placed:
+                        notes.add("value.not_computed", "approximated", "not_implemented",
+                                  cells=area, detail=why)  # fmt: skip
+                    if more:
+                        notes.add("value.not_computed", "approximated", "not_implemented",
+                                  count=more, detail=why)  # fmt: skip
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
         except PackageError:
             raise

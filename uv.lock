@@ -10,7 +10,10 @@ resolution-markers = [
 ]
 
 [manifest]
-overrides = [{ name = "xlformat", editable = "../xlformat" }]
+overrides = [
+    { name = "xlformat", editable = "../xlformat" },
+    { name = "xlio", editable = "../xlio" },
+]
 
 [[package]]
 name = "accessible-pygments"
@@ -1690,7 +1693,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "xlformat", directory = "../xlformat" },
-    { name = "xlio", specifier = "==0.12.*" },
+    { name = "xlio", directory = "../xlio" },
 ]
 
 [package.metadata.requires-dev]

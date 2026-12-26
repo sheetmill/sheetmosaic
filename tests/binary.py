@@ -15,15 +15,17 @@ from pathlib import Path
 
 ARCHIVE = Path(__file__).resolve().parent / "files" / "binary_twins.tar.xz"
 """Workbooks Excel for Mac saved in both formats, ``name.xlsx`` beside ``name.xlsb``."""
+WINDOWS_ARCHIVE = ARCHIVE.with_name("windows_twins.tar.xz")
+"""The same workbooks as Excel for Windows saved them."""
 
 NAME = 39
 """A defined name (``BrtName``)."""
 BEGIN_CELLS, END_CELLS, END_SHEET = 145, 146, 130
 
 
-def twins(folder: Path) -> list[tuple[Path, Path]]:
+def twins(folder: Path, source: Path = ARCHIVE) -> list[tuple[Path, Path]]:
     """The archive's workbooks in ``folder``: each ``.xlsx`` with its ``.xlsb``."""
-    with tarfile.open(ARCHIVE) as archive:
+    with tarfile.open(source) as archive:
         archive.extractall(folder, filter="data")
     return [(p, p.with_suffix(".xlsb")) for p in sorted(folder.glob("*.xlsx"))]
 

@@ -219,6 +219,8 @@ class SheetContext:
     objects: bool
     """Whether the sheet shows its objects: Excel for Mac shows none under ``showObjects="none"``,
     Excel for Windows shows them under every ``showObjects`` (captured, ``drawing_layers``)."""
+    file: str = "the workbook"
+    """What a notice calls the file (``file_kind``)."""
 
 
 Rule = Callable[[SheetContext, ET.Element], None]
@@ -303,12 +305,14 @@ def sheet_notices(
     max_vml_bytes: int,
     objects: bool = True,
     theme: ShapeTheme = NO_THEME,
+    file: str = "the workbook",
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
     What xlio models is read from its models, the rest from ``Sheet.unparsed``; the rules run
     in the schema's order of the elements. ``ref`` is the range the caller asked for, ``None``
-    when the caller gave none. Notes are counted by the census (``_pass_notes.presence``).
+    when the caller gave none, ``file`` what a notice calls the file. Notes are counted by the
+    census (``_pass_notes.presence``).
     """
     if info.kinds.get(name) == "macrosheet":
         _report(collector, "sheet.macrosheet")
@@ -318,6 +322,7 @@ def sheet_notices(
         parts,
         {rid: (kind, target, external) for rid, kind, target, external in _related(parts, part)},
         objects,
+        file,
     )
     steps: list[tuple[int, Callable[[], None]]] = []
 
@@ -421,18 +426,36 @@ def _embedded(context: SheetContext, child: ET.Element) -> None:
         _report(context.collector, "drawing.ole", count=count)
 
 
-def unread_formulas(sheet: xlio.Sheet) -> int:
-    """How many of a binary sheet's formulas xlio could not read: their cells hold values alone."""
-    return sum(
-        _count(item.element)
-        for item in sheet.unparsed
-        if item.path == "worksheet/sheetData/row/c/f" and _local(item.element)[1] == _NOT_READ
-    )
+def unread_formulas(sheet: xlio.Sheet, ref: CellRange) -> tuple[list[CellRange], int]:
+    """The cells of ``ref`` whose formulas xlio could not read, so that they hold values alone.
+
+    With them, how many more there are that xlio counts without their places.
+    """
+    cells: list[CellRange] = []
+    more = 0
+    for item in sheet.unparsed:
+        if item.path != "worksheet/sheetData/row/c/f" or _local(item.element)[1] != _NOT_READ:
+            continue
+        listed = [CellRange.parse(r) for r in item.element.get("sqref", "").split()]
+        more += max(0, _count(item.element) - sum(r.rows * r.columns for r in listed))
+        cells += filter(None, (_common(r, ref) for r in listed))
+    return cells, more
+
+
+def _common(a: CellRange, b: CellRange) -> CellRange | None:
+    low = max(a.min_row, b.min_row), max(a.min_col, b.min_col)
+    high = min(a.max_row, b.max_row), min(a.max_col, b.max_col)
+    return CellRange(*low, *high) if low[0] <= high[0] and low[1] <= high[1] else None
 
 
 def _count(element: ET.Element) -> int:
     text = element.get("count", "1")
     return int(text) if text.isascii() and text.isdigit() else 1
+
+
+def file_kind(book: xlio.Workbook) -> str:
+    """What a notice calls the file: a kind xlio reads and this does not know has no name here."""
+    return "a binary workbook" if book.format == "xlsb" else "the workbook"
 
 
 def _not_read(context: SheetContext, child: ET.Element) -> None:
@@ -445,11 +468,19 @@ def _not_read(context: SheetContext, child: ET.Element) -> None:
         if context.objects:
             _report(context.collector, "drawing.ole", count=count)
     elif local == "extLst":
-        _report(context.collector, "sheet.unknown_extension", count=count,
-                detail="in a binary workbook")  # fmt: skip
+        uri, record = child.get("uri"), child.get("record")
+        if uri is not None:  # as the extension of an xlsx file: silent where that is
+            if _URIS_ANY_CASE.get(uri.upper(), "unknown") is not None:
+                _report(context.collector, "sheet.unknown_extension", count=count, detail=uri,
+                        context={"uri": uri})  # fmt: skip
+        else:
+            first = f"its first record of type {record}, " if record else ""
+            _report(context.collector, "sheet.unknown_extension", count=count,
+                    detail=f"{first}in {context.file}",
+                    context={"record": record} if record else None)  # fmt: skip
     elif local == "record":
         _report(context.collector, "sheet.unknown_element", count=count,
-                detail="records of a binary workbook")  # fmt: skip
+                detail=f"records of {context.file}")  # fmt: skip
 
 
 @rule("extLst")

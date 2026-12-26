@@ -1,7 +1,8 @@
 """Binary workbooks (``.xlsb``): shown as the same workbook saved as ``.xlsx`` is.
 
-``tests/files/binary_twins.tar.xz`` holds workbooks Excel for Mac saved in both formats, from the
-tests of xlio, which reads the format. What Excel itself leaves out of the binary file is listed
+``tests/files/binary_twins.tar.xz`` holds workbooks Excel for Mac saved in both formats, and
+``windows_twins.tar.xz`` the same as Excel for Windows saved them, from the tests of xlio, which
+reads the format. What Excel itself leaves out of the binary file is listed
 here; what a binary file holds that xlio does not read is written by hand, record by record.
 """
 
@@ -11,6 +12,7 @@ import struct
 import zipfile
 
 import pytest
+import xlio
 
 import sheetmosaic
 from sheetmosaic import LimitError, PackageError, ReadLimits, _cf_period
@@ -54,19 +56,21 @@ def _outputs(path, platform):
 
 
 @pytest.mark.parametrize("platform", ["windows", "mac"])
-def test_a_binary_workbook_shows_as_its_xlsx_twin(twins, platform, monkeypatch):
+@pytest.mark.parametrize("archive", [binary.ARCHIVE, binary.WINDOWS_ARCHIVE], ids=lambda a: a.stem)
+def test_a_binary_workbook_shows_as_its_xlsx_twin(tmp_path, archive, platform, monkeypatch):
     pytest.importorskip("rich")
     now = _cf_period.now()
     monkeypatch.setattr(_cf_period, "now", lambda: now)
     found = set()
     compared = 0
-    for xlsx, xlsb in twins:
+    pairs = binary.twins(tmp_path, archive)
+    for xlsx, xlsb in pairs:
         a, b = _outputs(xlsx, platform), _outputs(xlsb, platform)
         assert a.keys() == b.keys()
         compared += len(a)
         found |= {(xlsx.stem, output) for (_, output) in a if a[_, output] != b[_, output]}
     assert {(platform, *f) for f in found} == {k for k in KNOWN if k[0] == platform}
-    assert len(twins) == 18
+    assert len(pairs) == 18
     assert compared > 700
 
 
@@ -103,6 +107,48 @@ def test_what_is_not_read_is_reported_where_an_xlsx_files_is(twins, tmp_path, re
     assert found == (plain if code is None else {**plain, code: 1})
 
 
+def _notices(path, code, ref=None, **options):
+    with sheetmosaic.open(path, **options) as book:
+        return [n for n in book.sheet(book.sheet_names[0], ref=ref).notices if n.code == code]
+
+
+def test_objects_are_counted_one_by_one(twins, tmp_path):
+    one = binary.record(639, b"\0" * 8)
+    added = binary.record(638) + one * 3 + binary.record(640)
+    (notice,) = _notices(_with_records(twins, tmp_path, added), "drawing.ole")
+    assert notice.count == 3
+
+
+def test_an_extension_is_named_by_its_uri_else_by_its_first_record(twins, tmp_path, monkeypatch):
+    def extension(kind):
+        return binary.record(35, b"\0" * 4) + binary.record(kind) + binary.record(36)
+
+    code = "sheet.unknown_extension"
+    # web extensions: silent in an .xlsx, whose URI for them xlio gives
+    assert not _notices(_with_records(twins, tmp_path, extension(2068)), code)
+    # one whose URI is of none the reader knows is named by it, as in an .xlsx
+    (notice,) = _notices(_with_records(twins, tmp_path, extension(2091)), code)
+    assert notice.context == {"uri": "{140A7094-0E35-4892-8432-C4D2E57EDEB5}"}
+    path = _with_records(twins, tmp_path, extension(9000) * 2 + extension(9001))
+    first, second = _notices(path, code)
+    assert (first.count, first.context, second.context) == (
+        2,
+        {"record": "9000"},
+        {"record": "9001"},
+    )
+    assert first.message.endswith("its first record of type 9000, in a binary workbook")
+    # a kind of file xlio comes to read and this does not know: said without a name for it
+    real = xlio.Workbook.__init__
+
+    def another_kind(self, *arguments, **options):
+        real(self, *arguments, **options)
+        self.format = "another"
+
+    monkeypatch.setattr(xlio.Workbook, "__init__", another_kind)
+    first, _ = _notices(path, code)
+    assert first.message.endswith("its first record of type 9000, in the workbook")
+
+
 def test_a_formula_not_read_is_reported_only_where_excel_would_compute_it(twins, tmp_path):
     source, part = _twin(twins, "cells"), "xl/worksheets/sheet1.bin"
     unread = binary.row(0) + binary.formula_cell(0, b"\x1c\x99", 7.0)  # an error of no kind
@@ -118,8 +164,12 @@ def test_a_formula_not_read_is_reported_only_where_excel_would_compute_it(twins,
         with sheetmosaic.open(path, recalc_on_load=mode) as book:
             sheet = book.sheet(book.sheet_names[0])
         assert sheet.cell(1, 1).value == 7
-        found = {n.code: n.count for n in sheet.notices}
-        assert found.get("value.not_computed") == count
+        found = {n.code: n for n in sheet.notices}
+        assert ("value.not_computed" in found) == (count is not None)
+        if count:
+            notice = found["value.not_computed"]
+            assert (notice.count, [str(r) for r in notice.cells]) == (count, ["A1"])
+    assert not _notices(path, "value.not_computed", ref="B2:C3", recalc_on_load="full")
 
 
 def _long_formulas(twins, target, cells):

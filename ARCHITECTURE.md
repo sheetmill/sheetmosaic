@@ -3216,16 +3216,18 @@ looking at the content first and the name second.
 **Binary workbooks (`.xlsb`).** xlio reads one as the `.xlsx` of the same workbook, each binary part
 converted as it is read, and sheetmosaic asks it for everything: the sheets and their kinds, and
 `showObjects`, come from its workbook for both formats, and no part of the package is parsed here but
-the drawings, which are XML in both. `tests/test_binary.py` shows 18 workbooks Excel for Mac saved
-in both formats alike in every output, notices included. One output differs: Excel leaves a form
+the drawings, which are XML in both. `tests/test_binary.py` shows 18 workbooks that Excel for Mac,
+and again Excel for Windows, saved in both formats alike in every output, notices included. One output differs: Excel leaves a form
 control's properties out of the binary file, so a drop-down and a list box take the arrow of a
 control kept in VML alone (§4.25; that Excel draws it so in a binary workbook is unverified, no
 capture in this repository yet). A note's identifier, which Excel leaves out too, draws nothing.
 What xlio lists as not read (`Sheet.unparsed`, elements of its own that give a path and a count) is
-reported where the same element of an `.xlsx` is: embedded objects, an extension of a later version,
-a record of no known kind, and formulas it could not read where recalculation on opening would
-compute them. Scenarios, custom views, smart tags and the like stay silent, as there. Known
-deviation: several embedded objects count as one, since xlio counts their list.
+reported where the same element of an `.xlsx` is: embedded objects, each counted; an extension of a
+later version, by the URI an `.xlsx` has it under where xlio knows that, so that one silent there is
+silent here, else by the type of its first record; a record of no known kind; and formulas it could
+not read, with their cells, where recalculation on opening would compute them. Scenarios, custom
+views, smart tags and the like stay silent, as there. A notice says "binary workbook" where
+`Workbook.format` is `xlsb`, and "workbook" for any other kind that xlio comes to read.
 
 A binary part grows as it is converted: a formula of 250 names of 200 characters is 1.5 KB stored
 and 50 KB as text. xlio counts what a part becomes against `max_part_bytes` and, with the part as

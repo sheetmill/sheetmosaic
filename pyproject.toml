@@ -85,8 +85,8 @@ xlio = { path = "../xlio", editable = true }
 xlrecalc = { path = "../xlrecalc", editable = true }
 
 [tool.uv]
-# xlrecalc's own source for xlformat is not editable: the one above holds for both.
-override-dependencies = ["xlformat"]
+# xlrecalc's own sources for these are not editable: the ones above hold for both.
+override-dependencies = ["xlformat", "xlio"]
 
 [tool.hatch.version]
 path = "src/sheetmosaic/__init__.py"
