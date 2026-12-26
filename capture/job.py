@@ -57,6 +57,9 @@ Groups:
   groups, read into ``tests/captures/windows/line_budget.tsv`` (``text_style``'s columns).
 - ``line_spaces``: the suite of that name, a window at zoom 100, read into
   ``tests/captures/windows/line_spaces.tsv`` (``text_style``'s columns).
+- ``line_spaces_<session>``: the same texts in each of ``line_spaces.SESSIONS``, a job each, since
+  the runner starts Excel for every job: after a first workbook, or in one that itself holds
+  right-to-left text, into ``tests/captures/windows/line_spaces_<session>.tsv``.
 - ``fitted_rows``: ``row_height_fitted``'s groups ``styled`` and ``scripts`` and the suite
   ``wrap_rows``, a workbook each, opened, and every case row's height and column A's font read
   (as ``merge_rows``), into ``tests/captures/windows/row_height_fitted.tsv`` (those groups'
@@ -223,6 +226,7 @@ GROUPS = {
     "shrink_fonts": ("shrink_fonts",),
     "line_budget": ("line_budget",),
     "line_spaces": ("line_spaces",),
+    **{line_spaces.suite_name(s): (line_spaces.suite_name(s),) for s in line_spaces.SESSIONS},
     "fit_text": ("fit_text",),
     "row_labels": ("row_labels",),
     "stored_rows": ("stored_rows",),
@@ -358,6 +362,13 @@ PURPOSES = {
     "line_spaces": "sheetmosaic capture group line_spaces: window pictures at zoom 100 of wrapped "
     "words in rows of 62 points, for whether the space at a line's break counts in the lines "
     "Excel draws (suite line_spaces)",
+    **{
+        line_spaces.suite_name(s): f"sheetmosaic capture group line_spaces_{s}: the texts of group "
+        "line_spaces in a session of Excel that opened another workbook first, or in a workbook "
+        "that itself holds right-to-left text, for whether either changes the lines Excel draws "
+        f"(suite line_spaces_{s})"
+        for s in line_spaces.SESSIONS
+    },
     "fit_text": "sheetmosaic capture group fit_text: a window picture at zoom 100 of a budget "
     "table in Aptos Narrow, notes in Times New Roman wrapped, and Calibri text with accents and "
     "Greek letters (suite fit_text, text_style's group fit)",
@@ -544,19 +555,40 @@ def _text_style_window(group: str, suite: str = "text_style") -> Window:
     )
 
 
-def _line_spaces_window() -> Window:
+def _line_spaces_window(session: str | None = None) -> Window:
+    name = line_spaces.suite_name(session)
     return Window(
-        "line_spaces",
-        line_spaces.fill,
+        name,
+        (lambda ws: line_spaces.fill_session(ws, session)) if session else line_spaces.fill,
         tuple(text_style._cells(line_spaces.cases())),
         line_spaces.MARKERS,
         (100,),
         line_spaces.records,
         text_style.COLUMNS,
         "D1",
-        "line_spaces",
+        name,
         ("font.name", "font.size", "font.underline", "align.horizontal", "align.vertical"),
     )
+
+
+def _line_spaces_session(session: str) -> tuple[Window, ...]:
+    """A session's workbooks in the order it opens them; the first of two gives no record."""
+    texts = _line_spaces_window(session)
+    word = line_spaces.first_word(session)
+    if word is None:
+        return (texts,)
+    first = Window(
+        texts.suite,
+        lambda ws: line_spaces.put_word(ws, word),
+        (line_spaces.WORD_CELL,),
+        texts.markers,
+        texts.zooms,
+        lambda cap: [],
+        texts.columns,
+        texts.control,
+        f"{texts.stem}_first",
+    )
+    return (first, texts)
 
 
 def _font_cut_window(group: str, suite: str = "font_cut") -> Window:
@@ -1060,6 +1092,7 @@ WINDOWS_OF = {
     ),
     "line_budget": (_text_style_window("line_budget", "line_budget"),),
     "line_spaces": (_line_spaces_window(),),
+    **{line_spaces.suite_name(s): _line_spaces_session(s) for s in line_spaces.SESSIONS},
     "fit_text": (_text_style_window(fit_text.GROUP, "fit_text"),),
     "row_labels": (
         Window(

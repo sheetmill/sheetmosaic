@@ -838,12 +838,27 @@ enough for every line). Excel wraps narrower at zoom 200 (47 pt breaks there); t
 100. An indent narrows the lines of wrapped left or right text by its width, at the one end
 (`text_style_more`: "aaaa iii", 31 pt, wraps at indent 3, 18 pt, and not at 2).
 
-**In a session that has opened right-to-left text Excel counts that space**, in the lines it draws
-and in the rows it fits, for every workbook it opens after: `text_style` and `windows/text_style`
-open such a group first (`align`), and their groups `shrink` and `lone` break and fit as if the
-space counted, where the same texts in a session of their own do not (`text_style_lone`;
-`windows/wrap_spaces`, column `w_again`). sheetmosaic shows a workbook as a session without any
-does. That the right-to-left text is what does it is unverified (no capture in this repository yet).
+**Once Excel has drawn right-to-left text it counts that space**, until it is closed, in every
+workbook: a word joins a line only if the line fits with the space after the word, and justified and
+distributed lines leave that space as a last gap (captured, `line_spaces_after_hebrew` and
+`windows/line_spaces_after_hebrew`: the texts of `line_spaces` opened after a workbook with one Hebrew
+word, 10 of 80 cells on more lines on the Mac and 15 on Windows; after a workbook with a Latin word,
+`line_spaces_after_plain`, every cell as in `line_spaces`). On Windows a Latin word in a cell read
+right to left (`CellStyle.reading_order` 2) is enough; on the Mac it changes nothing
+(`line_spaces_after_order` and `windows/line_spaces_after_order`). `text_style` and
+`windows/text_style` open such a group first (`align`), so their groups `shrink` and `lone` break and
+fit with the space counted, where the same texts in a session of their own do not (`text_style_lone`;
+`windows/wrap_spaces`, column `w_again`).
+
+**Known deviation: a sheet that itself holds right-to-left text.** Opened first in a fresh Excel, its
+wrapped texts are drawn with the space counted, by the same rule (captured,
+`line_spaces_holds_hebrew` and `windows/line_spaces_holds_hebrew`, a Hebrew word in a cell below the
+texts: 10 and 15 of 80 cells; `windows/line_spaces_holds_order`, a cell read right to left, 15, and
+none in `line_spaces_holds_order` on the Mac). On a second sheet that is not shown the word changes
+nothing (`line_spaces_holds_hebrew_elsewhere`, both platforms). sheetmosaic draws every sheet as a
+session without right-to-left text does. Unverified (no capture in this repository yet): whether such
+a sheet's own fitted rows count the space, and what a word scrolled out of view, or in a shape or a
+chart, does.
 
 Superscript, subscript and accounting underlines grow a fitted row, and shrunk text fits it at its
 unshrunk size (§4.13).
@@ -883,7 +898,7 @@ and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display form
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
 (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
-`diagonals` (§4.12), `text_style`, `text_style_lone`, `line_spaces`, `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
+`diagonals` (§4.12), `text_style`, `text_style_lone`, `line_spaces` and its sessions (`line_spaces_after_plain`, `line_spaces_after_hebrew`, `line_spaces_after_order`, `line_spaces_holds_hebrew`, `line_spaces_holds_order`, `line_spaces_holds_hebrew_elsewhere`), `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
 §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
 (§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de`, `regional_rules_de_opened`, `regional_rules_en`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
 (§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
@@ -918,7 +933,7 @@ with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
 measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
-fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII, and `windows/wrap_spaces`. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
+fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII, and `windows/wrap_spaces`. `windows/line_spaces` and its sessions (`windows/line_spaces_after_plain`, `windows/line_spaces_after_hebrew`, `windows/line_spaces_after_order`, `windows/line_spaces_holds_hebrew`, `windows/line_spaces_holds_order`, `windows/line_spaces_holds_hebrew_elsewhere`): the space at a break (§4.7). `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,

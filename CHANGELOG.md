@@ -50,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space after a line's last word takes no room, and a text's closing spaces start no line. A word went
   to the next line for want of room for that space. Justified and distributed lines end at the right
   inset, where they left a gap for that space, and a line of one word in distributed text is centered.
+  A sheet that itself holds right-to-left text is drawn so too, though Excel makes room for the space
+  there: a known deviation.
 - A text holding a narrow no-break space (U+202F) is as wide as in Excel, which draws it about as wide as
   a space: it was counted as wide as a digit.
 - On Windows a text over 24 points is as wide as in Excel at the sizes of Excel's font size list (26,
