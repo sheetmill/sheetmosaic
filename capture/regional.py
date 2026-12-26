@@ -67,6 +67,7 @@ CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE = (
     "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx", "regional_objects.xlsx",
 )  # fmt: skip
 TEXTS_FILE, PIVOTS_FILE = "regional_texts.xlsx", "regional_pivots.xlsx"
+AXES_FILE = "regional_axes.xlsx"
 SHEET = "cells"
 RED = "FF0000"
 MOMENT = 46082.765  # 2026-03-01 18:21:36
@@ -396,6 +397,41 @@ def _charts_workbook(path: Path) -> None:
     wb.save(path)
 
 
+AXES = tuple(c for c in CHARTS if c.name in ("percent", "currency_stated", "months", "time_own_2"))
+"""Charts whose labels' widths alone do not say what a region makes of their codes."""
+AXES_MARKERS = ("A1", "AN40")
+
+
+def _axes_workbook(path: Path) -> None:
+    """``AXES`` on one sheet, without caches in the first row, with them in the second, as a
+    workbook saved by Excel has them; their tables below."""
+    import openpyxl
+    from openpyxl.chart.data_source import NumData, NumVal
+    from openpyxl.styles import PatternFill
+    from openpyxl.utils import get_column_letter
+    from openpyxl.utils.datetime import to_excel
+
+    def stored(code: str, values: Any) -> Any:
+        points = [NumVal(idx=k, v=repr(float(v))) for k, v in enumerate(values)]
+        return NumData(formatCode=code, ptCount=len(points), pt=points)
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    for marker in AXES_MARKERS:
+        ws[marker].fill = PatternFill("solid", fgColor="FFFF00FF")
+    for k, chart in enumerate(AXES):
+        for row, cached in ((3, False), (21, True)):
+            at = f"{get_column_letter(2 + 9 * k)}{row}"
+            _add_chart(ws, chart, at, 60 + row, 2 + 9 * k)
+            if cached:
+                (series,) = ws._charts[-1].series
+                series.val.numRef.numCache = stored(chart.value_format, chart.values)
+                if chart.kind == "line":
+                    days = [to_excel(day) for day in chart.categories]
+                    series.cat.numRef.numCache = stored(chart.category_format, days)
+    wb.save(path)
+
+
 def fill(ws: Any) -> list[Case]:
     """The window's cells and chart; the cells as ``text_style`` cases."""
     from openpyxl.styles import Alignment, Font
@@ -640,7 +676,9 @@ def build(folder: Path) -> list[Path]:
     fill_texts(wb.active)
     wb.save(folder / TEXTS_FILE)
     _pivots_workbook(folder / OBJECTS_FILE, folder / PIVOTS_FILE)
-    names = (CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE, TEXTS_FILE, PIVOTS_FILE)
+    _axes_workbook(folder / AXES_FILE)
+    names = (CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE, TEXTS_FILE, PIVOTS_FILE,
+             AXES_FILE)  # fmt: skip
     return [folder / n for n in names]
 
 
@@ -731,6 +769,11 @@ def run(region: str, parts: tuple[str, ...]) -> None:
         capture(lambda ws: None, cells=["A1"], out=out / "objects", markers=OBJECT_MARKERS,
                 name="regional_objects",
                 postprocess=lambda path: shutil.copyfile(made, path))  # fmt: skip
+    if "axes" in parts:
+        axes = out / "files" / AXES_FILE
+        capture(lambda ws: None, cells=["A1"], out=out / "axes", markers=AXES_MARKERS,
+                name="regional_axes",
+                postprocess=lambda path: shutil.copyfile(axes, path))  # fmt: skip
     if "rules" in parts:
         listed = [rule_cell(r, c) for r in range(len(DRAWN_RULES)) for c in range(len(TEXTS))]
         capture(fill_rules, cells=listed, out=out / "rules", name="regional_rules")
@@ -740,7 +783,7 @@ def run(region: str, parts: tuple[str, ...]) -> None:
     write(region, parts)
 
 
-PARTS = ("cells", "charts", "again", "window", "objects", "rules", "texts", "pivots")
+PARTS = ("cells", "charts", "again", "window", "objects", "rules", "texts", "pivots", "axes")
 PARTS_OF = {
     "de": PARTS[:6],
     "en": ("cells", "charts", "objects"),
@@ -750,7 +793,8 @@ PARTS_OF = {
 """The parts a run of each region reads unless it is told others."""
 """What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
 cells and a chart, the window of a timeline and slicers (a picture, read by eye), the window of
-the rules that read numbers and texts."""
+the rules that read numbers and texts, the window of charts whose axes a region reads its own way
+(a picture, read by eye)."""
 
 
 def write(region: str, parts: tuple[str, ...]) -> None:
@@ -768,6 +812,8 @@ def write(region: str, parts: tuple[str, ...]) -> None:
             charts.write_parts(CAPTURES / f"{name}.tsv", head, rows)
     if "rules" in parts:
         _write_rules(region, out / "rules", os.environ.get("SHEETMOSAIC_CAPTURE_OPEN", "script"))
+    if "axes" in parts:
+        _write_axes(region, out / "axes", os.environ.get("SHEETMOSAIC_CAPTURE_OPEN", "script"))
     if "pivots" in parts:
         head, rows = _saved(out / "pivots.tsv")
         texts = {cell: value for cell, key, value in rows if key == "geometry.text"}
@@ -847,6 +893,49 @@ def _write_texts(region: str, source: Path) -> None:
     head = [f"# {key}: {value}" for key, value in first.items()
             if key not in ("markers", "suite", "workbooks_open_after", "zooms")]  # fmt: skip
     write_texts(CAPTURES / f"regional_texts_{region}.tsv", head, fills)
+
+
+def _plot_edges(cap: Any, left: float, top: float) -> tuple[float, float]:
+    """The ends of the plot's top gridline in a picture, in points from the left edge of the chart
+    whose corner is expected at ``left``, ``top`` (points): how wide its axis labels and its legend
+    are. The edge is the middle of the frame's line, found within 4 points."""
+    from capture.screen.run import luma
+    from capture.screen.run import runs as screen_runs
+
+    x0, x1 = round(cap.grid.x(left)), round(cap.grid.x(left + 425))
+    middle = round(cap.grid.y(top + 100))
+    frame = [x for x in range(x0 - 8, x0 + 9) if luma(cap.image.pixel(x, middle)) < 180]
+    best = (0, 0)
+    for y in range(round(cap.grid.y(top + 9)), round(cap.grid.y(top + 14))):
+        dark = [luma(cap.image.pixel(x, y)) < 100 for x in range(x0, x1)]
+        for line, start, length in screen_runs(dark):
+            if line and length > best[1] - best[0]:
+                best = (start, start + length)
+    edge = (frame[0] + frame[-1] + 1) / 2 - x0
+    # the gridline starts at the outer side of the axis's line, a point wide
+    return (best[0] + 1 - edge) / 2, (best[1] - edge) / 2
+
+
+def _write_axes(region: str, source: Path, opened: str) -> None:
+    """``regional_axes_<region>.tsv``: where each chart's plot starts and ends in the window."""
+    from capture.screen.run import header, load
+
+    (cap,) = load(source)
+    first, last = (cap.geometry[m] for m in AXES_MARKERS)
+    wide, high = (last["left"] - first["left"]) / 39, (last["top"] - first["top"]) / 39
+    rows = []
+    for row, cached in ((3, "no"), (21, "yes")):
+        for k, chart in enumerate(AXES):
+            ends = _plot_edges(cap, wide * (1 + 9 * k), high * (row - 1))
+            rows.append((chart.name, cached, *(f"{v:g}" for v in ends)))
+    path = CAPTURES / f"regional_axes_{region}{'_opened' if opened == 'system' else ''}.tsv"
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        for key, value in {**header(source), "region": REGIONS[region]}.items():
+            if key not in ("markers", "suite", "workbooks_open_after", "zooms"):
+                out.write(f"# {key}: {value}\n")
+        out.write("# suite: regional_axes\ncase\tcached\tleft\tright\n")
+        out.writelines("\t".join(r) + "\n" for r in rows)
+    print(f"{len(rows)} charts written to {path}")
 
 
 def _saved(path: Path) -> tuple[list[str], list[tuple[str, str, str]]]:

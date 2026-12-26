@@ -277,6 +277,12 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `regional_pivots_en` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in the United States' region |
 | `regional_pivots_es` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in Spain's region |
 | `regional_pivots_mx` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in Mexico's region |
+| `regional_axes_en` | 8 | route C, the screen: where the plots of four charts start and end in the window, in points from the chart's frame, in the United States' region: decimals and an amount in a stated code, months, and times in an axis's own format, each without a cache and with one (`capture/regional.py`) |
+| `regional_axes_de` | 8 | the same as `regional_axes_en`, in Germany's region |
+| `regional_axes_de_opened` | 8 | the same, the workbook opened by the system as a double click does |
+| `regional_axes_es` | 8 | the same as `regional_axes_en`, in Spain's region |
+| `regional_axes_es_opened` | 8 | the same, the workbook opened by the system as a double click does |
+| `regional_axes_mx` | 8 | the same as `regional_axes_en`, in Mexico's region |
 | `regional_objects` | 16 | the texts of a timeline and two slicers in both regions on both platforms, read by eye from window pictures |
 | `text_style` | 234 | route C, the screen: vertical and horizontal alignment, distributed included, indent, reading order; shrink to fit; underlines, strike, super- and subscript; the width a wrapped line may take; lone distributed words |
 | `tables` | 2,726 | route C, the screen: table styles, all 60 presets and the rules around them: each table cell's display format, read exactly, and the device pixels across each of its edges, at zoom 100; Excel's refusal of a merge inside a table |

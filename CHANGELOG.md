@@ -22,7 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). A formula computed on
   opening, or in a conditional format, turns numbers into text and text into numbers by them.
 - Spain and Mexico (`es-ES`, `es-MX`) are regions with settings too, as xlformat gives them. A rule
-  that compares texts does not order `ñ` after `n` yet, as Excel does there.
+  that compares texts orders `ñ` as a letter after `n` there, as Excel does.
 
 - `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
   `regional_settings=`. Without it the command shows the United States' settings, whatever the
@@ -69,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   centered on its place.
 - A date axis with wrapped labels and its categories at the plot's edges (an area chart's) leaves
   half the widest line at its right, not half the whole label.
+- In a workbook of the 1904 date system, a rule for duplicate or unique values reads a text such as
+  `2/1/2026` as that system's date, as Excel's other rules do: it matched a date 1,462 days off.
 - A slicer's dates are in the platform's short date on Excel for Mac too: `3/2/25`, not `3/2/2025`.
 - A timeline's months were named in the language of the process's C locale.
 - `HTMLBackend(font_url=...)`, and a font file in `font_faces`, could end the page's style sheet with

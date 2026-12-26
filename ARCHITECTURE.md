@@ -948,14 +948,23 @@ charts on Windows (`windows/regional_charts_es`, `windows/regional_charts_mx`) a
 cells on both (`regional_pivots_en`, `regional_pivots_es`, `regional_pivots_mx`,
 `windows/regional_pivots_en`, `windows/regional_pivots_es`, `windows/regional_pivots_mx`). An axis's
 own `h:mm AM/PM` is the region's form of number format 18 (`06:00 a. m.` in Mexico). Known deviations:
-- **`ñ` in rules that compare texts:** Spanish orders it as a letter after `n`, in both regions and on
-  both platforms (`regional_texts_en`, `regional_texts_es`, `regional_texts_mx`,
-  `windows/regional_texts_en`, `windows/regional_texts_es`, `windows/regional_texts_mx`: 5 of 273
-  cells); xlrecalc orders texts in one way whatever the region. `ch` and `ll` are two letters, as here.
-- **On the Mac,** `a. m.` in Spain holds a no-break space narrower than it is measured here, and
-  Mexico's system time writes `p. m.` where its other times write `p.m.` (3 of 1,176 cells). A few
-  axes' labels have another width than here (`regional_charts_es`, `regional_charts_mx`: four charts
-  and two, 2 to 8 points; what they say is not captured).
+- **On the Mac,** Mexico's system time and an axis's `h:mm AM/PM` write `p. m.`, with a space, where
+  its other times write `p.m.` (1 of 588 cells, and the chart `time_own_2`).
+- **On the Mac,** the narrow no-break space in Spain's `a. m.` is as wide as a digit in the widths
+  xlformat gives for drawings, and 2 points in Excel at 10 points: an axis of such times starts 3
+  points further right here (`time_own_2`).
+
+Rules that compare texts order them by the region's language, through xlrecalc: in Spanish `ñ` is a
+letter after `n`, and `ch` and `ll` are two letters (`regional_texts_en`, `regional_texts_es`,
+`regional_texts_mx`, `windows/regional_texts_en`, `windows/regional_texts_es`,
+`windows/regional_texts_mx`). A rule for duplicate values reads a text as a number or a date by the
+region too, as xlrecalc's `duplicate_counts` does: unverified (no capture in this repository yet).
+
+For a chart on the Mac the window is the evidence, not the boxes Excel's scripting gives. In Spanish
+those are of a stated code read in the region's own notation (`60%` for `60,0%`, `febrero yyyy`:
+three charts of `regional_charts_es`, one of `regional_charts_mx`), while the window draws what is
+drawn here, however the workbook was opened (`regional_axes_de`, `regional_axes_de_opened`,
+`regional_axes_en`, `regional_axes_es`, `regional_axes_es_opened`, `regional_axes_mx`).
 
 The settings are the United States' unless the caller states others; the computer's own are read only
 when asked for, `RegionalSettings.from_system()` in Python and `--region system` on the command line.

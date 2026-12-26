@@ -42,11 +42,6 @@ DATED = '{c}=DATEVALUE("1.2.2026") 46054'
 """Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
 
 KNOWN_FORMATS = {
-    ("mac", "es"): {
-        ("id 18 46082.765", "D41"): "the no-break space in ``p. m.`` is narrower in Excel than "
-        "xlformat measures it, so the time fits nine characters",
-        ("h:mm AM/PM 46082.765", "D63"): "the same",
-    },
     ("mac", "mx"): {
         ("[$-F400]h:mm:ss AM/PM 46082.765", "B67"): "Excel writes ``p. m.`` in the system's time, "
         "with a space, and ``p.m.`` in any other",
@@ -66,8 +61,16 @@ SPANISH_AXES = {
     ("mac", "es"): {"currency_stated", "months", "percent", "time_own_2"},
     ("mac", "mx"): {"months", "time_own_2"},
 }
-"""Charts whose plots are 2 to 8 points off on the Mac in Spanish: their axes' labels are of another
-width in Excel than here, and what they say there is not captured."""
+"""Charts whose boxes, as the Mac's scripting gives them, are 2 to 8 points off in Spanish. All but
+``time_own_2`` are its reading, not what the window draws (``regional_axes_*``): it reads a stated
+code in the region's own notation, ``0.0%`` as ``60%`` for ``60,0%`` and the year of ``mmmm yyyy``
+as the letters ``yyyy``, since Spanish writes it ``a``."""
+AXES_OFF = {
+    ("es", "time_own_2"): "the narrow no-break space of ``a. m.`` is 2.0 points wide in Excel at "
+    "10 points, a fifth of an em, and as wide as a digit in xlformat's widths for drawings",
+    ("mx", "time_own_2"): "an axis writes ``a. m.``, with a space, where a cell writes ``a.m.``",
+}
+"""Charts whose plot starts elsewhere in the Mac's window, and why."""
 SCRIPTED = (
     "a stock chart whose series are named by date cells: the boxes the Mac's scripting gives hold "
     "the names in the United States' form, as it may read conditional formats; what the window "
@@ -268,6 +271,34 @@ def test_charts_are_laid_out_as_excels(files, platform, region):
 
 
 @pytest.mark.excel
+@pytest.mark.parametrize("opened", ["", "_opened"])
+@pytest.mark.parametrize("region", ["de", "en", "es", "mx"])
+def test_the_macs_window_draws_the_axes_as_here(files, region, opened):
+    """Where each plot starts and ends in the window: how wide its labels and its legend are."""
+    if opened and region not in ("de", "es"):
+        pytest.skip("not captured opened by the system")
+    _, rows = _capture("mac", f"regional_axes_{region}{opened}")
+    assert [(r["case"], r["cached"]) for r in rows] == [
+        (chart.name, cached) for cached in ("no", "yes") for chart in suite.AXES
+    ]
+    laid = sheetmosaic.read(
+        files / suite.AXES_FILE, platform="mac", regional_settings=_settings(region)
+    ).layout("excel")
+    off = set()
+    for k, row in enumerate(rows):
+        column, cached = k % len(suite.AXES), row["cached"] == "yes"
+        left, _, width, _ = laid.charts[2 * column + cached]._layout["plot"]
+        ends = [(left + 4, row["left"])]  # the chart's area starts 4 points inside its frame
+        if not cached:  # with a cache Excel draws this legend over the plot
+            ends.append((left + width + 4, row["right"]))
+        if cached and (region, row["case"]) == ("en", "months"):
+            continue  # its labels turn for want of the room the legend takes here
+        if any(abs(ours - float(excel)) > 0.25 for ours, excel in ends):
+            off.add((region, row["case"]))
+    assert off == {k for k in AXES_OFF if k[0] == region}
+
+
+@pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(FOLDERS))
 def test_the_charts_suite_holds_with_german_labels(platform):
     """The rules fitted on en-US labels, on the same charts with Germany's: held within half a
@@ -279,13 +310,6 @@ def test_the_charts_suite_holds_with_german_labels(platform):
     dated = {(c, e) for c, e in off if c.startswith("dates_") and drawn[c][1].get("reported")}
     new = {(platform, c, e) for c, e in off - dated if not measured._known(c, e)}
     assert new == {k for k in KNOWN_AGAIN if k[0] == platform}
-
-
-TEXTS_WAIT = {f"greaterThan nz {word}" for word in ("ñ", "Ñ", "ña")} | {
-    f"greaterThan ñ {word}" for word in ("na", "nz")
-}
-"""Texts a rule orders otherwise in Spanish: ``ñ`` is a letter after ``n`` there, and xlrecalc
-orders texts in one way whatever the region. They go as it follows the region's language."""
 
 
 def _red(fill):
@@ -308,7 +332,7 @@ def test_rules_that_compare_texts_mark_what_excel_marks(files, platform, region)
         ours = bool(laid.cell(area.min_row, area.min_col).display_style.fill)
         if ours != _red(row["drawn"] or row["read"]):
             wrong.add(row["case"])
-    assert wrong == (TEXTS_WAIT if region != "en" else set())
+    assert wrong == set()
 
 
 @pytest.mark.excel

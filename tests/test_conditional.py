@@ -4,6 +4,7 @@ import datetime as dt
 import math
 
 import pytest
+import xlformat
 import xlrecalc
 
 import sheetmosaic
@@ -562,6 +563,40 @@ def test_empty_text_counts_the_blanks_beside_it_as_duplicates():
     two = {(1, 1): "", (2, 1): ""}
     assert _cf_scale.statistic_marks(_rule("duplicateValues"), two, "mac") == {(1, 1), (2, 1)}
     assert _cf_scale.statistic_marks(_rule("uniqueValues"), {(1, 1): ""}, "mac") == {(1, 1)}
+
+
+@pytest.mark.parametrize("platform", ["windows", "mac"])
+def test_a_duplicate_rule_reads_texts_by_the_region_and_the_date_system(tmp_path, platform):
+    from openpyxl.formatting.rule import Rule
+    from openpyxl.utils.datetime import CALENDAR_MAC_1904
+
+    red = DifferentialStyle(fill=PatternFill(bgColor="FFFF0000"))
+    day = 46054  # 2026-02-01, a serial of the 1900 date system
+
+    def marked(region, *, date1904=False):
+        wb = openpyxl.Workbook()
+        if date1904:
+            wb.epoch = CALENDAR_MAC_1904
+        columns = ((1.5, "1,5"), (2.5, "2.5"), (day, "2/1/2026"), (day - 1462, "2/1/2026"))
+        for k, values in enumerate(columns, 1):
+            for row, value in enumerate(values, 1):
+                wb.active.cell(row, k, value)
+            letter = "ABCD"[k - 1]
+            rule = Rule(type="duplicateValues", dxf=red)
+            wb.active.conditional_formatting.add(f"{letter}1:{letter}2", rule)
+        wb.save(tmp_path / "duplicates.xlsx")
+        settings = xlformat.RegionalSettings(region)
+        laid = sheetmosaic.read(
+            tmp_path / "duplicates.xlsx", platform=platform, regional_settings=settings
+        ).layout("excel")
+        cells = [c for row in laid.rows for c in row.cells if c.display_style.fill]
+        return sorted(c.cell.coordinate for c in cells)
+
+    assert marked("en-US") == ["B1", "B2", "C1", "C2"]
+    assert marked("en-US", date1904=True) == ["B1", "B2", "D1", "D2"]
+    assert marked("es-ES")[:2] == ["A1", "A2"]
+    assert "B1" not in marked("es-ES")
+    assert marked("es-MX")[:2] == ["B1", "B2"]
 
 
 def test_a_duplicate_rule_past_its_wildcard_matches_is_held_back(monkeypatch):

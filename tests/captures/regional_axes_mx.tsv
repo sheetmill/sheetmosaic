@@ -1,0 +1,23 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-25
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# region: es-MX
+# suite: regional_axes
+case	cached	left	right
+currency_stated	no	56.5	367.5
+percent	no	40.5	367.5
+months	no	21	325
+time_own_2	no	61	367.5
+currency_stated	yes	56.5	414
+percent	yes	40.5	414
+months	yes	21	414
+time_own_2	yes	61	414
