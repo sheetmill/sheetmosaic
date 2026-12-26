@@ -700,12 +700,14 @@ def check_region(region: str) -> str:
 
     A run in another region than the machine's own has its tag there (``region``).
     """
-    text = os.environ.get("CAPTURE_LOCALE") or "{}"
+    from capture.edition import locale_description
+
+    text = locale_description() or "{}"
     found = json.loads(text)
     given = found.get("region") or "en-US"
     if given != REGIONS[region] or found.get("regional_settings"):
         sys.exit(f"this run is of {REGIONS[region]}; Excel runs in {text}")
-    return " ".join(text.split())
+    return text
 
 
 def run(region: str, parts: tuple[str, ...]) -> None:

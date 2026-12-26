@@ -1093,6 +1093,7 @@ def _xlsxwriter(part: list[Case], path: Path) -> None:
 
 def run() -> None:
     """Read every committed workbook's charts in Excel for Mac (needs Excel)."""
+    from capture.edition import locale_description
     from capture.screen.session import CONTAINER, ExcelSession, environment
 
     edition = os.environ.get("EXCEL_EDITION")
@@ -1120,21 +1121,12 @@ def run() -> None:
         for key in ("excel", "build", "edition", "channel", "macos", "date")
         if key in found
     ]
-    regional = regional_settings()
+    regional = locale_description()
     if regional is not None:
         head.append(f"# locale: {regional}")
     head.append("# method: Excel's chart object model (AppleScript), the workbooks read unchanged")
     write_parts(BUILD_DIR / "parts.tsv", head, rows)
     write()
-
-
-def regional_settings() -> str | None:
-    """The machine's regional settings, as JSON (``CAPTURE_LOCALE``), where what runs this sets it.
-
-    Excel takes the short date a date axis shows from them.
-    """
-    value = os.environ.get("CAPTURE_LOCALE")
-    return " ".join(value.split()) if value else None
 
 
 def write(parts: Path | None = None, output: Path = OUTPUT) -> None:

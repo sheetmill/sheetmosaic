@@ -7,7 +7,7 @@
 # date: 2026-12-24
 # platform: mac
 # region: en-US
-# locale: {"name":"en_US","languages":["en-US"],"pattern_syntax":"icu","short_date":"M/d/yy","medium_date":"MMM d, y","long_date":"MMMM d, y","full_date":"EEEE, MMMM d, y","decimal":".","thousands":",","first_weekday":1,"time_zone":"America/Los_Angeles","overrides":{"date_formats":null,"number_symbols":null,"first_weekday":null}}
+# locale: {"name":"en_US","languages":["en-US"],"pattern_syntax":"icu","short_date":"M/d/yy","medium_date":"MMM d, y","long_date":"MMMM d, y","full_date":"EEEE, MMMM d, y","decimal":".","thousands":",","first_weekday":1,"overrides":{"date_formats":null,"number_symbols":null,"first_weekday":null}}
 # suite: regional_cells
 kind	case	cell	text	fill
 format	id 0 1234567.891	B2	1234567.891	
