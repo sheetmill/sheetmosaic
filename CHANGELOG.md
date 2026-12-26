@@ -45,6 +45,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
   opening where a line ends just short of its column: it was a line too high when the space after
   the line's last word did not fit, which Excel does not count.
+- On Windows a text over 24 points is as wide as in Excel at the sizes of Excel's font size list (26,
+  28, 36, 48 and 72), where it was a pixel or more off in most faces.
 - HTML says where such a row, or a width, is not Excel's own on Windows: a font over 72 points (and
   Courier and MS Sans Serif at some sizes over 24) fits its row to the lines drawn, and a size over
   24 that Excel's font size list leaves out, such as Arial 32, is estimated within a pixel. Both are
