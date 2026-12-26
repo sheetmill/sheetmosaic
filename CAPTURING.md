@@ -263,6 +263,20 @@ Excel makes of them. A case that hangs ends the run and nothing is written.
 | `regional_rules_de` | 77 | route C, the screen: the rules of `regional_cells` that read numbers and texts, in a window of their own in Germany's region: the fill the window draws beside the one Excel's scripting reads |
 | `regional_rules_de_opened` | 77 | the same, the workbook opened by the system as a double click does. Both windows draw the same; the scripting's read differs from its window on 9 cells here and on none in `regional_rules_de`, and `regional_cells_de`'s reads are the United States' marks: under another region the window is the evidence, not the read |
 | `regional_rules_en` | 77 | the same as `regional_rules_de`, in the United States' region: the control, read and window alike |
+| `regional_cells_es` | 588 | the same as `regional_cells_de`, in Spain's region |
+| `regional_charts_es` | 711 | the same as `regional_charts_de`, in Spain's region |
+| `regional_window_es` | 12 | the same as `regional_window_de`, in Spain's region |
+| `regional_rules_es` | 77 | the same as `regional_rules_de`, in Spain's region |
+| `regional_cells_mx` | 588 | the same as `regional_cells_de`, in Mexico's region |
+| `regional_charts_mx` | 711 | the same as `regional_charts_de`, in Mexico's region |
+| `regional_window_mx` | 12 | the same as `regional_window_de`, in Mexico's region |
+| `regional_rules_mx` | 77 | the same as `regional_rules_de`, in Mexico's region |
+| `regional_texts_en` | 273 | route C, the screen: conditional formats that compare or search texts, over 21 words a language may order in its own way (`ñ`, `ch`, `ll`, accents), in the United States' region: the fill read and the one drawn |
+| `regional_texts_es` | 273 | route C, the screen: conditional formats that compare or search texts, over 21 words a language may order in its own way (`ñ`, `ch`, `ll`, accents), in Spain's region: the fill read and the one drawn |
+| `regional_texts_mx` | 273 | route C, the screen: conditional formats that compare or search texts, over 21 words a language may order in its own way (`ñ`, `ch`, `ll`, accents), in Mexico's region: the fill read and the one drawn |
+| `regional_pivots_en` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in the United States' region |
+| `regional_pivots_es` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in Spain's region |
+| `regional_pivots_mx` | 36 | read from Excel, no window: the texts of three pivot tables' cells, amounts and dates, in Mexico's region |
 | `regional_objects` | 16 | the texts of a timeline and two slicers in both regions on both platforms, read by eye from window pictures |
 | `text_style` | 234 | route C, the screen: vertical and horizontal alignment, distributed included, indent, reading order; shrink to fit; underlines, strike, super- and subscript; the width a wrapped line may take; lone distributed words |
 | `tables` | 2,726 | route C, the screen: table styles, all 60 presets and the rules around them: each table cell's display format, read exactly, and the device pixels across each of its edges, at zoom 100; Excel's refusal of a merge inside a table |
@@ -373,6 +387,18 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/regional_cells_de`, `windows/regional_cells_en` | 588 each | the suites `regional_cells_*` by the jobs `regional_de` and `regional_en` (`windows/regional_de`, `windows/regional_en`), the first in the region the job asks for: `read` of `text`, `read_format` with `display` |
 | `windows/regional_charts_de`, `windows/regional_charts_en` | 649 each | the suites `regional_charts_*` by the same jobs (`read_chart`) |
 | `windows/regional_window_de` | 12 | the suite `regional_window_de` by the job `regional_de` |
+| `windows/regional_texts_en` | 273 | the suite `regional_texts_en` by the job `regional_more_en` (`windows/regional_more_en`) |
+| `windows/regional_pivots_en` | 36 | the suite `regional_pivots_en` by the job `regional_more_en` |
+| `windows/regional_cells_es` | 588 | the suite `regional_cells_es` by the job `regional_es` (`windows/regional_es`) |
+| `windows/regional_charts_es` | 649 | the suite `regional_charts_es` by the job `regional_es` |
+| `windows/regional_window_es` | 12 | the suite `regional_window_es` by the job `regional_es` |
+| `windows/regional_texts_es` | 273 | the suite `regional_texts_es` by the job `regional_es` |
+| `windows/regional_pivots_es` | 36 | the suite `regional_pivots_es` by the job `regional_es` |
+| `windows/regional_cells_mx` | 588 | the suite `regional_cells_mx` by the job `regional_mx` (`windows/regional_mx`) |
+| `windows/regional_charts_mx` | 649 | the suite `regional_charts_mx` by the job `regional_mx` |
+| `windows/regional_window_mx` | 12 | the suite `regional_window_mx` by the job `regional_mx` |
+| `windows/regional_texts_mx` | 273 | the suite `regional_texts_mx` by the job `regional_mx` |
+| `windows/regional_pivots_mx` | 36 | the suite `regional_pivots_mx` by the job `regional_mx` |
 | `windows/charts_de` | 7,257 | the suite `charts_de` by the job of the same name |
 | `windows/chart_ink` | 1,174 | the text in Excel for Windows' windows of the job `charts` (`capture/build/charts/windows/`, not committed), measured by `capture/chart_ink.py`: each line's ink box in points from the chart frame, its bottom at half coverage and its last character's bottom |
 | `windows/line_budget` | 136 | `text_style`'s group `line_budget` alone, captured at zoom 100 by the job of the same name: two words the cell less 6, 5 and 4 px; an "i"'s dots on Windows are a line band of their own (1 or 2 px), left out when lines are counted |

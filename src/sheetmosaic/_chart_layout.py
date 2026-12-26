@@ -185,7 +185,7 @@ _BUILT_IN = {
         xlformat.builtin_format(
             i, platform=platform, regional_settings=xlformat.RegionalSettings()
         ): i
-        for i in (14, 15, 16, 17, 20, 21, 22)
+        for i in (14, 15, 16, 17, 18, 19, 20, 21, 22)
     }
     for platform in ("mac", "windows")
 }
@@ -199,7 +199,8 @@ def axis_code(code: str, platform: str, settings: xlformat.RegionalSettings | No
     """A code an axis states: a built-in date's or time's is the region's form of it.
 
     Captured in Germany's region (suites ``charts_de``, ``regional_charts``): an axis's own
-    ``d-mmm`` shows ``01. Jan``, as number format 16 does in a cell, and ``h:mm`` ``06:00``. A cell
+    ``d-mmm`` shows ``01. Jan``, as number format 16 does in a cell, and ``h:mm`` ``06:00``; in
+    Mexico's on Windows ``h:mm AM/PM`` shows ``06:00 a. m.``, as 18 does (19 not captured). A cell
     that states such a code itself keeps it (``regional_cells``, ``own id``), and so does the Mac
     an axis's ``m/d/yyyy``, which is Windows' code (``dates_axis_format_own_short``).
     """

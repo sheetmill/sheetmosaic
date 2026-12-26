@@ -939,6 +939,24 @@ date's or time's takes the region's form (§4.27). A slicer shows its dates in t
 decimals with the region's separator; a timeline abbreviates the region's months, and names its
 level in the region's language, which sheetmosaic does not (§4.26).
 
+**Spain and Mexico** take no code of their own: xlformat's settings for them give every cell, rule
+and window text of the suites on Excel for Windows, and what the Mac's window draws of the rules
+(`regional_cells_es`, `regional_cells_mx`, `regional_window_es`, `regional_window_mx`,
+`regional_rules_es`, `regional_rules_mx`, and `windows/regional_cells_es`,
+`windows/regional_cells_mx`, `windows/regional_window_es`, `windows/regional_window_mx`), the
+charts on Windows (`windows/regional_charts_es`, `windows/regional_charts_mx`) and the pivot tables'
+cells on both (`regional_pivots_en`, `regional_pivots_es`, `regional_pivots_mx`,
+`windows/regional_pivots_en`, `windows/regional_pivots_es`, `windows/regional_pivots_mx`). An axis's
+own `h:mm AM/PM` is the region's form of number format 18 (`06:00 a. m.` in Mexico). Known deviations:
+- **`ñ` in rules that compare texts:** Spanish orders it as a letter after `n`, in both regions and on
+  both platforms (`regional_texts_en`, `regional_texts_es`, `regional_texts_mx`,
+  `windows/regional_texts_en`, `windows/regional_texts_es`, `windows/regional_texts_mx`: 5 of 273
+  cells); xlrecalc orders texts in one way whatever the region. `ch` and `ll` are two letters, as here.
+- **On the Mac,** `a. m.` in Spain holds a no-break space narrower than it is measured here, and
+  Mexico's system time writes `p. m.` where its other times write `p.m.` (3 of 1,176 cells). A few
+  axes' labels have another width than here (`regional_charts_es`, `regional_charts_mx`: four charts
+  and two, 2 to 8 points; what they say is not captured).
+
 The settings are the United States' unless the caller states others; the computer's own are read only
 when asked for, `RegionalSettings.from_system()` in Python and `--region system` on the command line.
 They come with every field stated, so they need no preset, and do not choose the platform.

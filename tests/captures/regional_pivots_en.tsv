@@ -1,0 +1,48 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-25
+# platform: mac
+# region: en-US
+# locale: {"name":"en_US","languages":["en-US"],"pattern_syntax":"icu","short_date":"M/d/yy","medium_date":"MMM d, y","long_date":"MMMM d, y","full_date":"EEEE, MMMM d, y","decimal":".","thousands":",","first_weekday":1,"time_zone":"America/Los_Angeles","overrides":{"date_formats":null,"number_symbols":null,"first_weekday":null}}
+# suite: regional_pivots
+cell	text
+A2	Row Labels
+B2	Sum of Amount
+D2	Row Labels
+E2	Sum of Amount
+G2	Row Labels
+H2	Sum of Amount
+A3	1234.5
+B3	1234.5
+D3	3/2/25
+E3	1234.5
+G3	1234.5
+H3	1234.5
+A4	1234.75
+B4	1234.75
+D4	5/2/25
+E4	1234.75
+G4	1234.75
+H4	1234.75
+A5	1235
+B5	1235
+D5	7/2/25
+E5	1235
+G5	1235
+H5	1235
+A6	1235.25
+B6	1235.25
+D6	9/1/25
+E6	1235.25
+G6	1235.25
+H6	1235.25
+A7	Grand Total
+B7	4939.5
+D7	Grand Total
+E7	4939.5
+G7	Grand Total
+H7	4939.5

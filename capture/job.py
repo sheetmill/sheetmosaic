@@ -239,6 +239,21 @@ GROUPS = {
     "charts_de": ("charts_de",),
     "regional_de": ("regional_cells_de", "regional_charts_de", "regional_window_de"),
     "regional_en": ("regional_cells_en", "regional_charts_en"),
+    "regional_es": (
+        "regional_cells_es",
+        "regional_charts_es",
+        "regional_window_es",
+        "regional_texts_es",
+        "regional_pivots_es",
+    ),
+    "regional_mx": (
+        "regional_cells_mx",
+        "regional_charts_mx",
+        "regional_window_mx",
+        "regional_texts_mx",
+        "regional_pivots_mx",
+    ),
+    "regional_more_en": ("regional_texts_en", "regional_pivots_en"),
     "cf_bars": ("cf_bars",),
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
@@ -437,6 +452,12 @@ PURPOSES = {
     "regional_de": "sheetmosaic capture group regional_de: what Excel in Germany's region shows "
     "of number formats, conditional formats and charts, and one window picture at zoom 100 "
     "(suites regional_cells_de, regional_charts_de and regional_window_de)",
+    "regional_es": "sheetmosaic capture group regional_es: what Excel in Spain's region shows of "
+    "cells, charts and a window as group regional_de's, of conditional formats that compare "
+    "Spanish words, and of pivot tables' cells",
+    "regional_mx": "sheetmosaic capture group regional_mx: group regional_es in Mexico's region",
+    "regional_more_en": "sheetmosaic capture group regional_more_en: the words' rules and the "
+    "pivot tables' cells of group regional_es in Excel in the United States' region",
     "regional_en": "sheetmosaic capture group regional_en: the same cells and charts in Excel in "
     "the United States' region (suites regional_cells_en and regional_charts_en)",
     "charts": "sheetmosaic capture group charts: where Excel lays out charts, over texts "
@@ -453,7 +474,14 @@ PURPOSES = {
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
 }
-REGION_OF = {"charts_de": "de", "regional_de": "de", "regional_en": "en"}
+REGION_OF = {
+    "charts_de": "de",
+    "regional_de": "de",
+    "regional_en": "en",
+    "regional_es": "es",
+    "regional_mx": "mx",
+    "regional_more_en": "en",
+}
 """The groups that name the region Excel runs in (``regional.REGIONS``)."""
 PARK = "AZ300"
 """The active cell while a window is captured: off every picture."""
@@ -1140,11 +1168,60 @@ def _regional_window(region: str) -> Window:
     return replace(window, name=Path(regional.WINDOW_FILE).stem)
 
 
-def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
-    """``capture/regional.py``'s cells and charts, and in Germany's region its window."""
+def _regional_more(files: Path) -> list[dict[str, Any]]:
+    """The regional suite's words under rules, and its pivot tables' cells."""
     with tempfile.TemporaryDirectory() as tmp:
         for raw in regional.build(Path(tmp)):
-            if raw.name != regional.WINDOW_FILE:
+            if raw.name in (regional.TEXTS_FILE, regional.PIVOTS_FILE):
+                fixed_copy(raw, files / raw.name)
+    cells = [cell for _, cell in regional.text_cells()]
+    return [
+        {"file": regional.TEXTS_FILE, "steps": [
+            {"op": "open"},
+            {"op": "read_format", "id": "display", "range": f"Sheet!{cells[0]}:{cells[-1]}",
+             "props": ["interior.color"], "display": True},
+            {"op": "close", "save": False},
+        ]},
+        {"file": regional.PIVOTS_FILE, "steps": [
+            {"op": "open"},
+            {"op": "read", "id": "text", "range": f"Pivots!{regional.PIVOT_AREA}",
+             "props": ["text"]},
+            {"op": "close", "save": False},
+        ]},
+    ]  # fmt: skip
+
+
+def _read_regional_more(
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+
+    region = REGION_OF[group]
+    _, lines = _job_lines(group, outcome, manifest_doc, "read text, read_format display")
+
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    grid = _results(by_file[regional.TEXTS_FILE])["display"]["cells"]
+    listed = [cell for _, cell in regional.text_cells()]
+    left, top = coordinate_from_string(listed[0])
+    fills = {}
+    for cell in listed:
+        column, row = coordinate_from_string(cell)
+        found = grid[row - top][column_index_from_string(column) - column_index_from_string(left)]
+        fills[cell] = (_shown("interior.color", found["interior.color"]).replace(" ", ""), "")
+    head = [*lines, f"# region: {regional.REGIONS[region]}"]
+    paths = [folder / f"regional_{name}_{region}.tsv" for name in ("texts", "pivots")]
+    regional.write_texts(paths[0], head, fills)
+    texts = _results(by_file[regional.PIVOTS_FILE])["text"]["text"]
+    flat = [str(text or "") for row in texts for text in row]
+    regional.write_pivots(paths[1], head, dict(zip(regional.pivot_cells(), flat, strict=True)))
+    return paths
+
+
+def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
+    """``capture/regional.py``'s cells and charts, and outside the United States its window."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for raw in regional.build(Path(tmp)):
+            if raw.name in (regional.CELLS, regional.CHARTS_FILE, regional.OBJECTS_FILE):
                 fixed_copy(raw, files / raw.name)
     sheet = regional.SHEET
     first, last = len(regional.FORMATS) + 4, regional.row_of(regional.RULES[-1])
@@ -1167,7 +1244,7 @@ def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
                       "name": f"{chart.name}.png"})  # fmt: skip
     steps.append({"op": "close", "save": False})
     books.append({"file": regional.CHARTS_FILE, "steps": steps})
-    if region == "de":
+    if region != "en":
         books.append(_window_workbook(_regional_window(region), files))
     books.append({"file": regional.OBJECTS_FILE, "steps": [
         {"op": "open"},
@@ -1206,7 +1283,7 @@ def _read_regional(
             rows.extend(charts.windows_rows(name, read or {}))
     charts.write_parts(paths[1], head, rows)
     _keep_pictures(result, regional.BUILD_DIR / f"windows_{region}")
-    if region == "de":
+    if region != "en":
         window = _regional_window(region)
         paths += _read_windows(group, outcome, manifest_doc, result, folder, (window,))
     return paths
@@ -1886,6 +1963,10 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_scales_workbook(files)]
     elif group in ("regional_de", "regional_en"):
         books = _regional_workbooks(files, REGION_OF[group])
+    elif group in ("regional_es", "regional_mx"):
+        books = _regional_workbooks(files, REGION_OF[group]) + _regional_more(files)
+    elif group == "regional_more_en":
+        books = _regional_more(files)
     elif group in ("charts", "charts_de"):
         books = []
         for name, part in charts.workbooks() if group == "charts" else regional.chart_workbooks():
@@ -2089,6 +2170,9 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "charts_de",
         "regional_de",
         "regional_en",
+        "regional_es",
+        "regional_mx",
+        "regional_more_en",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -2118,8 +2202,12 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_scales(outcome, manifest_doc, folder)
         elif group in ("charts", "charts_de"):
             written = _read_charts(group, outcome, manifest_doc, result, folder)
-        elif group in ("regional_de", "regional_en"):
+        elif group in ("regional_de", "regional_en", "regional_es", "regional_mx"):
             written = _read_regional(group, outcome, manifest_doc, result, folder)
+            if group in ("regional_es", "regional_mx"):
+                written += _read_regional_more(group, outcome, manifest_doc, folder)
+        elif group == "regional_more_en":
+            written = _read_regional_more(group, outcome, manifest_doc, folder)
         else:
             if group == "smartart":
                 _keep_smartart(result)

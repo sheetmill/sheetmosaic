@@ -38,13 +38,36 @@ MISREAD = {
     'TEXT({c},"0,0")="1,5" 1.5',
     '{c}&""="1,5" 1.5',
 }
+DATED = '{c}=DATEVALUE("1.2.2026") 46054'
 """Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
+
+KNOWN_FORMATS = {
+    ("mac", "es"): {
+        ("id 18 46082.765", "D41"): "the no-break space in ``p. m.`` is narrower in Excel than "
+        "xlformat measures it, so the time fits nine characters",
+        ("h:mm AM/PM 46082.765", "D63"): "the same",
+    },
+    ("mac", "mx"): {
+        ("[$-F400]h:mm:ss AM/PM 46082.765", "B67"): "Excel writes ``p. m.`` in the system's time, "
+        "with a space, and ``p.m.`` in any other",
+    },
+}
+"""Formats shown otherwise than Excel for Mac shows them in Spanish."""
+UNSTEADY = {"de", "es"}
+"""Regions with a decimal comma: what the Mac's scripting reads of a rule is not steady there. Its
+window is (``regional_rules_*``)."""
 
 LEGEND = (
     "a legend at the side with more entries than its chart is high: Excel shows those that fit "
     "(10 of 12), in both regions; the chart is reported (chart.look)"
 )
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
+SPANISH_AXES = {
+    ("mac", "es"): {"currency_stated", "months", "percent", "time_own_2"},
+    ("mac", "mx"): {"months", "time_own_2"},
+}
+"""Charts whose plots are 2 to 8 points off on the Mac in Spanish: their axes' labels are of another
+width in Excel than here, and what they say there is not captured."""
 SCRIPTED = (
     "a stock chart whose series are named by date cells: the boxes the Mac's scripting gives hold "
     "the names in the United States' form, as it may read conditional formats; what the window "
@@ -138,14 +161,14 @@ def test_every_format_shows_the_text_excel_shows(files, platform, region, monkey
         for r in rows
         if r["kind"] == "format" and r["text"] != (drawn[r["cell"]].text or "")
     }
-    assert wrong == {}
+    assert wrong.keys() == KNOWN_FORMATS.get((platform, region), {}).keys()
 
 
 @pytest.mark.excel
 @pytest.mark.parametrize(("platform", "region"), EACH)
 def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeypatch):
     rows, drawn = _read(files, platform, region, monkeypatch)
-    if (platform, region) == ("mac", "de"):  # its scripting's read of these is not steady: below
+    if platform == "mac" and region in UNSTEADY:  # its scripting's read of these: below
         read_by_text = [r.name for r in suite.DRAWN_RULES] + [SCALE]
         rows = [r for r in rows if not r["case"].startswith(tuple(read_by_text))]
     wrong = set()
@@ -159,19 +182,28 @@ def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeyp
 
 @pytest.mark.excel
 @pytest.mark.parametrize(
-    "name", ["regional_rules_de", "regional_rules_de_opened", "regional_rules_en"]
+    "name",
+    [
+        "regional_rules_de",
+        "regional_rules_de_opened",
+        "regional_rules_en",
+        "regional_rules_es",
+        "regional_rules_mx",
+    ],
 )
 def test_the_macs_window_draws_the_rules_as_windows_does(name):
     """What the window draws in Germany's region, however the workbook was opened. What Excel's
     scripting reads of it is not steady: the United States' marks in one run, the window's in the
     other."""
     _, rows = _capture("mac", name)
-    _, windows = _capture("windows", f"regional_cells_{'en' if name.endswith('en') else 'de'}")
+    region = name.removeprefix("regional_rules_").removesuffix("_opened")
+    _, windows = _capture("windows", f"regional_cells_{region}")
     shown = {r["case"]: r["fill"] for r in windows}
     assert len(rows) == len(suite.DRAWN_RULES) * len(suite.TEXTS)
     assert {r["case"]: r["drawn"] for r in rows} == {r["case"]: shown[r["case"]] for r in rows}
     apart = {r["case"] for r in rows if r["drawn"] != r["read"]}
-    assert apart == (MISREAD if name.endswith("_opened") else set())
+    misread = {"regional_rules_de_opened": MISREAD, "regional_rules_es": MISREAD - {DATED}}
+    assert apart == misread.get(name, set())
 
 
 @pytest.mark.excel
@@ -229,7 +261,8 @@ def test_charts_are_laid_out_as_excels(files, platform, region):
     names = [c.name for c in suite.CHARTS]
     drawn = _laid_out(files / suite.CHARTS_FILE, names, platform, region)
     off = {c for c, _ in _off(platform, f"regional_charts_{region}", drawn)}
-    assert {c for c in off if not drawn[c][1].get("reported")} - set(KNOWN_CHARTS) == set()
+    off = {c for c in off if not drawn[c][1].get("reported")} - set(KNOWN_CHARTS)
+    assert off == SPANISH_AXES.get((platform, region), set())
     cut = {c for c, (_, layout) in drawn.items() if layout["legend_reported"]}
     assert cut == set(KNOWN_CHARTS)  # those Excel cuts, and no other
 
@@ -248,12 +281,57 @@ def test_the_charts_suite_holds_with_german_labels(platform):
     assert new == {k for k in KNOWN_AGAIN if k[0] == platform}
 
 
+TEXTS_WAIT = {f"greaterThan nz {word}" for word in ("ñ", "Ñ", "ña")} | {
+    f"greaterThan ñ {word}" for word in ("na", "nz")
+}
+"""Texts a rule orders otherwise in Spanish: ``ñ`` is a letter after ``n`` there, and xlrecalc
+orders texts in one way whatever the region. They go as it follows the region's language."""
+
+
+def _red(fill):
+    red, green, _ = (int(v) for v in fill.split(","))
+    return red > 200 and green < 80
+
+
 @pytest.mark.excel
 @pytest.mark.parametrize("platform", sorted(FOLDERS))
-def test_the_windows_text_sits_where_excel_draws_it(files, platform):
-    _, rows = _capture(platform, "regional_window_de")
+@pytest.mark.parametrize("region", ["en", "es", "mx"])
+def test_rules_that_compare_texts_mark_what_excel_marks(files, platform, region):
+    _, rows = _capture(platform, f"regional_texts_{region}")
+    assert [(r["case"], r["cell"]) for r in rows] == suite.text_cells()
+    laid = sheetmosaic.read(
+        files / suite.TEXTS_FILE, platform=platform, regional_settings=_settings(region)
+    ).layout("excel")
+    wrong = set()
+    for row in rows:
+        area = CellRange.parse(row["cell"])
+        ours = bool(laid.cell(area.min_row, area.min_col).display_style.fill)
+        if ours != _red(row["drawn"] or row["read"]):
+            wrong.add(row["case"])
+    assert wrong == (TEXTS_WAIT if region != "en" else set())
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(FOLDERS))
+@pytest.mark.parametrize("region", ["en", "es", "mx"])
+def test_a_pivot_tables_cells_show_what_excel_shows(files, platform, region):
+    _, rows = _capture(platform, f"regional_pivots_{region}")
+    laid = sheetmosaic.read(
+        files / suite.PIVOTS_FILE, "Pivots", ref=suite.PIVOT_AREA, platform=platform,
+        regional_settings=_settings(region),
+    ).layout("excel")  # fmt: skip
+    shown = {c.cell.coordinate: c.text for row in laid.rows for c in row.cells if c.text}
+    assert shown == {r["cell"]: r["text"] for r in rows}
+    assert len(rows) == 36
+
+
+@pytest.mark.excel
+@pytest.mark.parametrize("platform", sorted(FOLDERS))
+@pytest.mark.parametrize("region", ["de", "es", "mx"])
+def test_the_windows_text_sits_where_excel_draws_it(files, platform, region):
+    _, rows = _capture(platform, f"regional_window_{region}")
     sheet = sheetmosaic.read(
-        files / suite.WINDOW_FILE, platform=platform, regional_settings=_settings("de")
+        files / suite.WINDOW_FILE, platform=platform, regional_settings=_settings(region)
     )
     laid = sheet.layout("excel")
     lefts = {c.index: c.x_pt for c in laid.columns}
@@ -275,7 +353,7 @@ def test_a_timeline_and_slicers_name_what_excel_names(files):
     """The texts read by eye from the window pictures (``regional_objects``)."""
     _, rows = _capture("mac", "regional_objects")
     for row in rows:
-        region = "de" if row["region"] == "de-DE" else "en"
+        region = next(r for r, tag in suite.REGIONS.items() if tag == row["region"])
         sheet = sheetmosaic.read(
             files / suite.OBJECTS_FILE, "Sheet", ref="A1:P24", platform=row["platform"],
             regional_settings=_settings(region),
@@ -288,8 +366,9 @@ def test_a_timeline_and_slicers_name_what_excel_names(files):
             "slicer dates": texts["dates"],
             "slicer amounts": texts["amounts"],
         }
-        if row["object"] == "timeline level" and region == "de":
-            assert row["text"] == "MONATE"  # a known deviation: English here
+        if row["object"] == "timeline level" and region != "en":
+            # a known deviation: English here
+            assert row["text"] == {"de": "MONATE", "es": "MESES", "mx": "MESES"}[region]
             assert shown[row["object"]] == "MONTHS"
         else:
             assert shown[row["object"]] == row["text"], row

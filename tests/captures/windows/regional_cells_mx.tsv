@@ -1,0 +1,597 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: regional_mx.job.json
+# job_id: sheetmosaic-20261225-171801-regional-mx
+# captured: 2026-12-26; method: read text, read_format display
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, d' de 'MMMM' de 'yyyy", "name": "es-MX", "oem_code_page": 437, "short_date": "dd/MM/yyyy", "sort_locale": "es-MX", "sort_version": {"custom": "2b000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "hh:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"regional_cells.xlsx": {"bytes": 9891, "sha256": "dcf181b91b870e34fc87efc100789b4d260c646f125cb65689ac3d067a66d572"}, "regional_charts.xlsx": {"bytes": 72441, "sha256": "20886eb415a8ca7aea7e9a49d6ed0773f6be533f1cd84557f8530f9fcc6edea9"}, "regional_objects.xlsx": {"bytes": 20252, "sha256": "3ecd1b074fd3027ea35f216818cf68c3b15caaba0f0b364f58101e203bfa6a68"}, "regional_pivots.xlsx": {"bytes": 20251, "sha256": "da6676a07698973d5fa07bb6115f3316369720ac19a882d38417210c41b4744d"}, "regional_texts.xlsx": {"bytes": 6063, "sha256": "7a415b58f398b9b677c19ddac358343b80c1920f26663a709dd15354563143f8"}, "regional_window.xlsx": {"bytes": 6935, "sha256": "91f037a875b5c9ea8bdce91b3582993028b406023f0832d820b619d48fd6bb44"}}, "job_id": "sheetmosaic-20261225-171801-regional-mx", "manifest_sha256": "01d7c844bf9fdee0b70d7cb147b3887a37de1641de82bfe92bae1bca9eb2d0a8", "region": {"excel": {"end": [1.0, 52.0, ".", ",", ",", "R", "C", "r", "c", "[", "]", "{", "}", ",", ";", "@", "/", ":", "a", "m", "d", "h", "m", "s", "$", "Estándar", 2.0, 1.0, 2.0, 3.0, 3.0, 1.0, false, false, true, false, true, true, true, true, true, true, true, false, true, "en-US"], "start": [1.0, 52.0, ".", ",", ",", "R", "C", "r", "c", "[", "]", "{", "}", ",", ";", "@", "/", ":", "a", "m", "d", "h", "m", "s", "$", "Estándar", 2.0, 1.0, 2.0, 3.0, 3.0, 1.0, false, false, true, false, true, true, true, true, true, true, true, false, true, "en-US"]}, "excel_differs": [], "name": "es-MX", "regional_settings": {}, "values": {"Locale": "0000080A", "LocaleName": "es-MX", "NumShape": "1", "iCalendarType": "1", "iCountry": "52", "iCurrDigits": "2", "iCurrency": "0", "iDate": "1", "iDigits": "2", "iFirstDayOfWeek": "6", "iFirstWeekOfYear": "0", "iLZero": "1", "iMeasure": "0", "iNegCurr": "1", "iNegNumber": "1", "iPaperSize": "1", "iTLZero": "1", "iTime": "0", "iTimePrefix": "0", "s1159": "a. m.", "s2359": "p. m.", "sCurrency": "$", "sDate": "/", "sDecimal": ".", "sGrouping": "3;0", "sLanguage": "ESM", "sList": ",", "sLongDate": "dddd, d' de 'MMMM' de 'yyyy", "sMonDecimalSep": ".", "sMonGrouping": "3;0", "sMonThousandSep": ",", "sNativeDigits": "0123456789", "sNegativeSign": "-", "sPositiveSign": "", "sShortDate": "dd/MM/yyyy", "sShortTime": "hh:mm tt", "sThousand": ",", "sTime": ":", "sTimeFormat": "hh:mm:ss tt", "sYearMonth": "MMMM' de 'yyyy"}}, "runner_version": "0.1.137"}
+# region: es-MX
+# suite: regional_cells
+kind	case	cell	text	fill
+format	id 0 1234567.891	B2	1234567.891	
+format	id 0 1234567.891	C2	1234567.9	
+format	id 0 1234567.891	D2	1234568	
+format	id 0 1234567.891	E2	1E+06	
+format	id 0 -1234.5	B3	-1234.5	
+format	id 0 -1234.5	C3	-1234.5	
+format	id 0 -1234.5	D3	-1234.5	
+format	id 0 -1234.5	E3	-1235	
+format	id 2 1234567.891	B4	1234567.89	
+format	id 2 1234567.891	C4	#########	
+format	id 2 1234567.891	D4	########	
+format	id 2 1234567.891	E4	######	
+format	id 2 -1234.5	B5	-1234.50	
+format	id 2 -1234.5	C5	-1234.50	
+format	id 2 -1234.5	D5	-1234.50	
+format	id 2 -1234.5	E5	######	
+format	id 3 1234567.891	B6	1,234,568	
+format	id 3 1234567.891	C6	1,234,568	
+format	id 3 1234567.891	D6	1,234,568	
+format	id 3 1234567.891	E6	######	
+format	id 3 -1234.5	B7	-1,235	
+format	id 3 -1234.5	C7	-1,235	
+format	id 3 -1234.5	D7	-1,235	
+format	id 3 -1234.5	E7	-1,235	
+format	id 4 1234567.891	B8	1,234,567.89	
+format	id 4 1234567.891	C8	#########	
+format	id 4 1234567.891	D8	########	
+format	id 4 1234567.891	E8	######	
+format	id 4 -1234.5	B9	-1,234.50	
+format	id 4 -1234.5	C9	-1,234.50	
+format	id 4 -1234.5	D9	-1,234.50	
+format	id 4 -1234.5	E9	######	
+format	id 6 1234567.891	B10	$1,234,568	
+format	id 6 1234567.891	C10	$1,234,568	
+format	id 6 1234567.891	D10	########	
+format	id 6 1234567.891	E10	######	
+format	id 6 -1234.5	B11	-$1,235	
+format	id 6 -1234.5	C11	-$1,235	
+format	id 6 -1234.5	D11	-$1,235	
+format	id 6 -1234.5	E11	-$1,235	
+format	id 7 1234567.891	B12	$1,234,567.89	
+format	id 7 1234567.891	C12	#########	
+format	id 7 1234567.891	D12	########	
+format	id 7 1234567.891	E12	######	
+format	id 7 -1234.5	B13	-$1,234.50	
+format	id 7 -1234.5	C13	-$1,234.50	
+format	id 7 -1234.5	D13	########	
+format	id 7 -1234.5	E13	######	
+format	id 8 1234567.891	B14	$1,234,567.89	
+format	id 8 1234567.891	C14	#########	
+format	id 8 1234567.891	D14	########	
+format	id 8 1234567.891	E14	######	
+format	id 8 -1234.5	B15	-$1,234.50	
+format	id 8 -1234.5	C15	-$1,234.50	
+format	id 8 -1234.5	D15	########	
+format	id 8 -1234.5	E15	######	
+format	id 10 1234567.891	B16	123456789.10%	
+format	id 10 1234567.891	C16	#########	
+format	id 10 1234567.891	D16	########	
+format	id 10 1234567.891	E16	######	
+format	id 10 -1234.5	B17	-123450.00%	
+format	id 10 -1234.5	C17	#########	
+format	id 10 -1234.5	D17	########	
+format	id 10 -1234.5	E17	######	
+format	id 11 1234567.891	B18	1.23E+06	
+format	id 11 1234567.891	C18	1.23E+06	
+format	id 11 1234567.891	D18	1.23E+06	
+format	id 11 1234567.891	E18	######	
+format	id 11 -1234.5	B19	-1.23E+03	
+format	id 11 -1234.5	C19	-1.23E+03	
+format	id 11 -1234.5	D19	-1.23E+03	
+format	id 11 -1234.5	E19	######	
+format	id 12 1234567.891	B20	1234567 8/9	
+format	id 12 1234567.891	C20	#########	
+format	id 12 1234567.891	D20	########	
+format	id 12 1234567.891	E20	######	
+format	id 12 -1234.5	B21	-1234 1/2	
+format	id 12 -1234.5	C21	-1234 1/2	
+format	id 12 -1234.5	D21	-1234 1/2	
+format	id 12 -1234.5	E21	######	
+format	id 37 1234567.891	B22	1,234,568	
+format	id 37 1234567.891	C22	1,234,568	
+format	id 37 1234567.891	D22	1,234,568	
+format	id 37 1234567.891	E22	######	
+format	id 37 -1234.5	B23	-1,235	
+format	id 37 -1234.5	C23	-1,235	
+format	id 37 -1234.5	D23	-1,235	
+format	id 37 -1234.5	E23	-1,235	
+format	id 38 1234567.891	B24	1,234,568	
+format	id 38 1234567.891	C24	1,234,568	
+format	id 38 1234567.891	D24	1,234,568	
+format	id 38 1234567.891	E24	######	
+format	id 38 -1234.5	B25	-1,235	
+format	id 38 -1234.5	C25	-1,235	
+format	id 38 -1234.5	D25	-1,235	
+format	id 38 -1234.5	E25	-1,235	
+format	id 39 1234567.891	B26	1,234,567.89	
+format	id 39 1234567.891	C26	#########	
+format	id 39 1234567.891	D26	########	
+format	id 39 1234567.891	E26	######	
+format	id 39 -1234.5	B27	-1,234.50	
+format	id 39 -1234.5	C27	-1,234.50	
+format	id 39 -1234.5	D27	-1,234.50	
+format	id 39 -1234.5	E27	######	
+format	id 40 1234567.891	B28	1,234,567.89	
+format	id 40 1234567.891	C28	#########	
+format	id 40 1234567.891	D28	########	
+format	id 40 1234567.891	E28	######	
+format	id 40 -1234.5	B29	-1,234.50	
+format	id 40 -1234.5	C29	-1,234.50	
+format	id 40 -1234.5	D29	-1,234.50	
+format	id 40 -1234.5	E29	######	
+format	id 41 1234567.891	B30	                                                                       1,234,568 	
+format	id 41 1234567.891	C30	 1,234,568 	
+format	id 41 1234567.891	D30	########	
+format	id 41 1234567.891	E30	######	
+format	id 41 -1234.5	B31	-                                                                              1,235 	
+format	id 41 -1234.5	C31	-        1,235 	
+format	id 41 -1234.5	D31	-      1,235 	
+format	id 41 -1234.5	E31	- 1,235 	
+format	id 43 1234567.891	B32	                                                                 1,234,567.89 	
+format	id 43 1234567.891	C32	#########	
+format	id 43 1234567.891	D32	########	
+format	id 43 1234567.891	E32	######	
+format	id 43 -1234.5	B33	-                                                                        1,234.50 	
+format	id 43 -1234.5	C33	-  1,234.50 	
+format	id 43 -1234.5	D33	-1,234.50 	
+format	id 43 -1234.5	E33	######	
+format	id 44 1234567.891	B34	 $                                                              1,234,567.89 	
+format	id 44 1234567.891	C34	#########	
+format	id 44 1234567.891	D34	########	
+format	id 44 1234567.891	E34	######	
+format	id 44 -1234.5	B35	-$                                                                      1,234.50 	
+format	id 44 -1234.5	C35	-$1,234.50 	
+format	id 44 -1234.5	D35	########	
+format	id 44 -1234.5	E35	######	
+format	id 48 1234567.891	B36	1.2E+6	
+format	id 48 1234567.891	C36	1.2E+6	
+format	id 48 1234567.891	D36	1.2E+6	
+format	id 48 1234567.891	E36	1.2E+6	
+format	id 48 -1234.5	B37	-1.2E+3	
+format	id 48 -1234.5	C37	-1.2E+3	
+format	id 48 -1234.5	D37	-1.2E+3	
+format	id 48 -1234.5	E37	-1.2E+3	
+format	id 14 46082.765	B38	01/03/2026	
+format	id 14 46082.765	C38	#########	
+format	id 14 46082.765	D38	########	
+format	id 14 46082.765	E38	######	
+format	id 15 46082.765	B39	01-mar-26	
+format	id 15 46082.765	C39	01-mar-26	
+format	id 15 46082.765	D39	########	
+format	id 15 46082.765	E39	######	
+format	id 16 46082.765	B40	01-mar	
+format	id 16 46082.765	C40	01-mar	
+format	id 16 46082.765	D40	01-mar	
+format	id 16 46082.765	E40	01-mar	
+format	id 18 46082.765	B41	06:21 p. m.	
+format	id 18 46082.765	C41	#########	
+format	id 18 46082.765	D41	########	
+format	id 18 46082.765	E41	######	
+format	id 19 46082.765	B42	06:21:36 p. m.	
+format	id 19 46082.765	C42	#########	
+format	id 19 46082.765	D42	########	
+format	id 19 46082.765	E42	######	
+format	id 20 46082.765	B43	18:21	
+format	id 20 46082.765	C43	18:21	
+format	id 20 46082.765	D43	18:21	
+format	id 20 46082.765	E43	18:21	
+format	id 21 46082.765	B44	18:21:36	
+format	id 21 46082.765	C44	18:21:36	
+format	id 21 46082.765	D44	18:21:36	
+format	id 21 46082.765	E44	######	
+format	id 22 46082.765	B45	01/03/2026 18:21	
+format	id 22 46082.765	C45	#########	
+format	id 22 46082.765	D45	########	
+format	id 22 46082.765	E45	######	
+format	id 45 46082.765	B46	21:36	
+format	id 45 46082.765	C46	21:36	
+format	id 45 46082.765	D46	21:36	
+format	id 45 46082.765	E46	21:36	
+format	id 46 46082.765	B47	1105986:21:36	
+format	id 46 46082.765	C47	#########	
+format	id 46 46082.765	D47	########	
+format	id 46 46082.765	E47	######	
+format	id 47 46082.765	B48	21:36.0	
+format	id 47 46082.765	C48	21:36.0	
+format	id 47 46082.765	D48	21:36.0	
+format	id 47 46082.765	E48	21:36.0	
+format	id 44 zero 0	B49	 $                                                                                   -   	
+format	id 44 zero 0	C49	 $             -   	
+format	id 44 zero 0	D49	 $           -   	
+format	id 44 zero 0	E49	 $      -   	
+format	General small 1.2345e-05	B50	0.000012345	
+format	General small 1.2345e-05	C50	1.235E-05	
+format	General small 1.2345e-05	D50	1.23E-05	
+format	General small 1.2345e-05	E50	1E-05	
+format	General large 123456789012.5	B51	1.23457E+11	
+format	General large 123456789012.5	C51	1.235E+11	
+format	General large 123456789012.5	D51	1.23E+11	
+format	General large 123456789012.5	E51	1E+11	
+format	beside id 5 -1234.5	B52	($1,235)	
+format	beside id 5 -1234.5	C52	($1,235)	
+format	beside id 5 -1234.5	D52	($1,235)	
+format	beside id 5 -1234.5	E52	######	
+format	beside id 42 1234.5	B53	 $                                                                            1,235 	
+format	beside id 42 1234.5	C53	 $      1,235 	
+format	beside id 42 1234.5	D53	 $    1,235 	
+format	beside id 42 1234.5	E53	######	
+format	beside id 17 46082.765	B54	2026-03	
+format	beside id 17 46082.765	C54	2026-03	
+format	beside id 17 46082.765	D54	2026-03	
+format	beside id 17 46082.765	E54	######	
+format	m/d/yyyy 46082.765	B55	3/1/2026	
+format	m/d/yyyy 46082.765	C55	3/1/2026	
+format	m/d/yyyy 46082.765	D55	3/1/2026	
+format	m/d/yyyy 46082.765	E55	######	
+format	d-mmm-yyyy 46082.765	B56	1-mar-2026	
+format	d-mmm-yyyy 46082.765	C56	#########	
+format	d-mmm-yyyy 46082.765	D56	########	
+format	d-mmm-yyyy 46082.765	E56	######	
+format	d mmmm yyyy 46082.765	B57	1 marzo 2026	
+format	d mmmm yyyy 46082.765	C57	#########	
+format	d mmmm yyyy 46082.765	D57	########	
+format	d mmmm yyyy 46082.765	E57	######	
+format	dddd, mmmm d, yyyy 46082.765	B58	domingo, marzo 1, 2026	
+format	dddd, mmmm d, yyyy 46082.765	C58	#########	
+format	dddd, mmmm d, yyyy 46082.765	D58	########	
+format	dddd, mmmm d, yyyy 46082.765	E58	######	
+format	ddd d mmm 46082.765	B59	dom 1 mar	
+format	ddd d mmm 46082.765	C59	dom 1 mar	
+format	ddd d mmm 46082.765	D59	########	
+format	ddd d mmm 46082.765	E59	######	
+format	mmmm 46082.765	B60	marzo	
+format	mmmm 46082.765	C60	marzo	
+format	mmmm 46082.765	D60	marzo	
+format	mmmm 46082.765	E60	marzo	
+format	mmmmm 46082.765	B61	m	
+format	mmmmm 46082.765	C61	m	
+format	mmmmm 46082.765	D61	m	
+format	mmmmm 46082.765	E61	m	
+format	yyyy-mm-dd 46082.765	B62	2026-03-01	
+format	yyyy-mm-dd 46082.765	C62	#########	
+format	yyyy-mm-dd 46082.765	D62	########	
+format	yyyy-mm-dd 46082.765	E62	######	
+format	h:mm AM/PM 46082.765	B63	06:21 p. m.	
+format	h:mm AM/PM 46082.765	C63	#########	
+format	h:mm AM/PM 46082.765	D63	########	
+format	h:mm AM/PM 46082.765	E63	######	
+format	[$-409]d mmmm yyyy 46082.765	B64	1 March 2026	
+format	[$-409]d mmmm yyyy 46082.765	C64	#########	
+format	[$-409]d mmmm yyyy 46082.765	D64	########	
+format	[$-409]d mmmm yyyy 46082.765	E64	######	
+format	[$-407]d mmmm yyyy 46082.765	B65	1 März 2026	
+format	[$-407]d mmmm yyyy 46082.765	C65	#########	
+format	[$-407]d mmmm yyyy 46082.765	D65	########	
+format	[$-407]d mmmm yyyy 46082.765	E65	######	
+format	[$-F800]dddd, mmmm dd, yyyy 46082.765	B66	domingo, 1 de marzo de 2026	
+format	[$-F800]dddd, mmmm dd, yyyy 46082.765	C66	#########	
+format	[$-F800]dddd, mmmm dd, yyyy 46082.765	D66	########	
+format	[$-F800]dddd, mmmm dd, yyyy 46082.765	E66	######	
+format	[$-F400]h:mm:ss AM/PM 46082.765	B67	06:21:36 p. m.	
+format	[$-F400]h:mm:ss AM/PM 46082.765	C67	#########	
+format	[$-F400]h:mm:ss AM/PM 46082.765	D67	########	
+format	[$-F400]h:mm:ss AM/PM 46082.765	E67	######	
+format	#,##0.0 1234567.891	B68	1,234,567.9	
+format	#,##0.0 1234567.891	C68	#########	
+format	#,##0.0 1234567.891	D68	########	
+format	#,##0.0 1234567.891	E68	######	
+format	#,##0.0 -1234.5	B69	-1,234.5	
+format	#,##0.0 -1234.5	C69	-1,234.5	
+format	#,##0.0 -1234.5	D69	-1,234.5	
+format	#,##0.0 -1234.5	E69	######	
+format	0.00E+00 1234567.891	B70	1.23E+06	
+format	0.00E+00 1234567.891	C70	1.23E+06	
+format	0.00E+00 1234567.891	D70	1.23E+06	
+format	0.00E+00 1234567.891	E70	######	
+format	0.00E+00 -1234.5	B71	-1.23E+03	
+format	0.00E+00 -1234.5	C71	-1.23E+03	
+format	0.00E+00 -1234.5	D71	-1.23E+03	
+format	0.00E+00 -1234.5	E71	######	
+format	#,##0.00 "€" 1234567.891	B72	1,234,567.89 €	
+format	#,##0.00 "€" 1234567.891	C72	#########	
+format	#,##0.00 "€" 1234567.891	D72	########	
+format	#,##0.00 "€" 1234567.891	E72	######	
+format	#,##0.00 "€" -1234.5	B73	-1,234.50 €	
+format	#,##0.00 "€" -1234.5	C73	-1,234.50 €	
+format	#,##0.00 "€" -1234.5	D73	########	
+format	#,##0.00 "€" -1234.5	E73	######	
+format	[$€-407] #,##0.00 1234567.891	B74	€ 1,234,567.89	
+format	[$€-407] #,##0.00 1234567.891	C74	#########	
+format	[$€-407] #,##0.00 1234567.891	D74	########	
+format	[$€-407] #,##0.00 1234567.891	E74	######	
+format	[$€-407] #,##0.00 -1234.5	B75	-€ 1,234.50	
+format	[$€-407] #,##0.00 -1234.5	C75	-€ 1,234.50	
+format	[$€-407] #,##0.00 -1234.5	D75	########	
+format	[$€-407] #,##0.00 -1234.5	E75	######	
+format	$#,##0.00 1234567.891	B76	$1,234,567.89	
+format	$#,##0.00 1234567.891	C76	#########	
+format	$#,##0.00 1234567.891	D76	########	
+format	$#,##0.00 1234567.891	E76	######	
+format	$#,##0.00 -1234.5	B77	-$1,234.50	
+format	$#,##0.00 -1234.5	C77	-$1,234.50	
+format	$#,##0.00 -1234.5	D77	########	
+format	$#,##0.00 -1234.5	E77	######	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 1234567.891	B78	$1,234,567.89	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 1234567.891	C78	#########	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 1234567.891	D78	########	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 1234567.891	E78	######	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 -1234.5	B79	-$1,234.50	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 -1234.5	C79	-$1,234.50	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 -1234.5	D79	########	
+format	"$"#,##0.00;[Red]-"$"#,##0.00 -1234.5	E79	######	
+format	0.0% 1234567.891	B80	123456789.1%	
+format	0.0% 1234567.891	C80	#########	
+format	0.0% 1234567.891	D80	########	
+format	0.0% 1234567.891	E80	######	
+format	0.0% -1234.5	B81	-123450.0%	
+format	0.0% -1234.5	C81	#########	
+format	0.0% -1234.5	D81	########	
+format	0.0% -1234.5	E81	######	
+format	#,##0.0, 1234567.891	B82	1,234.6	
+format	#,##0.0, 1234567.891	C82	1,234.6	
+format	#,##0.0, 1234567.891	D82	1,234.6	
+format	#,##0.0, 1234567.891	E82	1,234.6	
+format	#,##0.0, -1234.5	B83	-1.2	
+format	#,##0.0, -1234.5	C83	-1.2	
+format	#,##0.0, -1234.5	D83	-1.2	
+format	#,##0.0, -1234.5	E83	-1.2	
+format	# ?/? 1234567.891	B84	1234567 8/9	
+format	# ?/? 1234567.891	C84	#########	
+format	# ?/? 1234567.891	D84	########	
+format	# ?/? 1234567.891	E84	######	
+format	# ?/? -1234.5	B85	-1234 1/2	
+format	# ?/? -1234.5	C85	-1234 1/2	
+format	# ?/? -1234.5	D85	-1234 1/2	
+format	# ?/? -1234.5	E85	######	
+format	text of a number '1,234.50'	B86	1,234.50	
+format	text of a number '1,234.50'	C86	1,234.50	
+format	text of a number '1,234.50'	D86	1,234.50	
+format	text of a number '1,234.50'	E86	1,234.50	
+format	text of a date '3/1/2026'	B87	3/1/2026	
+format	text of a date '3/1/2026'	C87	3/1/2026	
+format	text of a date '3/1/2026'	D87	3/1/2026	
+format	text of a date '3/1/2026'	E87	3/1/2026	
+format	own id m/d/yyyy 46082.765	B88	3/1/2026	
+format	own id m/d/yyyy 46082.765	C88	3/1/2026	
+format	own id m/d/yyyy 46082.765	D88	3/1/2026	
+format	own id m/d/yyyy 46082.765	E88	######	
+format	own id m/d/yy 46082.765	B89	3/1/26	
+format	own id m/d/yy 46082.765	C89	3/1/26	
+format	own id m/d/yy 46082.765	D89	3/1/26	
+format	own id m/d/yy 46082.765	E89	3/1/26	
+format	own id d-mmm-yy 46082.765	B90	1-mar-26	
+format	own id d-mmm-yy 46082.765	C90	1-mar-26	
+format	own id d-mmm-yy 46082.765	D90	1-mar-26	
+format	own id d-mmm-yy 46082.765	E90	######	
+format	own id d-mmm 46082.765	B91	1-mar	
+format	own id d-mmm 46082.765	C91	1-mar	
+format	own id d-mmm 46082.765	D91	1-mar	
+format	own id d-mmm 46082.765	E91	1-mar	
+format	own id mmm-yy 46082.765	B92	mar-26	
+format	own id mmm-yy 46082.765	C92	mar-26	
+format	own id mmm-yy 46082.765	D92	mar-26	
+format	own id mmm-yy 46082.765	E92	mar-26	
+format	own id h:mm 46082.765	B93	18:21	
+format	own id h:mm 46082.765	C93	18:21	
+format	own id h:mm 46082.765	D93	18:21	
+format	own id h:mm 46082.765	E93	18:21	
+format	own id h:mm:ss 46082.765	B94	18:21:36	
+format	own id h:mm:ss 46082.765	C94	18:21:36	
+format	own id h:mm:ss 46082.765	D94	18:21:36	
+format	own id h:mm:ss 46082.765	E94	######	
+format	own id m/d/yyyy h:mm 46082.765	B95	3/1/2026 18:21	
+format	own id m/d/yyyy h:mm 46082.765	C95	#########	
+format	own id m/d/yyyy h:mm 46082.765	D95	########	
+format	own id m/d/yyyy h:mm 46082.765	E95	######	
+format	own id m/d/yy h:mm 46082.765	B96	3/1/26 18:21	
+format	own id m/d/yy h:mm 46082.765	C96	#########	
+format	own id m/d/yy h:mm 46082.765	D96	########	
+format	own id m/d/yy h:mm 46082.765	E96	######	
+format	own id #,##0_);(#,##0) -1234.5	B97	(1,235)	
+format	own id #,##0_);(#,##0) -1234.5	C97	(1,235)	
+format	own id #,##0_);(#,##0) -1234.5	D97	(1,235)	
+format	own id #,##0_);(#,##0) -1234.5	E97	(1,235)	
+format	own id #,##0.00_);(#,##0.00) -1234.5	B98	(1,234.50)	
+format	own id #,##0.00_);(#,##0.00) -1234.5	C98	(1,234.50)	
+format	own id #,##0.00_);(#,##0.00) -1234.5	D98	########	
+format	own id #,##0.00_);(#,##0.00) -1234.5	E98	######	
+format	own id $#,##0.00_);($#,##0.00) -1234.5	B99	($1,234.50)	
+format	own id $#,##0.00_);($#,##0.00) -1234.5	C99	#########	
+format	own id $#,##0.00_);($#,##0.00) -1234.5	D99	########	
+format	own id $#,##0.00_);($#,##0.00) -1234.5	E99	######	
+format	own id "$"#,##0.00_);\("$"#,##0.00\) -1234.5	B100	($1,234.50)	
+format	own id "$"#,##0.00_);\("$"#,##0.00\) -1234.5	C100	#########	
+format	own id "$"#,##0.00_);\("$"#,##0.00\) -1234.5	D100	########	
+format	own id "$"#,##0.00_);\("$"#,##0.00\) -1234.5	E100	######	
+format	own id _(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_) -1234.5	B101	                                                                       (1,234.50)	
+format	own id _(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_) -1234.5	C101	 (1,234.50)	
+format	own id _(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_) -1234.5	D101	########	
+format	own id _(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_) -1234.5	E101	######	
+format	own id _("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_) -1234.5	B102	 $                                                                    (1,234.50)	
+format	own id _("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_) -1234.5	C102	#########	
+format	own id _("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_) -1234.5	D102	########	
+format	own id _("$"* #,##0.00_);_("$"* \(#,##0.00\);_("$"* "-"??_);_(@_) -1234.5	E102	######	
+rule	containsText 1,5 1.5	B105	1.5	255,255,255
+rule	containsText 1,5 '1,5'	C105	1,5	255,0,0
+rule	containsText 1,5 '1.5'	D105	1.5	255,255,255
+rule	containsText 1,5 1234.5	E105	1234.5	255,255,255
+rule	containsText 1,5 0.5	F105	0.5	255,255,255
+rule	containsText 1,5 46054	G105	46054	255,255,255
+rule	containsText 1,5 '1.2.2026'	H105	1.2.2026	255,255,255
+rule	containsText 1.5 1.5	B106	1.5	255,0,0
+rule	containsText 1.5 '1,5'	C106	1,5	255,255,255
+rule	containsText 1.5 '1.5'	D106	1.5	255,0,0
+rule	containsText 1.5 1234.5	E106	1234.5	255,255,255
+rule	containsText 1.5 0.5	F106	0.5	255,255,255
+rule	containsText 1.5 46054	G106	46054	255,255,255
+rule	containsText 1.5 '1.2.2026'	H106	1.2.2026	255,255,255
+rule	beginsWith 0, 1.5	B107	1.5	255,255,255
+rule	beginsWith 0, '1,5'	C107	1,5	255,255,255
+rule	beginsWith 0, '1.5'	D107	1.5	255,255,255
+rule	beginsWith 0, 1234.5	E107	1234.5	255,255,255
+rule	beginsWith 0, 0.5	F107	0.5	255,255,255
+rule	beginsWith 0, 46054	G107	46054	255,255,255
+rule	beginsWith 0, '1.2.2026'	H107	1.2.2026	255,255,255
+rule	beginsWith 0. 1.5	B108	1.5	255,255,255
+rule	beginsWith 0. '1,5'	C108	1,5	255,255,255
+rule	beginsWith 0. '1.5'	D108	1.5	255,255,255
+rule	beginsWith 0. 1234.5	E108	1234.5	255,255,255
+rule	beginsWith 0. 0.5	F108	0.5	255,0,0
+rule	beginsWith 0. 46054	G108	46054	255,255,255
+rule	beginsWith 0. '1.2.2026'	H108	1.2.2026	255,255,255
+rule	cellIs "1,5" 1.5	B109	1.5	255,255,255
+rule	cellIs "1,5" '1,5'	C109	1,5	255,0,0
+rule	cellIs "1,5" '1.5'	D109	1.5	255,255,255
+rule	cellIs "1,5" 1234.5	E109	1234.5	255,255,255
+rule	cellIs "1,5" 0.5	F109	0.5	255,255,255
+rule	cellIs "1,5" 46054	G109	46054	255,255,255
+rule	cellIs "1,5" '1.2.2026'	H109	1.2.2026	255,255,255
+rule	cellIs 1.5 1.5	B110	1.5	255,0,0
+rule	cellIs 1.5 '1,5'	C110	1,5	255,255,255
+rule	cellIs 1.5 '1.5'	D110	1.5	255,255,255
+rule	cellIs 1.5 1234.5	E110	1234.5	255,255,255
+rule	cellIs 1.5 0.5	F110	0.5	255,255,255
+rule	cellIs 1.5 46054	G110	46054	255,255,255
+rule	cellIs 1.5 '1.2.2026'	H110	1.2.2026	255,255,255
+rule	{c}="1,5"*1 1.5	B111	1.5	255,255,255
+rule	{c}="1,5"*1 '1,5'	C111	1,5	255,255,255
+rule	{c}="1,5"*1 '1.5'	D111	1.5	255,255,255
+rule	{c}="1,5"*1 1234.5	E111	1234.5	255,255,255
+rule	{c}="1,5"*1 0.5	F111	0.5	255,255,255
+rule	{c}="1,5"*1 46054	G111	46054	255,255,255
+rule	{c}="1,5"*1 '1.2.2026'	H111	1.2.2026	255,255,255
+rule	{c}="1.5"*1 1.5	B112	1.5	255,0,0
+rule	{c}="1.5"*1 '1,5'	C112	1,5	255,255,255
+rule	{c}="1.5"*1 '1.5'	D112	1.5	255,255,255
+rule	{c}="1.5"*1 1234.5	E112	1234.5	255,255,255
+rule	{c}="1.5"*1 0.5	F112	0.5	255,255,255
+rule	{c}="1.5"*1 46054	G112	46054	255,255,255
+rule	{c}="1.5"*1 '1.2.2026'	H112	1.2.2026	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") 1.5	B113	1.5	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") '1,5'	C113	1,5	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") '1.5'	D113	1.5	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") 1234.5	E113	1234.5	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") 0.5	F113	0.5	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") 46054	G113	46054	255,255,255
+rule	{c}=DATEVALUE("1.2.2026") '1.2.2026'	H113	1.2.2026	255,255,255
+rule	TEXT({c},"0,0")="1,5" 1.5	B114	1.5	255,255,255
+rule	TEXT({c},"0,0")="1,5" '1,5'	C114	1,5	255,0,0
+rule	TEXT({c},"0,0")="1,5" '1.5'	D114	1.5	255,255,255
+rule	TEXT({c},"0,0")="1,5" 1234.5	E114	1234.5	255,255,255
+rule	TEXT({c},"0,0")="1,5" 0.5	F114	0.5	255,255,255
+rule	TEXT({c},"0,0")="1,5" 46054	G114	46054	255,255,255
+rule	TEXT({c},"0,0")="1,5" '1.2.2026'	H114	1.2.2026	255,255,255
+rule	{c}&""="1,5" 1.5	B115	1.5	255,255,255
+rule	{c}&""="1,5" '1,5'	C115	1,5	255,0,0
+rule	{c}&""="1,5" '1.5'	D115	1.5	255,255,255
+rule	{c}&""="1,5" 1234.5	E115	1234.5	255,255,255
+rule	{c}&""="1,5" 0.5	F115	0.5	255,255,255
+rule	{c}&""="1,5" 46054	G115	46054	255,255,255
+rule	{c}&""="1,5" '1.2.2026'	H115	1.2.2026	255,255,255
+rule	scale num 1.5 2.5 1	B116	1	255,255,255
+rule	scale num 1.5 2.5 1.5	C116	1.5	255,255,255
+rule	scale num 1.5 2.5 2	D116	2	128,128,255
+rule	scale num 1.5 2.5 2.5	E116	2.5	0,0,255
+rule	scale num 1.5 2.5 3	F116	3	0,0,255
+rule	scale formula 1.5 2.5 1	B117	1	255,255,255
+rule	scale formula 1.5 2.5 1.5	C117	1.5	255,255,255
+rule	scale formula 1.5 2.5 2	D117	2	128,128,255
+rule	scale formula 1.5 2.5 2.5	E117	2.5	0,0,255
+rule	scale formula 1.5 2.5 3	F117	3	0,0,255
+rule	scale formula VALUE("1,5") VALUE("2,5") 1	B118	1	255,255,255
+rule	scale formula VALUE("1,5") VALUE("2,5") 1.5	C118	1.5	255,255,255
+rule	scale formula VALUE("1,5") VALUE("2,5") 2	D118	2	255,255,255
+rule	scale formula VALUE("1,5") VALUE("2,5") 2.5	E118	2.5	255,255,255
+rule	scale formula VALUE("1,5") VALUE("2,5") 3	F118	3	255,255,255
+rule	scale formula "1,5" "2,5" 1	B119	1	255,255,255
+rule	scale formula "1,5" "2,5" 1.5	C119	1.5	255,255,255
+rule	scale formula "1,5" "2,5" 2	D119	2	255,255,255
+rule	scale formula "1,5" "2,5" 2.5	E119	2.5	255,255,255
+rule	scale formula "1,5" "2,5" 3	F119	3	255,255,255
+rule	thisWeek -14	B120	46367	255,255,255
+rule	thisWeek -13	C120	46368	255,255,255
+rule	thisWeek -12	D120	46369	255,255,255
+rule	thisWeek -11	E120	46370	255,255,255
+rule	thisWeek -10	F120	46371	255,255,255
+rule	thisWeek -9	G120	46372	255,255,255
+rule	thisWeek -8	H120	46373	255,255,255
+rule	thisWeek -7	I120	46374	255,255,255
+rule	thisWeek -6	J120	46375	255,255,255
+rule	thisWeek -5	K120	46376	255,0,0
+rule	thisWeek -4	L120	46377	255,0,0
+rule	thisWeek -3	M120	46378	255,0,0
+rule	thisWeek -2	N120	46379	255,0,0
+rule	thisWeek -1	O120	46380	255,0,0
+rule	thisWeek 0	P120	46381	255,0,0
+rule	thisWeek 1	Q120	46382	255,0,0
+rule	thisWeek 2	R120	46383	255,255,255
+rule	thisWeek 3	S120	46384	255,255,255
+rule	thisWeek 4	T120	46385	255,255,255
+rule	thisWeek 5	U120	46386	255,255,255
+rule	thisWeek 6	V120	46387	255,255,255
+rule	thisWeek 7	W120	46388	255,255,255
+rule	thisWeek 8	X120	46389	255,255,255
+rule	thisWeek 9	Y120	46390	255,255,255
+rule	thisWeek 10	Z120	46391	255,255,255
+rule	thisWeek 11	AA120	46392	255,255,255
+rule	thisWeek 12	AB120	46393	255,255,255
+rule	thisWeek 13	AC120	46394	255,255,255
+rule	thisWeek 14	AD120	46395	255,255,255
+rule	lastWeek -14	B121	46367	255,255,255
+rule	lastWeek -13	C121	46368	255,255,255
+rule	lastWeek -12	D121	46369	255,0,0
+rule	lastWeek -11	E121	46370	255,0,0
+rule	lastWeek -10	F121	46371	255,0,0
+rule	lastWeek -9	G121	46372	255,0,0
+rule	lastWeek -8	H121	46373	255,0,0
+rule	lastWeek -7	I121	46374	255,0,0
+rule	lastWeek -6	J121	46375	255,0,0
+rule	lastWeek -5	K121	46376	255,255,255
+rule	lastWeek -4	L121	46377	255,255,255
+rule	lastWeek -3	M121	46378	255,255,255
+rule	lastWeek -2	N121	46379	255,255,255
+rule	lastWeek -1	O121	46380	255,255,255
+rule	lastWeek 0	P121	46381	255,255,255
+rule	lastWeek 1	Q121	46382	255,255,255
+rule	lastWeek 2	R121	46383	255,255,255
+rule	lastWeek 3	S121	46384	255,255,255
+rule	lastWeek 4	T121	46385	255,255,255
+rule	lastWeek 5	U121	46386	255,255,255
+rule	lastWeek 6	V121	46387	255,255,255
+rule	lastWeek 7	W121	46388	255,255,255
+rule	lastWeek 8	X121	46389	255,255,255
+rule	lastWeek 9	Y121	46390	255,255,255
+rule	lastWeek 10	Z121	46391	255,255,255
+rule	lastWeek 11	AA121	46392	255,255,255
+rule	lastWeek 12	AB121	46393	255,255,255
+rule	lastWeek 13	AC121	46394	255,255,255
+rule	lastWeek 14	AD121	46395	255,255,255
+rule	nextWeek -14	B122	46367	255,255,255
+rule	nextWeek -13	C122	46368	255,255,255
+rule	nextWeek -12	D122	46369	255,255,255
+rule	nextWeek -11	E122	46370	255,255,255
+rule	nextWeek -10	F122	46371	255,255,255
+rule	nextWeek -9	G122	46372	255,255,255
+rule	nextWeek -8	H122	46373	255,255,255
+rule	nextWeek -7	I122	46374	255,255,255
+rule	nextWeek -6	J122	46375	255,255,255
+rule	nextWeek -5	K122	46376	255,255,255
+rule	nextWeek -4	L122	46377	255,255,255
+rule	nextWeek -3	M122	46378	255,255,255
+rule	nextWeek -2	N122	46379	255,255,255
+rule	nextWeek -1	O122	46380	255,255,255
+rule	nextWeek 0	P122	46381	255,255,255
+rule	nextWeek 1	Q122	46382	255,255,255
+rule	nextWeek 2	R122	46383	255,0,0
+rule	nextWeek 3	S122	46384	255,0,0
+rule	nextWeek 4	T122	46385	255,0,0
+rule	nextWeek 5	U122	46386	255,0,0
+rule	nextWeek 6	V122	46387	255,0,0
+rule	nextWeek 7	W122	46388	255,0,0
+rule	nextWeek 8	X122	46389	255,0,0
+rule	nextWeek 9	Y122	46390	255,255,255
+rule	nextWeek 10	Z122	46391	255,255,255
+rule	nextWeek 11	AA122	46392	255,255,255
+rule	nextWeek 12	AB122	46393	255,255,255
+rule	nextWeek 13	AC122	46394	255,255,255
+rule	nextWeek 14	AD122	46395	255,255,255

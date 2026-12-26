@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file holds is shown as it is. A chart axis's own date or time format that is a built-in one takes
   the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). A formula computed on
   opening, or in a conditional format, turns numbers into text and text into numbers by them.
+- Spain and Mexico (`es-ES`, `es-MX`) are regions with settings too, as xlformat gives them. A rule
+  that compares texts does not order `ñ` after `n` yet, as Excel does there.
+
 - `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
   `regional_settings=`. Without it the command shows the United States' settings, whatever the
   computer's locale, as its help now says. `--region system` takes the settings of the computer the

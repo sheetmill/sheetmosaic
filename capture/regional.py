@@ -23,6 +23,11 @@ workbooks:
 - ``regional_objects.xlsx``, one window: a timeline with four months chosen and slicers over dates
   and over amounts with decimals. Its texts are read from the picture by eye, into
   ``regional_objects.tsv``.
+- ``regional_texts.xlsx``, one window: conditional formats that compare texts (:data:`TEXT_RULES`)
+  over words that a language orders in its own way (:data:`WORDS`: ``ñ``, ``ch``, ``ll``, accents),
+  a rule a column. Both what Excel reports as displayed and, on the Mac, what the window draws.
+- ``regional_pivots.xlsx``, the objects' workbook opened on its pivot tables' sheet, whose cells'
+  texts are read.
 - the rules that read numbers and texts in a window of their own (Mac), for what the window draws
   beside what Excel's scripting reads: ``regional_rules_<region>.tsv``.
 
@@ -56,11 +61,12 @@ from capture.text_style import Case
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DIR = ROOT / "capture" / "build" / "regional"
 CAPTURES = ROOT / "tests" / "captures"
-REGIONS = {"de": "de-DE", "en": "en-US"}
+REGIONS = {"de": "de-DE", "en": "en-US", "es": "es-ES", "mx": "es-MX"}
 """Each region a run names, and its tag."""
 CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE = (
     "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx", "regional_objects.xlsx",
 )  # fmt: skip
+TEXTS_FILE, PIVOTS_FILE = "regional_texts.xlsx", "regional_pivots.xlsx"
 SHEET = "cells"
 RED = "FF0000"
 MOMENT = 46082.765  # 2026-03-01 18:21:36
@@ -436,6 +442,89 @@ def fill_rules(ws: Any) -> None:
         ws.conditional_formatting.add(area, made)
 
 
+WORDS = (
+    "n", "N", "na", "nz", "ñ", "Ñ", "ña", "o", "c", "cz", "ch",
+    "Ch", "d", "l", "lz", "ll", "m", "a", "á", "u", "ü",
+)  # fmt: skip
+"""What the text rules compare, a word a row from row 4."""
+TEXT_RULES: tuple[Rule, ...] = (
+    *(Rule(f"{operator} {' '.join(texts)}", WORDS, (("type", "cellIs"), ("operator", operator)),
+           tuple(f'"{t}"' for t in texts))
+      for operator, *texts in (
+          ("greaterThan", "n"), ("greaterThan", "nz"), ("greaterThan", "ñ"), ("lessThan", "o"),
+          ("between", "c", "cz"), ("between", "l", "lz"), ("equal", "ñ"), ("equal", "a"),
+      )),
+    Rule('{c}>"cz"', WORDS, (("type", "expression"),), ('{c}>"cz"',)),
+    Rule('{c}="u"', WORDS, (("type", "expression"),), ('{c}="u"',)),
+    _contains("n"),
+    _begins("c"),
+    Rule("duplicateValues", WORDS, (("type", "duplicateValues"),)),
+)  # fmt: skip
+"""Rules that compare or search texts, a rule a column from column C."""
+TEXT_MARKERS = ("B2", "Q26")
+
+
+def text_cell(rule: int, word: int) -> str:
+    """The cell of ``TEXT_RULES[rule]`` over ``WORDS[word]``."""
+    return f"{'CDEFGHIJKLMNO'[rule]}{4 + word}"
+
+
+def text_cells() -> list[tuple[str, str]]:
+    """(case, cell) for every cell of the texts' sheet, a rule after another."""
+    return [
+        (f"{rule.name} {word}", text_cell(r, w))
+        for r, rule in enumerate(TEXT_RULES)
+        for w, word in enumerate(WORDS)
+    ]
+
+
+def fill_texts(ws: Any) -> None:
+    """The texts' sheet: the words again under each rule."""
+    from openpyxl.formatting.rule import Rule as Made
+    from openpyxl.styles import PatternFill
+    from openpyxl.styles.differential import DifferentialStyle
+
+    red = DifferentialStyle(fill=PatternFill(bgColor="FF" + RED))
+    for r, rule in enumerate(TEXT_RULES):
+        for w, word in enumerate(WORDS):
+            ws[text_cell(r, w)] = word
+        first = text_cell(r, 0)
+        formulas = [f.replace("{c}", first) for f in rule.formulas]
+        made = Made(dxf=red, formula=formulas, **dict(rule.attributes))
+        ws.conditional_formatting.add(f"{first}:{text_cell(r, len(WORDS) - 1)}", made)
+
+
+PIVOT_AREA = "A1:H8"
+"""The pivot tables' cells, all three."""
+
+
+def _pivots_workbook(source: Path, path: Path) -> None:
+    """``source`` (the objects' workbook) opened on its last sheet, the pivot tables'."""
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as new:
+        for info in old.infolist():
+            data = old.read(info.filename)
+            if info.filename == "xl/workbook.xml":
+                data, n = re.subn(rb'( activeTab="\d+")', b"", data)
+                data, n = re.subn(rb"<workbookView", b'<workbookView activeTab="2"', data, count=1)
+                if n != 1:
+                    raise ValueError("no workbook view to open on the pivot tables")
+            elif re.fullmatch(r"xl/worksheets/sheet\d+\.xml", info.filename):
+                data = re.sub(rb' tabSelected="\w+"', b"", data)
+            new.writestr(info, data)
+
+
+def _pivots_first(source: Path, path: Path) -> None:
+    """``source`` with the pivot tables' sheet first: the one the Mac's reads are of."""
+    with zipfile.ZipFile(source) as old, zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as new:
+        for info in old.infolist():
+            data = old.read(info.filename)
+            if info.filename == "xl/workbook.xml":
+                (sheet,) = re.findall(rb'<sheet name="Pivots"[^>]*/>', data)
+                data = data.replace(sheet, b"").replace(b"<sheets>", b"<sheets>" + sheet)
+                data = data.replace(b' activeTab="2"', b' activeTab="0"')
+            new.writestr(info, data)
+
+
 OBJECT_BOXES = {"timeline": (20.0, 20.0, 262.5, 108.0), "amounts": (300.0, 20.0, 144.0, 180.0),
                 "dates": (460.0, 20.0, 144.0, 180.0)}  # fmt: skip
 """The timeline and the two slicers, by name: left, top, width and height in points."""
@@ -534,7 +623,7 @@ def _pivots() -> tuple[Any, Any, Any]:
 
 
 def build(folder: Path) -> list[Path]:
-    """The four workbooks into ``folder``."""
+    """The workbooks into ``folder``."""
     import openpyxl
     from openpyxl.styles import PatternFill
 
@@ -547,7 +636,12 @@ def build(folder: Path) -> list[Path]:
         wb.active[marker].fill = PatternFill("solid", fgColor="FFFF00FF")
     wb.save(folder / WINDOW_FILE)
     _objects_workbook(folder / OBJECTS_FILE)
-    return [folder / n for n in (CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE)]
+    wb = openpyxl.Workbook()
+    fill_texts(wb.active)
+    wb.save(folder / TEXTS_FILE)
+    _pivots_workbook(folder / OBJECTS_FILE, folder / PIVOTS_FILE)
+    names = (CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE, TEXTS_FILE, PIVOTS_FILE)
+    return [folder / n for n in names]
 
 
 def chart_workbooks() -> list[tuple[str, list[charts.Case]]]:
@@ -600,6 +694,16 @@ def run(region: str, parts: tuple[str, ...]) -> None:
         finally:
             session.path.unlink(missing_ok=True)
         write_tsv(out / "cells.tsv", head, rows)
+    if "pivots" in parts:
+        first = out / "files" / f"first_{PIVOTS_FILE}"
+        _pivots_first(out / "files" / PIVOTS_FILE, first)
+        session = opened(first)
+        try:
+            with session:
+                rows = session.read_cells(pivot_cells())
+        finally:
+            session.path.unlink(missing_ok=True)
+        write_tsv(out / "pivots.tsv", head, rows)
     for part, books in (
         ("charts", [(out / "files" / CHARTS_FILE, [(c.name, 1, len(c.values)) for c in CHARTS])]),
         ("again", [(charts.FILES / name, [(c.name, *charts._counts(c)) for c in listed])
@@ -630,10 +734,20 @@ def run(region: str, parts: tuple[str, ...]) -> None:
     if "rules" in parts:
         listed = [rule_cell(r, c) for r in range(len(DRAWN_RULES)) for c in range(len(TEXTS))]
         capture(fill_rules, cells=listed, out=out / "rules", name="regional_rules")
+    if "texts" in parts:
+        capture(fill_texts, cells=[cell for _, cell in text_cells()], out=out / "texts",
+                markers=TEXT_MARKERS, name="regional_texts")  # fmt: skip
     write(region, parts)
 
 
-PARTS = ("cells", "charts", "again", "window", "objects", "rules")
+PARTS = ("cells", "charts", "again", "window", "objects", "rules", "texts", "pivots")
+PARTS_OF = {
+    "de": PARTS[:6],
+    "en": ("cells", "charts", "objects"),
+    "es": ("cells", "charts", "window", "objects", "rules", "texts", "pivots"),
+    "mx": ("cells", "charts", "window", "objects", "rules", "texts", "pivots"),
+}
+"""The parts a run of each region reads unless it is told others."""
 """What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
 cells and a chart, the window of a timeline and slicers (a picture, read by eye), the window of
 the rules that read numbers and texts."""
@@ -654,12 +768,46 @@ def write(region: str, parts: tuple[str, ...]) -> None:
             charts.write_parts(CAPTURES / f"{name}.tsv", head, rows)
     if "rules" in parts:
         _write_rules(region, out / "rules", os.environ.get("SHEETMOSAIC_CAPTURE_OPEN", "script"))
+    if "pivots" in parts:
+        head, rows = _saved(out / "pivots.tsv")
+        texts = {cell: value for cell, key, value in rows if key == "geometry.text"}
+        write_pivots(CAPTURES / f"regional_pivots_{region}.tsv", head, texts)
+    if "texts" in parts:
+        _write_texts(region, out / "texts")
     if "window" in parts:
         first = {**header(out / "window"), "region": REGIONS[region]}
         records = [r for cap in load(out / "window") for r in text_style.group_records(cap, GROUP)]
         head = [f"# {key}: {value}" for key, value in first.items()
                 if key not in ("markers", "suite", "workbooks_open_after", "zooms")]  # fmt: skip
         write_window(CAPTURES / f"regional_window_{region}.tsv", head, records)
+
+
+def pivot_cells() -> list[str]:
+    from openpyxl.utils import get_column_letter, range_boundaries
+
+    first, top, last, bottom = range_boundaries(PIVOT_AREA)
+    return [f"{get_column_letter(c)}{r}" for r in range(top, bottom + 1)
+            for c in range(first, last + 1)]  # fmt: skip
+
+
+def write_pivots(path: Path, head: list[str], texts: dict[str, str]) -> None:
+    """``regional_pivots_<region>.tsv``: a line a cell of the pivot tables that shows a text."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(head) + "\n# suite: regional_pivots\ncell\ttext\n")
+        for cell in pivot_cells():
+            if texts.get(cell):
+                out.write(f"{cell}\t{texts[cell]}\n")
+
+
+def write_texts(path: Path, head: list[str], fills: dict[str, tuple[str, str]]) -> None:
+    """``regional_texts_<region>.tsv``: a line a cell, the fill Excel says it displays and, from
+    a window, the one drawn."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(head) + "\n# suite: regional_texts\ncase\tcell\tread\tdrawn\n")
+        for case, cell in text_cells():
+            out.write("\t".join((case, cell, *fills[cell])) + "\n")
 
 
 def _write_rules(region: str, source: Path, opened: str) -> None:
@@ -683,6 +831,22 @@ def _write_rules(region: str, source: Path, opened: str) -> None:
                          ",".join(map(str, pixel)))  # fmt: skip
                 out.write("\t".join((f"{rule.name} {value!r}", cell, *shown)) + "\n")
     print(f"{len(DRAWN_RULES) * len(TEXTS)} cells written to {path}")
+
+
+def _write_texts(region: str, source: Path) -> None:
+    """``regional_texts_<region>.tsv`` from the Mac's window, read and drawn as the rules' are."""
+    from capture.screen.run import header, load
+
+    (cap,) = load(source)
+    fills = {}
+    for _, cell in text_cells():
+        pixel = cap.pixel(cap.edge(cell, "right") - 3, cap.edge(cell, "top") + 3)
+        read = (cap.value(cell, "display.fill") or "").replace(" ", "")
+        fills[cell] = (read, ",".join(map(str, pixel)))
+    first = {**header(source), "region": REGIONS[region]}
+    head = [f"# {key}: {value}" for key, value in first.items()
+            if key not in ("markers", "suite", "workbooks_open_after", "zooms")]  # fmt: skip
+    write_texts(CAPTURES / f"regional_texts_{region}.tsv", head, fills)
 
 
 def _saved(path: Path) -> tuple[list[str], list[tuple[str, str, str]]]:
@@ -728,9 +892,7 @@ def main(argv: list[str]) -> int:
         for path in build(args.folder):
             print(path)
         return 0
-    chosen = tuple(args.groups) or (
-        PARTS if args.region == "de" else ("cells", "charts", "objects")
-    )
+    chosen = tuple(args.groups) or PARTS_OF[args.region]
     if args.action == "run":
         run(args.region, chosen)
     else:
