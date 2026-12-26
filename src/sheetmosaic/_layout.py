@@ -33,7 +33,14 @@ from sheetmosaic._pass_outline import outline_pass
 from sheetmosaic._pass_pictures import pictures_pass
 from sheetmosaic._pass_sparklines import sparklines_pass
 from sheetmosaic._pass_tables import tables_pass
-from sheetmosaic._platform import covers, current, font_face, lines_measured, measuring
+from sheetmosaic._platform import (
+    covers,
+    current,
+    estimated,
+    font_face,
+    lines_measured,
+    measuring,
+)
 from sheetmosaic._rendered import (
     Alignment,
     Gap,
@@ -535,6 +542,15 @@ class _Fonts:
             return
         if face.casefold() != font.name.casefold():
             self._fallback(font.name, drawn_style, face)
+        size = font.size * vert_scale(font)
+        if estimated(face, size, font.bold, font.italic, self._platform):
+            self._at_size(
+                font.name,
+                size,
+                "text_width",
+                "has its widths estimated from the face's proportions; a text or a line within a "
+                "pixel of its column may fit or break otherwise in Excel",
+            )
         if not placed:
             return
         rows = "vertical_metrics" if self._platform.name == "windows" else "row_metrics"
@@ -551,6 +567,26 @@ class _Fonts:
             self._warn(
                 face, line_style, "rule_metrics", "has no line metrics in xlformat; its lines as"
             )
+
+    def unfitted(self, font: Font) -> None:
+        """Report a font whose wrapped text fits its row by the lines drawn (§4.7)."""
+        size = font.size * vert_scale(font)
+        what = "has no captured row fit in xlformat; rows of its wrapped text hold the lines drawn"
+        self._at_size(font.name, size, "wrap_lines", what)
+
+    def _at_size(self, name: str, size: float, function: str, what: str) -> None:
+        """One notice a face, size and function, for what is not measured at that size."""
+        key = (name.casefold(), f"{size:g}", function)
+        if key in self._warned:
+            return
+        self._warned.add(key)
+        self._notes.add(
+            "font.no_metrics",
+            "approximated",
+            "not_implemented",
+            context={"font": name, "function": function, "size": size},
+            message=f"font {name!r} at {size:g} points {what}",
+        )
 
     def _fallback(self, name: str, style: str, face: str) -> None:
         key = (name.casefold(), style, "fallback")

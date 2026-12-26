@@ -616,6 +616,12 @@ def test_the_wrap_steps_job_reads_into_the_suites_rows(tmp_path):
     assert rows[-1][wrap_steps.COLUMNS.index("normal")] == "Courier 10"
 
 
+def test_the_wrap_spaces_job_is_the_one_captured(tmp_path):
+    kept = json.loads((job.WINDOWS / "wrap_spaces.job.json").read_text(encoding="utf-8"))
+    again = job.write("wrap_spaces", kept["job_id"], tmp_path)
+    assert json.loads((again / "job.json").read_text(encoding="utf-8")) == kept
+
+
 def test_the_stored_rows_job_reads_one_record_a_row(tmp_path):
     from capture import stored_rows
 

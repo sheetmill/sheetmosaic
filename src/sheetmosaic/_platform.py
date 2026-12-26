@@ -235,6 +235,39 @@ def font_face(font: Font, platform: xlformat.Platform) -> str | None:
     return drawn_face(font.name, font.bold, font.italic, font.family, font.charset, platform)
 
 
+@lru_cache(maxsize=1024)
+def estimated(
+    face: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
+) -> bool:
+    """Whether xlformat estimates the widths of ``face`` at ``size`` from its proportions.
+
+    On Windows only, past 24 points, at a size it does not list as measured: its widths are then a
+    pixel off in some glyphs (``xlformat.measured_fonts``).
+    """
+    if platform.name != "windows" or size <= 24:
+        return False
+    face = _substitutes(platform).get(face.casefold(), face)
+    style = {(True, True): "bold_italic", (True, False): "bold", (False, True): "italic"}.get(
+        (bold, italic), "regular"
+    )
+    return size not in _measured_sizes(platform).get((face.casefold(), style), ())
+
+
+@lru_cache(maxsize=4)
+def _substitutes(platform: xlformat.Platform) -> dict[str, str]:
+    found = xlformat.font_substitutes(platform=platform)
+    return {name.casefold(): face for name, face in found.items()}
+
+
+@lru_cache(maxsize=4)
+def _measured_sizes(platform: xlformat.Platform) -> dict[tuple[str, str], tuple[int, ...]]:
+    return {
+        (family.casefold(), style): sizes
+        for family, styles in xlformat.measured_fonts(platform=platform).items()
+        for style, sizes in styles.items()
+    }
+
+
 def metrics_face(font: Font, function: str, platform: xlformat.Platform) -> str:
     """The family to pass to xlformat's ``function`` for ``font``.
 

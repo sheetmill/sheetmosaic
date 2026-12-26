@@ -871,7 +871,7 @@ a cached value (as openpyxl writes it) has no `t`. The same file confirms Excel 
 Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1 to §4.7); read from
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
-`wrap_band`, `wrap_steps`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
+`wrap_band`, `wrap_steps`, `wrap_spaces`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
 and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
 `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
 `theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
@@ -911,7 +911,7 @@ with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
 measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
-fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
+fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII, and `windows/wrap_spaces`. `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
 (§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
 `ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
 saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
@@ -1351,9 +1351,8 @@ the left inset, and a last line of one word, or a cell of one word, is centered 
 `text_style` groups `lone` and align, Excel 16.115: "aa bb " ends 26 pt short of the right
 inset's 51, "text that " 5.5 pt short; `layout` row 162). Justify shares the room the same way
 and leaves its last line at the left. With an indent, distributed lines break between the
-indents at both ends (captured: 8 lines for indent 1). Excel fits that row to 144 pt, nine lines'
-height for eight drawn, where sheetmosaic fits 128 to the lines drawn (a known deviation, one
-case). **Indent moves both ends in** (captured: 12 pt for indent 2). `justifyLastLine`
+indents at both ends (captured: 8 lines for indent 1; Excel fits that row to 144 pt, nine lines'
+height, by the wrap described below). **Indent moves both ends in** (captured: 12 pt for indent 2). `justifyLastLine`
 is read (`CellStyle.justify_last_line`) and changes nothing: distributed already spreads the last
 line (captured). A row Excel fits grows to the lines distributed text draws, with the wrap flag
 or without it: two lines of Calibri 11 take 32 pt (Excel 16.115, screen suite `text_style`).
@@ -1374,21 +1373,28 @@ fitted as two: in a 64 px column on Windows, `W` of 58 and 59 px. The bonus is 0
 3 at 151 on both. Alignment changes nothing (wrap, justify, distributed), and Arial 10 cells take the same
 budget. An indent narrows the budget by one indent (6 pt, 9 px) for left-aligned text and by two
 for distributed text (38 of 38 rows each, both platforms). sheetmosaic fits a row so (628 of 628
-rows on each platform): a line stays whole while xlformat's `autofit_width` of it, less a unit
-where its advances and one overhang fall exactly on a bonus step, is at most the column less the
-indents. xlformat counts the bonus from a step on; the rows count it only past one, which
-`wrap_band` shows at the first step on each platform (W of 90 pt on the Mac, 84 px on Windows)
-and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows 112 and 140 px: 168 of 168
-rows on each platform). Under a Courier 10 Normal font with Arial 10 cells the rule holds too
-(`wrap_steps` and `windows/wrap_steps`: 220 of 220 rows on each platform as sheetmosaic's, the
-column laid out by Courier's digit, 8 px on Windows). A line's advances are whole points on the Mac
-for every character: autofit itself sums a text holding a character outside ASCII unrounded, and
-the rows do not, whether whole points sum to more or to less (`wrap_past_ascii`, 642 rows of
-texts ending in an en dash, an ellipsis or a curly apostrophe, of the same texts in ASCII and of
-accented letters, in Carlito, Times New Roman, Calibri and Arial: 642 as sheetmosaic's on each
-platform). xlformat's `wrap_lines` measures such a line by autofit's sum, so sheetmosaic measures
-it itself (`_fit_lines` in `_excel.py`). Letters xlformat has no advance for (Cyrillic, Greek) are
-estimated. An italic cell and a rich-text cell, which fits the
+rows on each platform): the lines are xlformat's `wrap_lines`, given the column less the
+indents and the face the text is measured in (§6.2). The bonus counts only past a step, where
+autofit takes it at the step: `wrap_band` shows that at the first step on each platform (W of 90 pt
+on the Mac, 84 px on Windows) and `wrap_steps` at the second and third (Mac 120 and 150 pt, Windows
+112 and 140 px: 168 of 168 rows on each platform). Under a Courier 10 Normal font with Arial 10
+cells the rule holds too (220 of 220 rows on each platform, the column laid out by Courier's digit,
+8 px on Windows). A line's advances are whole points on the Mac for every character, where autofit
+sums a text holding one outside ASCII unrounded (`wrap_past_ascii`: 642 of 642 rows on each
+platform, in Carlito, Times New Roman, Calibri and Arial).
+
+**The space at a break takes no room in this wrap**, though it does in the drawn lines (above): a
+word joins a line when the line up to the word fits (`wrap_spaces` and `windows/wrap_spaces`: 413 of
+413 rows on each platform as sheetmosaic's, wrapped, shrunk to fit, indented, justified and
+distributed, in stated and in default columns). Two rows of `windows/text_style` are a line higher,
+a known deviation: `shrink` 4 at 75 pt and `lone` 4 at 150. The same texts in a workbook of their
+own, opened by the same build of Excel, fit 60 and 135 (`windows/wrap_spaces`, column `w_again`), as
+sheetmosaic has them.
+
+**Where `wrap_lines` has no answer** (on Windows a font over 72 points, and Courier and MS Sans
+Serif between the sizes xlformat holds over 24), the row holds the lines drawn, reported by a
+`font.no_metrics` notice naming the function `wrap_lines` and the size (§6.2). Letters xlformat has
+no advance for (Cyrillic, Greek) are estimated. An italic cell and a rich-text cell, which fits the
 lines it draws, are unverified. xlformat's Mac autofit departs from
 Excel's at 1 to 5 and 383 to 409 points, and these rows with it (no capture of their own).
 
@@ -3402,6 +3408,11 @@ above.
   (§3.6), rows past 72 points 72's scaled (§4.7). A face the platform does not have is measured
   in the face xlformat substitutes for it (`xlformat.font_substitutes`: on the Mac, MS Sans
   Serif as Times New Roman), with no notice.
+- **A size whose widths are estimated** (on Windows, past 24 points at a size `measured_fonts` does
+  not list, such as Arial 32 or 44: xlformat takes the face's own proportions, a pixel off in some
+  glyphs): one `font.no_metrics` notice per face and size, its context `{"font": ..., "function":
+  "text_width", "size": ...}`. A text or a line within a pixel of its column may fit or break
+  otherwise in Excel. The Mac has no such size.
 - **`ValueError` / `TypeError`** (a value no format shows, or an unexpected type): shown as
   `str(value)`, left-aligned, with one `value.unshowable` notice per format string naming the
   first cell. When a refused format's `General` retry fails so, the notice names `General`.

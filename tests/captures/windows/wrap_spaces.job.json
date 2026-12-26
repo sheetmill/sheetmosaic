@@ -1,0 +1,202 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261225-170106-wrap-spaces",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group wrap_spaces: the heights Excel fits, as it opens a workbook, to rows of three-word texts whose first two words end within a few pixels or points of their line's end, wrapped, shrunk to fit, indented, justified and distributed, with each column's width and the applied font, read from Excel.",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "wrap_spaces_w091.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A72",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A72",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_w133.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A72",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A72",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_m090.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A72",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A72",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_m120.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A72",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A72",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_w_default.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A60",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A60",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_m_default.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A60",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A60",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  },
+  {
+   "file": "wrap_spaces_w_again.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "heights",
+     "range": "A1:A5",
+     "props": [
+      "row_height",
+      "column_width",
+      "width"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "fonts",
+     "range": "A1:A5",
+     "props": [
+      "font.name",
+      "font.size"
+     ]
+    }
+   ]
+  }
+ ]
+}

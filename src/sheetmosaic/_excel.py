@@ -293,9 +293,12 @@ def _fitted(
                 text = Text.of_spans(spans, fonts.get, breaks=True)
                 height = max(height, fitted_height(text, wrap(text.text, budget, text.width)))
             else:
-                count = _fit_lines(
-                    str(cell.value), widths[p] - indents, fonts.get(cell.font), normal
-                )
+                text_font, value = fonts.get(cell.font), str(cell.value)
+                fitted = _fitted_lines(value, widths[p] - indents, text_font, normal)
+                if fitted is None:  # the lines drawn, reported
+                    fonts.unfitted(cell.font)
+                    fitted = len(_wrap(value, widths[p] - left - right - indents, text_font))
+                count = fitted
                 height = max(height, wrapped_height(count, cell.font))
                 wrapped.append((cell.font, count))
             continue
@@ -1331,54 +1334,29 @@ def _shifted(run: TextRun, dx: float) -> TextRun:
     )
 
 
-def _fit_lines(text: str, budget: float, font: xlformat.Font, normal: xlformat.Font) -> int:
-    """How many lines Excel fits a row to for wrapped ``text`` in a column of ``budget`` points.
+def _fitted_lines(
+    text: str, points: float, font: xlformat.Font, normal: xlformat.Font
+) -> int | None:
+    """How many lines Excel fits a row to for wrapped ``text`` (``xlformat.wrap_lines``).
 
-    Row fitting wraps the text again, by autofit's measure rather than by the drawn lines (§4.7,
-    captured, ``wrap_band`` on both platforms): a line stays whole while its autofit width
-    (xlformat's ``autofit_width``: advances, padding and long-text bonus) is at most the
-    column less the indents, the bonus taken only strictly past a step, where autofit takes it
-    at the step; a word wider than that is broken. A line the drawing keeps whole may so be
-    fitted as two. On the Mac the advances are whole points for every character: autofit sums a
-    text holding a character outside ASCII unrounded, the rows do not (``wrap_past_ascii``).
+    ``points`` is the column less its indents. Row fitting wraps the text again, by autofit's
+    measure rather than by the drawn lines (§4.7, captured, ``wrap_band`` on both platforms), so
+    a line the drawing keeps whole may be fitted as two. ``None`` for a font at a size xlformat
+    fits no row for: on Windows over 72 points, and Courier and MS Sans Serif between the sizes
+    captured over 24.
     """
-    text = text.replace("\r", "").replace("\t", " ")
     platform = _platform.current()
-    step = 4 if platform.name == "windows" else 5  # digit widths a bonus step takes
-    unit = 0.75 if platform.name == "windows" else 1.0
-    digit = xlformat.digit_width(normal, platform=platform)
-    period = round(digit / unit) * step
-    lean = xlformat.overhang(font, platform=platform)
-    # padding and twice the overhang: a space's autofit width less its advance (no bonus)
-    extra = xlformat.autofit_width(" ", font, normal_font=normal, platform=platform)
-    extra -= _platform.text_width(" ", font=font)
-    plain = text.isascii() and font.size < 286  # past it, autofit sums unrounded advances
-    # Measured here in whole points, as the Mac's rows are (wrap_past_ascii): xlformat's
-    # autofit_width and wrap_lines sum such a text's unrounded advances. Below 6 points the
-    # Mac's autofit measures another face: left to xlformat.
-    whole = platform.name == "mac" and not text.isascii() and 6 <= font.size < 286
+    width = _dialog_units(max(points, unit()), normal, platform)  # indents can take it all
+    try:
+        return len(xlformat.wrap_lines(text, width, font, normal_font=normal, platform=platform))
+    except LookupError:
+        return None
 
-    def width(a: int, b: int) -> float:
-        # wrap only asks whether a line is wider than the budget: the advances are a lower
-        # bound of the autofit width and the advances, padding and largest bonus an upper one,
-        # so xlformat is asked only between them (an ASCII line's advances are autofit's)
-        line = text[a:b]
-        advances = _platform.text_width(line, font=font)
-        if plain and advances > budget:
-            return advances
-        if plain and advances + extra + (advances + lean) / (digit * step) * unit <= budget:
-            return advances
-        if whole:
-            bonus = max(0, math.floor((advances + lean) / digit / step) - 2)
-            found = advances + extra + bonus
-        else:
-            found = xlformat.autofit_width(line, font, normal_font=normal, platform=platform)
-        counted = round((advances + lean) / unit)
-        if counted >= 3 * period and counted % period == 0:  # exactly on a step
-            found -= unit
-        return found
 
-    return len(wrap(text, budget, width))
+@functools.lru_cache(maxsize=1024)
+def _dialog_units(points: float, normal: xlformat.Font, platform: xlformat.Platform) -> float:
+    """``points`` of a column as Column Width dialog units: what most xlformat functions take."""
+    return xlformat.column_metrics_from_points(points, normal_font=normal, platform=platform).width
 
 
 def _wrap(text: str, budget: float, font: xlformat.Font) -> list[str]:

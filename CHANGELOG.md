@@ -39,6 +39,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `[$-407]mmmm` shows `März`, where it showed `March`.
 
 ### Fixed
+- The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
+  opening where a line ends just short of its column: it was a line too high when the space after
+  the line's last word did not fit, which Excel does not count.
+- HTML says where such a row, or a width, is not Excel's own on Windows: a font over 72 points (and
+  Courier and MS Sans Serif at some sizes over 24) fits its row to the lines drawn, and a size over
+  24 that Excel's font size list leaves out, such as Arial 32, is estimated within a pixel. Both are
+  `font.no_metrics` notices, with the size.
 - The text view (`text`, `rich` and `sheetmosaic view` in a terminal) shows a number, date, time, logical
   or error value where Excel shows it, and a run of `#` where Excel hides it. It went by a count of
   characters, so a column Excel had fitted to its values often showed `########` for `1,234,567` or

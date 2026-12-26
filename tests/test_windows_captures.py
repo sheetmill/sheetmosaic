@@ -308,10 +308,11 @@ def test_windows_shrinks_each_length_to_the_pixel_level_sheetmosaic_gives_it(ste
 # --- text_style: cell widths, fitted rows and line counts at zoom 100
 
 KNOWN_ROWS: dict[str, tuple[int, ...]] = {
-    # Known deviations, rows by group: none. Horizontally distributed and justified wrapped text
-    # that Excel for Windows fits a line taller than its lines (align 14, 16, 18; lone 4, with
-    # indent 1) holds a line between the width drawn whole and the width row fitting keeps
-    # whole (captured, wrap_band; §4.7).
+    # Known deviations, rows by group: a line higher in this capture alone. In a workbook of their
+    # own the same build of Excel fits both texts a line lower, as sheetmosaic does (captured,
+    # wrap_spaces, column w_again; §4.7).
+    "shrink": (4,),
+    "lone": (4,),
 }
 KNOWN_LINES: dict[str, tuple[str, ...]] = {
     # Known deviations: none. Vertical justify and distributed text keeps on one line what fits
