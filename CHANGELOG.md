@@ -23,7 +23,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   opening, or in a conditional format, turns numbers into text and text into numbers by them.
 - Spain and Mexico (`es-ES`, `es-MX`) are regions with settings too, as xlformat gives them. A rule
   that compares texts orders `ñ` as a letter after `n` there, as Excel does.
-
 - `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
   `regional_settings=`. Without it the command shows the United States' settings, whatever the
   computer's locale, as its help now says. `--region system` takes the settings of the computer the
@@ -69,6 +68,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   centered on its place.
 - A date axis with wrapped labels and its categories at the plot's edges (an area chart's) leaves
   half the widest line at its right, not half the whole label.
+- Number formats follow Excel in more cases: `aaaa` shows the weekday, where it showed `aaaa`; `0.##0`
+  shows `0.10` for 0.1, not `0.100`; characters between two decimal points are kept (`T.J.K`). A code
+  Excel refuses to open, such as `.mm` or `:0`, is shown as General and reported (`format.refused`),
+  where a January date showed `.01` and any number `:0`.
+- What a formula computes on opening, or in a conditional format, follows Excel in more cases,
+  through xlrecalc: `VALUE("5Mar2026")` and `VALUE("2 PM")` are numbers, where they were `#VALUE!`,
+  and `VALUE("0,123")` is `#VALUE!`, where it was 123; a text joined past 32,767 characters is cut
+  there, where it was `#VALUE!`; `UPPER("straße")` is `STRAßE`, not `STRASSE`; and texts sort and
+  compare in Excel's order beyond ASCII too, a dash before the letters and `łódź` before `z`, where
+  both came after every letter.
+- A sheet with form controls and a cell in one of its last rows is read. It was refused (`row 1048577 is
+  off the sheet`).
 - In a workbook of the 1904 date system, a rule for duplicate or unique values reads a text such as
   `2/1/2026` as that system's date, as Excel's other rules do: it matched a date 1,462 days off.
 - A slicer's dates are in the platform's short date on Excel for Mac too: `3/2/25`, not `3/2/2025`.

@@ -4,9 +4,10 @@
     EXCEL_EDITION="Microsoft 365" uv run --group capture python -m capture.regional run de
     uv run --group capture python -m capture.regional read de        # the saved capture again
 
-Excel shows a file by the regional settings of the system it runs on. Each workbook here is read
-twice, by Excel in Germany's region (``de``) and in the United States' (``en``), the display
-language English in both; ``run`` refuses an Excel in another region than the one named. Four
+Excel shows a file by the regional settings of the system it runs on. The workbooks here
+are read by Excel in the regions of Germany (``de``), Spain (``es``) and Mexico (``mx``) and, as the
+control, of the United States (``en``), the display language English in each (:data:`PARTS_OF`: the
+parts a region's run reads); ``run`` refuses an Excel in another region than the one named. The
 workbooks:
 
 - ``regional_cells.xlsx``, one sheet. Formats (:data:`FORMATS`): a value under a built-in number
@@ -18,8 +19,9 @@ workbooks:
   color.
 - ``regional_charts.xlsx``, a chart a sheet (:data:`CHARTS`), as openpyxl writes them: its caches
   empty, so every label comes from the cells and the axis's own format.
-- ``regional_window.xlsx``, one window at zoom 100, German only (:data:`WINDOW`): formatted cells,
-  measured as ``text_style`` measures its groups, beside a chart over dates.
+- ``regional_window.xlsx``, one window at zoom 100, not in the United States' region
+  (:data:`WINDOW`): formatted cells, measured as ``text_style`` measures its groups, beside a chart
+  over dates.
 - ``regional_objects.xlsx``, one window: a timeline with four months chosen and slicers over dates
   and over amounts with decimals. Its texts are read from the picture by eye, into
   ``regional_objects.tsv``.
@@ -28,6 +30,8 @@ workbooks:
   a rule a column. Both what Excel reports as displayed and, on the Mac, what the window draws.
 - ``regional_pivots.xlsx``, the objects' workbook opened on its pivot tables' sheet, whose cells'
   texts are read.
+- ``regional_axes.xlsx``, one window (Mac): four charts, without caches and with them, for where
+  their plots start and end (:data:`AXES`): ``regional_axes_<region>.tsv``.
 - the rules that read numbers and texts in a window of their own (Mac), for what the window draws
   beside what Excel's scripting reads: ``regional_rules_<region>.tsv``.
 
@@ -37,8 +41,9 @@ widths alone differ.
 
 ``regional_cells_<region>.tsv`` holds each cell's text and displayed fill,
 ``regional_charts_<region>.tsv`` and ``charts_de.tsv`` the parts of ``charts.tsv``,
-``regional_window_de.tsv`` the columns of ``text_style.tsv``. Excel for Windows reads the same
-workbooks by the capture jobs ``regional_de``, ``regional_en`` and ``charts_de``
+``regional_window_<region>.tsv`` the columns of ``text_style.tsv``. Excel for Windows reads the same
+workbooks by the capture jobs ``regional_de``, ``regional_es``, ``regional_mx``, ``regional_en``,
+``regional_more_en`` and ``charts_de``
 (``capture/job.py``).
 """
 

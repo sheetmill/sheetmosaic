@@ -2118,14 +2118,16 @@ blank character (`cf.icon` approximated); the other outputs report `cf.icon`.
 `_conditional_model.icon_box` places it as Excel does (`cf_icon_size`, both platforms): a square at
 the cell's left whose side follows the cell's font size, about the size itself on the Mac (6.5 pt at
 6 pt, 47 at 48) and in whole-pixel steps on Windows (9 pt for 8 to 10 pt, 12 for 11 and 12, 42.75 at
-48), whatever the row's height or the font's face; placed by the cell's vertical alignment, and at
-the left in every horizontal alignment, left-aligned text starting after it (the layout places such
-text there, within the digit's side bearing). A row shorter than its icon clips it on Windows; the
-Mac draws it whole, past the row's top, where the HTML output clips it to the row. Excel for Mac
-draws its own, shaded artwork, Excel for Windows flat icons in one color each. The extension's sets
-(`3Stars`, `3Triangles`, `5Boxes`) are computed as Excel 2007's, and icons chosen one by one
-(`IconSet.custom`, `IconSet.icons`) give each cell the chosen set's icon, `NoIcons` none, with
-`reverse` leaving them in their order (`cf_icons_ext`, both platforms).
+48), whatever the row's height or the font's face (a known deviation: at 20 pt the icon is a point
+higher in Times New Roman and Arial than in Calibri on the Mac, and a pixel higher in Arial on
+Windows; three faces give no rule); placed by the cell's vertical alignment, and at the left in
+every horizontal alignment, left-aligned text starting after it (the layout places such text there,
+within the digit's side bearing). A row shorter than its icon clips it on Windows; the Mac draws it
+whole, past the row's top, where the HTML output clips it to the row. Excel for Mac draws its own,
+shaded artwork, Excel for Windows flat icons in one color each. The extension's sets (`3Stars`,
+`3Triangles`, `5Boxes`) are computed as Excel 2007's, and icons chosen one by one (`IconSet.custom`,
+`IconSet.icons`) give each cell the chosen set's icon, `NoIcons` none, with `reverse` leaving them
+in their order (`cf_icons_ext`, both platforms).
 
 `top10`, `aboveAverage`, `duplicateValues` and `uniqueValues` rules are decided by the values of
 their whole range, all of its areas together, in `_cf_scale.statistic_marks`: `top10` marks the
@@ -2870,17 +2872,23 @@ A label linked to its source is written in the number format of its first cell, 
 region has it (the cache names the format as the Excel that saved it showed it), and every label by
 the sheet's regional settings (§3.2): separators, month and day names, the short date. sheetmosaic
 reads none of the computer's own settings. A series without a name is `Series1`, in Excel's display
-language, English here whatever the region. An axis's own format that is a built-in date's or
-time's code (`d-mmm`, `h:mm`, the platform's own short date) is that built-in, so the region's
-form of it (`01. Jan`); an amount's code stays as stated (`charts_de`, `regional_charts_de`). An
-axis's own format is its labels' alone: a legend of points names them in their cells' format. A
-data label leaves out the blank a format's `_)` ends with, an axis's label keeps it. With labels in
-Germany's region the rules fitted on the United States' hold: 463 of the 464 charts of `charts_de`
-on Windows, and 459 on the Mac, are within half a point or reported (the others: `tests/test_suite_regional.py`). Known deviation:
-Excel shows only the entries that fit of a legend at the side too tall for its chart (10 of 12 in a
-chart 212 points high, in either region); sheetmosaic draws them all and reports the chart
-(`chart.look`), as it does every automatic legend that leaves less free height than Excel was seen to
-leave, and one at the bottom or top wider than its chart.
+language, English here whatever the region. An axis's own format that is a built-in date's or time's
+code (`d-mmm`, `h:mm`, the platform's own short date) is that built-in, so the region's form of it
+(`01. Jan`); an amount's code stays as stated (`charts_de`, `regional_charts_de`). An axis's own
+format is its labels' alone: a legend of points names them in their cells' format. A data label
+leaves out the blank a format's `_)` ends with, an axis's label keeps it. With labels in Germany's
+region the rules fitted on the United States' hold: 463 of the 464 charts of `charts_de` on Windows,
+and 459 on the Mac, are within half a point or reported. The others: on Windows `dates_57`, wrapped
+labels in Times New Roman 13, its plot 0.53 points higher in Excel (cause not found); on the Mac
+`dates_63`, a date axis over 64 months for which Excel takes a unit of 3 months, where it takes 4 on
+Windows and in the United States' region, as here (cause not found), and four stock charts whose
+series are named by date cells (`dates_21`, `dates_105`, `dates_117`, `dates_123`), where the boxes
+Excel's scripting gives hold the names in the United States' form (the window is not captured; Excel
+for Windows has them in the region's). Known deviation: Excel shows only the entries that fit of a
+legend at the side too tall for its chart (10 of 12 in a chart 212 points high, in each of the four
+regions); sheetmosaic draws them all and reports the chart (`chart.look`), as it does every
+automatic legend that leaves less free height than Excel was seen to leave, and one at the bottom or
+top wider than its chart.
 
 The value scale: data from zero (the lowest at most 5/6 of the highest) run from 0 to the highest
 plus 5 %; narrow data from the lowest less half the range (a scatter chart's: less 5 %) to the
@@ -3261,10 +3269,9 @@ views, smart tags and the like stay silent, as there. A notice says "binary work
 
 A binary part grows as it is converted: a formula of 250 names of 200 characters is 1.5 KB stored
 and 50 KB as text. xlio counts what a part becomes against `max_part_bytes` and, with the part as
-stored, against `max_total_bytes`. Crafted files read with `ReadLimits.UNTRUSTED`, each in a fresh
-process: 250 MB of formulas from 6.1 MB stored (0.1 MB on disk) peak at 202 MiB; the same on
-fifteen sheets is refused at 1 GiB in all, on the fifth sheet, at 247 MiB; a million one-cell rows
-peak at 593 MiB, two million cell formats at 1.2 GiB, five million shared strings at 2.1 GiB.
+stored, against `max_total_bytes`. So a file small on disk is refused by what it becomes
+(`tests/test_binary.py`). The limits bound the bytes converted, not
+the memory of the cells, formats and strings kept of them.
 
 **Errors.** `PackageError` is a `ValueError`, and `LimitError` a `PackageError`, as in xlrecalc; the
 classes are separate, and xlrecalc's refusals while computing are reported, not raised (§5.7). xlio's refusals become
@@ -3862,9 +3869,10 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   [--print-area] [--page-breaks] [--zoom PERCENT] [--notices summary|full|none] [--strict]
   [--suppress CODE] [--max-parts N] [--max-part-bytes N] [--max-total-bytes N] [--max-cells N]
   [--max-vml-bytes N] [--recalc-on-load excel|full|off] [--platform mac|windows]
-  [--notes off|shown|hover|all] [--fonts embed|link|none]`.
+  [--region TAG|system] [--notes off|shown|hover|all] [--fonts embed|link|none]`.
   `--recalc-on-load` and `--platform` are `read()`'s `recalc_on_load=` (§5.7) and `platform=`
-  (§3.2), `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23), `--fonts`
+  (§3.2), `--region` its `regional_settings=` (`system`: `RegionalSettings.from_system()`),
+  `--notes` `Sheet.layout`'s and `render_workbook`'s `notes=` (§4.23), `--fonts`
   `HTMLBackend`'s `fonts=` (§7.3; HTML only). The default is `rich` on a terminal and `text` when piped
   or when `rich` is not installed. `--all-sheets` writes the workbook page (§4.15), HTML only, with
   `--hidden-sheets` adding hidden and very hidden sheets. `--print-area` shows the print area
@@ -3875,8 +3883,8 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   unknown sheet or a bad range exits with status 1 and one line of explanation on standard
   error.
 - `sheetmosaic serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
-  own defaults (§5.5), and `--recalc-on-load`, `--platform` and `--notes` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
-  `.xlsx` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
+  own defaults (§5.5), and `--recalc-on-load`, `--platform`, `--region` and `--notes` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
+  `.xlsx` and `.xlsb` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
   workbook's default sheet through the HTML backend (a fragment with headings inside the server's
   page, with links to the other sheets); `?sheet=` and `?ref=` choose a sheet and a range,
   `?zoom=` a zoom (10 to 400) and `?print_area=1` the print area (not with `?ref=`). It

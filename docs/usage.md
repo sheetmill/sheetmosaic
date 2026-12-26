@@ -20,7 +20,7 @@ worksheet, before any layout. The examples on this page use a small workbook wri
 (1234567.891, '#,##0.00')
 ```
 
-## Formulas
+## Binary workbooks
 
 A binary workbook (`.xlsb`) is read as the same workbook saved as `.xlsx` is, and shows the same in
 every output. Excel leaves a little out of the file when it saves one: a form control's properties,
@@ -29,6 +29,8 @@ so that a drop-down's or a list box's arrow is drawn a few pixels wider. What th
 of an `.xlsx` is: embedded objects (`drawing.ole`), what a later version of Excel added
 (`sheet.unknown_extension`), and a formula that cannot be read, where Excel would compute it
 (`value.not_computed`). The old `.xls` format is not read.
+
+## Formulas
 
 A formula cell shows what Excel shows when it opens the file. Excel keeps the values a file it
 saved holds, and recalculates a file another program wrote, such as openpyxl, which stores no
@@ -73,12 +75,13 @@ otherwise (`RegionalSettings("de-DE", currency="CHF")`); every output follows it
 ```
 
 What the file states wins, as in Excel: a currency format written out keeps its currency, and a text
-stays as it was saved. Only the formats a file names by number alone (the short date, the plain
-currency format) take the region's form. Excel's own words (`TRUE`, `#N/A`, `Series1`) follow its
-display language, not the region, and are English here. So is the name of a timeline's level
-(`MONTHS`), which Excel does write in the region's language: a known difference. A formula computed
-on opening, or in a conditional format, turns numbers into text and text into numbers by the same
-settings: `VALUE("2,5")` is two and a half in Germany.
+stays as it was saved. The formats a file names by number alone (the short date, the plain currency
+format), the system's date and time (`[$-F800]`, `[$-F400]`), and a chart axis's own date or time
+format that is a built-in one take the region's form. Excel's own words (`TRUE`, `#N/A`, `Series1`)
+follow its display language, not the region, and are English here. So is the name of a timeline's
+level (`MONTHS`), which Excel does write in the region's language: a known difference. A formula
+computed on opening, or in a conditional format, turns numbers into text and text into numbers by
+the same settings: `VALUE("2,5")` is two and a half in Germany.
 
 sheetmosaic does not read the settings of the computer it runs on unless it is asked to, so a file
 gives the same output everywhere. `RegionalSettings.from_system()` asks for them, as that computer's

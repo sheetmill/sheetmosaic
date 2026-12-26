@@ -1,9 +1,9 @@
-"""What Excel shows in Germany's region (suites ``regional_*`` and ``charts_de``), without Excel.
+"""What Excel shows in other regions (suites ``regional_*`` and ``charts_de``), without Excel.
 
 ``capture/regional.py`` builds the workbooks; Excel for Mac and Excel for Windows read them in
-Germany's region and, as a control, in the United States'. sheetmosaic reads the same workbooks
-under each region's settings: every formatted cell's text, the cells a conditional format marks,
-each chart's boxes and scales, and where the window's text sits.
+Germany's, Spain's and Mexico's regions and, as a control, in the United States'. sheetmosaic reads
+the same workbooks under each region's settings: every formatted cell's text, the cells a
+conditional format marks, each chart's boxes and scales, and where the window's text sits.
 """
 
 import datetime as dt
@@ -47,9 +47,10 @@ window is (``regional_rules_*``)."""
 
 LEGEND = (
     "a legend at the side with more entries than its chart is high: Excel shows those that fit "
-    "(10 of 12), in both regions; the chart is reported (chart.look)"
+    "(10 of 12), in every region captured; the chart is reported (chart.look)"
 )
 KNOWN_CHARTS = dict.fromkeys(("short_dates", "day_months", "slashes", "axis_own"), LEGEND)
+"""Charts of ``regional_charts`` whose layout is off, and why."""
 SPANISH_AXES = {
     ("mac", "es"): {"currency_stated", "months", "percent"},
     ("mac", "mx"): {"months", "time_own_2"},
@@ -87,7 +88,6 @@ KNOWN_AGAIN = {
     "points higher than Excel's (cause not found)",
 }
 """Charts of ``charts_de`` off where the same chart in en-US is not, and why."""
-"""Charts of ``regional_charts`` whose layout is off, and why."""
 
 
 def _settings(region):
