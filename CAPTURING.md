@@ -392,22 +392,22 @@ job's manifest lies beside it as `<group>.job.json`. Excel 16.0.20527.20196 (Mic
 | `windows/fit_text` | 36 | the Mac's `fit_text`, captured at zoom 100 by the job of the same name |
 | `windows/chart_lines` | 418 | the windows of `capture/chart_lines.py` in the job `chart_lines` ([sheetmill's job format](https://github.com/sheetmill/sheetmill/blob/c6ba29cd1bae486c66b8e44bbdc5616b698ca1e8/docs/capture-jobs.md)), measured as on the Mac; Excel for Windows draws a line in the pixel its place falls in, so each place is its pixel's middle |
 | `windows/charts` | 12,716 | the charts of `capture/charts.py` (`tests/captures/charts/`), each read by `read_chart` (of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/c6ba29cd1bae486c66b8e44bbdc5616b698ca1e8/docs/capture-jobs.md)) in the job `charts`: chart area, plot area and its inside box, title, legend and entries, each axis's box and scale, each point's box and its data label's |
-| `windows/regional_cells_de`, `windows/regional_cells_en` | 588 each | the suites `regional_cells_*` by the jobs `regional_de` and `regional_en` (`windows/regional_de`, `windows/regional_en`), the first in the region the job asks for: `read` of `text`, `read_format` with `display` |
+| `windows/regional_cells_de`, `windows/regional_cells_en` | 588 each | the suites `regional_cells_*` by the jobs `regional_de` and `regional_en` (`windows/regional_de`, `windows/regional_en`), the first in the region the job asks for (`region` of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md)): `read` of `text`, `read_format` with `display` |
 | `windows/regional_charts_de`, `windows/regional_charts_en` | 649 each | the suites `regional_charts_*` by the same jobs (`read_chart`) |
 | `windows/regional_window_de` | 12 | the suite `regional_window_de` by the job `regional_de` |
 | `windows/regional_texts_en` | 273 | the suite `regional_texts_en` by the job `regional_more_en` (`windows/regional_more_en`) |
 | `windows/regional_pivots_en` | 36 | the suite `regional_pivots_en` by the job `regional_more_en` |
-| `windows/regional_cells_es` | 588 | the suite `regional_cells_es` by the job `regional_es` (`windows/regional_es`) |
+| `windows/regional_cells_es` | 588 | the suite `regional_cells_es` by the job `regional_es` (`windows/regional_es`), in the region it asks for (`region` of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md)) |
 | `windows/regional_charts_es` | 649 | the suite `regional_charts_es` by the job `regional_es` |
 | `windows/regional_window_es` | 12 | the suite `regional_window_es` by the job `regional_es` |
 | `windows/regional_texts_es` | 273 | the suite `regional_texts_es` by the job `regional_es` |
 | `windows/regional_pivots_es` | 36 | the suite `regional_pivots_es` by the job `regional_es` |
-| `windows/regional_cells_mx` | 588 | the suite `regional_cells_mx` by the job `regional_mx` (`windows/regional_mx`) |
+| `windows/regional_cells_mx` | 588 | the suite `regional_cells_mx` by the job `regional_mx` (`windows/regional_mx`), in the region it asks for (`region` of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md)) |
 | `windows/regional_charts_mx` | 649 | the suite `regional_charts_mx` by the job `regional_mx` |
 | `windows/regional_window_mx` | 12 | the suite `regional_window_mx` by the job `regional_mx` |
 | `windows/regional_texts_mx` | 273 | the suite `regional_texts_mx` by the job `regional_mx` |
 | `windows/regional_pivots_mx` | 36 | the suite `regional_pivots_mx` by the job `regional_mx` |
-| `windows/charts_de` | 7,257 | the suite `charts_de` by the job of the same name |
+| `windows/charts_de` | 7,257 | the suite `charts_de` by the job of the same name, in the region it asks for (`region` of [sheetmill's job format at the version that defines it](https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md)) |
 | `windows/chart_ink` | 1,174 | the text in Excel for Windows' windows of the job `charts` (`capture/build/charts/windows/`, not committed), measured by `capture/chart_ink.py`: each line's ink box in points from the chart frame, its bottom at half coverage and its last character's bottom |
 | `windows/line_budget` | 136 | `text_style`'s group `line_budget` alone, captured at zoom 100 by the job of the same name: two words the cell less 6, 5 and 4 px; an "i"'s dots on Windows are a line band of their own (1 or 2 px), left out when lines are counted |
 | `windows/line_spaces` | 80 | as the Mac's `line_spaces`, by the job of the same name |

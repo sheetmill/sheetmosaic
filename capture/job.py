@@ -19,7 +19,9 @@ Groups:
 - ``regional_de``, ``regional_en`` and ``charts_de``: ``capture/regional.py``'s workbooks, and the
   ``charts`` suite's whose labels hold decimals or dates, read by Excel in the region the job
   asks for (``region``; none is the machine's own, en-US), into ``regional_cells_<region>.tsv``,
-  ``regional_charts_<region>.tsv``, ``regional_window_de.tsv`` and ``charts_de.tsv``;
+  ``regional_charts_<region>.tsv``, ``regional_window_de.tsv`` and ``charts_de.tsv``; the version
+  of the format that defines ``region``:
+  https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md
 - ``cells``: ``capture/cell_text.py``'s workbook (suites ``merge_width`` and ``error_width``),
   opened, and the text each cell shows at its width read (``read`` of ``text``, one cell at a
   time), as the Mac's ``string value`` reads it.
