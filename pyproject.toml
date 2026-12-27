@@ -17,9 +17,9 @@ license-files = [
 authors = [{ name = "Ethan Post" }]
 requires-python = ">=3.11"
 dependencies = [
-  "xlformat>=0.18,<1",
-  "xlio==0.12.*",
-  "xlrecalc>=0.20,<1",
+  "xlformat>=0.19,<1",
+  "xlio==0.13.*",
+  "xlrecalc>=0.21,<1",
 ]
 keywords = ["excel", "xlsx", "spreadsheet", "html", "markdown", "terminal"]
 classifiers = [
@@ -59,13 +59,13 @@ dev = [
   "markdown-it-py[linkify]>=3",  # renders the Markdown backend's output in tests/test_markup.py
   "xlsxwriter>=3",  # a second, independent writer of test workbooks (tests/test_notices.py); dev only
   "pytest-xdist>=3.6",
-  "xlcraft>=0.5",  # the chart captures' cases (capture/charts.py), which their tests lay out
+  "xlcraft>=0.6",  # the chart captures' cases (capture/charts.py), which their tests lay out
 ]
 # Capture tooling only (capture/): reading text positions from Excel's PDF export.
 capture = [
   "openpyxl>=3.1",
   "pdfminer-six>=20250506",
-  "xlcraft>=0.5",  # builds charts as Excel's Insert > Chart does (capture/charts.py)
+  "xlcraft>=0.6",  # builds charts as Excel's Insert > Chart does (capture/charts.py)
 ]
 # Development only (tools/bundled_font.py): writes the bundled face's WOFF2 data once.
 fonts = [
@@ -78,15 +78,6 @@ docs = [
     "sphinx>=9.0.4",
     "sphinx-autodoc-typehints>=3.6.1",
 ]
-
-[tool.uv.sources]
-xlformat = { path = "../xlformat", editable = true }
-xlio = { path = "../xlio", editable = true }
-xlrecalc = { path = "../xlrecalc", editable = true }
-
-[tool.uv]
-# xlrecalc's own sources for these are not editable: the ones above hold for both.
-override-dependencies = ["xlformat", "xlio"]
 
 [tool.hatch.version]
 path = "src/sheetmosaic/__init__.py"

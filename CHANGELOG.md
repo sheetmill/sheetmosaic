@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   that do not fit, and every entry is drawn here.
 
 ### Changed
+- Requires `xlio==0.13.*` (before, `0.12.*`), which reads `.xlsb`; `xlformat>=0.19,<1` (before,
+  `>=0.18`), for any region's settings and the lines Excel fits a row to; and `xlrecalc>=0.21,<1`
+  (before, `>=0.20`), for formulas and conditional formats that follow the regional settings.
 - Settings are resolved for the sheet's platform where they are given, so `Sheet.regional_settings`
   has every field filled in. `render`, `notices` and `render_workbook` accept settings that mean the
   same as those a sheet or a book was read with: `RegionalSettings()` for a sheet read with none is
