@@ -180,8 +180,8 @@ def check_package(archive: zipfile.ZipFile, handle: IO[bytes], limits: ReadLimit
         names.add(info.filename)
         if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
             raise PackageError(
-                f"{info.filename}: compression method {info.compress_type}, which an xlsx "
-                "package does not use"
+                f"{info.filename}: compression method {info.compress_type}, which a "
+                "workbook package does not use"
             )
         if info.flag_bits & 1:
             raise PackageError(f"{info.filename}: encrypted")
@@ -304,7 +304,7 @@ class _Prolog:
             return True
         except _DoctypeFoundError:
             raise PackageError(
-                f"{self.name}: declares a DTD, which a part of an xlsx package never does"
+                f"{self.name}: declares a DTD, which a part of a workbook package never does"
             ) from None
         except (ValueError, LookupError) as error:  # a declared encoding expat cannot read
             raise PackageError(f"{self.name}: {error}") from error

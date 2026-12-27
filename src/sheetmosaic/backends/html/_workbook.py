@@ -120,7 +120,7 @@ def render_workbook(
 
     Raises:
         LimitError: The file, a sheet, or the page's cells exceed ``limits``.
-        PackageError: The file is not a readable xlsx workbook, or it is refused.
+        PackageError: The file is not a readable ``.xlsx`` or ``.xlsb`` workbook, or it is refused.
     """
     from sheetmosaic._platform import regional, resolve
     from sheetmosaic._read import Book, book_limits
