@@ -71,6 +71,8 @@ REGIONS = {"de": "de-DE", "en": "en-US", "es": "es-ES", "mx": "es-MX"}
 CELLS, CHARTS_FILE, WINDOW_FILE, OBJECTS_FILE = (
     "regional_cells.xlsx", "regional_charts.xlsx", "regional_window.xlsx", "regional_objects.xlsx",
 )  # fmt: skip
+CHARTS_SUITE, CHARTS_SOURCE = "regional_charts", "capture/regional.py"
+"""What the header of ``regional_charts_<region>.tsv`` names: the suite, and where its cases are."""
 TEXTS_FILE, PIVOTS_FILE = "regional_texts.xlsx", "regional_pivots.xlsx"
 AXES_FILE = "regional_axes.xlsx"
 SHEET = "cells"
@@ -791,6 +793,11 @@ def run(region: str, parts: tuple[str, ...]) -> None:
 
 
 PARTS = ("cells", "charts", "again", "window", "objects", "rules", "texts", "pivots", "axes")
+"""What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
+cells and a chart, the window of a timeline and slicers (a picture, read by eye), the window of
+the rules that read numbers and texts, the window of the rules that compare words, the pivot
+tables' cells, and the window of charts whose axes a region reads its own way (where each plot
+starts and ends, measured in its picture)."""
 PARTS_OF = {
     "de": PARTS[:6],
     "en": ("cells", "charts", "objects"),
@@ -798,10 +805,6 @@ PARTS_OF = {
     "mx": ("cells", "charts", "window", "objects", "rules", "texts", "pivots"),
 }
 """The parts a run of each region reads unless it is told others."""
-"""What a run reads: the cells, the charts, the ``charts`` suite's workbooks again, the window of
-cells and a chart, the window of a timeline and slicers (a picture, read by eye), the window of
-the rules that read numbers and texts, the window of charts whose axes a region reads its own way
-(a picture, read by eye)."""
 
 
 def write(region: str, parts: tuple[str, ...]) -> None:
@@ -816,7 +819,8 @@ def write(region: str, parts: tuple[str, ...]) -> None:
     for part, name in (("charts", f"regional_charts_{region}"), ("again", f"charts_{region}")):
         if part in parts:
             head, rows = _saved(out / f"{part}.tsv")
-            charts.write_parts(CAPTURES / f"{name}.tsv", head, rows)
+            named = (CHARTS_SUITE, CHARTS_SOURCE) if part == "charts" else ()
+            charts.write_parts(CAPTURES / f"{name}.tsv", head, rows, *named)
     if "rules" in parts:
         _write_rules(region, out / "rules", os.environ.get("SHEETMOSAIC_CAPTURE_OPEN", "script"))
     if "axes" in parts:

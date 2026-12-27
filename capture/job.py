@@ -16,11 +16,15 @@ Excel build and the job, with the result's ``header`` whole as one line of JSON
 
 Groups:
 
-- ``regional_de``, ``regional_en`` and ``charts_de``: ``capture/regional.py``'s workbooks, and the
-  ``charts`` suite's whose labels hold decimals or dates, read by Excel in the region the job
-  asks for (``region``; none is the machine's own, en-US), into ``regional_cells_<region>.tsv``,
-  ``regional_charts_<region>.tsv``, ``regional_window_de.tsv`` and ``charts_de.tsv``; the version
-  of the format that defines ``region``:
+- ``regional_de``, ``regional_es``, ``regional_mx`` and ``regional_en``: ``capture/regional.py``'s
+  workbooks, read by Excel in the region the job asks for (``region``; none is the machine's own,
+  en-US), into ``regional_cells_<region>.tsv``, ``regional_charts_<region>.tsv`` and, but for
+  ``en``, ``regional_window_<region>.tsv``. ``regional_es`` and ``regional_mx`` also read its
+  workbooks of texts and pivot tables, into ``regional_texts_<region>.tsv`` and
+  ``regional_pivots_<region>.tsv``, and ``regional_more_en`` reads those two alone, in the United
+  States' region. ``charts_de``: the ``charts`` suite's workbooks whose labels hold decimals or
+  dates, in Germany's region, into ``charts_de.tsv``. The version of the format that defines
+  ``region``:
   https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md
 - ``cells``: ``capture/cell_text.py``'s workbook (suites ``merge_width`` and ``error_width``),
   opened, and the text each cell shows at its width read (``read`` of ``text``, one cell at a
@@ -534,6 +538,8 @@ class Window:
     refusal ends the read."""
     setup: Callable[[], list[dict[str, Any]]] | None = None
     """Steps between ``open`` and the first view: what only Excel can add to the workbook."""
+    titled: str = ""
+    """The suite's name in its file's header, where the file's own name adds a region."""
 
     @property
     def stem(self) -> str:
@@ -1223,7 +1229,7 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
 
 def _regional_window(region: str) -> Window:
     window = _text_style_window(regional.GROUP, f"regional_window_{region}")
-    return replace(window, name=Path(regional.WINDOW_FILE).stem)
+    return replace(window, name=Path(regional.WINDOW_FILE).stem, titled="regional_window")
 
 
 def _regional_more(files: Path) -> list[dict[str, Any]]:
@@ -1339,7 +1345,7 @@ def _read_regional(
     for name, read in _results(by_file[regional.CHARTS_FILE]).items():
         if not name.startswith("shot_"):
             rows.extend(charts.windows_rows(name, read or {}))
-    charts.write_parts(paths[1], head, rows)
+    charts.write_parts(paths[1], head, rows, regional.CHARTS_SUITE, regional.CHARTS_SOURCE)
     _keep_pictures(result, regional.BUILD_DIR / f"windows_{region}")
     if region != "en":
         window = _regional_window(region)
@@ -2190,7 +2196,7 @@ def _read_windows(
             out.write(f"# zooms: {','.join(str(z) for z in zooms)}\n")
             gray = grays.pop() if grays else ""
             out.write(f"# gridline: {gray} (measured: {controls}'s bottom edge)\n")
-            out.write(f"# suite: {suite}\n" + "\t".join(columns) + "\n")
+            out.write(f"# suite: {windows[0].titled or suite}\n" + "\t".join(columns) + "\n")
             for record in records:
                 out.write("\t".join(record.get(c, "") for c in columns) + "\n")
         written.append(path)

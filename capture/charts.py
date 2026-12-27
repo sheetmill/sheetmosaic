@@ -1147,13 +1147,19 @@ def _counts(case: Case) -> tuple[int, int]:
     return len(case.rows[0]) - 1, min(points, DATED_POINTS) if case.group in DATED else points
 
 
-def write_parts(output: Path, head: list[str], rows: list[tuple[str, str, str]]) -> None:
-    """A capture file: the header lines, then one line a part."""
+def write_parts(
+    output: Path,
+    head: list[str],
+    rows: list[tuple[str, str, str]],
+    suite: str = "charts",
+    source: str = "capture/charts.py",
+) -> None:
+    """A capture file: the header, then one line a part. ``source`` is where the cases are."""
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8", newline="\n") as out:
         out.write("\n".join(head) + "\n")
         out.write(
-            "# case: the case (capture/charts.py); part: object, area, plot, plot.inside, title, "
+            f"# case: the case ({source}); part: object, area, plot, plot.inside, title, "
             "legend, legend.entry<k>, value, category, value.title, category.title (each a box: "
             "left, top, width, height), "
             "value.scale and category.scale (minimum, maximum, major unit, tick label spacing), "
@@ -1161,7 +1167,7 @@ def write_parts(output: Path, head: list[str], rows: list[tuple[str, str, str]])
             "s<i>.p<j> and s<i>.p<j>.label (a point's box and its data label's); ERR where Excel "
             "has no such part\n"
         )
-        out.write("# suite: charts\ncase\tpart\tvalue\n")
+        out.write(f"# suite: {suite}\ncase\tpart\tvalue\n")
         for row in rows:
             out.write("\t".join(row) + "\n")
     print(f"{len(rows)} parts written to {output}")

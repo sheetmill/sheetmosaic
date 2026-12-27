@@ -38,8 +38,9 @@ MISREAD = {
     'TEXT({c},"0,0")="1,5" 1.5',
     '{c}&""="1,5" 1.5',
 }
-DATED = '{c}=DATEVALUE("1.2.2026") 46054'
 """Cells the Mac's scripting said in one run are marked otherwise than its window draws them."""
+DATED = '{c}=DATEVALUE("1.2.2026") 46054'
+"""The one of them it read right in Spain's region."""
 
 UNSTEADY = {"de", "es"}
 """Regions with a decimal comma: what the Mac's scripting reads of a rule is not steady there. Its
@@ -186,9 +187,8 @@ def test_every_rule_marks_the_cells_excel_marks(files, platform, region, monkeyp
     ],
 )
 def test_the_macs_window_draws_the_rules_as_windows_does(name):
-    """What the window draws in Germany's region, however the workbook was opened. What Excel's
-    scripting reads of it is not steady: the United States' marks in one run, the window's in the
-    other."""
+    """What the window draws in each region, and in Germany's however the workbook was opened. What
+    Excel's scripting reads of it is not steady where the decimal separator is a comma."""
     _, rows = _capture("mac", name)
     region = name.removeprefix("regional_rules_").removesuffix("_opened")
     _, windows = _capture("windows", f"regional_cells_{region}")

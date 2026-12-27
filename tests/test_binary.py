@@ -2,7 +2,9 @@
 
 ``tests/files/binary_twins.tar.xz`` holds workbooks Excel for Mac saved in both formats, and
 ``windows_twins.tar.xz`` the same as Excel for Windows saved them, from the tests of xlio, which
-reads the format. What Excel itself leaves out of the binary file is listed
+reads the format. Its https://github.com/sheetmill/xlio/blob/v0.13.0/CAPTURING.md
+says how they were made, under ``binary_twins`` and ``binary_pivots`` (the Mac's) and
+``windows_twins``. What Excel itself leaves out of the binary file is listed
 here; what a binary file holds that xlio does not read is written by hand, record by record.
 """
 
