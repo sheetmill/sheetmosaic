@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-26
+
 ### Added
 - Binary workbooks (`.xlsb`) are read, and show as the same workbook saved as `.xlsx` does in every
   output: `read`, `open`, `render`, `render_workbook`, `sheetmosaic view`, and `sheetmosaic serve`,
@@ -1437,7 +1439,8 @@ First release.
 - Borders, conditional formatting, charts, images and comments are not shown; rich text within
   a cell takes the cell's font.
 
-[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.13.0...HEAD
+[Unreleased]: https://github.com/sheetmill/sheetmosaic/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/sheetmill/sheetmosaic/compare/v0.12.0...v0.12.1
