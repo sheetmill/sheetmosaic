@@ -102,12 +102,12 @@ sheetmosaic serve reports/                   # every workbook under reports/ as 
 column's position and width and each text's position in points, in `characters` mode the
 characters each column draws. The documentation's usage page has examples.
 
-Workbooks, `.xlsx` and binary `.xlsb`, are read with [xlio](https://github.com/sheetmill/xlio), in one pass over each sheet's
-cells, with values as Excel reads them. A formula shows what Excel shows when it opens the file:
-the cached value, or where Excel recalculates (a file another program wrote, for one), the value
-[xlrecalc](https://github.com/sheetmill/xlrecalc) computes; `recalc_on_load="off"` keeps the
-cached values. `ref="A1:H40"` keeps part of a sheet (the whole sheet is
-still read, for its used range), and `sheetmosaic.open` reads several sheets with one load.
+Workbooks, `.xlsx` and binary `.xlsb`, are read with [xlio](https://github.com/sheetmill/xlio), in
+one pass over each sheet's cells, with values as Excel reads them. A formula shows what Excel shows
+when it opens the file: the cached value, or where Excel recalculates (a file another program wrote,
+for one), the value [xlrecalc](https://github.com/sheetmill/xlrecalc) computes;
+`recalc_on_load="off"` keeps the cached values. `ref="A1:H40"` keeps part of a sheet (the whole
+sheet is still read, for its used range), and `sheetmosaic.open` reads several sheets with one load.
 The defaults follow Excel for Windows at 96 dpi: column widths, number formats, text and its
 insets, rows, baselines and underlines in whole pixels, superscript and subscript rows included,
 and en-US regional settings. `platform="mac"` shows a workbook as Excel for Mac does instead.

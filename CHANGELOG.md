@@ -39,6 +39,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer refused.
 - A number format's language tag names its months and days in that language, in every region:
   `[$-407]mmmm` shows `März`, where it showed `March`.
+- On a sheet that holds right-to-left text, wrapped, justified and distributed text no longer breaks
+  and spaces its lines as Excel does, where 0.13.0 did: a known deviation. On such a sheet Excel makes
+  room for the space after a line's last word, so a word whose line ends just short of its column goes
+  to the next line, and a justified or distributed line broken at a space keeps a gap for it at its
+  end. 0.13.0 made that room on every sheet, and this version makes it on none. For every other sheet
+  it is the reverse: the lines are Excel's now, and were not in 0.13.0 ("Fixed", below). Captured in
+  Excel with a Hebrew word on the sheet; on Windows a cell whose reading order is right to left is
+  enough.
 
 ### Fixed
 - The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
@@ -50,16 +58,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   space after a line's last word takes no room, and a text's closing spaces start no line. A word went
   to the next line for want of room for that space. Justified and distributed lines end at the right
   inset, where they left a gap for that space, and a line of one word in distributed text is centered.
-  A sheet that itself holds right-to-left text is drawn so too, though Excel makes room for the space
-  there: a known deviation.
+  Sheets that hold right-to-left text are the exception ("Changed", above).
 - A text holding a narrow no-break space (U+202F) is as wide as in Excel, which draws it about as wide as
   a space: it was counted as wide as a digit.
 - On Windows a text over 24 points is as wide as in Excel at the sizes of Excel's font size list (26,
   28, 36, 48 and 72), where it was a pixel or more off in most faces.
-- HTML says where such a row, or a width, is not Excel's own on Windows: a font over 72 points (and
-  Courier and MS Sans Serif at some sizes over 24) fits its row to the lines drawn, and a size over
-  24 that Excel's font size list leaves out, such as Arial 32, is estimated within a pixel. Both are
-  `font.no_metrics` notices, with the size.
+- HTML says where a fitted row's height, or a text's width, is not Excel's own on Windows: a font over
+  72 points (and Courier and MS Sans Serif at some sizes over 24) fits its row to the lines drawn, and
+  a size over 24 that Excel's font size list leaves out, such as Arial 32, is estimated within a pixel.
+  Both are `font.no_metrics` notices, with the size.
 - The text view (`text`, `rich` and `sheetmosaic view` in a terminal) shows a number, date, time, logical
   or error value where Excel shows it, and a run of `#` where Excel hides it. It went by a count of
   characters, so a column Excel had fitted to its values often showed `########` for `1,234,567` or

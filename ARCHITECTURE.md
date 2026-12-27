@@ -84,9 +84,9 @@ A terminal column holds whole characters. Excel's width is in units of one digit
 the number its Column Width dialog shows. xlformat's `file_column_metrics` turns the file's `<col
 width>` into that number for the sheet's platform, given the Normal font: a column without `<col>`
 takes `defaultColWidth` as a file width, and without that `baseColWidth` (8): 8 units, 53 pt, at
-Calibri 11 on the Mac, and 8.43 units, 48 pt, on Windows. A column gets at least `round(units × scale)`
-characters, minimum 1 and at most 255, Excel's own limit, capped by `max_width` (`Sheet.layout`
-takes both). At Calibri 11, units and points on each platform, and that least width:
+Calibri 11 on the Mac, and 8.43 units, 48 pt, on Windows. A column gets at least `round(units ×
+scale)` characters, minimum 1 and at most 255, Excel's own limit, capped by `max_width`
+(`Sheet.layout` takes both). At Calibri 11, units and points on each platform, and that least width:
 
 | file width | Mac units | Mac points | Windows units | Windows points | characters |
 |---|---|---|---|---|---|
@@ -103,8 +103,8 @@ what a cell at 20 points hides. So the two questions are answered apart:
 
 1. *What a number shows* (its text, a General's digits, or `####`) is `excel` mode's own decision,
    the same code (`_Grid.excel_shows`): glyph widths at the column's real width, in the cell's font,
-   on the sheet's platform, by its regional settings. A number here is every value Excel hides when it
-   does not fit: numbers, dates, times, `TRUE` and `FALSE`, and errors.
+   on the sheet's platform, by its regional settings. A number here is every value Excel hides when
+   it does not fit: numbers, dates, times, `TRUE` and `FALSE`, and errors.
 2. *How wide the column is* follows (`_fit_columns.py`): the least width above, or the characters
    the longest number shown in it needs, its indent included. Texts never widen a column: they are
    clipped and spill by its final width. Nor does a run of `#`, which fills the final width, so its
@@ -113,23 +113,26 @@ what a cell at 20 points hides. So the two questions are answered apart:
 The widths look at the cells laid out, so a range (`ref`) may give a column another width than the
 whole sheet does. The parts with rules of their own:
 - **A merge, or a number centered across a selection,** is decided at its whole width. Its columns
-  first take what their own numbers need, then share evenly what it still lacks, narrower blocks first.
+  first take what their own numbers need, then share evenly what it still lacks, narrower blocks
+  first.
 - **A `*` fill** is no part of what a number needs, and fills the final width. The blanks of an
   accounting format (`_(* #,##0.00_)`) are: they keep a column's digits aligned.
-- **An angled number** is shown in full, as in Excel, and drawn level here. A number **shrink to fit**
-  draws small (§4.13) is shown in full, at full size. **A wrapped number** is not wrapped, as in Excel.
+- **An angled number** is shown in full, as in Excel, and drawn level here. A number **shrink to
+  fit** draws small (§4.13) is shown in full, at full size. **A wrapped number** is not wrapped, as
+  in Excel.
 - **A text whose format has a `*` fill** is the one text Excel hides (`@*.`): it is a run of `#`
   where Excel's is, and otherwise clipped like any text.
 - **A hidden column** laid out by `show_hidden` is decided at the width the file keeps for it; with
   none (0), its numbers are `#`.
 - **`max_width` wins:** a number of more characters than its column may have shows `####`.
-- **With a `scale` other than 1**, the widths are the caller's, not Excel's, and a count of characters
-  decides (xlformat's character mode, `_Formatter.show` with `width`): no column is widened. The two
-  decisions are separate, so that an option for column widths (§9) can use either.
+- **With a `scale` other than 1**, the widths are the caller's, not Excel's, and a count of
+  characters decides (xlformat's character mode, `_Formatter.show` with `width`): no column is
+  widened. The two decisions are separate, so that an option for column widths (§9) can use either.
 
 The notice `column.width` counts the columns whose width the file states and those widened: their
-widths are in whole characters, and, where any was widened, wider where a number Excel shows needs it. The fonts of the numbers are measured
-here too, so a face xlformat does not measure is reported as in `excel` mode (§6.2), its widths only.
+widths are in whole characters, and, where any was widened, wider where a number Excel shows needs
+it. The fonts of the numbers are measured here too, so a face xlformat does not measure is reported
+as in `excel` mode (§6.2), its widths only.
 
 Text holds more in Excel, because most letters are narrower than a digit. A Normal font
 xlformat does not measure is measured in the face `xlformat.fallback_font` names for it (§6.2), or, where it names none, as Calibri at the same size, with a
@@ -679,9 +682,9 @@ empty cells that share that alignment (`layout` row 179; row 155 for a centered 
 - A value the file gives a covered cell is read but not drawn: the layout draws the anchor only.
 
 The merged width for xlformat is the sum of the merge's visible columns; with a `scale`, their
-characters and the gaps between them (§2.2). **Captured** (suite `merge_width`, 150 cells: five numbers alone and
-merged over two to four columns, or over three with the middle one hidden, at six column
-widths, read with `string value`): `excel` mode shows what Excel shows in every cell.
+characters and the gaps between them (§2.2). **Captured** (suite `merge_width`, 150 cells: five
+numbers alone and merged over two to four columns, or over three with the middle one hidden, at six
+column widths, read with `string value`): `excel` mode shows what Excel shows in every cell.
 
 **Captured** (`layout` rows 172 and 173): **the whole merged area shows the anchor's fill, and a
 covered cell's own fill is ignored**, also when the anchor has none. The reader keeps a covered
@@ -841,24 +844,24 @@ enough for every line). Excel wraps narrower at zoom 200 (47 pt breaks there); t
 **Once Excel has drawn right-to-left text it counts that space**, until it is closed, in every
 workbook: a word joins a line only if the line fits with the space after the word, and justified and
 distributed lines leave that space as a last gap (captured, `line_spaces_after_hebrew` and
-`windows/line_spaces_after_hebrew`: the texts of `line_spaces` opened after a workbook with one Hebrew
-word, 10 of 80 cells on more lines on the Mac and 15 on Windows; after a workbook with a Latin word,
-`line_spaces_after_plain`, every cell as in `line_spaces`). On Windows a Latin word in a cell read
-right to left (`CellStyle.reading_order` 2) is enough; on the Mac it changes nothing
+`windows/line_spaces_after_hebrew`: the texts of `line_spaces` opened after a workbook with one
+Hebrew word, 10 of 80 cells on more lines on the Mac and 15 on Windows; after a workbook with a
+Latin word, `line_spaces_after_plain`, every cell as in `line_spaces`). On Windows a Latin word in a
+cell read right to left (`CellStyle.reading_order` 2) is enough; on the Mac it changes nothing
 (`line_spaces_after_order` and `windows/line_spaces_after_order`). `text_style` and
-`windows/text_style` open such a group first (`align`), so their groups `shrink` and `lone` break and
-fit with the space counted, where the same texts in a session of their own do not (`text_style_lone`;
-`windows/wrap_spaces`, column `w_again`).
+`windows/text_style` open such a group first (`align`), so their groups `shrink` and `lone` break
+and fit with the space counted, where the same texts in a session of their own do not
+(`text_style_lone`; `windows/wrap_spaces`, column `w_again`).
 
-**Known deviation: a sheet that itself holds right-to-left text.** Opened first in a fresh Excel, its
-wrapped texts are drawn with the space counted, by the same rule (captured,
+**Known deviation: a sheet that itself holds right-to-left text.** Opened first in a fresh Excel,
+its wrapped texts are drawn with the space counted, by the same rule (captured,
 `line_spaces_holds_hebrew` and `windows/line_spaces_holds_hebrew`, a Hebrew word in a cell below the
 texts: 10 and 15 of 80 cells; `windows/line_spaces_holds_order`, a cell read right to left, 15, and
 none in `line_spaces_holds_order` on the Mac). On a second sheet that is not shown the word changes
 nothing (`line_spaces_holds_hebrew_elsewhere`, both platforms). sheetmosaic draws every sheet as a
-session without right-to-left text does. Unverified (no capture in this repository yet): whether such
-a sheet's own fitted rows count the space, and what a word scrolled out of view, or in a shape or a
-chart, does.
+session without right-to-left text does. Only Hebrew is captured. Unverified (no capture in this
+repository yet): Arabic and other right-to-left scripts, whether such a sheet's own fitted rows
+count the space, and what a word scrolled out of view, or in a shape or a chart, does.
 
 Superscript, subscript and accounting underlines grow a fitted row, and shrunk text fits it at its
 unshrunk size (§4.13).
@@ -893,19 +896,34 @@ a cached value (as openpyxl writes it) has no `t`. The same file confirms Excel 
 Captured so far, in `tests/captures/`: by print (route B) `layout` (§3.6, §4.1 to §4.7); read from
 Excel `theme_colors` and `theme_colors_more` (§3.3), `merge_width` and `error_width` (§4.2, §4.4, no
 deviation), `row_height`, `row_height_more`, `row_height_fitted`, `merge_rows`, `wrap_rows`,
-`wrap_band`, `wrap_steps`, `wrap_spaces`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7, §4.16, §4.17), `color_kinds` (§3.3), `package`
-and `package_more` (§5.5) and `odd_values` (§4.17, §5); from the display format, no window,
-`cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12), `auto_colors` (§3.3, §4.12, §4.14),
-`theme_fonts_palette` and `headings_grid` (§4.14), `spill_neighbors` (§4.1, §4.2), `extensions`
-(§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`, `cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`, `picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26), `preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`, `drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`, `smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22), `sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10), `merges_spill`, `border_conflicts`, `gradients` and
-`diagonals` (§4.12), `text_style`, `text_style_lone`, `line_spaces` and its sessions (`line_spaces_after_plain`, `line_spaces_after_hebrew`, `line_spaces_after_order`, `line_spaces_holds_hebrew`, `line_spaces_holds_order`, `line_spaces_holds_hebrew_elsewhere`), `text_style_more`, `text_steps` and `rules_below` (§4.6, §4.7,
-§4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs` (§4.16), `tab_strip` (§4.15), `outline`
-(§4.11), `rotation`, `rotation_more` and `rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), `regional_cells_de`, `regional_cells_en`, `regional_charts_de`, `regional_charts_en`, `regional_window_de`, `regional_rules_de`, `regional_rules_de_opened`, `regional_rules_en`, `regional_objects` and `charts_de` (Excel in Germany's region, and in the United States' as the control: §4.9.1), `filters` and `filters_more`
-(§4.19), `tables` (§4.20) and `empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365).
-`fit_page` is not Excel but sheetmosaic's own page of `fit_text`'s sheet, drawn by WebKit (§7.3). Every section here rests on one
-of them; what no capture covers is marked unverified where it is stated, as are the parts of §4.12,
-§4.14 and §4.18 that say so. What still waits for the screen: the baselines of angled text, which
-come from print, and the 15 pt rows that print 14 pt apart.
+`wrap_band`, `wrap_steps`, `wrap_spaces`, `wrap_past_ascii`, `turned_blanks` and `refit_rows` (§4.7,
+§4.16, §4.17), `color_kinds` (§3.3), `package` and `package_more` (§5.5) and `odd_values` (§4.17,
+§5); from the display format, no window, `cf_rules`, `cf_stacking` and `cf_scales` (§4.21); from a
+copy Excel saves `saved_rows` (§4.7); on the screen (route C) `borders` and `fills` (§4.12),
+`auto_colors` (§3.3, §4.12, §4.14), `theme_fonts_palette` and `headings_grid` (§4.14),
+`spill_neighbors` (§4.1, §4.2), `extensions` (§3.7), `cf_bars`, `cf_bars_ext`, `cf_icons`,
+`cf_icons_ext`, `cf_icon_size` and `cf_package` (§4.21), `picture_place`, `picture_content`,
+`picture_metafile`, `pivot_styles` (pivot table styles, §4.20), `pivot_formats` (a pivot table's own
+formats, §4.20), `slicers`, `timelines`, `slicer_styles` and `timeline_styles` (§4.26),
+`preset_shapes` (every preset's outline and fill modes, and where its box lands), `picture_zoom`,
+`drawing_layers`, `group_nesting`, `shape_core`, `shape_effects`, `shape_text`, `shape_theme`,
+`smartart` (SmartArt diagrams from the drawing Excel saves) and `objects_reach` (§4.22),
+`sparklines` and `sparkline_reach` (§4.24), `note_marks` and `note_boxes` (§4.23), `controls` (form
+controls, placed from VML as note boxes, §4.25), `freeze_view` (§4.18), `links` (§4.10),
+`merges_spill`, `border_conflicts`, `gradients` and `diagonals` (§4.12), `text_style`,
+`text_style_lone`, `line_spaces` and its sessions (`line_spaces_after_plain`,
+`line_spaces_after_hebrew`, `line_spaces_after_order`, `line_spaces_holds_hebrew`,
+`line_spaces_holds_order`, `line_spaces_holds_hebrew_elsewhere`), `text_style_more`, `text_steps`
+and `rules_below` (§4.6, §4.7, §4.13), `font_cut` (§4.13), `row_bottoms` (§3.6, §4.17), `runs`
+(§4.16), `tab_strip` (§4.15), `outline` (§4.11), `rotation`, `rotation_more` and
+`rotation_placement` (§4.17), `fit_text` (§7.3), `charts` and `chart_lines` (§4.27), the
+`regional_*` suites and `charts_de` (Excel in other regions, and in the United States' as the
+control: §4.9.1 names them), `filters` and `filters_more` (§4.19), `tables` (§4.20) and
+`empty_styles` (§3.2). All of these are Excel for Mac 16.115 (Microsoft 365). `fit_page` is not
+Excel but sheetmosaic's own page of `fit_text`'s sheet, drawn by WebKit (§7.3). Every section here
+rests on one of them; what no capture covers is marked unverified where it is stated, as are the
+parts of §4.12, §4.14 and §4.18 that say so. What still waits for the screen: the baselines of
+angled text, which come from print, and the 15 pt rows that print 14 pt apart.
 
 From Excel for Windows (Excel 16.0.20527.20196, Microsoft 365, 96 dpi, en-US), read from capture
 jobs (`capture/job.py`, `CAPTURING.md`): `windows/merge_width` and `windows/error_width`, every cell
@@ -933,33 +951,54 @@ with the wrap flag or without it (96 of 96 rows as sheetmosaic's): the alignment
 line: `windows/text_style`'s distributed and justified rows a line taller hold a line in the band
 `wrap_band` shows (above). `windows/wrap_band` and `windows/wrap_steps`: rows fitted by autofit's
 measure, as on the Mac (§4.7), under a Courier 10 Normal font too, every row as sheetmosaic
-fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII, and `windows/wrap_spaces`. `windows/line_spaces` and its sessions (`windows/line_spaces_after_plain`, `windows/line_spaces_after_hebrew`, `windows/line_spaces_after_order`, `windows/line_spaces_holds_hebrew`, `windows/line_spaces_holds_order`, `windows/line_spaces_holds_hebrew_elsewhere`): the space at a break (§4.7). `windows/row_labels`: the bottoms of rows beside labels, as `row_bottoms`
-(§4.17). `windows/stored_rows`: stored heights in whole pixels; `windows/refit_rows`: rows whose
-`ht` has no `customHeight` refitted; `windows/saved_rows`: the rows of a copy Excel for Windows
-saves (§4.7). `windows/cf_rules`, `windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`,
-`windows/cf_bars_ext`, `windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`, `windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`, `windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`, `windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`, `windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`, `windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`, `windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and `windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
-(§4.21). In Germany's region, and in the United States' as the control (§4.9.1): `windows/regional_cells_de`,
-`windows/regional_cells_en`, `windows/regional_charts_de`, `windows/regional_charts_en`,
-`windows/regional_window_de` and `windows/charts_de`. `windows/empty_styles`: an empty cell draws nothing for its alignment, number format or font, as
-on the Mac (§3.2). `windows/charts`: the charts of `charts`, laid out as on the Mac
-(§4.27).
+fits it, and so in `windows/wrap_past_ascii`, whose texts hold a character outside ASCII, and
+`windows/wrap_spaces`. `windows/line_spaces` and its sessions (`windows/line_spaces_after_plain`,
+`windows/line_spaces_after_hebrew`, `windows/line_spaces_after_order`,
+`windows/line_spaces_holds_hebrew`, `windows/line_spaces_holds_order`,
+`windows/line_spaces_holds_hebrew_elsewhere`): the space at a break (§4.7). `windows/row_labels`:
+the bottoms of rows beside labels, as `row_bottoms` (§4.17). `windows/stored_rows`: stored heights
+in whole pixels; `windows/refit_rows`: rows whose `ht` has no `customHeight` refitted;
+`windows/saved_rows`: the rows of a copy Excel for Windows saves (§4.7). `windows/cf_rules`,
+`windows/cf_stacking`, `windows/cf_scales`, `windows/cf_bars`, `windows/cf_bars_ext`,
+`windows/cf_icons`, `windows/cf_icons_ext`, `windows/cf_icon_size`, `windows/cf_package`,
+`windows/picture_place`, `windows/picture_content`, `windows/picture_metafile`,
+`windows/pivot_styles`, `windows/preset_shapes`, `windows/picture_zoom`, `windows/drawing_layers`,
+`windows/shape_core`, `windows/shape_effects`, `windows/shape_text`, `windows/shape_theme`,
+`windows/controls`, `windows/objects_reach`, `windows/sparklines`, `windows/sparkline_reach`,
+`windows/note_marks`, `windows/note_boxes`, `windows/pivot_formats`, `windows/slicers`,
+`windows/timelines`, `windows/slicer_styles`, `windows/timeline_styles`, `windows/group_nesting` and
+`windows/smartart`: conditional formats, pictures, shapes, notes, pivot tables, slicers and
+timelines, the same as on the Mac but for `showObjects="none"`, under which Windows draws every
+object (§4.22), and for notes' marks and their anchor's pixel (§4.23), borders read on Windows only
+(§4.21). In other regions, and in the United States' as the control: the `windows/regional_*` suites
+and `windows/charts_de` (§4.9.1 names them). `windows/empty_styles`: an empty cell draws nothing for
+its alignment, number format or font, as on the Mac (§3.2). `windows/charts`: the charts of
+`charts`, laid out as on the Mac (§4.27).
 
 #### 4.9.1 Another region
 
+The suites are the `regional_*` ones and `charts_de`. In Germany's region: `regional_cells_de`,
+`regional_charts_de`, `regional_window_de` and `charts_de` (the charts of `charts` whose labels hold
+decimals or dates), `windows/regional_cells_de`, `windows/regional_charts_de`,
+`windows/regional_window_de` and `windows/charts_de`; in the United States' as the control:
+`regional_cells_en`, `regional_charts_en`, `regional_rules_en`, `windows/regional_cells_en` and
+`windows/regional_charts_en`; `regional_objects`, a timeline's and slicers' texts in all four
+regions on both platforms. The others are named below.
+
 Excel in Germany's region, its display language English, shows every formatted cell of
-`regional_cells_de` as sheetmosaic does under those settings, on both platforms: separators, names, the region's form of a
-format named by id alone, and `#` runs in the narrow columns. What the file states wins: a code under
-an id of its own or beside a built-in one keeps its currency and layout, `d-mmm` its dashes. Rules
-that turn a number into text or a text into a number follow the region too, through xlrecalc: every
-cell of the suite is marked as Excel for Windows marks it. Both platforms' windows draw those rules
-alike (`regional_rules_de`, `regional_rules_de_opened`), though Excel for Mac's scripting may read
-them as in the United States.
-A threshold a file writes as a number is read as one, whatever the
-region, and one written as a quoted text draws no scale. The week of a period rule starts on Sunday
-(§4.21). A chart's part names a format by its code alone, and an axis's own code that is a built-in
-date's or time's takes the region's form (§4.27). A slicer shows its dates in the short date and its
-decimals with the region's separator; a timeline abbreviates the region's months, and names its
-level in the region's language, which sheetmosaic does not (§4.26).
+`regional_cells_de` as sheetmosaic does under those settings, on both platforms: separators, names,
+the region's form of a format named by id alone, and `#` runs in the narrow columns. What the file
+states wins: a code under an id of its own or beside a built-in one keeps its currency and layout,
+`d-mmm` its dashes. Rules that turn a number into text or a text into a number follow the region
+too, through xlrecalc: every cell of the suite is marked as Excel for Windows marks it. Both
+platforms' windows draw those rules alike (`regional_rules_de`, `regional_rules_de_opened`), though
+Excel for Mac's scripting may read them as in the United States. A threshold a file writes as a
+number is read as one, whatever the region, and one written as a quoted text draws no scale. The
+week of a period rule starts on Sunday (§4.21). A chart's part names a format by its code alone, and
+an axis's own code that is a built-in date's or time's takes the region's form (§4.27). A slicer
+shows its dates in the short date and its decimals with the region's separator; a timeline
+abbreviates the region's months, and names its level in the region's language, which sheetmosaic
+does not (§4.26).
 
 **Spain and Mexico** take no code of their own: xlformat's settings for them give every cell, rule
 and window text of the suites on Excel for Windows, and what the Mac's window draws of the rules
@@ -985,9 +1024,9 @@ three charts of `regional_charts_es`, one of `regional_charts_mx`), while the wi
 drawn here, however the workbook was opened (`regional_axes_de`, `regional_axes_de_opened`,
 `regional_axes_en`, `regional_axes_es`, `regional_axes_es_opened`, `regional_axes_mx`).
 
-The settings are the United States' unless the caller states others; the computer's own are read only
-when asked for, `RegionalSettings.from_system()` in Python and `--region system` on the command line.
-They come with every field stated, so they need no preset, and do not choose the platform.
+The settings are the United States' unless the caller states others; the computer's own are read
+only when asked for, `RegionalSettings.from_system()` in Python and `--region system` on the command
+line. They come with every field stated, so they need no preset, and do not choose the platform.
 
 ### 4.10 Hyperlinks
 
@@ -1431,9 +1470,10 @@ platform, in Carlito, Times New Roman, Calibri and Arial).
 word joins a line when the line up to the word fits (`wrap_spaces` and `windows/wrap_spaces`: 413 of
 413 rows on each platform as sheetmosaic's, wrapped, shrunk to fit, indented, justified and
 distributed, in stated and in default columns). Two rows of `windows/text_style` are a line higher
-and one of its texts is drawn on a line more, a known deviation, for its session opened right-to-left
-text first (above): `shrink` 4 at 75 pt and `lone` 4 at 150, where the same texts in a session
-without any fit 60 and 135 (`windows/wrap_spaces`, column `w_again`), as sheetmosaic has them.
+and one of its texts is drawn on a line more, a known deviation, for its session opened
+right-to-left text first (above): `shrink` 4 at 75 pt and `lone` 4 at 150, where the same texts in a
+session without any fit 60 and 135 (`windows/wrap_spaces`, column `w_again`), as sheetmosaic has
+them.
 
 **Where `wrap_lines` has no answer** (on Windows a font over 72 points, and Courier and MS Sans
 Serif between the sizes xlformat holds over 24), the row holds the lines drawn, reported by a
@@ -2078,8 +2118,8 @@ A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`), no
 (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole days against
 today, the system's date as `_cf_period.now` reads it, the clock recalculation on opening is given
 too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday whatever the region (captured in Germany's,
-whose settings start the week on Monday: `regional_cells`), `last7Days` today and the six days before;
-text, logicals, blanks and errors never in a period.
+whose settings start the week on Monday: `regional_cells`), `last7Days` today and the six days
+before; text, logicals, blanks and errors never in a period.
 
 A `colorScale` rule (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors)
 is computed in `_cf_scale` over the numbers of its areas, all of them read together (text, logicals,
@@ -2865,16 +2905,17 @@ fitted here): it decides 144 of 144 date axes as Excel for Mac does and 136 of 1
 Windows does; with the widest label in the first one's place the weekday names fall from 48 of 48
 to 33, and from 45 of 45 to 30. The two Windows misses are unexplained: 1.2 times the first label
 is 0.995 and 0.996 of its slot (`m/d/yyyy` in Arial 10, seven labels; `mm/dd` in Courier New 12,
-five), and Excel turns them. A wrapped label counts by its widest line. Between the categories' slots (`crossBetween` `between`) only labels
-at 45 degrees move an edge: the left one is at least `w1 / sqrt 2 - s / 2 + 7`, and the right one
-moves in by `H / sqrt 2 - s / 2` where that is more than nothing (`s` the plot's right edge plus 5,
-over the slots). With the categories at the plot's edges (`midCat`, as area charts have) the left
-edge is at least 7 plus half the first label level, `w1 / sqrt 2` at 45 degrees and `H / 2` at 90,
-and the right edge moves in by half the last label, by `H / sqrt 2` and by nothing. Turned labels
-deeper than 0.22 of the chart area's height, which Excel was seen to cut, wrapped labels of three
-lines or with a word wider than its share, labels whose room is within 1 % of what 45 degrees
-takes, and those on more than 75 slots with up to 15 % more than it, are reported (`chart.labels`),
-as is a plot placed by hand by its outer box, or whose date labels are not level.
+five), and Excel turns them. A wrapped label counts by its widest line. Between the categories'
+slots (`crossBetween` `between`) only labels at 45 degrees move an edge: the left one is at least
+`w1 / sqrt 2 - s / 2 + 7`, and the right one moves in by `H / sqrt 2 - s / 2` where that is more
+than nothing (`s` the plot's right edge plus 5, over the slots). With the categories at the plot's
+edges (`midCat`, as area charts have) the left edge is at least 7 plus half the first label level,
+`w1 / sqrt 2` at 45 degrees and `H / 2` at 90, and the right edge moves in by half the last label,
+by `H / sqrt 2` and by nothing. Turned labels deeper than 0.22 of the chart area's height, which
+Excel was seen to cut, wrapped labels of three lines or with a word wider than its share, labels
+whose room is within 1 % of what 45 degrees takes, and those on more than 75 slots with up to 15 %
+more than it, are reported (`chart.labels`), as is a plot placed by hand by its outer box, or whose
+date labels are not level.
 
 Gridlines and major tick marks (suite `chart_lines`: 72 small charts, a color a role, in Excel's
 windows at zoom 100 on both platforms, a third of them held out; every line seen within 0.38 points,
@@ -3276,19 +3317,20 @@ looking at the content first and the name second.
 
 **Binary workbooks (`.xlsb`).** xlio reads one as the `.xlsx` of the same workbook, each binary part
 converted as it is read, and sheetmosaic asks it for everything: the sheets and their kinds, and
-`showObjects`, come from its workbook for both formats, and no part of the package is parsed here but
-the drawings, which are XML in both. `tests/test_binary.py` shows 18 workbooks that Excel for Mac,
-and again Excel for Windows, saved in both formats alike in every output, notices included. One output differs: Excel leaves a form
-control's properties out of the binary file, so a drop-down and a list box take the arrow of a
-control kept in VML alone (§4.25; that Excel draws it so in a binary workbook is unverified, no
-capture in this repository yet). A note's identifier, which Excel leaves out too, draws nothing.
-What xlio lists as not read (`Sheet.unparsed`, elements of its own that give a path and a count) is
-reported where the same element of an `.xlsx` is: embedded objects, each counted; an extension of a
-later version, by the URI an `.xlsx` has it under where xlio knows that, so that one silent there is
-silent here, else by the type of its first record; a record of no known kind; and formulas it could
-not read, with their cells, where recalculation on opening would compute them. Scenarios, custom
-views, smart tags and the like stay silent, as there. A notice says "binary workbook" where
-`Workbook.format` is `xlsb`, and "workbook" for any other kind that xlio comes to read.
+`showObjects`, come from its workbook for both formats, and no part of the package is parsed here
+but the drawings, which are XML in both. `tests/test_binary.py` shows 18 workbooks that Excel for
+Mac, and again Excel for Windows, saved in both formats alike in every output, notices included. One
+output differs: Excel leaves a form control's properties out of the binary file, so a drop-down and
+a list box take the arrow of a control kept in VML alone (§4.25; that Excel draws it so in a binary
+workbook is unverified, no capture in this repository yet). A note's identifier, which Excel leaves
+out too, draws nothing. What xlio lists as not read (`Sheet.unparsed`, elements of its own that give
+a path and a count) is reported where the same element of an `.xlsx` is: embedded objects, each
+counted; an extension of a later version, by the URI an `.xlsx` has it under where xlio knows that,
+so that one silent there is silent here, else by the type of its first record; a record of no known
+kind; and formulas it could not read, with their cells, where recalculation on opening would compute
+them. Scenarios, custom views, smart tags and the like stay silent, as there. A notice says "binary
+workbook" where `Workbook.format` is `xlsb`, and "workbook" for any other kind that xlio comes to
+read.
 
 A binary part grows as it is converted: a formula of 250 names of 200 characters is 1.5 KB stored
 and 50 KB as text. xlio counts what a part becomes against `max_part_bytes` and, with the part as
@@ -3413,7 +3455,8 @@ above.
 - `cell_font` and `normal_font` are `xlformat.Font(name, size, bold, italic)`, from the cell's
   font and the Normal style's, built once per distinct font. A call with `width=` counts
   characters and one without a width measures nothing, so there the fonts change nothing; they are
-  passed so every mode makes the same call. `file_column_metrics` takes the Normal font as `normal_font=`.
+  passed so every mode makes the same call. `file_column_metrics` takes the Normal font as
+  `normal_font=`.
 - `NumberFormat.parse` is cached by xlformat, so a repeated format costs nothing extra.
 
 ### 6.2 Failures
@@ -3906,20 +3949,20 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   unknown sheet or a bad range exits with status 1 and one line of explanation on standard
   error.
 - `sheetmosaic serve DIR [--host 127.0.0.1] [--port 8000]`, with the same `--max-*` options and its
-  own defaults (§5.5), and `--recalc-on-load`, `--platform`, `--region` and `--notes` (`_serve.py`): a standard-library `ThreadingHTTPServer`. `/` lists the
-  `.xlsx` and `.xlsb` files under DIR, under the folder's name and not its path, `/view/<path>` shows a
-  workbook's default sheet through the HTML backend (a fragment with headings inside the server's
-  page, with links to the other sheets); `?sheet=` and `?ref=` choose a sheet and a range,
-  `?zoom=` a zoom (10 to 400) and `?print_area=1` the print area (not with `?ref=`). It
-  binds to 127.0.0.1 by default and is read-only with no state: GET and HEAD only.
-  A request names a workbook only if, after resolving `..` and symbolic links, it is a regular
-  `.xlsx` file inside DIR whose path has no part starting with a dot; anything else is a 404. A
-  refused or unreadable file is a 422, a request with another host name a 403 and one that gets no
-  read slot a 503 (§5.5). There is no authentication, and it is not for production: `http.server`
-  is not recommended for it, and a production service calls the Python API with `limits=`.
-  Pages carry `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src
-  data:`, since they have no script and fetch nothing: their images (pattern tiles, icons,
-  pictures, note marks) are `data:` URIs in the page.
+  own defaults (§5.5), and `--recalc-on-load`, `--platform`, `--region` and `--notes` (`_serve.py`):
+  a standard-library `ThreadingHTTPServer`. `/` lists the `.xlsx` and `.xlsb` files under DIR, under
+  the folder's name and not its path, `/view/<path>` shows a workbook's default sheet through the
+  HTML backend (a fragment with headings inside the server's page, with links to the other sheets);
+  `?sheet=` and `?ref=` choose a sheet and a range, `?zoom=` a zoom (10 to 400) and `?print_area=1`
+  the print area (not with `?ref=`). It binds to 127.0.0.1 by default and is read-only with no
+  state: GET and HEAD only. A request names a workbook only if, after resolving `..` and symbolic
+  links, it is a regular `.xlsx` file inside DIR whose path has no part starting with a dot;
+  anything else is a 404. A refused or unreadable file is a 422, a request with another host name a
+  403 and one that gets no read slot a 503 (§5.5). There is no authentication, and it is not for
+  production: `http.server` is not recommended for it, and a production service calls the Python API
+  with `limits=`. Pages carry `Content-Security-Policy: default-src 'none'; style-src
+  'unsafe-inline'; img-src data:`, since they have no script and fetch nothing: their images
+  (pattern tiles, icons, pictures, note marks) are `data:` URIs in the page.
 
 ### 8.3 Dependencies
 
@@ -4111,8 +4154,8 @@ notice over Server-Sent Events, through a script that `serve` alone adds to its 
 - *Scope:* `serve`.
 
 **`serve` as a WSGI or ASGI app** (planned). The server's pages as an application that other
-frameworks can mount under a path, with the same rule that only `.xlsx` files inside the folder
-are read.
+frameworks can mount under a path, with the same rule that only `.xlsx` and `.xlsb` files inside the
+folder are read.
 - *Scope:* `serve`.
 
 ## 10. Tests

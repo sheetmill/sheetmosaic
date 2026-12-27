@@ -49,6 +49,8 @@ values at all; sheetmosaic computes those through
 (`NOW()`, `RAND()`). A formula xlrecalc does not compute keeps the value the file holds and is
 reported (`value.not_computed`).
 
+## Platform and regional settings
+
 `platform` says which Excel to show the workbook as: `"windows"`, Excel for Windows at 96 dpi,
 by default, or `"mac"`, Excel for Mac, or an `xlformat.Platform` (imported from xlformat).
 Column widths, built-in number formats and text measure as that Excel's, and the sheet keeps the
@@ -93,8 +95,8 @@ Excel takes them: pass them with the `platform=` of the same computer.
 `csv` or `tsv`. The text view (`text` and `rich`) shows what Excel shows: a number, date or logical
 value Excel hides because it does not fit its column is a run of `#` here too, and one Excel shows
 is shown. Every column takes its width in Excel, in whole characters, or more where a number needs
-it; text never widens a column, and spills into empty neighbors or is cut, as in Excel. To see every value
-whatever its column's width, use Markdown, CSV or TSV, or `sheet.layout("none")`.
+it; text never widens a column, and spills into empty neighbors or is cut, as in Excel. To see every
+value whatever its column's width, use Markdown, CSV or TSV, or `sheet.layout("none")`.
 
 ```python
 >>> print(sheetmosaic.render(sheet, "text"))
@@ -165,6 +167,12 @@ In `excel` mode the layout is in points, as Excel lays the sheet out on the shee
 (Excel for Windows at 96 dpi unless read with `platform="mac"`): each column's x and width, each row's y
 and height, and each text as a {class}`sheetmosaic.TextRun` with its start, baseline, width and
 clip window. A number shows as many `#` as Excel shows.
+
+One known difference: on a sheet that holds right-to-left text, Excel makes room for the space after
+a line's last word, and sheetmosaic does not. There a word whose line ends just short of its column
+can stand a line higher here than in Excel, and justified and distributed words a little further
+apart. This was captured with a Hebrew word on the sheet; in Excel for Windows a cell whose reading
+order is right to left is enough. The {doc}`changelog` says which versions differ.
 
 ```python
 >>> excel = sheet.layout("excel")
@@ -447,8 +455,8 @@ and dates as Excel for Windows does in the United States, or with `--platform ma
 does there, whatever computer it runs on. It imitates Excel for Windows even on a Mac, and the Mac's
 own settings alone would give a mixture no Excel shows. `--region de-DE` shows a workbook with
 another region's settings, on `view` and on `serve`, whose visitors all see the same:
-`make_server(regional_settings=...)` in Python. A region without settings of its own is an error that
-names those there are.
+`make_server(regional_settings=...)` in Python. A region without settings of its own is an error
+that names those there are.
 
 `--region system` takes the settings of the computer the command runs on, as its Excel takes them,
 in a region with or without settings of its own here. On `serve` they are the serving computer's,
@@ -467,8 +475,8 @@ and threaded comments" above): `off` by default, so notes and threaded comments 
 reported. With `--all-sheets` it applies to every sheet.
 
 `sheetmosaic serve` is a small read-only web server, from the standard library: an index of the
-`.xlsx` and `.xlsb` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless `--host`
-says otherwise, and it reads only such files inside the folder.
+`.xlsx` and `.xlsb` files under the folder, and one page per sheet. It binds to 127.0.0.1 unless
+`--host` says otherwise, and it reads only such files inside the folder.
 
 **`serve` has no authentication.** Bound to 127.0.0.1, it answers only to `localhost`, `127.0.0.1`
 and `[::1]`, which keeps web pages in your browser from reading the folder's sheets. With `--host`,
@@ -484,10 +492,10 @@ server. For a production service, call sheetmosaic's Python API from a web frame
 
 A workbook is a zip of XML, and a small one can ask for a great deal. Before anything parses a
 file, sheetmosaic refuses a part that declares a DTD, sizes in the archive that are not the parts'
-sizes, compression methods and encryption a workbook's package does not use, and a part named twice, all
-with {class}`sheetmosaic.PackageError`. {class}`sheetmosaic.ReadLimits` sets
-what a read may cost, and going over it raises {class}`sheetmosaic.LimitError`, a kind of
-`PackageError`, which is a `ValueError`.
+sizes, compression methods and encryption a workbook's package does not use, and a part named twice,
+all with {class}`sheetmosaic.PackageError`. {class}`sheetmosaic.ReadLimits` sets what a read may
+cost, and going over it raises {class}`sheetmosaic.LimitError`, a kind of `PackageError`, which is a
+`ValueError`.
 
 ```python
 >>> limits = sheetmosaic.ReadLimits(max_cells=4)
