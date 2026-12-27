@@ -2118,8 +2118,8 @@ A `timePeriod` rule is decided by its period (`ConditionalRule.time_period`), no
 (`today` with the formula `FALSE` marks today), in `_cf_period`: a number's whole days against
 today, the system's date as `_cf_period.now` reads it, the clock recalculation on opening is given
 too (`xlrecalc.Loader(now=)`); weeks Sunday to Saturday whatever the region (captured in Germany's,
-whose settings start the week on Monday: `regional_cells`), `last7Days` today and the six days
-before; text, logicals, blanks and errors never in a period.
+whose settings start the week on Monday: `regional_cells_de`), `last7Days` today and the six
+days before; text, logicals, blanks and errors never in a period.
 
 A `colorScale` rule (`ConditionalRule.color_scale`, a `ColorScale` of `Cfvo` stops and their colors)
 is computed in `_cf_scale` over the numbers of its areas, all of them read together (text, logicals,
@@ -3956,11 +3956,11 @@ attribute of `<dimension>`, `<mergeCell>` and `<autoFilter>` in the file format.
   `?sheet=` and `?ref=` choose a sheet and a range, `?zoom=` a zoom (10 to 400) and `?print_area=1`
   the print area (not with `?ref=`). It binds to 127.0.0.1 by default and is read-only with no
   state: GET and HEAD only. A request names a workbook only if, after resolving `..` and symbolic
-  links, it is a regular `.xlsx` file inside DIR whose path has no part starting with a dot;
-  anything else is a 404. A refused or unreadable file is a 422, a request with another host name a
-  403 and one that gets no read slot a 503 (§5.5). There is no authentication, and it is not for
-  production: `http.server` is not recommended for it, and a production service calls the Python API
-  with `limits=`. Pages carry `Content-Security-Policy: default-src 'none'; style-src
+  links, it is a regular `.xlsx` or `.xlsb` file inside DIR whose path has no part starting with a
+  dot; anything else is a 404. A refused or unreadable file is a 422, a request with another host
+  name a 403 and one that gets no read slot a 503 (§5.5). There is no authentication, and it is not
+  for production: `http.server` is not recommended for it, and a production service calls the Python
+  API with `limits=`. Pages carry `Content-Security-Policy: default-src 'none'; style-src
   'unsafe-inline'; img-src data:`, since they have no script and fetch nothing: their images
   (pattern tiles, icons, pictures, note marks) are `data:` URIs in the page.
 

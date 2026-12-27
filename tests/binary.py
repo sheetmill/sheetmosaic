@@ -14,12 +14,12 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 ARCHIVE = Path(__file__).resolve().parent / "files" / "binary_twins.tar.xz"
-"""Workbooks Excel for Mac saved in both formats, ``name.xlsx`` beside ``name.xlsb``; how, is in
-`xlio's CAPTURING.md
-<https://github.com/sheetmill/xlio/blob/v0.13.0/CAPTURING.md>`_
-(``binary_twins``, ``binary_pivots``; Excel for Windows' in ``windows_twins``)."""
+"""Workbooks Excel for Mac saved in both formats, ``name.xlsx`` beside ``name.xlsb``.
+
+They are xlio's, which describes how each was made: see ``binary_twins`` and ``binary_pivots`` in
+https://github.com/sheetmill/xlio/blob/v0.13.0/CAPTURING.md."""
 WINDOWS_ARCHIVE = ARCHIVE.with_name("windows_twins.tar.xz")
-"""The same workbooks as Excel for Windows saved them."""
+"""The same workbooks as Excel for Windows saved them (``windows_twins`` on that page)."""
 
 NAME = 39
 """A defined name (``BrtName``)."""

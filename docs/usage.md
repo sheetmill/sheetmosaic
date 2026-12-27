@@ -168,12 +168,6 @@ In `excel` mode the layout is in points, as Excel lays the sheet out on the shee
 and height, and each text as a {class}`sheetmosaic.TextRun` with its start, baseline, width and
 clip window. A number shows as many `#` as Excel shows.
 
-One known difference: on a sheet that holds right-to-left text, Excel makes room for the space after
-a line's last word, and sheetmosaic does not. There a word whose line ends just short of its column
-can stand a line higher here than in Excel, and justified and distributed words a little further
-apart. This was captured with a Hebrew word on the sheet; in Excel for Windows a cell whose reading
-order is right to left is enough. The {doc}`changelog` says which versions differ.
-
 ```python
 >>> excel = sheet.layout("excel")
 >>> [(c.letter, c.x_pt, c.width_pt) for c in excel.columns]
@@ -188,6 +182,12 @@ order is right to left is enough. The {doc}`changelog` says which versions diffe
 ```
 
 Column C was added for the spill: it lies past the last used column, where the sheet is empty.
+
+One known difference: on a sheet that holds right-to-left text, Excel makes room for the space after
+a line's last word, and sheetmosaic does not. There a word whose line ends just short of its column
+can stand a line higher here than in Excel, and justified and distributed words a little further
+apart. This was captured with a Hebrew word on the sheet; in Excel for Windows a cell whose reading
+order is right to left is enough. The {doc}`changelog` says which versions differ.
 
 ## HTML
 

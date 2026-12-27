@@ -43,10 +43,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and spaces its lines as Excel does, where 0.13.0 did: a known deviation. On such a sheet Excel makes
   room for the space after a line's last word, so a word whose line ends just short of its column goes
   to the next line, and a justified or distributed line broken at a space keeps a gap for it at its
-  end. 0.13.0 made that room on every sheet, and this version makes it on none. For every other sheet
-  it is the reverse: the lines are Excel's now, and were not in 0.13.0 ("Fixed", below). Captured in
-  Excel with a Hebrew word on the sheet; on Windows a cell whose reading order is right to left is
-  enough.
+  end. 0.13.0 made that room on every sheet, and this version makes it on none. On every other sheet
+  it is the reverse for the same lines, those that end just short of their column and the justified
+  and distributed ones broken at a space: they are Excel's now, and were not in 0.13.0 ("Fixed",
+  below). Captured in Excel with a Hebrew word on the sheet; on Windows a cell whose reading order is
+  right to left is enough.
 
 ### Fixed
 - The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
