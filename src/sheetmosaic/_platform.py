@@ -2,9 +2,12 @@
 
 ``platform=`` takes ``"mac"``, ``"windows"`` or an :class:`xlformat.Platform`, as xlformat takes
 it; ``regional_settings=`` an :class:`xlformat.RegionalSettings`, by default the platform's en-US
-settings. Both come from xlformat, and sheetmosaic has no settings object of its own: what it
-draws differently follows from the platform. The default is Excel for Windows
-(``DEFAULT_PLATFORM``).
+settings. Both come from xlformat, and sheetmosaic has no settings object of its own. The default
+is Excel for Windows (``DEFAULT_PLATFORM``).
+
+A caller's settings may leave fields unstated (``None``), and two that give the same output can
+compare unequal. ``regional`` fills every field in where the settings enter, so nothing after it
+compares, keeps or passes on settings with a field missing.
 
 Text is measured where the layout measures it, deep in helpers that do not hold the sheet:
 ``measuring`` sets the platform for the length of a layout, and ``text_width`` measures with it.
@@ -56,7 +59,7 @@ def resolve(platform: PlatformLike) -> xlformat.Platform:
 def regional(
     settings: xlformat.RegionalSettings | None, platform: xlformat.Platform
 ) -> xlformat.RegionalSettings:
-    """The regional settings given, or by default the platform's en-US settings.
+    """The settings given, every field filled in as ``platform`` has it; by default en-US's.
 
     Raises:
         TypeError: Not an :class:`xlformat.RegionalSettings`.
@@ -66,8 +69,24 @@ def regional(
             return xlformat.RegionalSettings.EN_US_WINDOWS
         return xlformat.RegionalSettings.EN_US_MAC
     if isinstance(settings, xlformat.RegionalSettings):
-        return settings
+        return settings.resolve(platform)
     raise TypeError(f"regional_settings must be an xlformat.RegionalSettings, not {settings!r}")
+
+
+def plain_text(value: str | int | float | bool | None, settings: xlformat.RegionalSettings) -> str:
+    """A stored value as text where no number format is known: a whole number without decimals.
+
+    A string is shown as stored; ``TRUE`` and ``FALSE`` are the display language's (English).
+    """
+    if value is None:
+        return ""
+    if isinstance(value, bool):
+        return "TRUE" if value else "FALSE"
+    if isinstance(value, float):
+        if value.is_integer() and abs(value) < 1e15:
+            return str(int(value))
+        return str(value).replace(".", settings.decimal_separator or ".")
+    return str(value)
 
 
 DEFAULT_REGIONAL_SETTINGS = regional(None, DEFAULT_PLATFORM)
@@ -214,6 +233,39 @@ def line_metrics(
 def font_face(font: Font, platform: xlformat.Platform) -> str | None:
     """:func:`drawn_face` of a model font."""
     return drawn_face(font.name, font.bold, font.italic, font.family, font.charset, platform)
+
+
+@lru_cache(maxsize=1024)
+def estimated(
+    face: str, size: float, bold: bool, italic: bool, platform: xlformat.Platform
+) -> bool:
+    """Whether xlformat estimates the widths of ``face`` at ``size`` from its proportions.
+
+    On Windows only, past 24 points, at a size it does not list as measured: its widths are then a
+    pixel off in some glyphs (``xlformat.measured_fonts``).
+    """
+    if platform.name != "windows" or size <= 24:
+        return False
+    face = _substitutes(platform).get(face.casefold(), face)
+    style = {(True, True): "bold_italic", (True, False): "bold", (False, True): "italic"}.get(
+        (bold, italic), "regular"
+    )
+    return size not in _measured_sizes(platform).get((face.casefold(), style), ())
+
+
+@lru_cache(maxsize=4)
+def _substitutes(platform: xlformat.Platform) -> dict[str, str]:
+    found = xlformat.font_substitutes(platform=platform)
+    return {name.casefold(): face for name, face in found.items()}
+
+
+@lru_cache(maxsize=4)
+def _measured_sizes(platform: xlformat.Platform) -> dict[tuple[str, str], tuple[int, ...]]:
+    return {
+        (family.casefold(), style): sizes
+        for family, styles in xlformat.measured_fonts(platform=platform).items()
+        for style, sizes in styles.items()
+    }
 
 
 def metrics_face(font: Font, function: str, platform: xlformat.Platform) -> str:

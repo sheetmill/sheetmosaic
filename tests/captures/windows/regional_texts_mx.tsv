@@ -1,0 +1,282 @@
+# platform: windows
+# excel_build: 16.0.20527.20196
+# job: regional_mx.job.json
+# job_id: sheetmosaic-20261225-171801-regional-mx
+# captured: 2026-12-26; method: read text, read_format display
+# job_header: {"addins": [{"file": "EUROTOOL.XLAM", "installed": false, "installed_before": false, "name": "Euro Currency Tools"}], "environment": {"audit": false, "checks": {"dde_server_launch_disabled": true, "dde_server_lookup_disabled": true, "vba_warnings": 4}, "display": {"screen_px": [2560, 1440], "system_dpi": 96}, "edition": {"found": "Microsoft 365", "source": "office products"}, "excel": {"build": "16.0.20527.20196", "build_number": 20527.0, "calculation_version": 191029, "decimal_separator": ".", "international": {"country": 1.0, "decimal": ".", "list": ","}, "operating_system": "Windows (64-bit ARM) NT 10.00", "process": {"native_machine": "0xaa64", "process_machine": "0x8664"}, "standard_font": "Aptos Narrow", "standard_font_size": 11.0, "thousands_separator": ",", "use_system_separators": true, "version": "16.0"}, "font_smoothing": {"expected": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "found": {"contrast": 1200, "directwrite": {}, "enabled": true, "orientation": "rgb", "type": "cleartype"}, "ok": true}, "fonts": [{"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Display", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Bold Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Italic", "version": "Version 2.01;O365"}, {"cloud": true, "family": "Aptos Narrow", "head_revision": 2.00999, "style": "Regular", "version": "Version 2.01;O365"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Bold Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Italic", "version": "Version 6.27"}, {"cloud": false, "family": "Calibri", "head_revision": 6.27, "style": "Regular", "version": "Version 6.27"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Bold Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.98, "style": "Italic", "version": "Version 6.98"}, {"cloud": false, "family": "Cambria", "head_revision": 6.99001, "style": "Regular", "version": "Version 6.99"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Bold Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Italic", "version": "Version 5.72"}, {"cloud": false, "family": "Segoe UI", "head_revision": 5.72, "style": "Regular", "version": "Version 5.72"}], "fonts_missing": [], "geometry": {"expected": {"excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920, 863.25]}, "found": {"excel_window_points": [-5.0, -6.0, 1932.0, 1056.0], "excel_window_px": [-8, -8, 2568, 1400], "screen_px": [2560, 1440], "system_dpi": 96, "usable_pt": [1920.0, 863.25]}, "ok": true}, "locale": {"ansi_code_page": 1252, "decimal": ".", "list": ",", "long_date": "dddd, d' de 'MMMM' de 'yyyy", "name": "es-MX", "oem_code_page": 437, "short_date": "dd/MM/yyyy", "sort_locale": "es-MX", "sort_version": {"custom": "2b000000ee575c1e00b4d0000bb1e11e", "defined": 394498, "nls": 394498}, "time": "hh:mm:ss tt", "two_digit_year_max": 2049, "two_digit_year_max_setting": null}, "office": {"channel": "Current Channel", "platform": "x64", "products": "O365HomePremRetail", "version": "16.0.20527.20196"}, "printer": {"orientation": "portrait", "paper": "A4", "paper_mm": [210.0, 297.0]}, "theme": {"office_ui_theme": 6, "windows_apps_light": 1, "windows_system_light": 1}, "windows": {"architecture": "ARM64", "build": "26300.9974", "display_version": "26H2", "edition": "Core"}}, "format": 1, "inputs": {"regional_cells.xlsx": {"bytes": 9891, "sha256": "dcf181b91b870e34fc87efc100789b4d260c646f125cb65689ac3d067a66d572"}, "regional_charts.xlsx": {"bytes": 72441, "sha256": "20886eb415a8ca7aea7e9a49d6ed0773f6be533f1cd84557f8530f9fcc6edea9"}, "regional_objects.xlsx": {"bytes": 20252, "sha256": "3ecd1b074fd3027ea35f216818cf68c3b15caaba0f0b364f58101e203bfa6a68"}, "regional_pivots.xlsx": {"bytes": 20251, "sha256": "da6676a07698973d5fa07bb6115f3316369720ac19a882d38417210c41b4744d"}, "regional_texts.xlsx": {"bytes": 6063, "sha256": "7a415b58f398b9b677c19ddac358343b80c1920f26663a709dd15354563143f8"}, "regional_window.xlsx": {"bytes": 6935, "sha256": "91f037a875b5c9ea8bdce91b3582993028b406023f0832d820b619d48fd6bb44"}}, "job_id": "sheetmosaic-20261225-171801-regional-mx", "manifest_sha256": "01d7c844bf9fdee0b70d7cb147b3887a37de1641de82bfe92bae1bca9eb2d0a8", "region": {"excel": {"end": [1.0, 52.0, ".", ",", ",", "R", "C", "r", "c", "[", "]", "{", "}", ",", ";", "@", "/", ":", "a", "m", "d", "h", "m", "s", "$", "Estándar", 2.0, 1.0, 2.0, 3.0, 3.0, 1.0, false, false, true, false, true, true, true, true, true, true, true, false, true, "en-US"], "start": [1.0, 52.0, ".", ",", ",", "R", "C", "r", "c", "[", "]", "{", "}", ",", ";", "@", "/", ":", "a", "m", "d", "h", "m", "s", "$", "Estándar", 2.0, 1.0, 2.0, 3.0, 3.0, 1.0, false, false, true, false, true, true, true, true, true, true, true, false, true, "en-US"]}, "excel_differs": [], "name": "es-MX", "regional_settings": {}, "values": {"Locale": "0000080A", "LocaleName": "es-MX", "NumShape": "1", "iCalendarType": "1", "iCountry": "52", "iCurrDigits": "2", "iCurrency": "0", "iDate": "1", "iDigits": "2", "iFirstDayOfWeek": "6", "iFirstWeekOfYear": "0", "iLZero": "1", "iMeasure": "0", "iNegCurr": "1", "iNegNumber": "1", "iPaperSize": "1", "iTLZero": "1", "iTime": "0", "iTimePrefix": "0", "s1159": "a. m.", "s2359": "p. m.", "sCurrency": "$", "sDate": "/", "sDecimal": ".", "sGrouping": "3;0", "sLanguage": "ESM", "sList": ",", "sLongDate": "dddd, d' de 'MMMM' de 'yyyy", "sMonDecimalSep": ".", "sMonGrouping": "3;0", "sMonThousandSep": ",", "sNativeDigits": "0123456789", "sNegativeSign": "-", "sPositiveSign": "", "sShortDate": "dd/MM/yyyy", "sShortTime": "hh:mm tt", "sThousand": ",", "sTime": ":", "sTimeFormat": "hh:mm:ss tt", "sYearMonth": "MMMM' de 'yyyy"}}, "runner_version": "0.1.137"}
+# region: es-MX
+# suite: regional_texts
+case	cell	read	drawn
+greaterThan n n	C4	255,255,255	
+greaterThan n N	C5	255,255,255	
+greaterThan n na	C6	255,0,0	
+greaterThan n nz	C7	255,0,0	
+greaterThan n ñ	C8	255,0,0	
+greaterThan n Ñ	C9	255,0,0	
+greaterThan n ña	C10	255,0,0	
+greaterThan n o	C11	255,0,0	
+greaterThan n c	C12	255,255,255	
+greaterThan n cz	C13	255,255,255	
+greaterThan n ch	C14	255,255,255	
+greaterThan n Ch	C15	255,255,255	
+greaterThan n d	C16	255,255,255	
+greaterThan n l	C17	255,255,255	
+greaterThan n lz	C18	255,255,255	
+greaterThan n ll	C19	255,255,255	
+greaterThan n m	C20	255,255,255	
+greaterThan n a	C21	255,255,255	
+greaterThan n á	C22	255,255,255	
+greaterThan n u	C23	255,0,0	
+greaterThan n ü	C24	255,0,0	
+greaterThan nz n	D4	255,255,255	
+greaterThan nz N	D5	255,255,255	
+greaterThan nz na	D6	255,255,255	
+greaterThan nz nz	D7	255,255,255	
+greaterThan nz ñ	D8	255,0,0	
+greaterThan nz Ñ	D9	255,0,0	
+greaterThan nz ña	D10	255,0,0	
+greaterThan nz o	D11	255,0,0	
+greaterThan nz c	D12	255,255,255	
+greaterThan nz cz	D13	255,255,255	
+greaterThan nz ch	D14	255,255,255	
+greaterThan nz Ch	D15	255,255,255	
+greaterThan nz d	D16	255,255,255	
+greaterThan nz l	D17	255,255,255	
+greaterThan nz lz	D18	255,255,255	
+greaterThan nz ll	D19	255,255,255	
+greaterThan nz m	D20	255,255,255	
+greaterThan nz a	D21	255,255,255	
+greaterThan nz á	D22	255,255,255	
+greaterThan nz u	D23	255,0,0	
+greaterThan nz ü	D24	255,0,0	
+greaterThan ñ n	E4	255,255,255	
+greaterThan ñ N	E5	255,255,255	
+greaterThan ñ na	E6	255,255,255	
+greaterThan ñ nz	E7	255,255,255	
+greaterThan ñ ñ	E8	255,255,255	
+greaterThan ñ Ñ	E9	255,255,255	
+greaterThan ñ ña	E10	255,0,0	
+greaterThan ñ o	E11	255,0,0	
+greaterThan ñ c	E12	255,255,255	
+greaterThan ñ cz	E13	255,255,255	
+greaterThan ñ ch	E14	255,255,255	
+greaterThan ñ Ch	E15	255,255,255	
+greaterThan ñ d	E16	255,255,255	
+greaterThan ñ l	E17	255,255,255	
+greaterThan ñ lz	E18	255,255,255	
+greaterThan ñ ll	E19	255,255,255	
+greaterThan ñ m	E20	255,255,255	
+greaterThan ñ a	E21	255,255,255	
+greaterThan ñ á	E22	255,255,255	
+greaterThan ñ u	E23	255,0,0	
+greaterThan ñ ü	E24	255,0,0	
+lessThan o n	F4	255,0,0	
+lessThan o N	F5	255,0,0	
+lessThan o na	F6	255,0,0	
+lessThan o nz	F7	255,0,0	
+lessThan o ñ	F8	255,0,0	
+lessThan o Ñ	F9	255,0,0	
+lessThan o ña	F10	255,0,0	
+lessThan o o	F11	255,255,255	
+lessThan o c	F12	255,0,0	
+lessThan o cz	F13	255,0,0	
+lessThan o ch	F14	255,0,0	
+lessThan o Ch	F15	255,0,0	
+lessThan o d	F16	255,0,0	
+lessThan o l	F17	255,0,0	
+lessThan o lz	F18	255,0,0	
+lessThan o ll	F19	255,0,0	
+lessThan o m	F20	255,0,0	
+lessThan o a	F21	255,0,0	
+lessThan o á	F22	255,0,0	
+lessThan o u	F23	255,255,255	
+lessThan o ü	F24	255,255,255	
+between c cz n	G4	255,255,255	
+between c cz N	G5	255,255,255	
+between c cz na	G6	255,255,255	
+between c cz nz	G7	255,255,255	
+between c cz ñ	G8	255,255,255	
+between c cz Ñ	G9	255,255,255	
+between c cz ña	G10	255,255,255	
+between c cz o	G11	255,255,255	
+between c cz c	G12	255,0,0	
+between c cz cz	G13	255,0,0	
+between c cz ch	G14	255,0,0	
+between c cz Ch	G15	255,0,0	
+between c cz d	G16	255,255,255	
+between c cz l	G17	255,255,255	
+between c cz lz	G18	255,255,255	
+between c cz ll	G19	255,255,255	
+between c cz m	G20	255,255,255	
+between c cz a	G21	255,255,255	
+between c cz á	G22	255,255,255	
+between c cz u	G23	255,255,255	
+between c cz ü	G24	255,255,255	
+between l lz n	H4	255,255,255	
+between l lz N	H5	255,255,255	
+between l lz na	H6	255,255,255	
+between l lz nz	H7	255,255,255	
+between l lz ñ	H8	255,255,255	
+between l lz Ñ	H9	255,255,255	
+between l lz ña	H10	255,255,255	
+between l lz o	H11	255,255,255	
+between l lz c	H12	255,255,255	
+between l lz cz	H13	255,255,255	
+between l lz ch	H14	255,255,255	
+between l lz Ch	H15	255,255,255	
+between l lz d	H16	255,255,255	
+between l lz l	H17	255,0,0	
+between l lz lz	H18	255,0,0	
+between l lz ll	H19	255,0,0	
+between l lz m	H20	255,255,255	
+between l lz a	H21	255,255,255	
+between l lz á	H22	255,255,255	
+between l lz u	H23	255,255,255	
+between l lz ü	H24	255,255,255	
+equal ñ n	I4	255,255,255	
+equal ñ N	I5	255,255,255	
+equal ñ na	I6	255,255,255	
+equal ñ nz	I7	255,255,255	
+equal ñ ñ	I8	255,0,0	
+equal ñ Ñ	I9	255,0,0	
+equal ñ ña	I10	255,255,255	
+equal ñ o	I11	255,255,255	
+equal ñ c	I12	255,255,255	
+equal ñ cz	I13	255,255,255	
+equal ñ ch	I14	255,255,255	
+equal ñ Ch	I15	255,255,255	
+equal ñ d	I16	255,255,255	
+equal ñ l	I17	255,255,255	
+equal ñ lz	I18	255,255,255	
+equal ñ ll	I19	255,255,255	
+equal ñ m	I20	255,255,255	
+equal ñ a	I21	255,255,255	
+equal ñ á	I22	255,255,255	
+equal ñ u	I23	255,255,255	
+equal ñ ü	I24	255,255,255	
+equal a n	J4	255,255,255	
+equal a N	J5	255,255,255	
+equal a na	J6	255,255,255	
+equal a nz	J7	255,255,255	
+equal a ñ	J8	255,255,255	
+equal a Ñ	J9	255,255,255	
+equal a ña	J10	255,255,255	
+equal a o	J11	255,255,255	
+equal a c	J12	255,255,255	
+equal a cz	J13	255,255,255	
+equal a ch	J14	255,255,255	
+equal a Ch	J15	255,255,255	
+equal a d	J16	255,255,255	
+equal a l	J17	255,255,255	
+equal a lz	J18	255,255,255	
+equal a ll	J19	255,255,255	
+equal a m	J20	255,255,255	
+equal a a	J21	255,0,0	
+equal a á	J22	255,255,255	
+equal a u	J23	255,255,255	
+equal a ü	J24	255,255,255	
+{c}>"cz" n	K4	255,0,0	
+{c}>"cz" N	K5	255,0,0	
+{c}>"cz" na	K6	255,0,0	
+{c}>"cz" nz	K7	255,0,0	
+{c}>"cz" ñ	K8	255,0,0	
+{c}>"cz" Ñ	K9	255,0,0	
+{c}>"cz" ña	K10	255,0,0	
+{c}>"cz" o	K11	255,0,0	
+{c}>"cz" c	K12	255,255,255	
+{c}>"cz" cz	K13	255,255,255	
+{c}>"cz" ch	K14	255,255,255	
+{c}>"cz" Ch	K15	255,255,255	
+{c}>"cz" d	K16	255,0,0	
+{c}>"cz" l	K17	255,0,0	
+{c}>"cz" lz	K18	255,0,0	
+{c}>"cz" ll	K19	255,0,0	
+{c}>"cz" m	K20	255,0,0	
+{c}>"cz" a	K21	255,255,255	
+{c}>"cz" á	K22	255,255,255	
+{c}>"cz" u	K23	255,0,0	
+{c}>"cz" ü	K24	255,0,0	
+{c}="u" n	L4	255,255,255	
+{c}="u" N	L5	255,255,255	
+{c}="u" na	L6	255,255,255	
+{c}="u" nz	L7	255,255,255	
+{c}="u" ñ	L8	255,255,255	
+{c}="u" Ñ	L9	255,255,255	
+{c}="u" ña	L10	255,255,255	
+{c}="u" o	L11	255,255,255	
+{c}="u" c	L12	255,255,255	
+{c}="u" cz	L13	255,255,255	
+{c}="u" ch	L14	255,255,255	
+{c}="u" Ch	L15	255,255,255	
+{c}="u" d	L16	255,255,255	
+{c}="u" l	L17	255,255,255	
+{c}="u" lz	L18	255,255,255	
+{c}="u" ll	L19	255,255,255	
+{c}="u" m	L20	255,255,255	
+{c}="u" a	L21	255,255,255	
+{c}="u" á	L22	255,255,255	
+{c}="u" u	L23	255,0,0	
+{c}="u" ü	L24	255,255,255	
+containsText n n	M4	255,0,0	
+containsText n N	M5	255,0,0	
+containsText n na	M6	255,0,0	
+containsText n nz	M7	255,0,0	
+containsText n ñ	M8	255,255,255	
+containsText n Ñ	M9	255,255,255	
+containsText n ña	M10	255,255,255	
+containsText n o	M11	255,255,255	
+containsText n c	M12	255,255,255	
+containsText n cz	M13	255,255,255	
+containsText n ch	M14	255,255,255	
+containsText n Ch	M15	255,255,255	
+containsText n d	M16	255,255,255	
+containsText n l	M17	255,255,255	
+containsText n lz	M18	255,255,255	
+containsText n ll	M19	255,255,255	
+containsText n m	M20	255,255,255	
+containsText n a	M21	255,255,255	
+containsText n á	M22	255,255,255	
+containsText n u	M23	255,255,255	
+containsText n ü	M24	255,255,255	
+beginsWith c n	N4	255,255,255	
+beginsWith c N	N5	255,255,255	
+beginsWith c na	N6	255,255,255	
+beginsWith c nz	N7	255,255,255	
+beginsWith c ñ	N8	255,255,255	
+beginsWith c Ñ	N9	255,255,255	
+beginsWith c ña	N10	255,255,255	
+beginsWith c o	N11	255,255,255	
+beginsWith c c	N12	255,0,0	
+beginsWith c cz	N13	255,0,0	
+beginsWith c ch	N14	255,0,0	
+beginsWith c Ch	N15	255,0,0	
+beginsWith c d	N16	255,255,255	
+beginsWith c l	N17	255,255,255	
+beginsWith c lz	N18	255,255,255	
+beginsWith c ll	N19	255,255,255	
+beginsWith c m	N20	255,255,255	
+beginsWith c a	N21	255,255,255	
+beginsWith c á	N22	255,255,255	
+beginsWith c u	N23	255,255,255	
+beginsWith c ü	N24	255,255,255	
+duplicateValues n	O4	255,0,0	
+duplicateValues N	O5	255,0,0	
+duplicateValues na	O6	255,255,255	
+duplicateValues nz	O7	255,255,255	
+duplicateValues ñ	O8	255,0,0	
+duplicateValues Ñ	O9	255,0,0	
+duplicateValues ña	O10	255,255,255	
+duplicateValues o	O11	255,255,255	
+duplicateValues c	O12	255,255,255	
+duplicateValues cz	O13	255,255,255	
+duplicateValues ch	O14	255,0,0	
+duplicateValues Ch	O15	255,0,0	
+duplicateValues d	O16	255,255,255	
+duplicateValues l	O17	255,255,255	
+duplicateValues lz	O18	255,255,255	
+duplicateValues ll	O19	255,255,255	
+duplicateValues m	O20	255,255,255	
+duplicateValues a	O21	255,255,255	
+duplicateValues á	O22	255,255,255	
+duplicateValues u	O23	255,255,255	
+duplicateValues ü	O24	255,255,255	

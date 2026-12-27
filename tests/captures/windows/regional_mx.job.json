@@ -1,0 +1,769 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261225-171801-regional-mx",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group regional_mx: group regional_es in Mexico's region",
+ "region": "es-MX",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "regional_cells.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "cells!B2:AD122",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "cells!B105:AD122",
+     "props": [
+      "interior.color"
+     ],
+     "display": true
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_charts.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_chart",
+     "id": "decimals",
+     "sheet": "c0",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "thousands",
+     "sheet": "c1",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "thousands_own",
+     "sheet": "c2",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "currency_id",
+     "sheet": "c3",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "currency_stated",
+     "sheet": "c4",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "percent",
+     "sheet": "c5",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "bar_decimals",
+     "sheet": "c6",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "bar_large",
+     "sheet": "c7",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "number_categories",
+     "sheet": "c8",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "short_dates",
+     "sheet": "c9",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "short_dates_few",
+     "sheet": "c10",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "day_months",
+     "sheet": "c11",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "months",
+     "sheet": "c12",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "short_months",
+     "sheet": "c13",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "weekdays",
+     "sheet": "c14",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "slashes",
+     "sheet": "c15",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "axis_own",
+     "sheet": "c16",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "unnamed",
+     "sheet": "c17",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_0",
+     "sheet": "c18",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_1",
+     "sheet": "c19",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_2",
+     "sheet": "c20",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_3",
+     "sheet": "c21",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_4",
+     "sheet": "c22",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "amount_own_5",
+     "sheet": "c23",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "time_own_0",
+     "sheet": "c24",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "time_own_1",
+     "sheet": "c25",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "time_own_2",
+     "sheet": "c26",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "date_own_0",
+     "sheet": "c27",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "date_own_1",
+     "sheet": "c28",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "date_own_2",
+     "sheet": "c29",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "read_chart",
+     "id": "date_own_3",
+     "sheet": "c30",
+     "chart": "Chart 1"
+    },
+    {
+     "op": "view",
+     "sheet": "c0",
+     "select": "c0!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_decimals",
+     "name": "decimals.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c1",
+     "select": "c1!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_thousands",
+     "name": "thousands.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c2",
+     "select": "c2!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_thousands_own",
+     "name": "thousands_own.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c3",
+     "select": "c3!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_currency_id",
+     "name": "currency_id.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c4",
+     "select": "c4!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_currency_stated",
+     "name": "currency_stated.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c5",
+     "select": "c5!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_percent",
+     "name": "percent.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c6",
+     "select": "c6!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_bar_decimals",
+     "name": "bar_decimals.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c7",
+     "select": "c7!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_bar_large",
+     "name": "bar_large.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c8",
+     "select": "c8!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_number_categories",
+     "name": "number_categories.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c9",
+     "select": "c9!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_short_dates",
+     "name": "short_dates.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c10",
+     "select": "c10!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_short_dates_few",
+     "name": "short_dates_few.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c11",
+     "select": "c11!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_day_months",
+     "name": "day_months.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c12",
+     "select": "c12!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_months",
+     "name": "months.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c13",
+     "select": "c13!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_short_months",
+     "name": "short_months.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c14",
+     "select": "c14!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_weekdays",
+     "name": "weekdays.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c15",
+     "select": "c15!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_slashes",
+     "name": "slashes.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c16",
+     "select": "c16!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_axis_own",
+     "name": "axis_own.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c17",
+     "select": "c17!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_unnamed",
+     "name": "unnamed.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c18",
+     "select": "c18!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_0",
+     "name": "amount_own_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c19",
+     "select": "c19!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_1",
+     "name": "amount_own_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c20",
+     "select": "c20!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_2",
+     "name": "amount_own_2.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c21",
+     "select": "c21!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_3",
+     "name": "amount_own_3.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c22",
+     "select": "c22!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_4",
+     "name": "amount_own_4.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c23",
+     "select": "c23!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_amount_own_5",
+     "name": "amount_own_5.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c24",
+     "select": "c24!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_time_own_0",
+     "name": "time_own_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c25",
+     "select": "c25!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_time_own_1",
+     "name": "time_own_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c26",
+     "select": "c26!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_time_own_2",
+     "name": "time_own_2.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c27",
+     "select": "c27!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_date_own_0",
+     "name": "date_own_0.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c28",
+     "select": "c28!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_date_own_1",
+     "name": "date_own_1.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c29",
+     "select": "c29!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_date_own_2",
+     "name": "date_own_2.png"
+    },
+    {
+     "op": "view",
+     "sheet": "c30",
+     "select": "c30!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_date_own_3",
+     "name": "date_own_3.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_window.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:J20",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:J20",
+     "props": [
+      "font.name",
+      "font.size",
+      "font.underline",
+      "align.horizontal",
+      "align.vertical"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "regional_window_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_objects.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!A1",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot",
+     "name": "regional_objects.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_texts.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!C4:O24",
+     "props": [
+      "interior.color"
+     ],
+     "display": true
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_pivots.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "Pivots!A1:H8",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

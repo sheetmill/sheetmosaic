@@ -96,6 +96,38 @@ def test_a_change_in_how_an_error_prints_moves_no_digest(tmp_path, monkeypatch):
     assert before == after
 
 
+def test_pages_hold_the_text_by_count_and_the_text_view_has_fields_of_its_own(tmp_path, capsys):
+    openpyxl = pytest.importorskip("openpyxl")
+    from sheetmosaic import _layout
+
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws["A1"], ws["A2"] = 1234567, 0.5
+    ws["A1"].number_format, ws["A2"].number_format = "#,##0", "_(* #,##0.0_)"
+    ws.column_dimensions["A"].width = 9.140625  # nine characters, in a column of eight digits
+    path = tmp_path / "text.xlsx"
+    wb.save(path)
+    sheet = sheetmosaic.read(path)
+    own = _layout._as_excel
+    found = reader_snapshot._rendered(sheet)
+    assert _layout._as_excel is own
+    html = sheetmosaic.render(sheet, "html", on_notice="ignore")
+    text = sheetmosaic.render(sheet, "text", on_notice="ignore")
+    with reader_snapshot._counting():
+        counted = sheetmosaic.render(sheet, "text", on_notice="ignore")
+    assert ("1,234,567" in text, "########" in counted) == (True, True)
+    assert found["pages"] == reader_snapshot._digest([html, counted])
+    assert found["text"] == reader_snapshot._digest([text])
+    assert found["text_view"] == [2, 0, 1, 1]
+    # a value the two layouts show otherwise is counted, and diff names its sheet
+    excel = sheet.layout("excel")
+    with reader_snapshot._counting():
+        view = reader_snapshot._text_view(excel, sheet.layout("characters"), {})
+    assert view[:2] == [2, 1]
+    reader_snapshot._print_text_view({("a/text.xlsx", "Sheet", False): {"text_view": view}})
+    assert "1 unlike the excel layout's" in capsys.readouterr().out
+
+
 def test_a_sweep_joins_its_chunks_in_the_lists_order(tmp_path, monkeypatch):
     # Three workbooks in chunks of one file, two at a time, each chunk under the watchdog.
     monkeypatch.setenv("PYTHONPATH", "")  # the sweep sets it for its children; restored after

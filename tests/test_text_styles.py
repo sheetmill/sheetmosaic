@@ -466,7 +466,7 @@ def test_a_merge_is_not_shrunk(tmp_path):
     assert {r.scale for r in runs_of(lay_out(tmp_path, build), 1)} == {1}
 
 
-def test_characters_mode_clips_shrunk_text_and_keeps_hashes(tmp_path):
+def test_characters_mode_clips_shrunk_text_and_shows_a_shrunk_number(tmp_path):
     def build(ws):
         ws["A1"] = "a text too long for its cell"
         ws["A1"].alignment = Alignment(shrink_to_fit=True)
@@ -476,8 +476,8 @@ def test_characters_mode_clips_shrunk_text_and_keeps_hashes(tmp_path):
 
     rendered = lay_out(tmp_path, build, "characters")
     assert rendered.cell(1, 1).spill == (0, 0)
-    assert rendered.cell(1, 1).lines == ("a text t",)
-    assert rendered.cell(2, 1).text == "########"
+    assert rendered.cell(1, 1).lines == ("a text too l",)
+    assert rendered.cell(2, 1).text == "123456789012"  # Excel draws it small; here in full
     found = sheetmosaic.notices(rendered, "text")
     assert [n.outcome for n in found if n.code == "text.shrink"] == ["approximated"]
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import re
 from collections.abc import Iterable, Mapping
 from functools import cache
 from importlib import resources
@@ -52,8 +53,13 @@ def font_faces(used: Iterable[tuple[str, str]], fonts: str, url: str) -> str:
 
 
 def _quoted_url(url: str) -> str:
-    """A caller's URL as the inside of a double-quoted CSS string."""
-    return url.replace("\\", "\\\\").replace('"', '\\"')
+    """A caller's URL as the inside of a double-quoted CSS string in an HTML ``<style>``.
+
+    ``<`` is written as its CSS escape: HTML ends the style sheet at ``</style``, inside a string
+    too. So are line breaks, which would end the string.
+    """
+    quoted = url.replace("\\", "\\\\").replace('"', '\\"').replace("<", "\\3c ")
+    return re.sub("[\n\r\f]", lambda m: f"\\{ord(m[0]):x} ", quoted)
 
 
 def mapped_font_faces(mapping: Mapping[str, str] | None) -> str:

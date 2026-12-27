@@ -1,0 +1,72 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261226-105500-line-spaces",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group line_spaces: window pictures at zoom 100 of wrapped words in rows of 62 points, for whether the space at a line's break counts in the lines Excel draws (suite line_spaces)",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "line_spaces.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "read",
+     "id": "geometry",
+     "range": "Sheet!A1:M20",
+     "props": [
+      "left",
+      "top",
+      "width",
+      "height",
+      "text"
+     ]
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!A1:M20",
+     "props": [
+      "font.name",
+      "font.size",
+      "font.underline",
+      "align.horizontal",
+      "align.vertical"
+     ],
+     "display": true
+    },
+    {
+     "op": "view",
+     "sheet": "Sheet",
+     "select": "Sheet!AZ300",
+     "id": "view_z100",
+     "zoom": 100,
+     "scroll_row": 1,
+     "scroll_column": 1
+    },
+    {
+     "op": "capture_window",
+     "id": "shot_z100",
+     "name": "line_spaces_z100.png"
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

@@ -16,6 +16,16 @@ Excel build and the job, with the result's ``header`` whole as one line of JSON
 
 Groups:
 
+- ``regional_de``, ``regional_es``, ``regional_mx`` and ``regional_en``: ``capture/regional.py``'s
+  workbooks, read by Excel in the region the job asks for (``region``; none is the machine's own,
+  en-US), into ``regional_cells_<region>.tsv``, ``regional_charts_<region>.tsv`` and, but for
+  ``en``, ``regional_window_<region>.tsv``. ``regional_es`` and ``regional_mx`` also read its
+  workbooks of texts and pivot tables, into ``regional_texts_<region>.tsv`` and
+  ``regional_pivots_<region>.tsv``, and ``regional_more_en`` reads those two alone, in the United
+  States' region. ``charts_de``: the ``charts`` suite's workbooks whose labels hold decimals or
+  dates, in Germany's region, into ``charts_de.tsv``. The version of the format that defines
+  ``region``:
+  https://github.com/sheetmill/sheetmill/blob/ca2257405f8ae08b75033d49800a7e548956a1d3/docs/capture-jobs.md
 - ``cells``: ``capture/cell_text.py``'s workbook (suites ``merge_width`` and ``error_width``),
   opened, and the text each cell shows at its width read (``read`` of ``text``, one cell at a
   time), as the Mac's ``string value`` reads it.
@@ -49,6 +59,11 @@ Groups:
   and ``font.size``), into ``tests/captures/windows/merge_rows.tsv`` (the suite's columns).
 - ``line_budget``: ``text_style``'s group of that name alone, as ``text_style`` captures its
   groups, read into ``tests/captures/windows/line_budget.tsv`` (``text_style``'s columns).
+- ``line_spaces``: the suite of that name, a window at zoom 100, read into
+  ``tests/captures/windows/line_spaces.tsv`` (``text_style``'s columns).
+- ``line_spaces_<session>``: the same texts in each of ``line_spaces.SESSIONS``, a job each, since
+  the runner starts Excel for every job: after a first workbook, or in one that itself holds
+  right-to-left text, into ``tests/captures/windows/line_spaces_<session>.tsv``.
 - ``fitted_rows``: ``row_height_fitted``'s groups ``styled`` and ``scripts`` and the suite
   ``wrap_rows``, a workbook each, opened, and every case row's height and column A's font read
   (as ``merge_rows``), into ``tests/captures/windows/row_height_fitted.tsv`` (those groups'
@@ -69,6 +84,8 @@ Groups:
   ``tests/captures/windows/wrap_steps.tsv``.
 - ``wrap_past_ascii``: the suite ``wrap_past_ascii`` as ``wrap_band``, into
   ``tests/captures/windows/wrap_past_ascii.tsv``.
+- ``wrap_spaces``: the suite ``wrap_spaces`` as ``wrap_band``, into
+  ``tests/captures/windows/wrap_spaces.tsv``.
 - ``turned_blanks``: the suite ``turned_blanks``, opened, and every case row's height and column
   A's font read (as ``fitted_rows``), into ``tests/captures/windows/turned_blanks.tsv`` (the
   suite's columns).
@@ -138,7 +155,7 @@ import sys
 import tempfile
 import zipfile
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -163,6 +180,7 @@ from capture import (
     fit_text,
     font_cut,
     group_nesting,
+    line_spaces,
     merge_rows,
     note_boxes,
     note_marks,
@@ -175,6 +193,7 @@ from capture import (
     pivot_styles,
     preset_shapes,
     refit_rows,
+    regional,
     row_bottoms,
     row_height_fitted,
     saved_rows,
@@ -195,6 +214,7 @@ from capture import (
     wrap_band,
     wrap_past_ascii,
     wrap_rows,
+    wrap_spaces,
     wrap_steps,
 )
 
@@ -209,6 +229,8 @@ GROUPS = {
     "text_style": ("text_style",),
     "shrink_fonts": ("shrink_fonts",),
     "line_budget": ("line_budget",),
+    "line_spaces": ("line_spaces",),
+    **{line_spaces.suite_name(s): (line_spaces.suite_name(s),) for s in line_spaces.SESSIONS},
     "fit_text": ("fit_text",),
     "row_labels": ("row_labels",),
     "stored_rows": ("stored_rows",),
@@ -222,11 +244,30 @@ GROUPS = {
     "wrap_band": ("wrap_band",),
     "wrap_steps": ("wrap_steps",),
     "wrap_past_ascii": ("wrap_past_ascii",),
+    "wrap_spaces": ("wrap_spaces",),
     "turned_blanks": ("turned_blanks",),
     "cf_rules": ("cf_rules",),
     "cf_stacking": ("cf_stacking",),
     "cf_scales": ("cf_scales",),
     "charts": ("charts",),
+    "charts_de": ("charts_de",),
+    "regional_de": ("regional_cells_de", "regional_charts_de", "regional_window_de"),
+    "regional_en": ("regional_cells_en", "regional_charts_en"),
+    "regional_es": (
+        "regional_cells_es",
+        "regional_charts_es",
+        "regional_window_es",
+        "regional_texts_es",
+        "regional_pivots_es",
+    ),
+    "regional_mx": (
+        "regional_cells_mx",
+        "regional_charts_mx",
+        "regional_window_mx",
+        "regional_texts_mx",
+        "regional_pivots_mx",
+    ),
+    "regional_more_en": ("regional_texts_en", "regional_pivots_en"),
     "cf_bars": ("cf_bars",),
     "cf_bars_ext": ("cf_bars_ext",),
     "cf_icons": ("cf_icons",),
@@ -300,6 +341,10 @@ PURPOSES = {
     "of wrapped texts ending in a character outside ASCII (an en dash, an ellipsis, a curly "
     "apostrophe) and of the same texts in ASCII, across a column's last pixels or points, with "
     "each column's width and the applied font, read from Excel.",
+    "wrap_spaces": "sheetmosaic capture group wrap_spaces: the heights Excel fits, as it opens a "
+    "workbook, to rows of three-word texts whose first two words end within a few pixels or points "
+    "of their line's end, wrapped, shrunk to fit, indented, justified and distributed, with each "
+    "column's width and the applied font, read from Excel.",
     "refit_rows": "sheetmosaic capture group refit_rows: the heights Excel lays out for rows "
     "storing a height without customHeight, below, at and above the height their cell fits, "
     'for a sheet as Excel for Mac saves it, for heights of 0 written as ht="0" and ht="", '
@@ -318,6 +363,16 @@ PURPOSES = {
     "line_budget": "sheetmosaic capture group line_budget: window pictures of two-word texts as "
     "wide as the cell less a few pixels, wrapped, justified and distributed, at zoom 100 "
     "(text_style's group line_budget)",
+    "line_spaces": "sheetmosaic capture group line_spaces: window pictures at zoom 100 of wrapped "
+    "words in rows of 62 points, for whether the space at a line's break counts in the lines "
+    "Excel draws (suite line_spaces)",
+    **{
+        line_spaces.suite_name(s): f"sheetmosaic capture group line_spaces_{s}: the texts of group "
+        "line_spaces in a session of Excel that opened another workbook first, or in a workbook "
+        "that itself holds right-to-left text, for whether either changes the lines Excel draws "
+        f"(suite line_spaces_{s})"
+        for s in line_spaces.SESSIONS
+    },
     "fit_text": "sheetmosaic capture group fit_text: a window picture at zoom 100 of a budget "
     "table in Aptos Narrow, notes in Times New Roman wrapped, and Calibri text with accents and "
     "Greek letters (suite fit_text, text_style's group fit)",
@@ -415,6 +470,20 @@ PURPOSES = {
     "cf_icon_size": "sheetmosaic capture group cf_icon_size: a window picture at zoom 100 of an "
     "icon beside a number in fonts of 6 to 48 pt, rows of 12 to 60 pt, three faces and each "
     "alignment (suite cf_icon_size)",
+    "charts_de": "sheetmosaic capture group charts_de: the workbooks of the group charts whose "
+    "labels hold decimals or dates, read by Excel in Germany's region: each chart's boxes, scales "
+    "and points, and window pictures (suite charts_de)",
+    "regional_de": "sheetmosaic capture group regional_de: what Excel in Germany's region shows "
+    "of number formats, conditional formats and charts, and one window picture at zoom 100 "
+    "(suites regional_cells_de, regional_charts_de and regional_window_de)",
+    "regional_es": "sheetmosaic capture group regional_es: what Excel in Spain's region shows of "
+    "cells, charts and a window as group regional_de's, of conditional formats that compare "
+    "Spanish words, and of pivot tables' cells",
+    "regional_mx": "sheetmosaic capture group regional_mx: group regional_es in Mexico's region",
+    "regional_more_en": "sheetmosaic capture group regional_more_en: the words' rules and the "
+    "pivot tables' cells of group regional_es in Excel in the United States' region",
+    "regional_en": "sheetmosaic capture group regional_en: the same cells and charts in Excel in "
+    "the United States' region (suites regional_cells_en and regional_charts_en)",
     "charts": "sheetmosaic capture group charts: where Excel lays out charts, over texts "
     "and dates, with automatic layout or placed by hand (plot area, title, legend, axes and "
     "their scales, points and data labels), read from its chart object model, and window pictures "
@@ -429,6 +498,15 @@ PURPOSES = {
     "fit, underlines and font effects, wrapping and distributed text, at zoom 100 and 200 "
     "(suite text_style)",
 }
+REGION_OF = {
+    "charts_de": "de",
+    "regional_de": "de",
+    "regional_en": "en",
+    "regional_es": "es",
+    "regional_mx": "mx",
+    "regional_more_en": "en",
+}
+"""The groups that name the region Excel runs in (``regional.REGIONS``)."""
 PARK = "AZ300"
 """The active cell while a window is captured: off every picture."""
 SHEET = "Sheet"
@@ -460,6 +538,8 @@ class Window:
     refusal ends the read."""
     setup: Callable[[], list[dict[str, Any]]] | None = None
     """Steps between ``open`` and the first view: what only Excel can add to the workbook."""
+    titled: str = ""
+    """The suite's name in its file's header, where the file's own name adds a region."""
 
     @property
     def stem(self) -> str:
@@ -479,6 +559,42 @@ def _text_style_window(group: str, suite: str = "text_style") -> Window:
         f"text_style_{group}",
         ("font.name", "font.size", "font.underline", "align.horizontal", "align.vertical"),
     )
+
+
+def _line_spaces_window(session: str | None = None) -> Window:
+    name = line_spaces.suite_name(session)
+    return Window(
+        name,
+        (lambda ws: line_spaces.fill_session(ws, session)) if session else line_spaces.fill,
+        tuple(text_style._cells(line_spaces.cases())),
+        line_spaces.MARKERS,
+        (100,),
+        line_spaces.records,
+        text_style.COLUMNS,
+        "D1",
+        name,
+        ("font.name", "font.size", "font.underline", "align.horizontal", "align.vertical"),
+    )
+
+
+def _line_spaces_session(session: str) -> tuple[Window, ...]:
+    """A session's workbooks in the order it opens them; the first of two gives no record."""
+    texts = _line_spaces_window(session)
+    word = line_spaces.first_word(session)
+    if word is None:
+        return (texts,)
+    first = Window(
+        texts.suite,
+        lambda ws: line_spaces.put_word(ws, word),
+        (line_spaces.WORD_CELL,),
+        texts.markers,
+        texts.zooms,
+        lambda cap: [],
+        texts.columns,
+        texts.control,
+        f"{texts.stem}_first",
+    )
+    return (first, texts)
 
 
 def _font_cut_window(group: str, suite: str = "font_cut") -> Window:
@@ -981,6 +1097,8 @@ WINDOWS_OF = {
         _text_style_window(group) for group in text_style.GROUPS if group != "line_budget"
     ),
     "line_budget": (_text_style_window("line_budget", "line_budget"),),
+    "line_spaces": (_line_spaces_window(),),
+    **{line_spaces.suite_name(s): _line_spaces_session(s) for s in line_spaces.SESSIONS},
     "fit_text": (_text_style_window(fit_text.GROUP, "fit_text"),),
     "row_labels": (
         Window(
@@ -1109,6 +1227,138 @@ def _window_workbook(window: Window, files: Path) -> dict[str, Any]:
     return {"file": name, "steps": steps}
 
 
+def _regional_window(region: str) -> Window:
+    window = _text_style_window(regional.GROUP, f"regional_window_{region}")
+    return replace(window, name=Path(regional.WINDOW_FILE).stem, titled="regional_window")
+
+
+def _regional_more(files: Path) -> list[dict[str, Any]]:
+    """The regional suite's words under rules, and its pivot tables' cells."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for raw in regional.build(Path(tmp)):
+            if raw.name in (regional.TEXTS_FILE, regional.PIVOTS_FILE):
+                fixed_copy(raw, files / raw.name)
+    cells = [cell for _, cell in regional.text_cells()]
+    return [
+        {"file": regional.TEXTS_FILE, "steps": [
+            {"op": "open"},
+            {"op": "read_format", "id": "display", "range": f"Sheet!{cells[0]}:{cells[-1]}",
+             "props": ["interior.color"], "display": True},
+            {"op": "close", "save": False},
+        ]},
+        {"file": regional.PIVOTS_FILE, "steps": [
+            {"op": "open"},
+            {"op": "read", "id": "text", "range": f"Pivots!{regional.PIVOT_AREA}",
+             "props": ["text"]},
+            {"op": "close", "save": False},
+        ]},
+    ]  # fmt: skip
+
+
+def _read_regional_more(
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    from openpyxl.utils.cell import column_index_from_string, coordinate_from_string
+
+    region = REGION_OF[group]
+    _, lines = _job_lines(group, outcome, manifest_doc, "read text, read_format display")
+
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    grid = _results(by_file[regional.TEXTS_FILE])["display"]["cells"]
+    listed = [cell for _, cell in regional.text_cells()]
+    left, top = coordinate_from_string(listed[0])
+    fills = {}
+    for cell in listed:
+        column, row = coordinate_from_string(cell)
+        found = grid[row - top][column_index_from_string(column) - column_index_from_string(left)]
+        fills[cell] = (_shown("interior.color", found["interior.color"]).replace(" ", ""), "")
+    head = [*lines, f"# region: {regional.REGIONS[region]}"]
+    paths = [folder / f"regional_{name}_{region}.tsv" for name in ("texts", "pivots")]
+    regional.write_texts(paths[0], head, fills)
+    texts = _results(by_file[regional.PIVOTS_FILE])["text"]["text"]
+    flat = [str(text or "") for row in texts for text in row]
+    regional.write_pivots(paths[1], head, dict(zip(regional.pivot_cells(), flat, strict=True)))
+    return paths
+
+
+def _regional_workbooks(files: Path, region: str) -> list[dict[str, Any]]:
+    """``capture/regional.py``'s cells and charts, and outside the United States its window."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for raw in regional.build(Path(tmp)):
+            if raw.name in (regional.CELLS, regional.CHARTS_FILE, regional.OBJECTS_FILE):
+                fixed_copy(raw, files / raw.name)
+    sheet = regional.SHEET
+    first, last = len(regional.FORMATS) + 4, regional.row_of(regional.RULES[-1])
+    books = [
+        {"file": regional.CELLS, "steps": [
+            {"op": "open"},
+            {"op": "read", "id": "text", "range": f"{sheet}!B2:AD{last}", "props": ["text"]},
+            {"op": "read_format", "id": "display", "range": f"{sheet}!B{first}:AD{last}",
+             "props": ["interior.color"], "display": True},
+            {"op": "close", "save": False},
+        ]},
+    ]  # fmt: skip
+    steps: list[dict[str, Any]] = [{"op": "open"}]
+    for k, chart in enumerate(regional.CHARTS):
+        steps.append({"op": "read_chart", "id": chart.name, "sheet": f"c{k}", "chart": "Chart 1"})
+    for k, chart in enumerate(regional.CHARTS):
+        steps.append({"op": "view", "sheet": f"c{k}", "select": f"c{k}!A1", "zoom": 100,
+                      "scroll_row": 1, "scroll_column": 1})  # fmt: skip
+        steps.append({"op": "capture_window", "id": f"shot_{chart.name}",
+                      "name": f"{chart.name}.png"})  # fmt: skip
+    steps.append({"op": "close", "save": False})
+    books.append({"file": regional.CHARTS_FILE, "steps": steps})
+    if region != "en":
+        books.append(_window_workbook(_regional_window(region), files))
+    books.append({"file": regional.OBJECTS_FILE, "steps": [
+        {"op": "open"},
+        {"op": "view", "sheet": "Sheet", "select": "Sheet!A1", "zoom": 100, "scroll_row": 1,
+         "scroll_column": 1},
+        {"op": "capture_window", "id": "shot", "name": "regional_objects.png"},
+        {"op": "close", "save": False},
+    ]})  # fmt: skip
+    return books
+
+
+def _read_regional(
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+) -> list[Path]:
+    from openpyxl.utils.cell import get_column_letter
+
+    region = REGION_OF[group]
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    found: dict[tuple[str, str], str] = {}
+    results = _results(by_file[regional.CELLS])
+    for r, row in enumerate(results["text"]["text"], 2):
+        for c, text in enumerate(row, 2):
+            shown = re.sub(r"[\t\r\n]", " ", str(text or ""))
+            found[(f"{get_column_letter(c)}{r}", "geometry.text")] = shown
+    for r, row in enumerate(results["display"]["cells"], len(regional.FORMATS) + 4):
+        for c, cell in enumerate(row, 2):
+            fill = _shown("interior.color", cell["interior.color"])
+            found[(f"{get_column_letter(c)}{r}", "display.fill")] = fill
+    _, lines = _job_lines(group, outcome, manifest_doc, "read text, read_format display")
+    head = [*lines, f"# region: {regional.REGIONS[region]}"]
+    paths = [folder / f"regional_cells_{region}.tsv", folder / f"regional_charts_{region}.tsv"]
+    regional.write_cells(paths[0], head, found)
+    rows: list[tuple[str, str, str]] = []
+    for name, read in _results(by_file[regional.CHARTS_FILE]).items():
+        if not name.startswith("shot_"):
+            rows.extend(charts.windows_rows(name, read or {}))
+    charts.write_parts(paths[1], head, rows, regional.CHARTS_SUITE, regional.CHARTS_SOURCE)
+    _keep_pictures(result, regional.BUILD_DIR / f"windows_{region}")
+    if region != "en":
+        window = _regional_window(region)
+        paths += _read_windows(group, outcome, manifest_doc, result, folder, (window,))
+    return paths
+
+
+def _keep_pictures(result: Path, pictures: Path) -> None:
+    pictures.mkdir(parents=True, exist_ok=True)
+    for png in result.rglob("*.png"):
+        shutil.copyfile(png, pictures / png.name)
+
+
 def _cf_rules_workbook(files: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         raw = cf_rules.build(Path(tmp) / cf_rules.WORKBOOK)
@@ -1165,7 +1415,7 @@ def _cf_scales_workbook(files: Path) -> dict[str, Any]:
 
 
 def _read_charts(
-    outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
+    group: str, outcome: dict[str, Any], manifest_doc: dict[str, Any], result: Path, folder: Path
 ) -> list[Path]:
     """``charts.tsv`` in the Mac suite's parts, from each ``read_chart``; a chart Excel did not read
     is a part ``error`` with the step's message. The window pictures go to the build folder."""
@@ -1181,12 +1431,11 @@ def _read_charts(
                 continue
             points = charts.DATED_POINTS if step["id"] in dated else None
             rows.extend(charts.windows_rows(step["id"], step.get("result") or {}, points))
-    pictures = charts.BUILD_DIR / "windows"
-    pictures.mkdir(parents=True, exist_ok=True)
-    for png in result.rglob("*.png"):
-        shutil.copyfile(png, pictures / png.name)
-    _, lines = _job_lines("charts", outcome, manifest_doc, "read_chart (capture job)")
-    path = folder / "charts.tsv"
+    _keep_pictures(result, charts.BUILD_DIR / ("windows" if group == "charts" else "windows_de"))
+    _, lines = _job_lines(group, outcome, manifest_doc, "read_chart (capture job)")
+    if group in REGION_OF:
+        lines = (*lines, f"# region: {regional.REGIONS[REGION_OF[group]]}")
+    path = folder / f"{group}.tsv"
     charts.write_parts(path, list(lines), rows)
     return [path]
 
@@ -1386,6 +1635,16 @@ def _wrap_past_ascii_workbooks(files: Path) -> list[dict[str, Any]]:
     return books
 
 
+def _wrap_spaces_workbooks(files: Path) -> list[dict[str, Any]]:
+    books = []
+    with tempfile.TemporaryDirectory() as tmp:
+        for column in wrap_spaces.COLUMN_LIST:
+            raw = wrap_spaces.build_one(column, Path(tmp))
+            fixed_copy(raw, files / raw.name)
+            books.append(_rows_widths_workbook(raw.name, len(wrap_spaces.cases(column))))
+    return books
+
+
 def _turned_blanks_workbook(files: Path) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         fixed_copy(turned_blanks.build(Path(tmp)), files / turned_blanks.WORKBOOK)
@@ -1563,6 +1822,22 @@ def _read_wrap_past_ascii(
     return [path]
 
 
+def _read_wrap_spaces(
+    outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
+) -> list[Path]:
+    """``wrap_spaces.tsv`` in the Mac suite's columns."""
+    by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
+    answer = []
+    for column in wrap_spaces.COLUMN_LIST:
+        name = column.workbook
+        answer += _width_answer(by_file[name], name, len(wrap_spaces.cases(column)))
+    _, found = wrap_spaces.records("\n".join(answer))
+    _, lines = _job_lines("wrap_spaces", outcome, manifest_doc, "read row_height (capture job)")
+    path = folder / "wrap_spaces.tsv"
+    wrap_steps.write_records([*lines, "# suite: wrap_spaces"], found, path)
+    return [path]
+
+
 def _read_turned_blanks(
     outcome: dict[str, Any], manifest_doc: dict[str, Any], folder: Path
 ) -> list[Path]:
@@ -1702,11 +1977,13 @@ def _read_merge_rows(
 
 
 def manifest(group: str, job_id: str, workbooks: list[dict[str, Any]]) -> dict[str, Any]:
+    region = regional.REGIONS[REGION_OF[group]] if group in REGION_OF else "en-US"
     return {
         "schema": 1,
         "job_id": job_id,
         "package": "sheetmosaic",
         "purpose": PURPOSES[group],
+        **({"region": region} if region != "en-US" else {}),  # none: the machine's own, en-US
         "limits": {"job_seconds": 1800, "step_seconds": 600},
         "audit": False,
         "workbooks": workbooks,
@@ -1732,6 +2009,8 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = _wrap_steps_workbooks(files)
     elif group == "wrap_past_ascii":
         books = _wrap_past_ascii_workbooks(files)
+    elif group == "wrap_spaces":
+        books = _wrap_spaces_workbooks(files)
     elif group == "turned_blanks":
         books = [_turned_blanks_workbook(files)]
     elif group == "stored_rows":
@@ -1746,9 +2025,15 @@ def write(group: str, job_id: str, out: Path) -> Path:
         books = [_cf_stacking_workbook(files)]
     elif group == "cf_scales":
         books = [_cf_scales_workbook(files)]
-    elif group == "charts":
+    elif group in ("regional_de", "regional_en"):
+        books = _regional_workbooks(files, REGION_OF[group])
+    elif group in ("regional_es", "regional_mx"):
+        books = _regional_workbooks(files, REGION_OF[group]) + _regional_more(files)
+    elif group == "regional_more_en":
+        books = _regional_more(files)
+    elif group in ("charts", "charts_de"):
         books = []
-        for name, part in charts.workbooks():
+        for name, part in charts.workbooks() if group == "charts" else regional.chart_workbooks():
             shutil.copyfile(charts.FILES / name, files / name)
             books.append({"file": name, "steps": charts.windows_steps(name, part)})
     else:
@@ -1876,10 +2161,12 @@ def _read_windows(
     manifest_doc: dict[str, Any],
     result: Path,
     folder: Path,
+    listed: tuple[Window, ...] = (),
 ) -> list[Path]:
+    """Each suite's file from ``listed``'s windows, by default the group's."""
     by_file = {wb["file"]: wb for wb in outcome["workbooks"]}
     suites: dict[str, list[Window]] = {}
-    for window in WINDOWS_OF[group]:
+    for window in listed or WINDOWS_OF[group]:
         suites.setdefault(window.suite, []).append(window)
     written = []
     for suite, windows in suites.items():
@@ -1909,7 +2196,7 @@ def _read_windows(
             out.write(f"# zooms: {','.join(str(z) for z in zooms)}\n")
             gray = grays.pop() if grays else ""
             out.write(f"# gridline: {gray} (measured: {controls}'s bottom edge)\n")
-            out.write(f"# suite: {suite}\n" + "\t".join(columns) + "\n")
+            out.write(f"# suite: {windows[0].titled or suite}\n" + "\t".join(columns) + "\n")
             for record in records:
                 out.write("\t".join(record.get(c, "") for c in columns) + "\n")
         written.append(path)
@@ -1935,6 +2222,7 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "wrap_band",
         "wrap_steps",
         "wrap_past_ascii",
+        "wrap_spaces",
         "turned_blanks",
         "stored_rows",
         "refit_rows",
@@ -1943,6 +2231,12 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
         "cf_stacking",
         "cf_scales",
         "charts",
+        "charts_de",
+        "regional_de",
+        "regional_en",
+        "regional_es",
+        "regional_mx",
+        "regional_more_en",
     ):
         if group == "merge_rows":
             written = _read_merge_rows(outcome, manifest_doc, folder)
@@ -1954,6 +2248,8 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_wrap_steps(outcome, manifest_doc, folder)
         elif group == "wrap_past_ascii":
             written = _read_wrap_past_ascii(outcome, manifest_doc, folder)
+        elif group == "wrap_spaces":
+            written = _read_wrap_spaces(outcome, manifest_doc, folder)
         elif group == "turned_blanks":
             written = _read_turned_blanks(outcome, manifest_doc, folder)
         elif group == "stored_rows":
@@ -1968,8 +2264,14 @@ def read(group: str, job: Path, result: Path, folder: Path = WINDOWS) -> list[Pa
             written = _read_cf_stacking(outcome, manifest_doc, folder)
         elif group == "cf_scales":
             written = _read_cf_scales(outcome, manifest_doc, folder)
-        elif group == "charts":
-            written = _read_charts(outcome, manifest_doc, result, folder)
+        elif group in ("charts", "charts_de"):
+            written = _read_charts(group, outcome, manifest_doc, result, folder)
+        elif group in ("regional_de", "regional_en", "regional_es", "regional_mx"):
+            written = _read_regional(group, outcome, manifest_doc, result, folder)
+            if group in ("regional_es", "regional_mx"):
+                written += _read_regional_more(group, outcome, manifest_doc, folder)
+        elif group == "regional_more_en":
+            written = _read_regional_more(group, outcome, manifest_doc, folder)
         else:
             if group == "smartart":
                 _keep_smartart(result)

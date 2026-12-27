@@ -29,9 +29,11 @@ from sheetmosaic._colors import SYSTEM_BACKGROUND, grid_color, resolve, workbook
 from sheetmosaic._dates import iso_serial
 from sheetmosaic._detect import (
     book_notices,
+    file_kind,
     report_cells,
     report_style,
     sheet_notices,
+    unread_formulas,
     visible_style,
     workbook_info,
 )
@@ -56,7 +58,6 @@ from sheetmosaic._package import (
     ReadLimits,
     open_package,
     open_workbook,
-    worksheet_parts,
 )
 from sheetmosaic._page import MAX_COLUMN, MAX_ROW, manual_breaks, print_areas
 from sheetmosaic._picture_model import Conversions, Image, Picture, PictureConverter
@@ -208,7 +209,6 @@ class Book:
         try:
             self._archive = open_package(handle, self._limits, name)
             self._book = open_workbook(handle, self._limits)
-            self._parts = worksheet_parts(self._archive)
             self._date1904 = bool(self._book.properties.date1904)
             self._theme = xlio_theme_colors(self._book.theme)
             custom = self._book.styles.indexed_colors or None
@@ -218,7 +218,7 @@ class Book:
             self._shapes_theme = shape_theme(self._book.theme)
             self._normal_font = self._read_normal_font()
             self._normal_digit = _normal_digit(self._normal_font, self._platform)
-            self._info = workbook_info(self._book.parts)
+            self._info = workbook_info(self._book)
             self._context = styles.Context(
                 self._cell_color, self._normal_font, self._theme_fonts, self._palette
             )
@@ -457,7 +457,7 @@ class Book:
         kind = self._info.kinds.get(name, "worksheet")
         if kind in ("chartsheet", "dialogsheet"):
             raise NotAWorksheetError(f"{name!r} {_NOT_SHOWN[kind]}")
-        if listed.kind not in ("worksheet", "macrosheet") or name not in self._parts:
+        if listed.kind not in ("worksheet", "macrosheet"):
             raise NotAWorksheetError(f"{name!r} is not a worksheet")
         if isinstance(ref, str):
             ref = CellRange.parse(ref)
@@ -507,6 +507,7 @@ class Book:
                     self._limits.max_vml_bytes,
                     objects=shown,
                     theme=self._shapes_theme,
+                    file=file_kind(self._book),
                 )
                 autofilters = read_autofilters(source, ref)
                 tables, table_styles = read_tables(
@@ -534,17 +535,23 @@ class Book:
                     else ((), (), {})
                 )
                 controls = (
-                    read_controls(source, order, _range_values(source), self._platform.name)
+                    read_controls(
+                        source, order, _range_values(source), self._platform.name, self._regional
+                    )
                     if shown
                     else ()
                 )
                 slicers, timelines = (
-                    read_slicers(self._book, source, notes, self._context) if shown else ((), ())
+                    read_slicers(
+                        self._book, source, notes, self._context, self._platform, self._regional
+                    )
+                    if shown
+                    else ((), ())
                 )
                 charts = (
                     read_charts(source, order, lambda other: self._data_sheet(source, other),
                                 self._shapes_theme, self._platform.name,
-                                self._number_format, self._date1904)
+                                self._number_format, self._date1904, self._regional)
                     if shown
                     else ()
                 )  # fmt: skip
@@ -555,6 +562,15 @@ class Book:
                 comments, threads = read_comments(source, self._comment_spans)
                 notes.extend(cell_notes.notices())  # after the sheet's own, as they were read
                 empty = self._recompute(name, ref, kept, formulas, notes) if ref else CellSet()
+                placed, more = unread_formulas(source, ref) if ref else ([], 0)
+                if (placed or more) and self._recalc.answer() != "none":  # Excel computes them
+                    why = f"a formula of {file_kind(self._book)} not read"
+                    for area in placed:
+                        notes.add("value.not_computed", "approximated", "not_implemented",
+                                  cells=area, detail=why)  # fmt: skip
+                    if more:
+                        notes.add("value.not_computed", "approximated", "not_implemented",
+                                  count=more, detail=why)  # fmt: skip
                 cells = self._grid(kept, ref, structure, notes) if ref else ()
         except PackageError:
             raise
@@ -1383,7 +1399,7 @@ def open(  # noqa: A001 - the module-level open() of gzip, tarfile, shelve
         ValueError: ``recalc_on_load`` is not one of the three, or ``platform`` names another.
         TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file exceeds ``limits``.
-        PackageError: The file is not a readable xlsx workbook, or it is refused.
+        PackageError: The file is not a readable workbook, or it is refused.
 
     Example:
         ``with sheetmosaic.open("book.xlsx") as book: sheet = book.sheet("Data")``
@@ -1435,7 +1451,7 @@ def read(
             ``platform`` names another.
         TypeError: ``platform``, ``regional_settings`` or the converter is of a type not taken.
         LimitError: The file, or the range, exceeds ``limits``.
-        PackageError: The file is not a readable xlsx workbook, or it is refused.
+        PackageError: The file is not a readable workbook, or it is refused.
     """
     with Book(
         source,

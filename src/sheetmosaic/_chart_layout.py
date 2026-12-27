@@ -10,6 +10,7 @@ the line gap; ``H = A + D``) or through its line pitch (with the line gap). Leng
 
 from __future__ import annotations
 
+import contextlib
 import math
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -179,6 +180,36 @@ def scale(
         k += 1
 
 
+_BUILT_IN = {
+    platform: {
+        xlformat.builtin_format(
+            i, platform=platform, regional_settings=xlformat.RegionalSettings()
+        ): i
+        for i in (14, 15, 16, 17, 18, 19, 20, 21, 22)
+    }
+    for platform in ("mac", "windows")
+}
+"""The built-in dates and times by the codes each platform's Excel has for them in the United
+States: a chart part names a format by its code alone, and Excel shows such a code as that built-in,
+in the viewer's region's form. An amount's code is not among them: an axis keeps it as stated
+(``regional_charts``, ``amount_own_*``)."""
+
+
+def axis_code(code: str, platform: str, settings: xlformat.RegionalSettings | None) -> str:
+    """A code an axis states: a built-in date's or time's is the region's form of it.
+
+    Captured in Germany's region (suites ``charts_de``, ``regional_charts``): an axis's own
+    ``d-mmm`` shows ``01. Jan``, as number format 16 does in a cell, and ``h:mm`` ``06:00``; in
+    Mexico's on Windows ``h:mm AM/PM`` shows ``06:00 a. m.``, as 18 does (19 not captured). A cell
+    that states such a code itself keeps it (``regional_cells``, ``own id``), and so does the Mac
+    an axis's ``m/d/yyyy``, which is Windows' code (``dates_axis_format_own_short``).
+    """
+    number = _BUILT_IN[platform].get(code)
+    if number is None:
+        return code
+    return xlformat.builtin_format(number, platform=platform, regional_settings=settings)
+
+
 def value_labels(
     minimum: float,
     maximum: float,
@@ -186,6 +217,7 @@ def value_labels(
     number_format: str | None = None,
     platform: str = "windows",
     chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> list[str]:
     """The value axis's labels from its scale.
 
@@ -195,25 +227,34 @@ def value_labels(
     count = math.floor((maximum - minimum) / unit + 1e-6)
     digits = 15 if unit < 1e-3 else 12
     values = [round(minimum + k * unit, digits) for k in range(count + 1)]
-    return [format_label(v, number_format, platform, chars) for v in values]
+    return [format_label(v, number_format, platform, chars, settings) for v in values]
 
 
 def format_label(
-    value: float, number_format: str | None, platform: str = "windows", chars: int = 9
+    value: float,
+    number_format: str | None,
+    platform: str = "windows",
+    chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> str:
     """One value as a chart's label writes it: General in ``chars`` characters.
+
+    ``settings`` are the sheet's regional settings, by default the platform's en-US ones.
 
     Nine as the labels are drawn on every axis; eleven for the room a plot leaves a horizontal
     axis's, whether its General is its own or linked to its source (the bar charts
     ``horizontal_*`` and ``scales_bar_large`` of the suite ``charts``).
     """
-    if number_format is None or number_format == "General":
-        found = xlformat.format_value(value, "General", width=chars, platform=platform)
-    else:
-        try:
-            found = xlformat.format_value(value, number_format, platform=platform)
-        except (ValueError, LookupError):
-            found = xlformat.format_value(value, "General", width=chars, platform=platform)
+    found = None
+    if number_format is not None and number_format != "General":
+        with contextlib.suppress(ValueError, LookupError):
+            found = xlformat.format_value(
+                value, number_format, platform=platform, regional_settings=settings
+            )
+    if found is None:
+        found = xlformat.format_value(
+            value, "General", width=chars, platform=platform, regional_settings=settings
+        )
     return found if isinstance(found, str) else str(getattr(found, "text", found))
 
 
@@ -652,7 +693,12 @@ def _date_edges(
     """
     font, cats, slots = spec.fonts["category"], spec.categories, spec.date_slots
     h, root = height(font, platform), 2**0.5
-    first, last = width(cats[0], font, platform), width(cats[-1], font, platform)
+
+    def across(text: str) -> float:  # a wrapped label's widest line (charts_de: dates_8, dates_38)
+        lines = wrap(text, font, labels.room, platform) if labels.lines > 1 else [text]
+        return max(width(line, font, platform) for line in lines)
+
+    first, last = across(cats[0]), across(cats[-1])
     if spec.mid:
         if labels.angle == 0:
             return max(left, edge + first / 2), right - last / 2
@@ -664,6 +710,23 @@ def _date_edges(
         left = max(left, edge + first / root - half)
         right -= max(0.0, h / root - half)
     return left, right
+
+
+LEGEND_SPARE = 23.7
+"""The least height a legend at a side was seen to leave free, in points: Excel shows 10 of 12
+entries where 11 would leave 5.7 (suite ``regional_charts``, ``short_dates``)."""
+
+
+def legend_fits(spec: Spec, title: Box | None, legend: Box) -> bool:
+    """Whether Excel is known to show every entry of an automatic ``legend``.
+
+    One too tall for its chart loses the entries that do not fit; how many is not known, nor what
+    becomes of one at the bottom or top wider than its chart.
+    """
+    if spec.legend in ("b", "t"):
+        return legend[2] <= spec.width
+    beneath = title[1] + title[3] + 4 if title is not None and not spec.title_overlay else 0.0
+    return spec.height - beneath - legend[3] >= LEGEND_SPARE
 
 
 def _radar(
@@ -817,7 +880,13 @@ def count_limits(spec: Spec, platform: str) -> tuple[int, int, float]:
 
 
 def horizontal_limit(
-    room: float, high: float, low: float, font: Font, platform: str, chars: int = 9
+    room: float,
+    high: float,
+    low: float,
+    font: Font,
+    platform: str,
+    chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> int:
     """A horizontal value axis's most units.
 
@@ -828,21 +897,21 @@ def horizontal_limit(
     digits = len(str(int(high))) if high > 0 else 1
     need = 1.25 * max(6, digits) * zero
     if low < 0:
-        need = max(need, width(format_label(low, None, platform, chars), font, platform))
+        need = max(need, width(format_label(low, None, platform, chars, settings), font, platform))
     return max(1, min(10, math.floor(room / need + 1e-3)))
 
 
 def horizontal_scale(
     low: float, high: float, room: float, font: Font, platform: str, below: float = 0.5,
     ends: tuple[float, float] | None = None, chars: int = 9,
+    settings: xlformat.RegionalSettings | None = None,
 ) -> tuple[float, float, float]:  # fmt: skip
     """A horizontal axis's scale: the first count from 10 down whose own lowest label allows it."""
     a, b = ends or raw_ends(low, high, below)
     found = scale(low, high, 10, below, ends)
     for count in range(10, 0, -1):
         found = scale(low, high, count, below, ends)
-        if (b - a) / found[2] <= horizontal_limit(room, b, found[0], font, platform, chars) * (
-            1 + 1e-9
-        ):
+        most = horizontal_limit(room, b, found[0], font, platform, chars, settings)
+        if (b - a) / found[2] <= most * (1 + 1e-9):
             return found
     return found

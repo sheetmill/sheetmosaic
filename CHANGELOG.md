@@ -7,6 +7,105 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Binary workbooks (`.xlsb`) are read, and show as the same workbook saved as `.xlsx` does in every
+  output: `read`, `open`, `render`, `render_workbook`, `sheetmosaic view`, and `sheetmosaic serve`,
+  which lists them. They were refused. What such a file holds that is not read is reported as the
+  same content of an `.xlsx` is, and what its parts become as they are read counts against
+  `ReadLimits`. `.xls` is still refused.
+- `regional_settings=` takes any region xlformat has settings for and any field stated otherwise
+  (`xlformat.RegionalSettings("de-DE", currency="CHF")`), and every output follows them: numbers,
+  dates and names in cells, the `#` runs of dates too long for their column, chart axes, date axes
+  and data labels, a timeline's months, a slicer's numbers and dates, a control's items. What a
+  file states wins: a currency format written out keeps its currency and layout, and a text the
+  file holds is shown as it is. A chart axis's own date or time format that is a built-in one takes
+  the region's form of it, as in Excel (`d-mmm` is `01. Jan` in Germany). A formula computed on
+  opening, or in a conditional format, turns numbers into text and text into numbers by them.
+- Spain and Mexico (`es-ES`, `es-MX`) are regions with settings too, as xlformat gives them. A rule
+  that compares texts orders `ñ` as a letter after `n` there, as Excel does.
+- `sheetmosaic view` and `serve` take `--region TAG` (`--region de-DE`), and `make_server`
+  `regional_settings=`. Without it the command shows the United States' settings, whatever the
+  computer's locale, as its help now says. `--region system` takes the settings of the computer the
+  command runs on, as its Excel takes them (on `serve`, the serving computer's), and says in one line
+  why where there are none to take; on a Mac, `--platform mac` goes with it for what that Mac's Excel
+  shows.
+- A chart's legend too large for the chart is reported (`chart.look`): Excel leaves out the entries
+  that do not fit, and every entry is drawn here.
+
+### Changed
+- Settings are resolved for the sheet's platform where they are given, so `Sheet.regional_settings`
+  has every field filled in. `render`, `notices` and `render_workbook` accept settings that mean the
+  same as those a sheet or a book was read with: `RegionalSettings()` for a sheet read with none is
+  no longer refused.
+- A number format's language tag names its months and days in that language, in every region:
+  `[$-407]mmmm` shows `März`, where it showed `March`.
+- On a sheet that holds right-to-left text, wrapped, justified and distributed text no longer breaks
+  and spaces its lines as Excel does, where 0.13.0 did: a known deviation. On such a sheet Excel makes
+  room for the space after a line's last word, so a word whose line ends just short of its column goes
+  to the next line, and a justified or distributed line broken at a space keeps a gap for it at its
+  end. 0.13.0 made that room on every sheet, and this version makes it on none. On every other sheet
+  it is the reverse for the same lines, those that end just short of their column and the justified
+  and distributed ones broken at a space: they are Excel's now, and were not in 0.13.0 ("Fixed",
+  below). Captured in Excel with a Hebrew word on the sheet; on Windows a cell whose reading order is
+  right to left is enough.
+
+### Fixed
+- The row of a wrapped text whose height the file does not fix is as high as Excel makes it on
+  opening where a line ends just short of its column: it was a line too high when the space after
+  the line's last word did not fit, which Excel does not count, or when a line in an italic (or in
+  another face whose letters lean past their widths) fitted with that overhang counted once, as Excel
+  counts it, but not with it counted twice.
+- Wrapped text breaks into lines where Excel breaks it when a line ends just short of its column: the
+  space after a line's last word takes no room, and a text's closing spaces start no line. A word went
+  to the next line for want of room for that space. Justified and distributed lines end at the right
+  inset, where they left a gap for that space, and a line of one word in distributed text is centered.
+  Sheets that hold right-to-left text are the exception ("Changed", above).
+- A text holding a narrow no-break space (U+202F) is as wide as in Excel, which draws it about as wide as
+  a space: it was counted as wide as a digit.
+- On Windows a text over 24 points is as wide as in Excel at the sizes of Excel's font size list (26,
+  28, 36, 48 and 72), where it was a pixel or more off in most faces.
+- HTML says where a fitted row's height, or a text's width, is not Excel's own on Windows: a font over
+  72 points (and Courier and MS Sans Serif at some sizes over 24) fits its row to the lines drawn, and
+  a size over 24 that Excel's font size list leaves out, such as Arial 32, is estimated within a pixel.
+  Both are `font.no_metrics` notices, with the size.
+- The text view (`text`, `rich` and `sheetmosaic view` in a terminal) shows a number, date, time, logical
+  or error value where Excel shows it, and a run of `#` where Excel hides it. It went by a count of
+  characters, so a column Excel had fitted to its values often showed `########` for `1,234,567` or
+  for a full date, and a value in a large font was shown where Excel hides it. A column is now
+  wider than its width in Excel where a number Excel shows needs the characters; texts are cut and
+  spill by the final widths, and a number that shrinks to fit is shown whole. An indented number that
+  filled its column lost a digit (`2345678` for `12345678`); it is whole. `max_width` still caps
+  a column, and with a `scale` other than 1 nothing changes. A font measured by another's widths is
+  reported for this output too. Markdown, CSV and HTML are as they were.
+- A value axis or a data label linked to its cells takes the number format of the first cell. It
+  took the one the chart's cache named, and General in a file without caches (openpyxl's):
+  amounts formatted `#,##0.00` had an axis of `10000`, where Excel writes `10,000.00`.
+- Category labels in an axis's own number format show it in a file without caches too, and a legend
+  that lists the points names them in their cells' format, as Excel does.
+- A data label leaves out the blank that a format ending in `_)` adds, as Excel does, so it stands
+  centered on its place.
+- A date axis with wrapped labels and its categories at the plot's edges (an area chart's) leaves
+  half the widest line at its right, not half the whole label.
+- Number formats follow Excel in more cases: `aaaa` shows the weekday, where it showed `aaaa`; `0.##0`
+  shows `0.10` for 0.1, not `0.100`; characters between two decimal points are kept (`T.J.K`). A code
+  Excel refuses to open, such as `.mm` or `:0`, is shown as General and reported (`format.refused`),
+  where a January date showed `.01` and any number `:0`.
+- What a formula computes on opening, or in a conditional format, follows Excel in more cases,
+  through xlrecalc: `VALUE("5Mar2026")` and `VALUE("2 PM")` are numbers, where they were `#VALUE!`,
+  and `VALUE("0,123")` is `#VALUE!`, where it was 123; a text joined past 32,767 characters is cut
+  there, where it was `#VALUE!`; `UPPER("straße")` is `STRAßE`, not `STRASSE`; and texts sort and
+  compare in Excel's order beyond ASCII too, a dash before the letters and `łódź` before `z`, where
+  both came after every letter.
+- A sheet with form controls and a cell in one of its last rows is read. It was refused (`row 1048577 is
+  off the sheet`). And the first empty rows below a sheet with form controls have the height of any other
+  empty row: two for each control were taken for rows the file holds.
+- In a workbook of the 1904 date system, a rule for duplicate or unique values reads a text such as
+  `2/1/2026` as that system's date, as Excel's other rules do: it matched a date 1,462 days off.
+- A slicer's dates are in the platform's short date on Excel for Mac too: `3/2/25`, not `3/2/2025`.
+- A timeline's months were named in the language of the process's C locale.
+- `HTMLBackend(font_url=...)`, and a font file in `font_faces`, could end the page's style sheet with
+  a `</style>` in the URL.
+
 ## [0.13.0] - 2026-12-22
 
 ### Added

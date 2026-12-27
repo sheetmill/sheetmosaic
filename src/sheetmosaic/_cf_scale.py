@@ -18,6 +18,7 @@ import re
 from collections.abc import Callable, Iterable
 from typing import Any
 
+import xlformat
 import xlrecalc
 
 from sheetmosaic._conditional_model import Cfvo, ColorScale, DataBar, DataBarDraw
@@ -220,7 +221,11 @@ DUPLICATE_MATCHES = 1_000_000
 
 
 def statistic_marks(
-    rule: Any, cells: dict[tuple[int, int], Any], platform: str
+    rule: Any,
+    cells: dict[tuple[int, int], Any],
+    platform: str,
+    regional_settings: xlformat.RegionalSettings | None = None,
+    date1904: bool = False,
 ) -> set[tuple[int, int]] | None:
     """The cells a statistics rule marks among ``cells``, its whole range (capture ``cf_rules``).
 
@@ -231,13 +236,18 @@ def statistic_marks(
     ``uniqueValues``: the cells whose count of their kind over the range
     (``xlrecalc.duplicate_counts``, themselves included) is more than one, or at most one; a
     blank counts 0 and is neither, and empty text counts the blanks beside it (capture
-    ``cf_duplicate_ranges`` in xlrecalc, both platforms). ``None`` where the range holds more
+    ``cf_duplicate_ranges`` in xlrecalc, both platforms). A text is read as a number or a date by
+    ``regional_settings`` and the workbook's date system. ``None`` where the range holds more
     wildcard texts against other texts than ``DUPLICATE_MATCHES`` allows.
     """
     if rule.type in ("duplicateValues", "uniqueValues"):
         try:
             counts = xlrecalc.duplicate_counts(
-                cells.values(), platform=platform, limit=DUPLICATE_MATCHES
+                cells.values(),
+                platform=platform,
+                regional_settings=regional_settings,
+                date1904=date1904,
+                limit=DUPLICATE_MATCHES,
             )
         except xlrecalc.LimitError:
             return None

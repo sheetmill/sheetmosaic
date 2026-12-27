@@ -25,8 +25,10 @@ DAYS = {"days": 1.0, "months": 30.4375, "years": 365.25}
 """The days of each unit, on average."""
 MONTH, YEAR = 31, 366
 """The days a month and a year are taken to have where Excel chooses between units."""
-NEAR = (2.1, 2.7)
-"""A month's or year's room in label widths between which the choice of unit is not certain."""
+NEAR = (2.1, 2.76)
+"""A month's or year's room in label widths between which the choice of unit is not certain: Excel
+chose months at 2.66 and 2.75 (``dates_more_switch_3``, in the United States' region and
+Germany's), 7 days at 2.41 and up elsewhere."""
 LAST = 2_958_465
 """The last serial Excel shows as a date, 31 December 9999 (in the 1904 system, 1,462 less)."""
 _QUOTED = re.compile(r'"[^"]*"|\\.|_.|\*.|\[[^\]]*\]')

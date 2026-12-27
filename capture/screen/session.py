@@ -205,7 +205,10 @@ class ExcelSession:
         # (-2700) though Excel opened it later: give Excel a moment between workbooks.
         time.sleep(SETTLE)
         try:
-            self.ask("open", str(self.path))
+            if os.environ.get("SHEETMOSAIC_CAPTURE_OPEN") == "system":
+                self._open_as_a_person()
+            else:
+                self.ask("open", str(self.path))
         except BaseException:
             self._close()
             raise
@@ -218,6 +221,16 @@ class ExcelSession:
         trace: TracebackType | None,
     ) -> None:
         self._close()
+
+    def _open_as_a_person(self) -> None:
+        """Open the workbook through the system, as a double click does, not by scripting."""
+        subprocess.run(["open", "-a", "Microsoft Excel", str(self.path)], check=True, timeout=60)
+        for _ in range(60):
+            time.sleep(0.5)
+            if any(self.path.stem in str(w.get("title") or w) for w in excel_windows()):
+                time.sleep(2.0)  # its first drawing
+                return
+        raise ExcelError(f"{self.path.name} did not open")
 
     def _close(self) -> None:
         try:

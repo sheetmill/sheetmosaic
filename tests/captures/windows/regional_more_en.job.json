@@ -1,0 +1,54 @@
+{
+ "schema": 1,
+ "job_id": "sheetmosaic-20261225-171802-regional-more-en",
+ "package": "sheetmosaic",
+ "purpose": "sheetmosaic capture group regional_more_en: the words' rules and the pivot tables' cells of group regional_es in Excel in the United States' region",
+ "limits": {
+  "job_seconds": 1800,
+  "step_seconds": 600
+ },
+ "audit": false,
+ "workbooks": [
+  {
+   "file": "regional_texts.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read_format",
+     "id": "display",
+     "range": "Sheet!C4:O24",
+     "props": [
+      "interior.color"
+     ],
+     "display": true
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  },
+  {
+   "file": "regional_pivots.xlsx",
+   "steps": [
+    {
+     "op": "open"
+    },
+    {
+     "op": "read",
+     "id": "text",
+     "range": "Pivots!A1:H8",
+     "props": [
+      "text"
+     ]
+    },
+    {
+     "op": "close",
+     "save": false
+    }
+   ]
+  }
+ ]
+}

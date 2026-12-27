@@ -39,7 +39,14 @@ besides. ``snap LIST OUT [START STOP]`` snapshots lines START to STOP of LIST; `
 each, then every record of B that raises, by error type (``raises``), and exits 1 if a crash, an
 error other than a documented refusal, is not listed in FILE. Each worksheet is also laid out and
 rendered as a user calls it (the ``excel`` layout to HTML, ``characters`` to text): ``layout`` and
-``pages`` digest the results, ``layout_error`` names the stage that raised.
+``pages`` digest the results, ``layout_error`` names the stage that raised. In ``pages`` a count of
+characters decides which numbers the text shows, as in every release up to 0.13.0 (the package
+keeps that decision for ``scale``), so that it compares with their snapshots. What the text view
+shows now is in fields of its own: ``html`` and ``text``, digests of the two outputs, and
+``text_view``, the text view beside the ``excel`` layout: the numbers, dates, logical and error
+values laid out, those whose text differs from the ``excel`` layout's (none should; ``diff`` prints
+their sum and names the sheets), the columns wider than their width in Excel, and by how many
+characters together.
 
 A snapshot depends on this tool's records as well as on the reader, so two snapshots compare
 only when taken with the same version of the tool.
@@ -58,15 +65,17 @@ tier is the same each time):
 from __future__ import annotations
 
 import collections
+import contextlib
 import hashlib
 import itertools
 import json
 import os
 import random
+import re
 import sys
 import time
 import warnings
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -121,12 +130,78 @@ def _rendered(sheet: Any) -> dict[str, Any]:
         stage = "render html"
         html = sheetmosaic.render(excel, "html", on_notice="ignore")
         stage = "layout characters"
-        characters = sheet.layout("characters")
-        stage = "render text"
-        text = sheetmosaic.render(characters, "text", on_notice="ignore")
+        with _counting() as differs:
+            characters = sheet.layout("characters")
+            stage = "render text"
+            text = sheetmosaic.render(characters, "text", on_notice="ignore")
+        found["pages"] = _digest([html, text])
+        if differs:
+            widths = {c.index: c.width for c in characters.columns}
+            stage = "layout characters"
+            characters = sheet.layout("characters")
+            found["text_view"] = _text_view(excel, characters, widths)
+            stage = "render text"
+            text = sheetmosaic.render(characters, "text", on_notice="ignore")
+            found |= {"html": _digest([html]), "text": _digest([text])}
     except Exception as error:  # a crash is a result to count (diff)
         return {"layout_error": f"{stage}: {type(error).__name__}: {str(error)[:120]}"}
-    return found | {"pages": _digest([html, text])}
+    return found
+
+
+@contextlib.contextmanager
+def _counting() -> Iterator[bool]:
+    """Let a count of characters decide the numbers of ``characters`` layouts.
+
+    Gives whether that differs from what the sheetmosaic read does by itself: a release up to
+    0.13.0 knows nothing else.
+    """
+    from sheetmosaic import _layout
+
+    own = getattr(_layout, "_as_excel", None)
+    if own is None:
+        yield False
+        return
+    _layout._as_excel = lambda draft: False
+    try:
+        yield True
+    finally:
+        _layout._as_excel = own
+
+
+def _text_view(excel: Any, characters: Any, widths: dict[int, int]) -> list[int]:
+    """Values, those unlike the ``excel`` layout's, columns widened and characters added.
+
+    ``widths`` are the columns' by index as a count of characters gives them.
+    """
+    texts = {}
+    for row in excel.rows:
+        for cell in row.cells:
+            if cell.cell.kind not in ("empty", "text"):
+                texts[cell.row, cell.column] = cell
+    values = unlike = 0
+    for row in characters.rows:
+        for cell in row.cells:
+            other = texts.get((cell.row, cell.column))
+            if other is None:
+                continue
+            values += 1
+            unlike += not _same_text(cell, other)
+    grown = [c.width - widths[c.index] for c in characters.columns if c.index in widths]
+    return [values, unlike, sum(1 for g in grown if g), sum(grown)]
+
+
+def _same_text(cell: Any, other: Any) -> bool:
+    """Whether two layouts show one value alike.
+
+    Alike are two runs of ``#`` of any length, and two texts whose ``*`` fills alone differ, each
+    as long as its layout's column.
+    """
+    if cell.overflow or other.overflow:
+        return bool(cell.overflow and other.overflow)
+    a, b = cell.text, other.text
+    for char in re.findall(r"\*(.)", cell.cell.number_format or "", re.DOTALL):
+        a, b = a.replace(char, ""), b.replace(char, "")
+    return bool(a == b)
 
 
 def _sheet(book: Any, name: str) -> dict[str, Any]:
@@ -538,12 +613,28 @@ def diff(before: str, after: str, examples: int = 3) -> None:
             "fields only one side holds (not compared): "
             + ", ".join(f"{f} in {n}" for f, n in one_side.most_common())
         )
+    _print_text_view(b)
     for field, n in fields.most_common():
         print(f"\n{field}: {n}")
         for name, sheet, x, y in shown[field]:
             print(f"  {name} [{sheet}]\n    before {str(x)[:160]}\n    after  {str(y)[:160]}")
     for key in sorted(only_a, key=str)[:examples] + sorted(only_b, key=str)[:examples]:
         print("only one side:", key[0].rsplit("/", 1)[-1], key[1])
+
+
+def _print_text_view(after: dict[tuple[str, str | None, bool], dict[str, Any]]) -> None:
+    """The text view beside the ``excel`` layout, over a snapshot that recorded it."""
+    records = [(key, r["text_view"]) for key, r in after.items() if "text_view" in r]
+    if not records:
+        return
+    values, unlike, widened, added = (sum(t[k] for _, t in records) for k in range(4))
+    print(
+        f"text view: {values} values in {len(records)} sheets, {unlike} unlike the excel layout's; "
+        f"{widened} columns widened by {added} characters"
+    )
+    for key, found in records:
+        if found[1]:
+            print(f"  unlike: {key[0].rsplit('/', 1)[-1]} [{key[1]}] {found[1]} of {found[0]}")
 
 
 def sample(

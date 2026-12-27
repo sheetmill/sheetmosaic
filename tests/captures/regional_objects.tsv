@@ -1,0 +1,37 @@
+# suite: regional_objects
+# method: the texts read by eye from window pictures at zoom 100 of the workbook regional_objects.xlsx (capture/regional.py)
+# windows: Excel 16.0.20527.20196, 2026-12-24, jobs regional_de and regional_en (windows/regional_de.job.json, windows/regional_en.job.json); Spain and Mexico 2026-12-25, jobs regional_es and regional_mx (windows/regional_es.job.json, windows/regional_mx.job.json)
+# mac: Excel 16.115 (16.115.26110837), 2026-12-24; Spain and Mexico 2026-12-25
+platform	region	object	text
+windows	de-DE	timeline selection	Mrz - Jun 2025
+windows	de-DE	timeline level	MONATE
+windows	de-DE	slicer dates	02.03.2025|02.05.2025|02.07.2025|01.09.2025
+windows	de-DE	slicer amounts	1234,5|1234,75|1235|1235,25
+windows	en-US	timeline selection	Mar - Jun 2025
+windows	en-US	timeline level	MONTHS
+windows	en-US	slicer dates	3/2/2025|5/2/2025|7/2/2025|9/1/2025
+windows	en-US	slicer amounts	1234.5|1234.75|1235|1235.25
+windows	es-ES	timeline selection	mar - jun 2025
+windows	es-ES	timeline level	MESES
+windows	es-ES	slicer dates	02/03/2025|02/05/2025|02/07/2025|01/09/2025
+windows	es-ES	slicer amounts	1234,5|1234,75|1235|1235,25
+windows	es-MX	timeline selection	mar - jun 2025
+windows	es-MX	timeline level	MESES
+windows	es-MX	slicer dates	02/03/2025|02/05/2025|02/07/2025|01/09/2025
+windows	es-MX	slicer amounts	1234.5|1234.75|1235|1235.25
+mac	de-DE	timeline selection	Mär - Jun 2025
+mac	de-DE	timeline level	MONATE
+mac	de-DE	slicer dates	02.03.25|02.05.25|02.07.25|01.09.25
+mac	de-DE	slicer amounts	1234,5|1234,75|1235|1235,25
+mac	en-US	timeline selection	Mar - Jun 2025
+mac	en-US	timeline level	MONTHS
+mac	en-US	slicer dates	3/2/25|5/2/25|7/2/25|9/1/25
+mac	en-US	slicer amounts	1234.5|1234.75|1235|1235.25
+mac	es-ES	timeline selection	mar - jun 2025
+mac	es-ES	timeline level	MESES
+mac	es-ES	slicer dates	2/3/25|2/5/25|2/7/25|1/9/25
+mac	es-ES	slicer amounts	1234,5|1234,75|1235|1235,25
+mac	es-MX	timeline selection	mar - jun 2025
+mac	es-MX	timeline level	MESES
+mac	es-MX	slicer dates	02/03/25|02/05/25|02/07/25|01/09/25
+mac	es-MX	slicer amounts	1234.5|1234.75|1235|1235.25

@@ -33,8 +33,8 @@ def _target(dotted):
     return found
 
 
-def calls_without_platform(source):
-    """``(file:line, function)`` of each call into a provider that takes no ``platform`` given."""
+def calls_without(source, option):
+    """``(file:line, function)`` of each call into a provider that leaves ``option`` out."""
     missing = []
     for path in sorted(source.rglob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
@@ -66,14 +66,19 @@ def calls_without_platform(source):
             except (AttributeError, TypeError, ValueError):
                 continue
             given = {keyword.arg for keyword in node.keywords}
-            if "platform" in parameters and "platform" not in given and None not in given:
+            if option in parameters and option not in given and None not in given:
                 missing.append((f"{path.relative_to(source)}:{node.lineno}", dotted))
     return missing
 
 
 def test_every_provider_call_that_takes_a_platform_passes_one():
     for source in SOURCES:
-        assert calls_without_platform(source) == [], source.name
+        assert calls_without(source, "platform") == [], source.name
+
+
+def test_every_call_of_the_package_that_takes_regional_settings_passes_them():
+    source = ROOT / "src" / "sheetmosaic"
+    assert calls_without(source, "regional_settings") == []
 
 
 def test_the_scan_finds_a_call_without_one(tmp_path):
@@ -82,4 +87,4 @@ def test_the_scan_finds_a_call_without_one(tmp_path):
         "import xlformat\nxlformat.row_metrics(None)\nxlformat.row_metrics(None, platform=1)\n",
         encoding="utf-8",
     )
-    assert calls_without_platform(tmp_path) == [("probe.py:2", "xlformat.row_metrics")]
+    assert calls_without(tmp_path, "platform") == [("probe.py:2", "xlformat.row_metrics")]

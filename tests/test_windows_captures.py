@@ -308,13 +308,17 @@ def test_windows_shrinks_each_length_to_the_pixel_level_sheetmosaic_gives_it(ste
 # --- text_style: cell widths, fitted rows and line counts at zoom 100
 
 KNOWN_ROWS: dict[str, tuple[int, ...]] = {
-    # Known deviations, rows by group: none. Horizontally distributed and justified wrapped text
-    # that Excel for Windows fits a line taller than its lines (align 14, 16, 18; lone 4, with
-    # indent 1) holds a line between the width drawn whole and the width row fitting keeps
-    # whole (captured, wrap_band; §4.7).
+    # Known deviations, rows by group: a line higher in this capture alone, whose session opened
+    # right-to-left text first (group align) and so counts the space at a break. In a session
+    # without any the same build of Excel fits both texts a line lower, as sheetmosaic does
+    # (captured, wrap_spaces, column w_again; §4.7).
+    "shrink": (4,),
+    "lone": (4,),
 }
 KNOWN_LINES: dict[str, tuple[str, ...]] = {
-    # Known deviations: none. Vertical justify and distributed text keeps on one line what fits
+    # Known deviations: the same session draws the text of row 4 on as many lines as it fits.
+    "shrink": ("E4",),
+    # Vertical justify and distributed text keeps on one line what fits
     # the cell less Windows' insets of the Normal font (Excel fits "bbbb cccc", 59 px, on one
     # line of a 64 px cell between insets of 3 and 2 px).
 }

@@ -1,4 +1,4 @@
-"""The xlsx package: what a file must satisfy before it is read, and where its worksheets are.
+"""The workbook's package: what a file, ``.xlsx`` or ``.xlsb``, must satisfy before it is read.
 
 ``check_package`` runs before anything parses the file (ARCHITECTURE.md §5.5): it holds the
 archive to ``ReadLimits``, makes every part's stated size true, and refuses a DTD in any part.
@@ -8,10 +8,8 @@ Afterwards every read of the package, xlio's included, sees sizes it can rely on
 from __future__ import annotations
 
 import os
-import posixpath
 import re
 import struct
-import xml.etree.ElementTree as ET
 import xml.parsers.expat
 import zipfile
 import zlib
@@ -20,10 +18,6 @@ from typing import IO, BinaryIO, ClassVar, NoReturn
 
 import xlio
 
-_MAIN = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
-_REL = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
-_PKG_REL = "{http://schemas.openxmlformats.org/package/2006/relationships}"
-_OFFICE_DOCUMENT = "/officeDocument"
 _GIB = 1 << 30
 _MIB = 1 << 20
 _COMPOUND_FILE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
@@ -31,15 +25,14 @@ _LOCAL_HEADER = struct.Struct("<4s22xHH")
 _PROLOG_BOUND = _MIB
 _CHUNK = 1 << 16
 _XLS = "sheetmosaic does not read the old .xls format: convert the file to .xlsx"
-_XLSB = "sheetmosaic does not read the binary .xlsb format: convert the file to .xlsx"
 
 
 class PackageError(ValueError):
-    """The file is not a readable xlsx package, or sheetmosaic refuses to read it.
+    """The file is not a readable workbook (``.xlsx`` or ``.xlsb``), or it is refused.
 
     Not a workbook at all, a part that is damaged or declares a DTD, sizes in the archive that are
-    not the parts' sizes, or a compression method or encryption an xlsx package does not use. A
-    subclass of ``ValueError``.
+    not the parts' sizes, or a compression method or encryption a workbook does not use. A subclass
+    of ``ValueError``.
     """
 
 
@@ -64,8 +57,10 @@ class ReadLimits:
 
     Attributes:
         max_parts: Parts (files) in the package.
-        max_part_bytes: Decompressed bytes of any one part.
-        max_total_bytes: Decompressed bytes of all parts together.
+        max_part_bytes: Decompressed bytes of any one part, and of what a part of a binary workbook
+            (``.xlsb``) becomes as it is read.
+        max_total_bytes: Decompressed bytes of all parts together. A binary part and what it
+            becomes both count.
         max_cells: The grid area of one sheet: its rows times its columns, whether the cells hold
             anything or not. It applies to what is read, which is ``ref`` when one is given and
             otherwise the used range as the cells themselves give it (never the file's
@@ -100,7 +95,7 @@ def open_package(handle: IO[bytes], limits: ReadLimits, name: str | None = None)
     Args:
         handle: The file, open for reading and seekable.
         limits: What the package may cost.
-        name: The file's name, for a better message when it is not an xlsx file.
+        name: The file's name, for a better message when it is not a workbook.
 
     Raises:
         PackageError: The file is not a package, or ``check_package`` refuses it.
@@ -113,19 +108,16 @@ def open_package(handle: IO[bytes], limits: ReadLimits, name: str | None = None)
             raise PackageError(_XLS)
         raise PackageError(
             "this is an old .xls workbook or a password-protected one: sheetmosaic reads only "
-            "unprotected .xlsx files"
+            "unprotected .xlsx and .xlsb files"
         )
     try:
         archive = zipfile.ZipFile(handle)
     except Exception as error:  # zipfile raises several kinds on a damaged archive
         if suffix == ".xls":
             raise PackageError(_XLS) from error
-        if suffix == ".xlsb":
-            raise PackageError(_XLSB) from error
-        raise PackageError(f"not an xlsx file: {error}") from error
+        kind = "an xlsb" if suffix == ".xlsb" else "an xlsx"
+        raise PackageError(f"not {kind} file: {error}") from error
     try:
-        if "xl/workbook.bin" in archive.NameToInfo:
-            raise PackageError(_XLSB)
         check_package(archive, handle, limits)
     except BaseException:
         archive.close()
@@ -150,11 +142,12 @@ def open_workbook(handle: BinaryIO, limits: ReadLimits) -> xlio.Workbook:
     try:
         return xlio.open(
             handle,
-            # The package's total is held to max_total_bytes by check_package; xlio counts the
-            # bytes of every read it makes, a part read twice twice, so it keeps its own total.
+            # check_package holds the parts as stored to these; a binary part grows as xlio
+            # converts it, and what it becomes counts too, each part once.
             limits=xlio.ReadLimits(
                 max_parts=limits.max_parts,
                 max_part_bytes=limits.max_part_bytes,
+                max_total_bytes=limits.max_total_bytes,
                 max_vml_bytes=limits.max_vml_bytes,
             ),
         )
@@ -187,8 +180,8 @@ def check_package(archive: zipfile.ZipFile, handle: IO[bytes], limits: ReadLimit
         names.add(info.filename)
         if info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED):
             raise PackageError(
-                f"{info.filename}: compression method {info.compress_type}, which an xlsx "
-                "package does not use"
+                f"{info.filename}: compression method {info.compress_type}, which a "
+                "workbook package does not use"
             )
         if info.flag_bits & 1:
             raise PackageError(f"{info.filename}: encrypted")
@@ -311,32 +304,11 @@ class _Prolog:
             return True
         except _DoctypeFoundError:
             raise PackageError(
-                f"{self.name}: declares a DTD, which a part of an xlsx package never does"
+                f"{self.name}: declares a DTD, which a part of a workbook package never does"
             ) from None
         except (ValueError, LookupError) as error:  # a declared encoding expat cannot read
             raise PackageError(f"{self.name}: {error}") from error
         return False
-
-
-def relationships(archive: zipfile.ZipFile, part: str) -> dict[str, tuple[str, bool]]:
-    """Relationship id → (target, external) for a part; targets are resolved to part names.
-
-    A part without a relationships file has no relationships.
-    """
-    folder, name = posixpath.split(part)
-    rels = posixpath.join(folder, "_rels", f"{name}.rels")
-    try:
-        root = ET.fromstring(transitional(archive.read(rels)))
-    except KeyError:
-        return {}
-    result = {}
-    for rel in root.iter(f"{_PKG_REL}Relationship"):
-        target = rel.get("Target", "")
-        external = rel.get("TargetMode") == "External"
-        if not external:
-            target = _resolve(folder, target)
-        result[rel.get("Id", "")] = (target, external)
-    return result
 
 
 _STRICT = re.compile(rb"http://purl\.oclc\.org/ooxml/(spreadsheetml|drawingml|officeDocument)/")
@@ -352,30 +324,3 @@ def transitional(data: bytes) -> bytes:
     if b"purl.oclc.org/ooxml/" not in data:
         return data
     return _STRICT.sub(rb"http://schemas.openxmlformats.org/\1/2006/", data)
-
-
-def worksheet_parts(archive: zipfile.ZipFile) -> dict[str, str]:
-    """Sheet name → worksheet part name, in workbook order (chartsheets included)."""
-    workbook = _workbook_part(archive)
-    rels = relationships(archive, workbook)
-    root = ET.fromstring(transitional(archive.read(workbook)))
-    parts = {}
-    for sheet in root.iter(f"{_MAIN}sheet"):
-        target = rels.get(sheet.get(f"{_REL}id", ""))
-        if target is not None:
-            parts[sheet.get("name", "")] = target[0]
-    return parts
-
-
-def _workbook_part(archive: zipfile.ZipFile) -> str:
-    root = ET.fromstring(transitional(archive.read("_rels/.rels")))
-    for rel in root.iter(f"{_PKG_REL}Relationship"):
-        if rel.get("Type", "").endswith(_OFFICE_DOCUMENT):
-            return _resolve("", rel.get("Target", ""))
-    raise KeyError("the package has no workbook part")
-
-
-def _resolve(folder: str, target: str) -> str:
-    if target.startswith("/"):
-        return posixpath.normpath(target.lstrip("/"))
-    return posixpath.normpath(posixpath.join(folder, target))

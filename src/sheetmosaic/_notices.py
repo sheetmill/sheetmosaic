@@ -243,7 +243,7 @@ for _code, _name, _level in (
 
 # What the layout approximates in every output.
 for _code, _name, _level in (
-    ("font.no_metrics", "fonts measured as Calibri", "sheet"),
+    ("font.no_metrics", "fonts measured approximately", "sheet"),
     ("font.fallback", "fonts drawn in a fallback face", "sheet"),
     ("format.refused", "number formats Excel refuses", "cells"),
     ("value.unshowable", "values no format can show", "cells"),
@@ -444,7 +444,7 @@ class Collector:
             count = entry.count
             if entry.cells is not None:
                 ranges, truncated = entry.cells.ranges()
-                count = entry.cells.count
+                count += entry.cells.count  # and those whose place is not known
                 if truncated:
                     context["truncated"] = 1
             message = entry.message or describe(

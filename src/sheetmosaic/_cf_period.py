@@ -3,8 +3,9 @@
 Excel decides a ``timePeriod`` rule by its attribute, not its stored formula (capture ``cf_rules``:
 ``today`` with the formula ``FALSE`` still marks today's date). A cell's value counts when it is
 a number, a time of day counting as its date; text, logicals, blanks and errors never do. Weeks run
-Sunday to Saturday (the en-US week); ``last7Days`` is today and the six days before it. Today is
-the system's date (:func:`today`), the day recalculation on opening takes too.
+Sunday to Saturday in every region (``regional_cells``: Excel in Germany's region, whose settings
+start the week on Monday, marks the same dates); ``last7Days`` is today and the six days before it.
+Today is the system's date (:func:`today`), the day recalculation on opening takes too.
 """
 
 from __future__ import annotations

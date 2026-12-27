@@ -1,0 +1,26 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-26
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# suite: text_style, the group lone alone, its workbook the only one the session opened
+group	name	zoom	cell	row_height	cell_width	lines	line_tops	ink_left	ink_right	ink_top	ink_bottom	words	baseline	glyph_top	rule_offset	rule_thickness	rule_start	rule_end	width_ratio	height_ratio	ink_width	ref_width	font_name	font_size	underline	h_align	v_align	text	line_inks
+lone	distributed fitted	100	C4	144.0	53.0	6	58.5+9.5 73.5+7.5 88.5+7.5 103.5+7.5 118.5+7.5 133.5+7.5	3	-2	58.5	141												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled text that is much wider than one column	12.5+28.5 3+48 14.5+24.5 14+25.5 3+48 10.5+33.5
+lone	last line fitted	100	E4	144.0	53.0	6	58.5+9.5 73.5+7.5 88.5+7.5 103.5+7.5 118.5+7.5 133.5+7.5	3	-2	58.5	141												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled text that is much wider than one column	12.5+28.5 3+48 14.5+24.5 14+25.5 3+48 10.5+33.5
+lone	justify fitted	100	G4	144.0	53.0	6	58.5+9.5 73.5+7.5 88.5+7.5 103.5+7.5 118.5+7.5 133.5+7.5	3	-2	58.5	141												Calibri	11	underline style none	horizontal align justify	vertical alignment bottom	spilled text that is much wider than one column	3.5+28.5 3+48 3.5+24.5 3+25.5 3+48 3.5+33.5
+lone	distributed indent 1 fitted	100	I4	144.0	53.0	8	28.5+9.5 44.5+6.5 58.5+7.5 73.5+7.5 88.5+7.5 103.5+7.5 120.5+5.5 133.5+7.5	9	-8	28.5	141												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled text that is much wider than one column	12.5+28.5 18+17.5 9+36 14.5+24.5 14+25.5 17+20 19.5+16.5 10.5+33.5
+lone	distributed 15	100	C6	15.0	53.0	1	4.5+9.5	12.5	-12	4.5	14												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled text that is much wider than one column	12.5+28.5
+lone	distributed wrapped 15	100	E6	15.0	53.0	1	4.5+9.5	12.5	-12	4.5	14												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled text that is much wider than one column	12.5+28.5
+lone	wrapped 15	100	G6	15.0	53.0	1	4.5+9.5	3.5	-21	4.5	14												Calibri	11	underline style none	horizontal align general	vertical alignment bottom	spilled text that is much wider than one column	3.5+28.5
+lone	distributed top 15	100	I6	15.0	53.0	1	4.5+9.5	12.5	-12	4.5	14												Calibri	11	underline style none	horizontal align distributed	vertical alignment top	spilled text that is much wider than one column	12.5+28.5
+lone	distributed spilled	100	C8	48.0	53.0	1	37.5+9.5	12.5	-12	37.5	47												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	spilled	12.5+28.5
+lone	distributed abc	100	E8	48.0	53.0	1	37.5+7.5	19.5	-18.5	37.5	45												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	abc	19.5+15
+lone	distributed aa bb cccccccc dd ee	100	G8	48.0	53.0	3	7.5+7.5 24.5+5.5 37.5+7.5	3.5	-2	7.5	45												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	aa bb cccccccc dd ee	3.5+47 7.5+39 3.5+47.5
+lone	distributed aaaa bbbb cccc	100	I8	48.0	53.0	2	22.5+7.5 39.5+5.5	3.5	-2.5	22.5	45												Calibri	11	underline style none	horizontal align distributed	vertical alignment bottom	aaaa bbbb cccc	3.5+47 17.5+19

@@ -18,7 +18,7 @@ from xlformat import ExcelError
 from sheetmosaic._fill_border_model import Borders, Fill
 from sheetmosaic._hyperlink import Hyperlink
 from sheetmosaic._outline_model import Outline
-from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS
+from sheetmosaic._platform import DEFAULT_PLATFORM, DEFAULT_REGIONAL_SETTINGS, regional
 from sheetmosaic._view_model import SheetView
 
 if TYPE_CHECKING:
@@ -445,7 +445,7 @@ class Sheet:
     an :class:`xlformat.Platform`, imported from xlformat. Its layout and every output follow it."""
     regional_settings: xlformat.RegionalSettings = DEFAULT_REGIONAL_SETTINGS
     """The viewer's regional settings, as an :class:`xlformat.RegionalSettings` (imported from
-    xlformat): the platform's en-US settings unless given."""
+    xlformat) with every field filled in: the platform's en-US settings unless given."""
     max_cells: int | None = field(default=None, repr=False, compare=False)
     """The largest grid its layout may build (:class:`~sheetmosaic.ReadLimits`), or ``None``."""
     _normal_color: Mapping[int, CellStyle] = field(default_factory=dict, repr=False, compare=False)
@@ -481,6 +481,12 @@ class Sheet:
     _pivots: tuple[PivotPaint, ...] = field(default=(), repr=False, compare=False)
     """The sheet's pivot tables that touch ``ref``, as their styles paint their cells
     (``_pivot_model.PivotPaint``, §4.20)."""
+
+    def __post_init__(self) -> None:
+        # a sheet built or changed by hand: its settings hold every field, as a read one's do
+        settings = regional(self.regional_settings, self.platform)
+        if settings is not self.regional_settings:
+            object.__setattr__(self, "regional_settings", settings)
 
     @property
     def warnings(self) -> tuple[str, ...]:
@@ -531,13 +537,16 @@ class Sheet:
                 output): column and row positions, and each text as a
                 :class:`~sheetmosaic.TextRun` with its baseline and clip window;
                 ``"characters"`` for fixed-width output
-                (terminals, plain text), where every column is a whole number of characters
-                and values that do not fit show ``#``; ``"none"`` for output without column
+                (terminals, plain text), where every column is a whole number of characters: a
+                number Excel shows is shown, its column as wide as that takes, and one Excel
+                hides is a run of ``#``; ``"none"`` for output without column
                 widths (Markdown, CSV), where every cell shows its full text.
             show_hidden: Keep hidden rows and columns.
-            scale: Multiplies every column's width in characters (``characters`` mode only).
+            scale: Multiplies every column's width in characters (``characters`` mode only). With
+                another scale than 1, a number shows ``#`` where its characters do not fit.
                 A column is never wider than 255 characters, Excel's own limit.
-            max_width: Caps every column's width in characters (``characters`` mode only).
+            max_width: Caps every column's width in characters (``characters`` mode only). A
+                number of more characters shows ``#``.
             range_edge: What text spilling past the edge of the range, and a picture reaching
                 past it, do. ``"extend"`` (the default, as Excel shows it) adds empty columns at
                 the default width past the range, marked ``added``, as far as the spill reaches,

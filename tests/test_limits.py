@@ -846,7 +846,7 @@ COMPOUND = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 1024
         pytest.param(b"a,b\n1,2\n", "not an xlsx file", id="csv"),
         pytest.param(docx_like(), "cannot read this workbook", id="docx"),
         pytest.param(ods_like(), "cannot read this workbook", id="ods"),
-        pytest.param(xlsb_like(), r"\.xlsb", id="xlsb content"),
+        pytest.param(xlsb_like(), "cannot read this workbook", id="xlsb content"),
     ],
 )
 def test_other_files_through_a_file_object(data, message):
@@ -859,8 +859,8 @@ def test_other_files_through_a_file_object(data, message):
     [
         pytest.param("old.xls", COMPOUND, r"old \.xls format", id="compound xls"),
         pytest.param("old.xls", b"<html>", r"old \.xls format", id="xls by name alone"),
-        pytest.param("sheet.xlsb", b"junk", r"binary \.xlsb", id="xlsb by name alone"),
-        pytest.param("sheet.xlsb", xlsb_like(), r"binary \.xlsb", id="xlsb"),
+        pytest.param("sheet.xlsb", b"junk", "not an xlsb file", id="xlsb by name alone"),
+        pytest.param("sheet.xlsb", xlsb_like(), "cannot read this workbook", id="xlsb"),
         pytest.param("data.csv", b"a,b\n", "not an xlsx file", id="csv"),
         pytest.param("letter.docx", docx_like(), "cannot read this workbook", id="docx"),
         pytest.param("sums.ods", ods_like(), "cannot read this workbook", id="ods"),

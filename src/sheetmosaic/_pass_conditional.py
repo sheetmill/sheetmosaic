@@ -264,7 +264,9 @@ def _statistic(rule: ConditionalRule, sheet: Sheet) -> set[tuple[int, int]] | No
         for row in range(max(area.min_row, ref.min_row), min(area.max_row, ref.max_row) + 1)
         for column in range(max(area.min_col, ref.min_col), min(area.max_col, ref.max_col) + 1)
     }
-    return _cf_scale.statistic_marks(rule, cells, sheet.platform.name)
+    return _cf_scale.statistic_marks(
+        rule, cells, sheet.platform.name, sheet.regional_settings, sheet.date1904
+    )
 
 
 def _set(layer: DifferentialFormat | None) -> set[str]:

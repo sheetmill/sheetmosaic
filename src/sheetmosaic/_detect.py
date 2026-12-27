@@ -30,6 +30,9 @@ from sheetmosaic._style import Code
 _MAIN = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
 _REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 _MC = "http://schemas.openxmlformats.org/markup-compatibility/2006"
+_NOT_READ = "urn:xlio:not-read"
+"""The namespace of the elements xlio lists for what a binary workbook holds and it does not read:
+each gives the path an xlsx file has the thing at (``path``) and how many (``count``)."""
 _DRAWING = "http://schemas.openxmlformats.org/drawingml/2006/main"
 
 # What each reader code reports: outcome, reason, and what is drawn instead (or why not).
@@ -141,12 +144,6 @@ _URIS_ANY_CASE: dict[str, str | None] = {
     "HTTP://SCHEMAS.MICROSOFT.COM/OFFICE/MAC/EXCEL/2008/MAIN": None,
 }
 
-_SHEET_KINDS = (
-    ("/worksheet", "worksheet"),
-    ("/chartsheet", "chartsheet"),
-    ("/dialogsheet", "dialogsheet"),
-    ("macrosheet", "macrosheet"),  # Microsoft's xlMacrosheet and xlIntlMacrosheet
-)
 _OBJECT_TYPE = re.compile(rb'ObjectType\s*=\s*"([A-Za-z]+)"')
 
 
@@ -167,33 +164,12 @@ def _related(parts: xlio.Parts, part: str) -> list[tuple[str, str, str, bool]]:
     ]
 
 
-def _workbook_part(parts: xlio.Parts) -> str:
-    """The workbook part's name, from the package's own relationship to it."""
-    return next(
-        (
-            r.target_part
-            for r in parts.relationships("")
-            if r.type.endswith("/officeDocument") and r.target_part
-        ),
-        "xl/workbook.xml",
-    )
-
-
-def workbook_info(parts: xlio.Parts) -> WorkbookInfo:
-    """Read sheet kinds and ``showObjects``."""
-    part = _workbook_part(parts)
-    rels = {rid: (kind, target) for rid, kind, target, _ in _related(parts, part)}
-    root = ET.fromstring(transitional(parts.read(part)))
+def workbook_info(book: xlio.Workbook) -> WorkbookInfo:
+    """The sheets' kinds and ``showObjects``, from xlio: a binary workbook has them as well."""
     kinds: dict[str, str] = {}
-    for sheet in root.iter(f"{{{_MAIN}}}sheet"):
-        name = sheet.get("name", "")
-        kind_url = rels.get(sheet.get(f"{{{_REL}}}id", ""), ("", ""))[0]
-        kinds[name] = next(
-            (k for suffix, k in _SHEET_KINDS if suffix in kind_url.lower()), "worksheet"
-        )
-    properties = root.find(f"{{{_MAIN}}}workbookPr")
-    show_objects = properties.get("showObjects", "all") if properties is not None else "all"
-    return WorkbookInfo(kinds, show_objects)
+    for sheet in book:  # of two sheets of one name the first, as ``Book.sheets`` lists them
+        kinds.setdefault(sheet.name, "worksheet" if sheet.kind == "other" else sheet.kind)
+    return WorkbookInfo(kinds, book.properties.show_objects)
 
 
 def book_notices(collector: Collector, info: WorkbookInfo) -> None:
@@ -243,6 +219,8 @@ class SheetContext:
     objects: bool
     """Whether the sheet shows its objects: Excel for Mac shows none under ``showObjects="none"``,
     Excel for Windows shows them under every ``showObjects`` (captured, ``drawing_layers``)."""
+    file: str = "the workbook"
+    """What a notice calls the file (``file_kind``)."""
 
 
 Rule = Callable[[SheetContext, ET.Element], None]
@@ -327,12 +305,14 @@ def sheet_notices(
     max_vml_bytes: int,
     objects: bool = True,
     theme: ShapeTheme = NO_THEME,
+    file: str = "the workbook",
 ) -> None:
     """Report what one sheet uses at sheet level and from its other parts.
 
     What xlio models is read from its models, the rest from ``Sheet.unparsed``; the rules run
     in the schema's order of the elements. ``ref`` is the range the caller asked for, ``None``
-    when the caller gave none. Notes are counted by the census (``_pass_notes.presence``).
+    when the caller gave none, ``file`` what a notice calls the file. Notes are counted by the
+    census (``_pass_notes.presence``).
     """
     if info.kinds.get(name) == "macrosheet":
         _report(collector, "sheet.macrosheet")
@@ -342,6 +322,7 @@ def sheet_notices(
         parts,
         {rid: (kind, target, external) for rid, kind, target, external in _related(parts, part)},
         objects,
+        file,
     )
     steps: list[tuple[int, Callable[[], None]]] = []
 
@@ -387,7 +368,9 @@ def sheet_notices(
             continue  # inside a modeled element: read or ignored with it
         for child in _children((item.element,)):
             local, namespace = _local(child)
-            if namespace != _MAIN:
+            if namespace == _NOT_READ:
+                at(local, run(_not_read, child))
+            elif namespace != _MAIN:
                 at(local, unknown(local, child.tag))
             elif local in _BY_RELATIONSHIP:
                 continue
@@ -441,6 +424,63 @@ def _embedded(context: SheetContext, child: ET.Element) -> None:
     count = sum(1 for e in child.iter() if _local(e)[0] == "oleObject")
     if count and context.objects:
         _report(context.collector, "drawing.ole", count=count)
+
+
+def unread_formulas(sheet: xlio.Sheet, ref: CellRange) -> tuple[list[CellRange], int]:
+    """The cells of ``ref`` whose formulas xlio could not read, so that they hold values alone.
+
+    With them, how many more there are that xlio counts without their places.
+    """
+    cells: list[CellRange] = []
+    more = 0
+    for item in sheet.unparsed:
+        if item.path != "worksheet/sheetData/row/c/f" or _local(item.element)[1] != _NOT_READ:
+            continue
+        listed = [CellRange.parse(r) for r in item.element.get("sqref", "").split()]
+        more += max(0, _count(item.element) - sum(r.rows * r.columns for r in listed))
+        cells += filter(None, (_common(r, ref) for r in listed))
+    return cells, more
+
+
+def _common(a: CellRange, b: CellRange) -> CellRange | None:
+    low = max(a.min_row, b.min_row), max(a.min_col, b.min_col)
+    high = min(a.max_row, b.max_row), min(a.max_col, b.max_col)
+    return CellRange(*low, *high) if low[0] <= high[0] and low[1] <= high[1] else None
+
+
+def _count(element: ET.Element) -> int:
+    text = element.get("count", "1")
+    return int(text) if text.isascii() and text.isdigit() else 1
+
+
+def file_kind(book: xlio.Workbook) -> str:
+    """What a notice calls the file: a kind xlio reads and this does not know has no name here."""
+    return "a binary workbook" if book.format == "xlsb" else "the workbook"
+
+
+def _not_read(context: SheetContext, child: ET.Element) -> None:
+    """What a binary sheet holds unread, reported where an xlsx file's own element is.
+
+    A related part of a kind of its own (a query's) is as silent as in an xlsx file.
+    """
+    local, count = _local(child)[0], _count(child)
+    if local == "oleObjects":
+        if context.objects:
+            _report(context.collector, "drawing.ole", count=count)
+    elif local == "extLst":
+        uri, record = child.get("uri"), child.get("record")
+        if uri is not None:  # as the extension of an xlsx file: silent where that is
+            if _URIS_ANY_CASE.get(uri.upper(), "unknown") is not None:
+                _report(context.collector, "sheet.unknown_extension", count=count, detail=uri,
+                        context={"uri": uri})  # fmt: skip
+        else:
+            first = f"its first record of type {record}, " if record else ""
+            _report(context.collector, "sheet.unknown_extension", count=count,
+                    detail=f"{first}in {context.file}",
+                    context={"record": record} if record else None)  # fmt: skip
+    elif local == "record":
+        _report(context.collector, "sheet.unknown_element", count=count,
+                detail=f"records of {context.file}")  # fmt: skip
 
 
 @rule("extLst")

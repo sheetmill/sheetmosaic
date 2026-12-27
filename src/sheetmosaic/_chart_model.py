@@ -87,6 +87,9 @@ class Chart:
     """The book's theme, which its colors and fonts resolve through."""
     _dates: ChartDates | None = field(default=None, repr=False, compare=False)
     """Its category axis's dates, where it is a date axis."""
+    _points: tuple[str, ...] = field(default=(), repr=False, compare=False)
+    """The categories in their cells' formats, a legend of points' entries, where the axis writes
+    them in a format of its own."""
 
 
 @dataclass(frozen=True, slots=True)

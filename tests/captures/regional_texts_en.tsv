@@ -1,0 +1,288 @@
+# excel: 16.115
+# build: 16.115.26110837
+# edition: Microsoft 365
+# channel: Current
+# macos: 26.6.2
+# appearance: dark
+# date: 2026-12-25
+# settling: still 0.4 s, give up 8 s, audit off
+# geometry: {"display_scale":2.0,"screen_pt":[2560.0,1440.0],"usable_pt":[2560.0,1089.0],"window_pt":[0.0,30.0,2560.0,1320.0],"window_state":"window state maximized"}
+# display_scale: 2.000
+# colors: captures converted to sRGB (sips --matchTo sRGB Profile.icc)
+# platform: mac
+# region: en-US
+# suite: regional_texts
+case	cell	read	drawn
+greaterThan n n	C4	255,255,255	255,255,255
+greaterThan n N	C5	255,255,255	255,255,255
+greaterThan n na	C6	255,0,0	255,0,0
+greaterThan n nz	C7	255,0,0	255,0,0
+greaterThan n ñ	C8	255,0,0	255,0,0
+greaterThan n Ñ	C9	255,0,0	255,0,0
+greaterThan n ña	C10	255,0,0	255,0,0
+greaterThan n o	C11	255,0,0	255,0,0
+greaterThan n c	C12	255,255,255	255,255,255
+greaterThan n cz	C13	255,255,255	255,255,255
+greaterThan n ch	C14	255,255,255	255,255,255
+greaterThan n Ch	C15	255,255,255	255,255,255
+greaterThan n d	C16	255,255,255	255,255,255
+greaterThan n l	C17	255,255,255	255,255,255
+greaterThan n lz	C18	255,255,255	255,255,255
+greaterThan n ll	C19	255,255,255	255,255,255
+greaterThan n m	C20	255,255,255	255,255,255
+greaterThan n a	C21	255,255,255	255,255,255
+greaterThan n á	C22	255,255,255	255,255,255
+greaterThan n u	C23	255,0,0	255,0,0
+greaterThan n ü	C24	255,0,0	255,0,0
+greaterThan nz n	D4	255,255,255	255,255,255
+greaterThan nz N	D5	255,255,255	255,255,255
+greaterThan nz na	D6	255,255,255	255,255,255
+greaterThan nz nz	D7	255,255,255	255,255,255
+greaterThan nz ñ	D8	255,255,255	255,255,255
+greaterThan nz Ñ	D9	255,255,255	255,255,255
+greaterThan nz ña	D10	255,255,255	255,255,255
+greaterThan nz o	D11	255,0,0	255,0,0
+greaterThan nz c	D12	255,255,255	255,255,255
+greaterThan nz cz	D13	255,255,255	255,255,255
+greaterThan nz ch	D14	255,255,255	255,255,255
+greaterThan nz Ch	D15	255,255,255	255,255,255
+greaterThan nz d	D16	255,255,255	255,255,255
+greaterThan nz l	D17	255,255,255	255,255,255
+greaterThan nz lz	D18	255,255,255	255,255,255
+greaterThan nz ll	D19	255,255,255	255,255,255
+greaterThan nz m	D20	255,255,255	255,255,255
+greaterThan nz a	D21	255,255,255	255,255,255
+greaterThan nz á	D22	255,255,255	255,255,255
+greaterThan nz u	D23	255,0,0	255,0,0
+greaterThan nz ü	D24	255,0,0	255,0,0
+greaterThan ñ n	E4	255,255,255	255,255,255
+greaterThan ñ N	E5	255,255,255	255,255,255
+greaterThan ñ na	E6	255,0,0	255,0,0
+greaterThan ñ nz	E7	255,0,0	255,0,0
+greaterThan ñ ñ	E8	255,255,255	255,255,255
+greaterThan ñ Ñ	E9	255,255,255	255,255,255
+greaterThan ñ ña	E10	255,0,0	255,0,0
+greaterThan ñ o	E11	255,0,0	255,0,0
+greaterThan ñ c	E12	255,255,255	255,255,255
+greaterThan ñ cz	E13	255,255,255	255,255,255
+greaterThan ñ ch	E14	255,255,255	255,255,255
+greaterThan ñ Ch	E15	255,255,255	255,255,255
+greaterThan ñ d	E16	255,255,255	255,255,255
+greaterThan ñ l	E17	255,255,255	255,255,255
+greaterThan ñ lz	E18	255,255,255	255,255,255
+greaterThan ñ ll	E19	255,255,255	255,255,255
+greaterThan ñ m	E20	255,255,255	255,255,255
+greaterThan ñ a	E21	255,255,255	255,255,255
+greaterThan ñ á	E22	255,255,255	255,255,255
+greaterThan ñ u	E23	255,0,0	255,0,0
+greaterThan ñ ü	E24	255,0,0	255,0,0
+lessThan o n	F4	255,0,0	255,0,0
+lessThan o N	F5	255,0,0	255,0,0
+lessThan o na	F6	255,0,0	255,0,0
+lessThan o nz	F7	255,0,0	255,0,0
+lessThan o ñ	F8	255,0,0	255,0,0
+lessThan o Ñ	F9	255,0,0	255,0,0
+lessThan o ña	F10	255,0,0	255,0,0
+lessThan o o	F11	255,255,255	255,255,255
+lessThan o c	F12	255,0,0	255,0,0
+lessThan o cz	F13	255,0,0	255,0,0
+lessThan o ch	F14	255,0,0	255,0,0
+lessThan o Ch	F15	255,0,0	255,0,0
+lessThan o d	F16	255,0,0	255,0,0
+lessThan o l	F17	255,0,0	255,0,0
+lessThan o lz	F18	255,0,0	255,0,0
+lessThan o ll	F19	255,0,0	255,0,0
+lessThan o m	F20	255,0,0	255,0,0
+lessThan o a	F21	255,0,0	255,0,0
+lessThan o á	F22	255,0,0	255,0,0
+lessThan o u	F23	255,255,255	255,255,255
+lessThan o ü	F24	255,255,255	255,255,255
+between c cz n	G4	255,255,255	255,255,255
+between c cz N	G5	255,255,255	255,255,255
+between c cz na	G6	255,255,255	255,255,255
+between c cz nz	G7	255,255,255	255,255,255
+between c cz ñ	G8	255,255,255	255,255,255
+between c cz Ñ	G9	255,255,255	255,255,255
+between c cz ña	G10	255,255,255	255,255,255
+between c cz o	G11	255,255,255	255,255,255
+between c cz c	G12	255,0,0	255,0,0
+between c cz cz	G13	255,0,0	255,0,0
+between c cz ch	G14	255,0,0	255,0,0
+between c cz Ch	G15	255,0,0	255,0,0
+between c cz d	G16	255,255,255	255,255,255
+between c cz l	G17	255,255,255	255,255,255
+between c cz lz	G18	255,255,255	255,255,255
+between c cz ll	G19	255,255,255	255,255,255
+between c cz m	G20	255,255,255	255,255,255
+between c cz a	G21	255,255,255	255,255,255
+between c cz á	G22	255,255,255	255,255,255
+between c cz u	G23	255,255,255	255,255,255
+between c cz ü	G24	255,255,255	255,255,255
+between l lz n	H4	255,255,255	255,255,255
+between l lz N	H5	255,255,255	255,255,255
+between l lz na	H6	255,255,255	255,255,255
+between l lz nz	H7	255,255,255	255,255,255
+between l lz ñ	H8	255,255,255	255,255,255
+between l lz Ñ	H9	255,255,255	255,255,255
+between l lz ña	H10	255,255,255	255,255,255
+between l lz o	H11	255,255,255	255,255,255
+between l lz c	H12	255,255,255	255,255,255
+between l lz cz	H13	255,255,255	255,255,255
+between l lz ch	H14	255,255,255	255,255,255
+between l lz Ch	H15	255,255,255	255,255,255
+between l lz d	H16	255,255,255	255,255,255
+between l lz l	H17	255,0,0	255,0,0
+between l lz lz	H18	255,0,0	255,0,0
+between l lz ll	H19	255,0,0	255,0,0
+between l lz m	H20	255,255,255	255,255,255
+between l lz a	H21	255,255,255	255,255,255
+between l lz á	H22	255,255,255	255,255,255
+between l lz u	H23	255,255,255	255,255,255
+between l lz ü	H24	255,255,255	255,255,255
+equal ñ n	I4	255,255,255	255,255,255
+equal ñ N	I5	255,255,255	255,255,255
+equal ñ na	I6	255,255,255	255,255,255
+equal ñ nz	I7	255,255,255	255,255,255
+equal ñ ñ	I8	255,0,0	255,0,0
+equal ñ Ñ	I9	255,0,0	255,0,0
+equal ñ ña	I10	255,255,255	255,255,255
+equal ñ o	I11	255,255,255	255,255,255
+equal ñ c	I12	255,255,255	255,255,255
+equal ñ cz	I13	255,255,255	255,255,255
+equal ñ ch	I14	255,255,255	255,255,255
+equal ñ Ch	I15	255,255,255	255,255,255
+equal ñ d	I16	255,255,255	255,255,255
+equal ñ l	I17	255,255,255	255,255,255
+equal ñ lz	I18	255,255,255	255,255,255
+equal ñ ll	I19	255,255,255	255,255,255
+equal ñ m	I20	255,255,255	255,255,255
+equal ñ a	I21	255,255,255	255,255,255
+equal ñ á	I22	255,255,255	255,255,255
+equal ñ u	I23	255,255,255	255,255,255
+equal ñ ü	I24	255,255,255	255,255,255
+equal a n	J4	255,255,255	255,255,255
+equal a N	J5	255,255,255	255,255,255
+equal a na	J6	255,255,255	255,255,255
+equal a nz	J7	255,255,255	255,255,255
+equal a ñ	J8	255,255,255	255,255,255
+equal a Ñ	J9	255,255,255	255,255,255
+equal a ña	J10	255,255,255	255,255,255
+equal a o	J11	255,255,255	255,255,255
+equal a c	J12	255,255,255	255,255,255
+equal a cz	J13	255,255,255	255,255,255
+equal a ch	J14	255,255,255	255,255,255
+equal a Ch	J15	255,255,255	255,255,255
+equal a d	J16	255,255,255	255,255,255
+equal a l	J17	255,255,255	255,255,255
+equal a lz	J18	255,255,255	255,255,255
+equal a ll	J19	255,255,255	255,255,255
+equal a m	J20	255,255,255	255,255,255
+equal a a	J21	255,0,0	255,0,0
+equal a á	J22	255,255,255	255,255,255
+equal a u	J23	255,255,255	255,255,255
+equal a ü	J24	255,255,255	255,255,255
+{c}>"cz" n	K4	255,0,0	255,0,0
+{c}>"cz" N	K5	255,0,0	255,0,0
+{c}>"cz" na	K6	255,0,0	255,0,0
+{c}>"cz" nz	K7	255,0,0	255,0,0
+{c}>"cz" ñ	K8	255,0,0	255,0,0
+{c}>"cz" Ñ	K9	255,0,0	255,0,0
+{c}>"cz" ña	K10	255,0,0	255,0,0
+{c}>"cz" o	K11	255,0,0	255,0,0
+{c}>"cz" c	K12	255,255,255	255,255,255
+{c}>"cz" cz	K13	255,255,255	255,255,255
+{c}>"cz" ch	K14	255,255,255	255,255,255
+{c}>"cz" Ch	K15	255,255,255	255,255,255
+{c}>"cz" d	K16	255,0,0	255,0,0
+{c}>"cz" l	K17	255,0,0	255,0,0
+{c}>"cz" lz	K18	255,0,0	255,0,0
+{c}>"cz" ll	K19	255,0,0	255,0,0
+{c}>"cz" m	K20	255,0,0	255,0,0
+{c}>"cz" a	K21	255,255,255	255,255,255
+{c}>"cz" á	K22	255,255,255	255,255,255
+{c}>"cz" u	K23	255,0,0	255,0,0
+{c}>"cz" ü	K24	255,0,0	255,0,0
+{c}="u" n	L4	255,255,255	255,255,255
+{c}="u" N	L5	255,255,255	255,255,255
+{c}="u" na	L6	255,255,255	255,255,255
+{c}="u" nz	L7	255,255,255	255,255,255
+{c}="u" ñ	L8	255,255,255	255,255,255
+{c}="u" Ñ	L9	255,255,255	255,255,255
+{c}="u" ña	L10	255,255,255	255,255,255
+{c}="u" o	L11	255,255,255	255,255,255
+{c}="u" c	L12	255,255,255	255,255,255
+{c}="u" cz	L13	255,255,255	255,255,255
+{c}="u" ch	L14	255,255,255	255,255,255
+{c}="u" Ch	L15	255,255,255	255,255,255
+{c}="u" d	L16	255,255,255	255,255,255
+{c}="u" l	L17	255,255,255	255,255,255
+{c}="u" lz	L18	255,255,255	255,255,255
+{c}="u" ll	L19	255,255,255	255,255,255
+{c}="u" m	L20	255,255,255	255,255,255
+{c}="u" a	L21	255,255,255	255,255,255
+{c}="u" á	L22	255,255,255	255,255,255
+{c}="u" u	L23	255,0,0	255,0,0
+{c}="u" ü	L24	255,255,255	255,255,255
+containsText n n	M4	255,0,0	255,0,0
+containsText n N	M5	255,0,0	255,0,0
+containsText n na	M6	255,0,0	255,0,0
+containsText n nz	M7	255,0,0	255,0,0
+containsText n ñ	M8	255,255,255	255,255,255
+containsText n Ñ	M9	255,255,255	255,255,255
+containsText n ña	M10	255,255,255	255,255,255
+containsText n o	M11	255,255,255	255,255,255
+containsText n c	M12	255,255,255	255,255,255
+containsText n cz	M13	255,255,255	255,255,255
+containsText n ch	M14	255,255,255	255,255,255
+containsText n Ch	M15	255,255,255	255,255,255
+containsText n d	M16	255,255,255	255,255,255
+containsText n l	M17	255,255,255	255,255,255
+containsText n lz	M18	255,255,255	255,255,255
+containsText n ll	M19	255,255,255	255,255,255
+containsText n m	M20	255,255,255	255,255,255
+containsText n a	M21	255,255,255	255,255,255
+containsText n á	M22	255,255,255	255,255,255
+containsText n u	M23	255,255,255	255,255,255
+containsText n ü	M24	255,255,255	255,255,255
+beginsWith c n	N4	255,255,255	255,255,255
+beginsWith c N	N5	255,255,255	255,255,255
+beginsWith c na	N6	255,255,255	255,255,255
+beginsWith c nz	N7	255,255,255	255,255,255
+beginsWith c ñ	N8	255,255,255	255,255,255
+beginsWith c Ñ	N9	255,255,255	255,255,255
+beginsWith c ña	N10	255,255,255	255,255,255
+beginsWith c o	N11	255,255,255	255,255,255
+beginsWith c c	N12	255,0,0	255,0,0
+beginsWith c cz	N13	255,0,0	255,0,0
+beginsWith c ch	N14	255,0,0	255,0,0
+beginsWith c Ch	N15	255,0,0	255,0,0
+beginsWith c d	N16	255,255,255	255,255,255
+beginsWith c l	N17	255,255,255	255,255,255
+beginsWith c lz	N18	255,255,255	255,255,255
+beginsWith c ll	N19	255,255,255	255,255,255
+beginsWith c m	N20	255,255,255	255,255,255
+beginsWith c a	N21	255,255,255	255,255,255
+beginsWith c á	N22	255,255,255	255,255,255
+beginsWith c u	N23	255,255,255	255,255,255
+beginsWith c ü	N24	255,255,255	255,255,255
+duplicateValues n	O4	255,0,0	255,0,0
+duplicateValues N	O5	255,0,0	255,0,0
+duplicateValues na	O6	255,255,255	255,255,255
+duplicateValues nz	O7	255,255,255	255,255,255
+duplicateValues ñ	O8	255,0,0	255,0,0
+duplicateValues Ñ	O9	255,0,0	255,0,0
+duplicateValues ña	O10	255,255,255	255,255,255
+duplicateValues o	O11	255,255,255	255,255,255
+duplicateValues c	O12	255,255,255	255,255,255
+duplicateValues cz	O13	255,255,255	255,255,255
+duplicateValues ch	O14	255,0,0	255,0,0
+duplicateValues Ch	O15	255,0,0	255,0,0
+duplicateValues d	O16	255,255,255	255,255,255
+duplicateValues l	O17	255,255,255	255,255,255
+duplicateValues lz	O18	255,255,255	255,255,255
+duplicateValues ll	O19	255,255,255	255,255,255
+duplicateValues m	O20	255,255,255	255,255,255
+duplicateValues a	O21	255,255,255	255,255,255
+duplicateValues á	O22	255,255,255	255,255,255
+duplicateValues u	O23	255,255,255	255,255,255
+duplicateValues ü	O24	255,255,255	255,255,255

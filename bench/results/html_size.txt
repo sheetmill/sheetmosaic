@@ -2,7 +2,8 @@
 # each version from its own clone with its own dependencies, alternating, on a quiet machine.
 # date: 2026-12-22; machine: Apple M4 Pro, 24 GB, macOS 26.5.1; Python 3.11.18
 # 0.12.2: xlio 0.11.0, xlformat 0.17.1, xlrecalc 0.19.0
-# 0.13.0 (the code released as 0.13.0): xlio 0.12.0, xlformat 0.18.0, xlrecalc 0.20.0
+# 0.13.0 (src/ at the commit "Captures wrap_past_ascii again: whole points make the lower row
+# too", before the release's last fixes; the release's pages have the same sizes): xlio 0.12.0, xlformat 0.18.0, xlrecalc 0.20.0
 # 0.13.0's plain page with gzip: 562235 bytes
 == 0.12.2 plain
 5000 x 20 = 100,000 cells, 97,144 text runs

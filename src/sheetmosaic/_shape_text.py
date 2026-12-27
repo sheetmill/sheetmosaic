@@ -298,7 +298,7 @@ def _paragraph(
     def width(a: int, b: int) -> float:
         return sum(measure(piece, part.replace("\n", "")) for part, piece in cut(a, b))
 
-    spans = wrap(text, room if found.wrap else math.inf, width, space_at_break=False)
+    spans = wrap(text, room if found.wrap else math.inf, width)
     out = []
     for a, b in spans:
         parts = [(t.replace("\n", ""), p) for t, p in cut(a, b)]
